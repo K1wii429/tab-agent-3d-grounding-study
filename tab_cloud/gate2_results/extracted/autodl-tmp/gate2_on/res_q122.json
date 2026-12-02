@@ -1,0 +1,27 @@
+{
+  "idx": 122,
+  "scene_id": "scene0196_00",
+  "object_id": "20",
+  "object_name": "chair",
+  "query": "the object is a chair. it is on the right side of the room from the doorway at the end table. it is the second one next to the wall.",
+  "type": "multiple",
+  "gt_bbox": [
+    2.342021362116933,
+    1.181788673314929,
+    0.3754792576987743,
+    0.6854455733788019,
+    0.5250277460768218,
+    0.6426016464829445
+  ],
+  "pred_bbox": [
+    -1.5917062602476308,
+    -0.7639192982031322,
+    0.4163075147495198,
+    0.6364944139625988,
+    1.219559453129714,
+    0.8249294961649821
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 761.8
+}

@@ -1,0 +1,88 @@
+{
+ "query": "this is a rectangular flat panel monitor. it is the last monitor on the right in the front row of monitors.",
+ "n_candidates": 5,
+ "candidate_ids": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 113829.0,
+   "u": 1057.6779467446784,
+   "v": 549.614500698416,
+   "x0": 845.0,
+   "x1": 1277.0,
+   "y0": 414.0,
+   "y1": 691.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 128119.0,
+   "u": 1055.4857125016586,
+   "v": 568.9190986504734,
+   "x0": 844.0,
+   "x1": 1277.0,
+   "y0": 414.0,
+   "y1": 780.0,
+   "valid": true
+  },
+  {
+   "id": 2,
+   "area": 61557.0,
+   "u": 284.3663921243725,
+   "v": 451.1465471026853,
+   "x0": 130.0,
+   "x1": 436.0,
+   "y0": 340.0,
+   "y1": 566.0,
+   "valid": true
+  },
+  {
+   "id": 3,
+   "area": 57073.0,
+   "u": 576.5318802235734,
+   "v": 496.0947733604331,
+   "x0": 441.0,
+   "x1": 707.0,
+   "y0": 376.0,
+   "y1": 653.0,
+   "valid": true
+  },
+  {
+   "id": 4,
+   "area": 27747.0,
+   "u": 713.5228312970771,
+   "v": 408.5985151547915,
+   "x0": 510.0,
+   "x1": 818.0,
+   "y0": 339.0,
+   "y1": 533.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": "last",
+  "from_end": true,
+  "direction": "right",
+  "raw": "last"
+ },
+ "checklist": [
+  "category is 'rectangular flat panel monitor'",
+  "has attribute: it's rectangular",
+  "has attribute: it's a flat panel",
+  "spatial/relational condition: it's the last monitor on the right",
+  "spatial/relational condition: it's in the front row of monitors",
+  "is the LAST such object counting from right"
+ ],
+ "vlm_pick": null,
+ "geo_pick": 2,
+ "votes": [],
+ "result": 2,
+ "reason": "ordinal geometry (k=last, dir=right)",
+ "selfcheck_violated": null
+}

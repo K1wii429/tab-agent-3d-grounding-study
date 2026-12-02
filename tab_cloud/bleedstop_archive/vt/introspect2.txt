@@ -1,0 +1,7 @@
+init_video_session(self, video: Union[list['PIL.Image.Image'], numpy.ndarray, ForwardRef('torch.Tensor'), list[numpy.ndarray], list['torch.Tensor'], list[list['PIL.Image.Image']], list[list[numpy.ndarray]], list[list['torch.Tensor']], transformers.video_utils.URL, list[transformers.video_utils.URL], list[list[transformers.video_utils.URL]], transformers.video_utils.Path, list[transformers.video_utils.Path], list[list[transformers.video_utils.Path]], NoneType] = None, inference_device: Union[str, ForwardRef('torch.device')] = 'cpu', inference_state_device: Union[str, ForwardRef('torch.device'), NoneType] = None, processing_device: Union[str, ForwardRef('torch.device'), NoneType] = None, video_storage_device: Union[str, ForwardRef('torch.device'), NoneType] = None, max_vision_features_cache_size: int = 1, dtype: torch.dtype = torch.float32)
+add_text_prompt(self, inference_session: transformers.models.sam3_video.modeling_sam3_video.Sam3VideoInferenceSession, text: str | list[str])
+postprocess_outputs(self, inference_session, model_outputs, original_sizes: list[list[float]] | torch.Tensor | None = None)
+
+== Sam3VideoInferenceSession ==
+(self, video: torch.FloatTensor | None = None, video_height: int | None = None, video_width: int | None = None, inference_device: torch.device | str = 'cpu', inference_state_device: torch.device | str = 'cpu', video_storage_device: torch.device | str = 'cpu', dtype: torch.dtype | str = 'float32', max_vision_features_cache_size: int = 1)
+fields: 

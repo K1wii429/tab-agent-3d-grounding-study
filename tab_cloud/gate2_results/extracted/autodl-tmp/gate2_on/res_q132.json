@@ -1,0 +1,27 @@
+{
+  "idx": 132,
+  "scene_id": "scene0231_00",
+  "object_id": "77",
+  "object_name": "cabinet",
+  "query": "wooden cabinets are on the wall to the left of the kitchen sink.  they are in the corner, to the left of the windows that sit above the sink.",
+  "type": "unique",
+  "gt_bbox": [
+    3.5308581251035935,
+    -2.4841291810493473,
+    1.6998904169425963,
+    0.9231303161094182,
+    0.3993088772926332,
+    0.8292337656021118
+  ],
+  "pred_bbox": [
+    0.5967033105115576,
+    -2.5262350061880223,
+    1.6508442129383847,
+    1.1904140152187193,
+    0.4372316569318877,
+    0.7830739557167026
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 347.6
+}

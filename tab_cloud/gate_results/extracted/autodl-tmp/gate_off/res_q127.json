@@ -1,0 +1,27 @@
+{
+  "idx": 127,
+  "scene_id": "scene0249_00",
+  "object_id": "13",
+  "object_name": "chair",
+  "query": "this is a chair. its blue in color and is in the center of the room 5th from each corner.",
+  "type": "multiple",
+  "gt_bbox": [
+    0.8354227171206474,
+    1.5764238280520444,
+    0.6069645717868805,
+    0.4962564517889022,
+    0.41725076526355753,
+    0.4657266736030578
+  ],
+  "pred_bbox": [
+    0.07137417007663735,
+    1.6975718946982905,
+    0.5216980786916735,
+    0.6139920363326634,
+    0.5317391697378628,
+    0.718708537001199
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 311.7
+}

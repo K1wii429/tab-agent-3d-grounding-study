@@ -1,0 +1,10 @@
+{"idx": 17, "class": "monitor", "prompts": ["monitor", "rectangular monitor", "rectangular monitor"], "best": [0.2353, 0.2208, 0.2208], "n_masks": [128, 106, 106], "n_frames": 25}
+{"idx": 25, "class": "chair", "prompts": ["chair", "white chair", "white chair"], "best": [0.1434, 0.0505, 0.0505], "n_masks": [193, 22, 22], "n_frames": 25}
+{"idx": 54, "class": "window", "prompts": ["window", "window", "window"], "best": [0.2266, 0.2266, 0.2266], "n_masks": [45, 45, 45], "n_frames": 25}
+{"idx": 57, "class": "towel", "prompts": ["towel", "towel", "towel"], "best": [0.0, 0.0, 0.0], "n_masks": [1, 1, 1], "n_frames": 25}
+{"idx": 120, "class": "monitor", "prompts": ["monitor", "rectangular monitor", "rectangular monitor"], "best": [0.2266, 0.2266, 0.2266], "n_masks": [128, 106, 106], "n_frames": 25}
+{"idx": 153, "class": "shelf", "prompts": ["shelf", "shelf", "shelf"], "best": [0.0029, 0.0029, 0.0029], "n_masks": [113, 113, 113], "n_frames": 25}
+{"idx": 177, "class": "door", "prompts": ["door", "brown door", "brown door"], "best": [0.1115, 0.1083, 0.1083], "n_masks": [22, 14, 14], "n_frames": 25}
+{"idx": 187, "class": "monitor", "prompts": ["monitor", "black monitor", "black square monitor"], "best": [0.07, 0.0365, 0.0306], "n_masks": [128, 73, 13], "n_frames": 25}
+{"idx": 213, "class": "shelf", "prompts": ["shelf", "shelf", "shelf"], "best": [0.1214, 0.1214, 0.1214], "n_masks": [39, 39, 39], "n_frames": 25}
+{"idx": 224, "class": "table", "prompts": ["table", "square table", "square table"], "best": [0.0364, 0.0364, 0.0364], "n_masks": [42, 33, 33], "n_frames": 25}

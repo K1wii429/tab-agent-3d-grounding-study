@@ -1,0 +1,14 @@
+[
+  {
+    "scene_id": "scene0527_00",
+    "object_id": "11",
+    "object_name": "towel",
+    "description": "The rightmost white towel in the row of three hanging ones, located directly next to the door."
+  },
+  {
+    "scene_id": "scene0606_00",
+    "object_id": "27",
+    "object_name": "chair",
+    "description": "the chair is west of the left-most table. the chair is dark brown and has four legs. The chair is closest to the glass door."
+  }
+]

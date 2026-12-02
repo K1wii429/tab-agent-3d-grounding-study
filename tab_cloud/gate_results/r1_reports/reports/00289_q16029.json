@@ -1,0 +1,60 @@
+{
+ "query": "a window is lit up in the wall. it's behind a row of chairs.",
+ "n_candidates": 2,
+ "candidate_ids": [
+  0,
+  1
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 24644.0,
+   "u": 1133.7395714981335,
+   "v": 94.39344262295081,
+   "x0": 1052.0,
+   "x1": 1205.0,
+   "y0": 5.0,
+   "y1": 224.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 25784.0,
+   "u": 628.1754576481538,
+   "v": 85.94977505429723,
+   "x0": 544.0,
+   "x1": 713.0,
+   "y0": 7.0,
+   "y1": 204.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": null,
+ "checklist": [
+  "category is 'lit up window'",
+  "has attribute: it's behind a row of chairs",
+  "spatial/relational condition: it is in the wall",
+  "spatial/relational condition: it's behind a row of chairs"
+ ],
+ "vlm_pick": 1,
+ "geo_pick": null,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     4.0,
+     1
+    ],
+    [
+     2.0,
+     0
+    ]
+   ],
+   "chosen_by_model": 1
+  }
+ ],
+ "result": 1,
+ "reason": "constraint checklist (votes=1)",
+ "selfcheck_violated": null
+}

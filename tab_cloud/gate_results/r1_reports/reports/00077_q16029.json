@@ -1,0 +1,66 @@
+{
+ "query": "a wooden square table. in the middle of the room.",
+ "n_candidates": 2,
+ "candidate_ids": [
+  0,
+  1
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 53053.0,
+   "u": 477.1096450719092,
+   "v": 217.47160386783028,
+   "x0": 251.0,
+   "x1": 732.0,
+   "y0": 138.0,
+   "y1": 298.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 192939.0,
+   "u": 574.4223666547458,
+   "v": 433.9214103939587,
+   "x0": 225.0,
+   "x1": 1038.0,
+   "y0": 251.0,
+   "y1": 670.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": "middle",
+  "from_end": false,
+  "direction": "middle",
+  "raw": "middle"
+ },
+ "checklist": [
+  "category is 'wooden square table'",
+  "has attribute: it's wooden",
+  "has attribute: it's square",
+  "spatial/relational condition: it's in the middle of the room",
+  "is the MIDDLE one of the group (direction middle)"
+ ],
+ "vlm_pick": 1,
+ "geo_pick": 1,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     4.0,
+     1
+    ],
+    [
+     3.0,
+     0
+    ]
+   ],
+   "chosen_by_model": 1
+  }
+ ],
+ "result": 1,
+ "reason": "ordinal geometry (k=middle, dir=middle)",
+ "selfcheck_violated": null
+}

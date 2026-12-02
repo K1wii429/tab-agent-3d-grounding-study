@@ -1,0 +1,52 @@
+{
+ "query": "the trash can is the second closest to the door out of the group of cans. it is rectangular. the trash can with two silver styrofoam trays on top. the trash can located between the empty rectangular bin and the cylindrical recycling bins.",
+ "n_candidates": 2,
+ "candidate_ids": [
+  0,
+  1
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 32321.0,
+   "u": 476.5872961851428,
+   "v": 314.958943102008,
+   "x0": 396.0,
+   "x1": 570.0,
+   "y0": 196.0,
+   "y1": 436.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 23965.0,
+   "u": 72.39311495931567,
+   "v": 246.60692676820364,
+   "x0": 5.0,
+   "x1": 138.0,
+   "y0": 141.0,
+   "y1": 349.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": 2,
+  "from_end": false,
+  "direction": "front",
+  "raw": "second"
+ },
+ "checklist": [
+  "category is 'rectangular trash can'",
+  "has attribute: it's rectangular",
+  "has attribute: it has two silver styrofoam trays on top",
+  "spatial/relational condition: it's the second closest to the door out of the group of cans",
+  "spatial/relational condition: it's located between the empty rectangular bin and the cylindrical recycling bins",
+  "is the #2 such object counting from front"
+ ],
+ "vlm_pick": null,
+ "geo_pick": 1,
+ "votes": [],
+ "result": 1,
+ "reason": "ordinal geometry (no valid VLM verdict)",
+ "selfcheck_violated": null
+}

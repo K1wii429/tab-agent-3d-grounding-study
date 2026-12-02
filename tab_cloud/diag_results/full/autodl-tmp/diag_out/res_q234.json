@@ -1,0 +1,27 @@
+{
+  "idx": 234,
+  "scene_id": "scene0355_00",
+  "object_id": "15",
+  "object_name": "table",
+  "query": "the table is brown and round. it is on the right side of the room.",
+  "type": "multiple",
+  "gt_bbox": [
+    -2.5658383815393453,
+    -0.0037801372324226534,
+    0.7293136325473786,
+    1.2199321993799206,
+    1.1608972197268006,
+    0.8382698893547058
+  ],
+  "pred_bbox": [
+    1.226,
+    0.027,
+    0.647,
+    1.186,
+    1.193,
+    0.158
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 532.1
+}

@@ -1,0 +1,27 @@
+{
+  "idx": 99,
+  "scene_id": "scene0549_00",
+  "object_id": "6",
+  "object_name": "table",
+  "query": "there is a circular wooden end table. it is next to a teal couch.",
+  "type": "unique",
+  "gt_bbox": [
+    -2.362511844734311,
+    1.7886556587817073,
+    0.4926903082485199,
+    0.6124821080930234,
+    0.6604151230634452,
+    0.6982010006904602
+  ],
+  "pred_bbox": [
+    -2.47,
+    -1.03,
+    0.44,
+    0.71,
+    0.77,
+    0.7
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 606.0
+}

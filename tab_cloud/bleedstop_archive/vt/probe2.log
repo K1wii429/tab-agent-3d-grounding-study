@@ -1,0 +1,21 @@
+==== A. 签名 ====
+init_video_session(self, video: Union[list['PIL.Image.Image'], numpy.ndarray, ForwardRef('torch.Tensor'), list[numpy.ndarray], list['torch.Tensor'], list[list['PIL.Image.Image']], list[list[numpy.ndarray]], list[list['torch.Tensor']], transformers.video_utils.URL, list[transformers.video_utils.URL], list[list[transformers.video_utils.URL]], transformers.video_utils.Path, list[transformers.video_utils.Path], list[list[transformers.video_utils.Path]], NoneType] = None, inference_device: Union[str, ForwardRef('torch.device')] = 'cpu', inference_state_device: Union[str, ForwardRef('torch.device'), NoneType] = None, processing_device: Union[str, ForwardRef('torch.device'), NoneType] = None, video_storage_device: Union[str, ForwardRef('torch.device'), NoneType] = None, max_vision_features_cache_size: int = 1, dtype: torch.dtype = torch.float32)
+add_text_prompt(self, inference_session: transformers.models.sam3_video.modeling_sam3_video.Sam3VideoInferenceSession, text: str | list[str])
+postprocess_outputs(self, inference_session, model_outputs, original_sizes: list[list[float]] | torch.Tensor | None = None)
+
+== Sam3VideoInferenceSession ==
+(self, video: torch.FloatTensor | None = None, video_height: int | None = None, video_width: int | None = None, inference_device: torch.device | str = 'cpu', inference_state_device: torch.device | str = 'cpu', video_storage_device: torch.device | str = 'cpu', dtype: torch.dtype | str = 'float32', max_vision_features_cache_size: int = 1)
+fields: 
+
+==== 载入 ====
+Loading weights:   0%|          | 0/1797 [00:00<?, ?it/s]Loading weights:  22%|██▏       | 398/1797 [00:00<00:00, 3977.58it/s]Loading weights:  44%|████▍     | 796/1797 [00:00<00:00, 2562.33it/s]Loading weights:  60%|██████    | 1081/1797 [00:00<00:00, 2569.32it/s]Loading weights:  75%|███████▌  | 1354/1797 [00:00<00:00, 2511.39it/s]Loading weights:  94%|█████████▍| 1697/1797 [00:00<00:00, 2794.37it/s]Loading weights: 100%|██████████| 1797/1797 [00:00<00:00, 2705.89it/s]
+Traceback (most recent call last):
+  File "/root/video_track_probe2.py", line 142, in <module>
+    main()
+  File "/root/video_track_probe2.py", line 69, in main
+    imgs = [Image.open(os.path.join(FRAMES_ROOT, scene, f)).convert('RGB') for f in frames]
+  File "/root/video_track_probe2.py", line 69, in <listcomp>
+    imgs = [Image.open(os.path.join(FRAMES_ROOT, scene, f)).convert('RGB') for f in frames]
+  File "/root/miniconda3/lib/python3.10/site-packages/PIL/Image.py", line 3339, in open
+    raise UnidentifiedImageError(msg)
+PIL.UnidentifiedImageError: cannot identify image file '/root/autodl-tmp/scannet-frames/scene0500_00/00000.txt'

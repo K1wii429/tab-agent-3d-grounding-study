@@ -1,0 +1,59 @@
+{
+ "query": "the window has blinds on it. it is to the right of the bed in the room.",
+ "n_candidates": 2,
+ "candidate_ids": [
+  0,
+  1
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 75232.0,
+   "u": 113.92706561037856,
+   "v": 169.05712994470437,
+   "x0": 0.0,
+   "x1": 265.0,
+   "y0": 0.0,
+   "y1": 343.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 109495.0,
+   "u": 590.031690944792,
+   "v": 138.56557833691036,
+   "x0": 386.0,
+   "x1": 809.0,
+   "y0": 0.0,
+   "y1": 321.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": null,
+ "checklist": [
+  "category is 'window'",
+  "has attribute: it has blinds on it",
+  "spatial/relational condition: it is to the right of the bed in the room"
+ ],
+ "vlm_pick": 1,
+ "geo_pick": null,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     3.0,
+     1
+    ],
+    [
+     2.0,
+     0
+    ]
+   ],
+   "chosen_by_model": 1
+  }
+ ],
+ "result": 1,
+ "reason": "constraint checklist (votes=1)",
+ "selfcheck_violated": null
+}

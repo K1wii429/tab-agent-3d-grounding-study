@@ -1,0 +1,82 @@
+{
+ "query": "this is a chair. its blue in color and is in the center of the room 5th from each corner.",
+ "n_candidates": 3,
+ "candidate_ids": [
+  0,
+  1,
+  2
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 40294.0,
+   "u": 842.6754851838983,
+   "v": 425.1580136000397,
+   "x0": 668.0,
+   "x1": 981.0,
+   "y0": 236.0,
+   "y1": 699.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 108196.0,
+   "u": 216.4289992236312,
+   "v": 816.0000554549151,
+   "x0": 0.0,
+   "x1": 443.0,
+   "y0": 536.0,
+   "y1": 967.0,
+   "valid": true
+  },
+  {
+   "id": 2,
+   "area": 69769.0,
+   "u": 536.8629907265405,
+   "v": 622.9846493428313,
+   "x0": 356.0,
+   "x1": 703.0,
+   "y0": 367.0,
+   "y1": 967.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": "middle",
+  "from_end": false,
+  "direction": "middle",
+  "raw": "middle"
+ },
+ "checklist": [
+  "category is 'blue chair'",
+  "has attribute: it's blue in color",
+  "spatial/relational condition: it is in the center of the room",
+  "spatial/relational condition: it is 5th from each corner",
+  "is the MIDDLE one of the group (direction middle)"
+ ],
+ "vlm_pick": 2,
+ "geo_pick": 2,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     4.0,
+     2
+    ],
+    [
+     2.0,
+     0
+    ],
+    [
+     2.0,
+     1
+    ]
+   ],
+   "chosen_by_model": 2
+  }
+ ],
+ "result": 2,
+ "reason": "ordinal geometry (k=middle, dir=middle)",
+ "selfcheck_violated": "category is 'blue chair'"
+}

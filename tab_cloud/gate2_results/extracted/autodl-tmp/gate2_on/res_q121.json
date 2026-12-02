@@ -1,0 +1,27 @@
+{
+  "idx": 121,
+  "scene_id": "scene0095_00",
+  "object_id": "31",
+  "object_name": "chair",
+  "query": "it is a wooden desk chair. it is the chair that is second to last on the right side of the table.",
+  "type": "multiple",
+  "gt_bbox": [
+    0.7284967406347993,
+    1.2002853095372914,
+    0.5928173410053253,
+    0.5205136805398465,
+    0.5031905566375245,
+    0.46255904436111456
+  ],
+  "pred_bbox": [
+    0.2945134555123776,
+    2.47411791924205,
+    0.7164412281942978,
+    0.41608420543342595,
+    0.11408731462534139,
+    0.24956273460203748
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 438.2
+}

@@ -1,0 +1,107 @@
+{
+ "query": "this storage bin is on the top right. it is box shaped.",
+ "n_candidates": 5,
+ "candidate_ids": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 77118.0,
+   "u": 915.6554630566145,
+   "v": 523.9194999870329,
+   "x0": 766.0,
+   "x1": 1088.0,
+   "y0": 370.0,
+   "y1": 687.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 27089.0,
+   "u": 898.0913285835579,
+   "v": 618.7721953560485,
+   "x0": 768.0,
+   "x1": 1036.0,
+   "y0": 545.0,
+   "y1": 685.0,
+   "valid": true
+  },
+  {
+   "id": 2,
+   "area": 45762.0,
+   "u": 926.703116122547,
+   "v": 465.31316376032515,
+   "x0": 783.0,
+   "x1": 1088.0,
+   "y0": 372.0,
+   "y1": 571.0,
+   "valid": true
+  },
+  {
+   "id": 3,
+   "area": 21608.0,
+   "u": 446.3500092558312,
+   "v": 71.85088855979266,
+   "x0": 364.0,
+   "x1": 525.0,
+   "y0": 0.0,
+   "y1": 147.0,
+   "valid": true
+  },
+  {
+   "id": 4,
+   "area": 23196.0,
+   "u": 656.1567080531127,
+   "v": 53.99232626314882,
+   "x0": 549.0,
+   "x1": 764.0,
+   "y0": 0.0,
+   "y1": 119.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": null,
+ "checklist": [
+  "category is 'box shaped storage bin'",
+  "has attribute: it's box shaped",
+  "spatial/relational condition: it's on the top right"
+ ],
+ "vlm_pick": 2,
+ "geo_pick": null,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     3.0,
+     2
+    ],
+    [
+     2.0,
+     0
+    ],
+    [
+     2.0,
+     1
+    ],
+    [
+     2.0,
+     3
+    ],
+    [
+     2.0,
+     4
+    ]
+   ],
+   "chosen_by_model": 2
+  }
+ ],
+ "result": 2,
+ "reason": "constraint checklist (votes=1)",
+ "selfcheck_violated": null
+}

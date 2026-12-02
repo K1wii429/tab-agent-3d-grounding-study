@@ -1,0 +1,111 @@
+{
+ "query": "the office chair is black and is pushed out from the desk. the chair is the second from the right.",
+ "n_candidates": 7,
+ "candidate_ids": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 15987.0,
+   "u": 1225.693751172828,
+   "v": 230.74247826358916,
+   "x0": 1109.0,
+   "x1": 1295.0,
+   "y0": 117.0,
+   "y1": 324.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 296108.0,
+   "u": 1041.651515663204,
+   "v": 630.3119537466059,
+   "x0": 776.0,
+   "x1": 1295.0,
+   "y0": 284.0,
+   "y1": 967.0,
+   "valid": true
+  },
+  {
+   "id": 2,
+   "area": 145832.0,
+   "u": 345.137891546437,
+   "v": 567.7909443743486,
+   "x0": 81.0,
+   "x1": 629.0,
+   "y0": 146.0,
+   "y1": 967.0,
+   "valid": true
+  },
+  {
+   "id": 3,
+   "area": 37500.0,
+   "u": 510.44949333333335,
+   "v": 216.21357333333333,
+   "x0": 427.0,
+   "x1": 663.0,
+   "y0": 55.0,
+   "y1": 511.0,
+   "valid": true
+  },
+  {
+   "id": 4,
+   "area": 10326.0,
+   "u": 1264.0393182258376,
+   "v": 238.62570211117568,
+   "x0": 1205.0,
+   "x1": 1295.0,
+   "y0": 117.0,
+   "y1": 324.0,
+   "valid": true
+  },
+  {
+   "id": 5,
+   "area": 4614.0,
+   "u": 754.2921543129605,
+   "v": 112.90333766796705,
+   "x0": 675.0,
+   "x1": 827.0,
+   "y0": 97.0,
+   "y1": 133.0,
+   "valid": true
+  },
+  {
+   "id": 6,
+   "area": 5730.0,
+   "u": 1144.6787085514834,
+   "v": 211.57923211169285,
+   "x0": 1102.0,
+   "x1": 1173.0,
+   "y0": 145.0,
+   "y1": 278.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": 2,
+  "from_end": false,
+  "direction": "right",
+  "raw": "second from the right"
+ },
+ "checklist": [
+  "category is 'black office chair'",
+  "has attribute: it's black",
+  "spatial/relational condition: it is pushed out from the desk",
+  "spatial/relational condition: it is the second from the right",
+  "is the #2 such object counting from right"
+ ],
+ "vlm_pick": null,
+ "geo_pick": 0,
+ "votes": [],
+ "result": 0,
+ "reason": "ordinal geometry (k=2, dir=right)",
+ "selfcheck_violated": null
+}

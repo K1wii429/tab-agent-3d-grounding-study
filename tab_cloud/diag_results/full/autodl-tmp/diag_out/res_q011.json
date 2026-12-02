@@ -1,0 +1,27 @@
+{
+  "idx": 11,
+  "scene_id": "scene0329_00",
+  "object_id": "34",
+  "object_name": "chair",
+  "query": "the chair is black and pushed into a desk. it is the chair furthest to the left. that is on the left.",
+  "type": "multiple",
+  "gt_bbox": [
+    -0.42004782118606565,
+    -1.7662174251503941,
+    0.7710131788711547,
+    0.5894880756664278,
+    0.5872687829065324,
+    0.4533712863922119
+  ],
+  "pred_bbox": [
+    -0.417,
+    -1.721,
+    0.769,
+    0.617,
+    0.653,
+    0.588
+  ],
+  "iou": 0.6396592549321968,
+  "status": "ok",
+  "seconds": 418.6
+}

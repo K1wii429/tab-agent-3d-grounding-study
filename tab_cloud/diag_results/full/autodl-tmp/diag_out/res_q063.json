@@ -1,0 +1,27 @@
+{
+  "idx": 63,
+  "scene_id": "scene0221_00",
+  "object_id": "47",
+  "object_name": "table",
+  "query": "there is a square beige table. it is next to a large rectangular table at the side of the room.",
+  "type": "multiple",
+  "gt_bbox": [
+    1.3066467680485245,
+    -0.1959332961468696,
+    0.29171020260238645,
+    0.606084846443653,
+    0.7632399036598199,
+    0.46893250942230225
+  ],
+  "pred_bbox": [
+    1.1507591949164224,
+    3.0521594268251446,
+    0.6866222242742015,
+    0.8143889051819055,
+    0.8456260288905697,
+    0.11261261891257224
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 250.0
+}

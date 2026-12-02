@@ -1,0 +1,50 @@
+{
+ "query": "it is a wooden desk chair. it is the chair that is second to last on the right side of the table.",
+ "n_candidates": 2,
+ "candidate_ids": [
+  0,
+  1
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 38964.0,
+   "u": 1075.5600297710707,
+   "v": 699.2341135407042,
+   "x0": 939.0,
+   "x1": 1211.0,
+   "y0": 607.0,
+   "y1": 815.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 6493.0,
+   "u": 63.54905282612044,
+   "v": 575.1192052980133,
+   "x0": 0.0,
+   "x1": 152.0,
+   "y0": 551.0,
+   "y1": 613.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": 2,
+  "from_end": true,
+  "direction": "right",
+  "raw": "second to last"
+ },
+ "checklist": [
+  "category is 'wooden desk chair'",
+  "has attribute: it's wooden",
+  "spatial/relational condition: it's the second to last chair on the right side of the table",
+  "is the #2 such object counting from right"
+ ],
+ "vlm_pick": null,
+ "geo_pick": 0,
+ "votes": [],
+ "result": 0,
+ "reason": "ordinal geometry (k=2, dir=right)",
+ "selfcheck_violated": null
+}

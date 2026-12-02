@@ -1,0 +1,27 @@
+{
+  "idx": 82,
+  "scene_id": "scene0643_00",
+  "object_id": "20",
+  "object_name": "desk",
+  "query": "this is a wooden desk. the desk setup with two monitors and a mobile phone charging on the surface.",
+  "type": "multiple",
+  "gt_bbox": [
+    -1.310871097449541,
+    1.5355992935322524,
+    0.42295726419794555,
+    0.803811478638172,
+    1.6496201342051031,
+    0.8715776614844799
+  ],
+  "pred_bbox": [
+    0.735864401837437,
+    -1.445723120831874,
+    0.49050680358777965,
+    0.7853709892763261,
+    1.6201592134800693,
+    0.5871241945478267
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 523.7
+}

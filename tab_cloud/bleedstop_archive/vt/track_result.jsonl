@@ -1,0 +1,4 @@
+{"idx": 107, "cls": "chair", "n_ids": 14, "n_boxes": 14, "best_iou": 0.0763, "best_id": 9, "best_frames": 20, "hit05": false, "all_ious": [0.076, 0.073, 0.055, 0.014, 0.0, 0.0], "best_single_frame_iou": 0.0967}
+{"idx": 158, "cls": "chair", "n_ids": 13, "n_boxes": 13, "best_iou": 0.0137, "best_id": 11, "best_frames": 6, "hit05": false, "all_ious": [0.014, 0.0, 0.0, 0.0, 0.0, 0.0], "best_single_frame_iou": 0.0}
+{"idx": 9, "cls": "office chair", "n_ids": 4, "n_boxes": 4, "best_iou": 0.0684, "best_id": 3, "best_frames": 2, "hit05": false, "all_ious": [0.068, 0.0, 0.0, 0.0], "best_single_frame_iou": 0.0698}
+{"idx": 31, "cls": "office chair", "n_ids": 4, "n_boxes": 4, "best_iou": 0.0, "best_id": 0, "best_frames": 5, "hit05": false, "all_ious": [0.0, 0.0, 0.0, 0.0], "best_single_frame_iou": 0.0}

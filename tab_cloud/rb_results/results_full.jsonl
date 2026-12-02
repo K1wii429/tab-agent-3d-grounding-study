@@ -1,0 +1,14 @@
+{"idx": 9, "cls": "chair", "n_cand": 3, "pick": 3, "gt_pos": 2, "ok": false, "why": "The object labeled with number 3 is a black office chair positioned be"}
+{"idx": 17, "cls": "monitor", "n_cand": 8, "pick": 6, "gt_pos": 6, "ok": true, "why": "The object labeled 6 is a rectangular flat panel monitor located on th"}
+{"idx": 25, "skip": "gt_not_rendered"}
+{"idx": 31, "cls": "chair", "n_cand": 6, "pick": 4, "gt_pos": 3, "ok": false, "why": "The object labeled 4 is a yellow office chair located on the right sid"}
+{"idx": 55, "cls": "bed", "n_cand": 2, "pick": 1, "gt_pos": 1, "ok": true, "why": "The description specifies a bed to the left of another bed with only p"}
+{"idx": 63, "cls": "table", "n_cand": 2, "pick": 2, "gt_pos": 2, "ok": true, "why": "The object labeled '2' is a small, square-shaped bedside table (nights"}
+{"idx": 72, "skip": "gt_not_rendered"}
+{"idx": 80, "skip": "gt_not_rendered"}
+{"idx": 88, "cls": "door", "n_cand": 5, "pick": 4, "gt_pos": 3, "ok": false, "why": "The object labeled 4 is a rectangular trash can with two silver styrof"}
+{"idx": 93, "skip": "gt_not_rendered"}
+{"idx": 105, "cls": "chair", "n_cand": 4, "pick": 1, "gt_pos": 2, "ok": false, "why": "The red box highlights a window in the background wall that is brightl"}
+{"idx": 107, "skip": "gt_not_rendered"}
+{"idx": 120, "cls": "door", "n_cand": 8, "pick": 1, "gt_pos": 7, "ok": false, "why": "The description refers to the monitor closest to the door (object 3). "}
+{"idx": 122, "skip": "gt_not_rendered"}

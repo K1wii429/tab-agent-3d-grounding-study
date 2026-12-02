@@ -1,0 +1,67 @@
+{
+ "query": "the file cabinet is below the center desk on the right side of the room. the desk with a computer monitor, a white box and a long black bag. the file cabinet is a dark gray box.",
+ "n_candidates": 2,
+ "candidate_ids": [
+  0,
+  1
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 4970.0,
+   "u": 87.85915492957747,
+   "v": 395.7267605633803,
+   "x0": 54.0,
+   "x1": 137.0,
+   "y0": 353.0,
+   "y1": 443.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 133750.0,
+   "u": 551.9104747663552,
+   "v": 811.510093457944,
+   "x0": 316.0,
+   "x1": 777.0,
+   "y0": 613.0,
+   "y1": 967.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": "middle",
+  "from_end": false,
+  "direction": "middle",
+  "raw": "middle"
+ },
+ "checklist": [
+  "category is 'dark gray file cabinet'",
+  "has attribute: it's dark gray in color",
+  "has attribute: it's box-shaped",
+  "spatial/relational condition: it's below the center desk on the right side of the room",
+  "spatial/relational condition: the desk has a computer monitor, a white box and a long black bag",
+  "is the MIDDLE one of the group (direction middle)"
+ ],
+ "vlm_pick": 1,
+ "geo_pick": 1,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     5.0,
+     1
+    ],
+    [
+     -1.0,
+     0
+    ]
+   ],
+   "chosen_by_model": 1
+  }
+ ],
+ "result": 1,
+ "reason": "ordinal geometry (k=middle, dir=middle)",
+ "selfcheck_violated": null
+}

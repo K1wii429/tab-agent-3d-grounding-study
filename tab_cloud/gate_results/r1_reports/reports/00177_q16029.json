@@ -1,0 +1,161 @@
+{
+ "query": "a chair sits pulled under a table. it's the third chair from the left.",
+ "n_candidates": 8,
+ "candidate_ids": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 27024.0,
+   "u": 922.8845840734162,
+   "v": 818.5858126110124,
+   "x0": 757.0,
+   "x1": 1034.0,
+   "y0": 739.0,
+   "y1": 905.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 12230.0,
+   "u": 1249.7677841373672,
+   "v": 858.5233033524121,
+   "x0": 1200.0,
+   "x1": 1291.0,
+   "y0": 757.0,
+   "y1": 964.0,
+   "valid": true
+  },
+  {
+   "id": 2,
+   "area": 9107.0,
+   "u": 319.7763259031514,
+   "v": 681.8249698034479,
+   "x0": 221.0,
+   "x1": 381.0,
+   "y0": 634.0,
+   "y1": 726.0,
+   "valid": true
+  },
+  {
+   "id": 3,
+   "area": 7890.0,
+   "u": 430.63574144486694,
+   "v": 620.5121673003803,
+   "x0": 346.0,
+   "x1": 481.0,
+   "y0": 568.0,
+   "y1": 713.0,
+   "valid": true
+  },
+  {
+   "id": 4,
+   "area": 5920.0,
+   "u": 246.03057432432433,
+   "v": 646.5978040540541,
+   "x0": 149.0,
+   "x1": 300.0,
+   "y0": 602.0,
+   "y1": 687.0,
+   "valid": true
+  },
+  {
+   "id": 5,
+   "area": 4516.0,
+   "u": 115.79007971656333,
+   "v": 632.539636846767,
+   "x0": 81.0,
+   "x1": 152.0,
+   "y0": 595.0,
+   "y1": 670.0,
+   "valid": true
+  },
+  {
+   "id": 6,
+   "area": 18436.0,
+   "u": 696.0003796919071,
+   "v": 764.8797461488392,
+   "x0": 550.0,
+   "x1": 783.0,
+   "y0": 696.0,
+   "y1": 833.0,
+   "valid": true
+  },
+  {
+   "id": 7,
+   "area": 12159.0,
+   "u": 463.49091208158563,
+   "v": 713.93313594868,
+   "x0": 344.0,
+   "x1": 534.0,
+   "y0": 659.0,
+   "y1": 767.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": 3,
+  "from_end": false,
+  "direction": "left",
+  "raw": "third chair from the left"
+ },
+ "checklist": [
+  "category is 'chair'",
+  "spatial/relational condition: it's pulled under a table",
+  "spatial/relational condition: it's the third chair from the left",
+  "is the #3 such object counting from left"
+ ],
+ "vlm_pick": 3,
+ "geo_pick": 2,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     4.0,
+     3
+    ],
+    [
+     2.0,
+     4
+    ],
+    [
+     2.0,
+     5
+    ],
+    [
+     1.0,
+     0
+    ],
+    [
+     1.0,
+     1
+    ],
+    [
+     1.0,
+     2
+    ],
+    [
+     1.0,
+     6
+    ],
+    [
+     1.0,
+     7
+    ]
+   ],
+   "chosen_by_model": 3
+  }
+ ],
+ "result": 2,
+ "reason": "ordinal geometry (k=3, dir=left); VLM agreed=False (VLM said 3)",
+ "selfcheck_violated": null
+}

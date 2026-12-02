@@ -1,0 +1,27 @@
+{
+  "idx": 79,
+  "scene_id": "scene0131_00",
+  "object_id": "4",
+  "object_name": "chair",
+  "query": "The grey chair tucked into the corner workspace, sitting between another chair and the whiteboard wall.",
+  "type": "unique",
+  "gt_bbox": [
+    -0.7617707366077902,
+    -3.2109051434217695,
+    0.4330604015251398,
+    0.6312761942858698,
+    0.7296053788373476,
+    0.8993438296020031
+  ],
+  "pred_bbox": [
+    -0.863,
+    -2.385,
+    0.609,
+    0.588,
+    0.578,
+    0.712
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 572.5
+}

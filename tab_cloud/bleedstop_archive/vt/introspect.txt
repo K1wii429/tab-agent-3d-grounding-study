@@ -1,0 +1,14 @@
+Sam3VideoModel: <class 'transformers.models.sam3_video.modeling_sam3_video.Sam3VideoModel'>
+Sam3VideoProcessor: <class 'transformers.models.sam3_video.processing_sam3_video.Sam3VideoProcessor'>
+
+== Sam3VideoProcessor 公开方法 ==
+add_text_prompt, apply_chat_template, batch_decode, check_argument_for_proper_class, create_mm_token_type_ids, decode, from_args_and_dict, from_pretrained, get_attributes, get_possibly_dynamic_module, get_processor_dict, init_video_session, model_input_names, post_process_image_text_to_text, post_process_multimodal_output, postprocess_outputs, push_to_hub, register_for_auto_class, save_pretrained, to_dict, to_json_file, to_json_string, valid_processor_kwargs, validate_init_kwargs
+
+== Sam3VideoProcessor.__call__ 签名 ==
+(self, images: Union[ForwardRef('PIL.Image.Image'), numpy.ndarray, ForwardRef('torch.Tensor'), list['PIL.Image.Image'], list[numpy.ndarray], list['torch.Tensor'], NoneType] = None, segmentation_maps: Union[ForwardRef('PIL.Image.Image'), numpy.ndarray, ForwardRef('torch.Tensor'), list['PIL.Image.Image'], list[numpy.ndarray], list['torch.Tensor'], NoneType] = None, original_sizes: list[list[float]] | torch.Tensor | None = None, return_tensors: str | transformers.utils.generic.TensorType | None = None, **kwargs) -> transformers.tokenization_utils_base.BatchEncoding
+
+== Sam3VideoModel.forward 签名 ==
+(self, inference_session: transformers.models.sam3_video.modeling_sam3_video.Sam3VideoInferenceSession, frame_idx: int | None = None, frame: torch.Tensor | None = None, reverse: bool = False, **kwargs)
+
+== Sam2VideoProcessor.__call__ 签名（对照） ==
+(self, images: Union[ForwardRef('PIL.Image.Image'), numpy.ndarray, ForwardRef('torch.Tensor'), list['PIL.Image.Image'], list[numpy.ndarray], list['torch.Tensor'], NoneType] = None, segmentation_maps: Union[ForwardRef('PIL.Image.Image'), numpy.ndarray, ForwardRef('torch.Tensor'), list['PIL.Image.Image'], list[numpy.ndarray], list['torch.Tensor'], NoneType] = None, input_points: list[list[list[list[float]]]] | torch.Tensor | None = None, input_labels: list[list[list[int]]] | torch.Tensor | None = None, input_boxes: list[list[list[float]]] | torch.Tensor | None = None, original_sizes: list[list[float]] | torch.Tensor | None = None, return_tensors: str | transformers.utils.generic.TensorType | None = None, **kwargs) -> transformers.tokenization_utils_base.BatchEncoding

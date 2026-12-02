@@ -1,0 +1,54 @@
+{"idx": 9, "cls": "office chair", "n_kept": 10, "n_vis": 7, "pick": 7, "pick_iou": 0.0065, "vis_oracle": 0.2594, "why": "The object labeled 7 is a black office chair. It is positioned to the ", "hit05": false}
+{"idx": 10, "cls": "desk", "n_kept": 10, "n_vis": 9, "pick": 7, "pick_iou": 0.2425, "vis_oracle": 0.3525, "why": "The description mentions a desk located on the right side against a wi", "hit05": false}
+{"idx": 11, "cls": "chair", "n_kept": 10, "n_vis": 9, "pick": 1, "pick_iou": 0.0, "vis_oracle": 0.2201, "why": "The description matches the black chair visible in the background on t", "hit05": false}
+{"idx": 17, "cls": "monitor", "n_kept": 10, "n_vis": 8, "pick": 6, "pick_iou": 0.0308, "vis_oracle": 0.0308, "why": "The object labeled 6 is a rectangular flat panel monitor located on th", "hit05": false}
+{"idx": 25, "cls": "chair", "n_kept": 10, "n_vis": 4, "pick": 2, "pick_iou": 0.0, "vis_oracle": 0.0603, "why": "The object labeled '2' is a plain office chair located near the corner", "hit05": false}
+{"idx": 31, "cls": "office chair", "n_kept": 10, "n_vis": 6, "pick": 2, "pick_iou": 0.0, "vis_oracle": 0.0, "why": "Candidate 2 is the only object that resembles a chair (specifically, a", "hit05": false}
+{"idx": 34, "cls": "storage bin", "n_kept": 10, "n_vis": 3, "pick": 4, "pick_iou": 0.0, "vis_oracle": 0.0483, "why": "The object labeled 4 is a dark, box-shaped storage bin located on the ", "hit05": false}
+{"idx": 48, "note": "no_canvas"}
+{"idx": 54, "cls": "window", "n_kept": 10, "n_vis": 2, "pick": 1, "pick_iou": 0.0, "vis_oracle": 0.0, "why": "The object labeled '1' is a window located in the upper right portion ", "hit05": false}
+{"idx": 55, "cls": "bed", "n_kept": 5, "n_vis": 5, "pick": 1, "pick_iou": 0.1584, "vis_oracle": 0.4547, "why": "The object labeled '1' is a white pillow located on the bed. The descr", "hit05": false}
+{"idx": 57, "note": "too_few"}
+{"idx": 63, "cls": "table", "n_kept": 6, "n_vis": 6, "pick": 1, "pick_iou": 0.0, "vis_oracle": 0.5709, "why": "The description mentions a 'square beige table' next to a 'large recta", "hit05": false}
+{"idx": 72, "cls": "chair", "n_kept": 10, "n_vis": 10, "pick": 10, "pick_iou": 0.0, "vis_oracle": 0.3392, "why": "The object labeled 10 is a black chair located in the corner of the ro", "hit05": false}
+{"idx": 76, "cls": "kitchen cabinets", "n_kept": 10, "n_vis": 2, "pick": 1, "pick_iou": 0.0407, "vis_oracle": 0.0407, "why": "The object labeled '1' is a dark brown cabinet located directly under ", "hit05": false}
+{"idx": 79, "cls": "office chair", "n_kept": 10, "n_vis": 5, "pick": 1, "pick_iou": 0.0, "vis_oracle": 0.0, "why": "The object labeled '1' is a grey chair positioned in the background co", "hit05": false}
+{"idx": 80, "cls": "chair", "n_kept": 10, "n_vis": 5, "pick": 2, "pick_iou": 0.0, "vis_oracle": 0.1324, "why": "The description 'a chair sits pulled under a table. it's the third cha", "hit05": false}
+{"idx": 82, "cls": "desk", "n_kept": 10, "n_vis": 4, "pick": 3, "pick_iou": 0.8139, "vis_oracle": 0.8139, "why": "The object labeled '3' is a wooden desk with monitors and a phone on i", "hit05": true}
+{"idx": 93, "cls": "chair", "n_kept": 10, "n_vis": 5, "pick": 2, "pick_iou": 0.0, "vis_oracle": 0.0997, "why": "The object labeled '2' is a brown wooden chair located in the backgrou", "hit05": false}
+{"idx": 99, "cls": "end table", "n_kept": 5, "n_vis": 3, "pick": 1, "pick_iou": 0.0, "vis_oracle": 0.0, "why": "The object labeled '1' is a circular wooden end table positioned next ", "hit05": false}
+{"idx": 105, "cls": "window", "n_kept": 10, "n_vis": 2, "pick": 1, "pick_iou": 0.0, "vis_oracle": 0.0, "why": "The object labeled '1' is a window located in the wall behind the chai", "hit05": false}
+{"idx": 106, "note": "no_canvas"}
+{"idx": 107, "cls": "chair", "n_kept": 10, "n_vis": 5, "pick": 2, "pick_iou": 0.0, "vis_oracle": 0.0, "why": "The object labeled '2' is a brown wooden chair positioned between two ", "hit05": false}
+{"idx": 120, "cls": "monitor", "n_kept": 10, "n_vis": 8, "pick": 1, "pick_iou": 0.0, "vis_oracle": 0.0158, "why": "The object labeled '1' is a rectangular monitor. It is positioned to t", "hit05": false}
+{"idx": 121, "cls": "chair", "n_kept": 10, "n_vis": 10, "pick": 7, "pick_iou": 0.0, "vis_oracle": 0.1555, "why": "The object labeled 7 is a wooden chair located in the background on th", "hit05": false}
+{"idx": 122, "cls": "chair", "n_kept": 10, "n_vis": 10, "pick": 7, "pick_iou": 0.1058, "vis_oracle": 0.1058, "why": "The object is a chair located on the right side of the room, positione", "hit05": false}
+{"idx": 125, "cls": "chair", "n_kept": 10, "n_vis": 7, "pick": 4, "pick_iou": 0.0, "vis_oracle": 0.1307, "why": "The object labeled '4' is a black office chair. It is positioned to th", "hit05": false}
+{"idx": 127, "cls": "chair", "n_kept": 10, "n_vis": 9, "pick": 3, "pick_iou": 0.0, "vis_oracle": 0.0, "why": "The object labeled with number 3 is a blue chair located in the centra", "hit05": false}
+{"idx": 130, "cls": "chair", "n_kept": 10, "n_vis": 9, "pick": 1, "pick_iou": 0.0, "vis_oracle": 0.1993, "why": "The object labeled '1' is a brown leather chair positioned under the d", "hit05": false}
+{"idx": 132, "note": "no_canvas"}
+{"idx": 133, "cls": "office chair", "n_kept": 10, "n_vis": 4, "pick": 1, "pick_iou": 0.0, "vis_oracle": 0.0, "why": "The object labeled '1' is a red office chair located at the far end of", "hit05": false}
+{"idx": 144, "note": "no_canvas"}
+{"idx": 153, "cls": "shelf", "n_kept": 10, "n_vis": 7, "pick": 2, "pick_iou": 0.0, "vis_oracle": 0.0, "why": "The object labeled '2' is a small stool or table positioned on the woo", "hit05": false}
+{"idx": 154, "cls": "bed", "n_kept": 10, "n_vis": 10, "pick": 2, "pick_iou": 0.0, "vis_oracle": 0.484, "why": "Candidate 2 is the only object that matches the description of a bed w", "hit05": false}
+{"idx": 158, "cls": "chair", "n_kept": 10, "n_vis": 7, "pick": 5, "pick_iou": 0.0, "vis_oracle": 0.0, "why": "The chair in the foreground (highlighted in cyan) is a gray padded off", "hit05": false}
+{"idx": 160, "cls": "couch", "n_kept": 8, "n_vis": 8, "pick": 1, "pick_iou": 0.0, "vis_oracle": 0.5398, "why": "The description mentions a fire extinguisher on the wall behind the co", "hit05": false}
+{"idx": 165, "cls": "chair", "n_kept": 10, "n_vis": 5, "pick": 2, "pick_iou": 0.0, "vis_oracle": 0.0, "why": "The object labeled '2' is a wooden chair positioned near the window an", "hit05": false}
+{"idx": 167, "cls": "chair", "n_kept": 10, "n_vis": 10, "pick": 6, "pick_iou": 0.0, "vis_oracle": 0.6174, "why": "The description refers to a black chair next to a black couch. Candida", "hit05": false}
+{"idx": 173, "note": "no_canvas"}
+{"idx": 177, "cls": "door", "n_kept": 10, "n_vis": 3, "pick": 1, "pick_iou": 0.0, "vis_oracle": 0.1036, "why": "The object labeled '1' is a brown door located on the wall, which matc", "hit05": false}
+{"idx": 180, "cls": "chair", "n_kept": 10, "n_vis": 10, "pick": 7, "pick_iou": 0.0, "vis_oracle": 0.3981, "why": "The chair described is located to the west (left) of the table and clo", "hit05": false}
+{"idx": 186, "cls": "chair", "n_kept": 10, "n_vis": 9, "pick": 2, "pick_iou": 0.0114, "vis_oracle": 0.2386, "why": "The object labeled '2' is the rightmost red chair on the northern side", "hit05": false}
+{"idx": 187, "cls": "monitor", "n_kept": 10, "n_vis": 8, "pick": 1, "pick_iou": 0.155, "vis_oracle": 0.155, "why": "The monitor described is the one in the foreground on the right side o", "hit05": false}
+{"idx": 195, "cls": "chair", "n_kept": 10, "n_vis": 7, "pick": 1, "pick_iou": 0.0, "vis_oracle": 0.0, "why": "The object labeled '1' is a black chair with a curved back. It is posi", "hit05": false}
+{"idx": 199, "note": "no_canvas"}
+{"idx": 211, "cls": "table", "n_kept": 10, "n_vis": 10, "pick": 1, "pick_iou": 0.0, "vis_oracle": 0.1443, "why": "The object matches the description of a table with a light brown wood ", "hit05": false}
+{"idx": 213, "cls": "shelf", "n_kept": 10, "n_vis": 4, "pick": 4, "pick_iou": 0.0, "vis_oracle": 0.1151, "why": "The object labeled with number 4 is a multi-tiered rack structure loca", "hit05": false}
+{"idx": 217, "cls": "chair", "n_kept": 10, "n_vis": 10, "pick": 9, "pick_iou": 0.0, "vis_oracle": 0.1121, "why": "The object labeled 9 is a black chair positioned at the corner of the ", "hit05": false}
+{"idx": 220, "cls": "chair", "n_kept": 10, "n_vis": 10, "pick": 10, "pick_iou": 0.0, "vis_oracle": 0.0071, "why": "The candidate labeled '10' highlights the black mesh chair located on ", "hit05": false}
+{"idx": 224, "cls": "table", "n_kept": 10, "n_vis": 10, "pick": 1, "pick_iou": 0.0367, "vis_oracle": 0.0367, "why": "The object labeled '1' is the large, central table in the image. Its p", "hit05": false}
+{"idx": 232, "cls": "chair", "n_kept": 10, "n_vis": 6, "pick": 1, "pick_iou": 0.0, "vis_oracle": 0.0, "why": "The object labeled '1' is a chair located on the left side of the room", "hit05": false}
+{"idx": 234, "cls": "table", "n_kept": 10, "n_vis": 6, "pick": 1, "pick_iou": 0.0, "vis_oracle": 0.0063, "why": "The object labeled '1' is a brown, round table located on the right si", "hit05": false}
+{"idx": 237, "cls": "chair", "n_kept": 10, "n_vis": 10, "pick": 10, "pick_iou": 0.0, "vis_oracle": 0.2097, "why": "The chair at the front-left corner of the table closest to the black w", "hit05": false}
+{"idx": 240, "cls": "chair", "n_kept": 10, "n_vis": 5, "pick": 2, "pick_iou": 0.0, "vis_oracle": 0.0, "why": "The object labeled '2' is a medium-sized wooden chair positioned direc", "hit05": false}
+{"idx": 242, "cls": "washing machines", "n_kept": 10, "n_vis": 10, "pick": 0, "pick_iou": 0.0, "vis_oracle": 0.1515, "why": "The description mentions 'white washing machines' and an 'island in th", "hit05": false}

@@ -1,0 +1,27 @@
+{
+  "idx": 187,
+  "scene_id": "scene0644_00",
+  "object_id": "17",
+  "object_name": "table",
+  "query": "the monitor is the southeast-most one on the eastern-most table. the monitor has a black square center.",
+  "type": "multiple",
+  "gt_bbox": [
+    -0.09321767154502814,
+    1.6463629046537878,
+    0.927457531337738,
+    0.6110894658226966,
+    0.16363057572507844,
+    0.43502557277679443
+  ],
+  "pred_bbox": [
+    -1.951,
+    2.25,
+    0.928,
+    0.555,
+    0.341,
+    0.462
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 713.4
+}

@@ -1,0 +1,27 @@
+{
+  "idx": 186,
+  "scene_id": "scene0689_00",
+  "object_id": "12",
+  "object_name": "chair",
+  "query": "the chair the right-most one on the northern side of the table. the chair is red with two arms.",
+  "type": "multiple",
+  "gt_bbox": [
+    0.6190068669674398,
+    -0.3626304157719613,
+    0.43474086814931034,
+    0.6095721972360613,
+    0.5744493938603399,
+    0.9452546155080199
+  ],
+  "pred_bbox": [
+    -0.194,
+    -0.771,
+    0.641,
+    0.658,
+    0.287,
+    0.605
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 743.1
+}

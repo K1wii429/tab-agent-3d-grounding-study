@@ -1,0 +1,15 @@
+Loading weights:   0%|          | 0/1797 [00:00<?, ?it/s]Loading weights:  16%|█▌        | 279/1797 [00:00<00:00, 2720.40it/s]Loading weights:  31%|███       | 552/1797 [00:00<00:00, 1874.71it/s]Loading weights:  42%|████▏     | 755/1797 [00:00<00:00, 1438.47it/s]Loading weights:  51%|█████     | 913/1797 [00:00<00:00, 1381.24it/s]Loading weights:  60%|█████▉    | 1076/1797 [00:00<00:00, 1447.18it/s]Loading weights:  71%|███████   | 1280/1797 [00:00<00:00, 1612.17it/s]Loading weights:  85%|████████▍ | 1527/1797 [00:00<00:00, 1855.46it/s]Loading weights: 100%|██████████| 1797/1797 [00:00<00:00, 1880.62it/s]
+   连续窗口: 中心帧 0 -> [0,24) 共 24 帧
+[vt] 1/3 idx=107 scene=scene0500_00 帧=24 cls=chair
+   文本提示已加入
+kernels library is not installed. NMS post-processing, hole filling, and sprinkle removal will be skipped. Install it with `pip install kernels` for better mask quality.
+   追踪实例数=14 出框=14 最佳IoU=0.076 (id=9, 20帧)
+   连续窗口: 中心帧 56 -> [44,68) 共 24 帧
+[vt] 2/3 idx=158 scene=scene0621_00 帧=24 cls=chair
+   文本提示已加入
+   追踪实例数=13 出框=13 最佳IoU=0.014 (id=11, 6帧)
+   连续窗口: 中心帧 35 -> [23,47) 共 24 帧
+[vt] 3/3 idx=9 scene=scene0314_00 帧=24 cls=office chair
+   文本提示已加入
+   追踪实例数=4 出框=4 最佳IoU=0.068 (id=3, 2帧)
+[vt] DONE

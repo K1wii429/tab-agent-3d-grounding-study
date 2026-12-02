@@ -1,0 +1,27 @@
+{
+  "idx": 105,
+  "scene_id": "scene0500_00",
+  "object_id": "25",
+  "object_name": "chair",
+  "query": "a window is lit up in the wall. it's behind a row of chairs.",
+  "type": "multiple",
+  "gt_bbox": [
+    3.065070744795343,
+    0.32908992008855575,
+    0.9056557285346984,
+    0.5732618881681373,
+    1.6953609209285299,
+    0.9271689653396606
+  ],
+  "pred_bbox": [
+    -1.963,
+    5.12,
+    1.657,
+    0.467,
+    0.556,
+    0.337
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 426.3
+}

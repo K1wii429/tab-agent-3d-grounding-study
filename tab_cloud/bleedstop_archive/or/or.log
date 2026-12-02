@@ -1,0 +1,39 @@
+================ ORDINAL PROBE START 2026-11-30 18:52:49 ================
+[or] 序数诊断 K=12
+Loading weights:   0%|          | 0/1468 [00:00<?, ?it/s]Loading weights:  20%|█▉        | 291/1468 [00:00<00:00, 2850.63it/s]Loading weights:  39%|███▉      | 577/1468 [00:00<00:00, 1580.82it/s]Loading weights:  52%|█████▏    | 765/1468 [00:00<00:00, 1285.46it/s]Loading weights:  62%|██████▏   | 911/1468 [00:00<00:00, 1237.81it/s]Loading weights:  71%|███████   | 1044/1468 [00:00<00:00, 1246.83it/s]Loading weights:  80%|████████  | 1175/1468 [00:00<00:00, 1196.64it/s]Loading weights:  88%|████████▊ | 1299/1468 [00:01<00:00, 1078.13it/s]Loading weights:  96%|█████████▌| 1410/1468 [00:01<00:00, 1059.30it/s]Loading weights: 100%|██████████| 1468/1468 [00:01<00:00, 1239.28it/s]
+[or] 1/10 idx=9 k=2 n=5 oracle=0.121 | room_x:rank5 room_z:rank4 cam_right:rank2✅ cam_right_neg:rank4
+[or] 2/10 idx=17 k=-1 n=11 oracle=0.000 | room_x:rank7 room_z:rank6 cam_right:rank3 cam_right_neg:rank9
+[or] 3/10 idx=31 k=2 n=7 oracle=0.127 | room_x:rank1 room_z:rank6 cam_right:rank1 cam_right_neg:rank7
+[or] 4/10 idx=70 k=2 n=4 oracle=0.000 | room_x:rank2✅ room_z:rank1 cam_right:rank2✅ cam_right_neg:rank3
+[or] 5/10 idx=80 k=3 n=19 oracle=0.201 | room_x:rank8 room_z:rank14 cam_right:rank11 cam_right_neg:rank9
+[or] 6/10 idx=88 k=2 n=5 oracle=0.563 | room_x:rank4 room_z:rank3 cam_right:rank2✅ cam_right_neg:rank4
+[or] 7/10 idx=121 k=2 n=8 oracle=0.000 | room_x:rank7 room_z:rank2✅ cam_right:rank3 cam_right_neg:rank6
+/root/autodl-tmp/tab-agent/agent/tools/diag_candidates.py:116: RuntimeWarning: invalid value encountered in matmul
+  pts_w = (T_d2w @ pts_d_h.T).T[:, :3]
+[or] 8/10 idx=122 k=2 n=18 oracle=0.254 | room_x:rank9 room_z:rank3 cam_right:rank9 cam_right_neg:rank10
+[or] 10/10 idx=165 k=2 n=19 oracle=0.000 | room_x:rank19 room_z:rank17 cam_right:rank1 cam_right_neg:rank19
+[or] DONE
+[or] 命中统计（选中即 GT）：{'cam_right': 3, 'cam_right_neg': 0, 'room_x': 1, 'room_z': 1}，共 9 条
+退出码 0
+--- 汇总 ---
+有效 9 条
+
+| 参考系 | 选中 GT 的条数 | 平均选中 IoU | GT 排名中位数 |
+|---|---|---|---|
+| cam_right | **3/9** | 0.089 | 2 |
+| cam_right_neg | **0/9** | 0.001 | 7 |
+| room_x | **1/9** | 0.001 | 7 |
+| room_z | **1/9** | 0.001 | 4 |
+| 帧内神谕（排序再好也超不过） | — | **0.141** | — |
+
+逐条明细：
+  idx=  9 k=2 n= 5 oracle=0.121 cam_right:R2✅ cam_right_neg:R4 room_x:R5 room_z:R4
+  idx= 17 k=-1 n=11 oracle=0.000 cam_right:R3 cam_right_neg:R9 room_x:R7 room_z:R6
+  idx= 31 k=2 n= 7 oracle=0.127 cam_right:R1 cam_right_neg:R7 room_x:R1 room_z:R6
+  idx= 70 k=2 n= 4 oracle=0.000 cam_right:R2✅ cam_right_neg:R3 room_x:R2✅ room_z:R1
+  idx= 80 k=3 n=19 oracle=0.201 cam_right:R11 cam_right_neg:R9 room_x:R8 room_z:R14
+  idx= 88 k=2 n= 5 oracle=0.563 cam_right:R2✅ cam_right_neg:R4 room_x:R4 room_z:R3
+  idx=121 k=2 n= 8 oracle=0.000 cam_right:R3 cam_right_neg:R6 room_x:R7 room_z:R2✅
+  idx=122 k=2 n=18 oracle=0.254 cam_right:R9 cam_right_neg:R10 room_x:R9 room_z:R3
+  idx=165 k=2 n=19 oracle=0.000 cam_right:R1 cam_right_neg:R19 room_x:R19 room_z:R17
+OR_DONE 2026-11-30 18:53:56

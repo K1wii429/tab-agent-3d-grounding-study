@@ -1,0 +1,11 @@
+Loading weights:   0%|          | 0/1797 [00:00<?, ?it/s]Loading weights:  29%|██▉       | 521/1797 [00:00<00:00, 5192.50it/s]Loading weights:  58%|█████▊    | 1041/1797 [00:00<00:00, 2918.41it/s]Loading weights:  77%|███████▋  | 1387/1797 [00:00<00:00, 2511.56it/s]Loading weights:  96%|█████████▌| 1720/1797 [00:00<00:00, 2732.15it/s]Loading weights: 100%|██████████| 1797/1797 [00:00<00:00, 2885.87it/s]
+[vt] 1/2 idx=107 scene=scene0500_00 帧=16 cls=chair
+   文本提示已加入
+kernels library is not installed. NMS post-processing, hole filling, and sprinkle removal will be skipped. Install it with `pip install kernels` for better mask quality.
+   帧 0 失败: TypeError can't convert cuda:0 device type tensor to numpy. Use Tensor.cpu() to copy the tensor to host memory first.
+   ❌ 没有追踪到任何实例
+[vt] 2/2 idx=158 scene=scene0621_00 帧=16 cls=chair
+   文本提示已加入
+   帧 0 失败: TypeError can't convert cuda:0 device type tensor to numpy. Use Tensor.cpu() to copy the tensor to host memory first.
+   ❌ 没有追踪到任何实例
+[vt] DONE

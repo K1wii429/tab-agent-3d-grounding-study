@@ -1,0 +1,61 @@
+{
+ "query": "the gray padded chair is on rollers. it is the only rolling chair at the table.",
+ "n_candidates": 2,
+ "candidate_ids": [
+  0,
+  1
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 21290.0,
+   "u": 1200.6565523720055,
+   "v": 143.55603569751057,
+   "x0": 1081.0,
+   "x1": 1295.0,
+   "y0": 0.0,
+   "y1": 487.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 109908.0,
+   "u": 983.7723823561524,
+   "v": 434.8756596426102,
+   "x0": 741.0,
+   "x1": 1163.0,
+   "y0": 231.0,
+   "y1": 820.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": null,
+ "checklist": [
+  "category is 'gray padded chair'",
+  "has attribute: it's gray",
+  "has attribute: it's padded",
+  "has attribute: it's on rollers",
+  "spatial/relational condition: it is the only rolling chair at the table"
+ ],
+ "vlm_pick": 1,
+ "geo_pick": null,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     5.0,
+     1
+    ],
+    [
+     -1.0,
+     0
+    ]
+   ],
+   "chosen_by_model": 1
+  }
+ ],
+ "result": 1,
+ "reason": "constraint checklist (votes=1)",
+ "selfcheck_violated": "category is 'gray padded chair'"
+}

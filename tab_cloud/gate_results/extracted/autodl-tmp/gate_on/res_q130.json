@@ -1,0 +1,27 @@
+{
+  "idx": 130,
+  "scene_id": "scene0030_00",
+  "object_id": "5",
+  "object_name": "chair",
+  "query": "this is a brown leather chair located under the first dark brown table immediately inside the door.  it is on the middle side of the room, relative to the table.",
+  "type": "multiple",
+  "gt_bbox": [
+    -0.42382338768410666,
+    0.504567625532031,
+    0.4173064867544174,
+    0.5825415062713626,
+    0.4910965822694302,
+    0.7588935196399689
+  ],
+  "pred_bbox": [
+    2.307,
+    2.468,
+    0.525,
+    1.463,
+    1.068,
+    1.016
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 578.7
+}

@@ -1,0 +1,27 @@
+{
+  "idx": 76,
+  "scene_id": "scene0231_00",
+  "object_id": "46",
+  "object_name": "door",
+  "query": "there are dark brown kitchen cabinet. they are beneath the counter directly to the left of the doorway.",
+  "type": "unique",
+  "gt_bbox": [
+    0.5209525853116519,
+    -2.1227774467322833,
+    0.389443226985693,
+    1.0754985137929918,
+    0.10218163060045216,
+    0.8748552277684212
+  ],
+  "pred_bbox": [
+    -0.1364,
+    0.1098,
+    0.3932,
+    0.1134,
+    0.7203,
+    0.785
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 364.5
+}

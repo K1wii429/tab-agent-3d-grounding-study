@@ -1,0 +1,22 @@
+Loading weights:   0%|          | 0/1797 [00:00<?, ?it/s]Loading weights:  13%|█▎        | 229/1797 [00:00<00:00, 2277.78it/s]Loading weights:  25%|██▌       | 457/1797 [00:00<00:00, 1659.13it/s]Loading weights:  35%|███▌      | 633/1797 [00:00<00:00, 1545.77it/s]Loading weights:  44%|████▍     | 793/1797 [00:00<00:00, 1537.93it/s]Loading weights:  53%|█████▎    | 950/1797 [00:00<00:00, 1361.69it/s]Loading weights:  61%|██████    | 1091/1797 [00:00<00:00, 1370.63it/s]Loading weights:  69%|██████▊   | 1231/1797 [00:00<00:00, 1378.22it/s]Loading weights:  76%|███████▋  | 1371/1797 [00:00<00:00, 1352.58it/s]Loading weights:  86%|████████▋ | 1551/1797 [00:01<00:00, 1476.58it/s]Loading weights: 100%|██████████| 1797/1797 [00:01<00:00, 1606.11it/s]
+   连续窗口: 中心帧 0 -> [0,24) 共 24 帧
+[vt] 1/1 idx=107 scene=scene0500_00 帧=24 cls=chair
+   文本提示已加入
+kernels library is not installed. NMS post-processing, hole filling, and sprinkle removal will be skipped. Install it with `pip install kernels` for better mask quality.
+   诊断: masks.shape=(14, 968, 1296) 期望(H,W)=(968,1296) ids=(14,)
+   诊断: 第0个掩码 shape=(968, 1296) 面积=5434
+   诊断: 第1个掩码 shape=(968, 1296) 面积=10562
+   诊断: 第2个掩码 shape=(968, 1296) 面积=4863
+   诊断: 第3个掩码 shape=(968, 1296) 面积=47745
+   诊断: 第4个掩码 shape=(968, 1296) 面积=17418
+   诊断: 第5个掩码 shape=(968, 1296) 面积=61671
+   诊断: 第6个掩码 shape=(968, 1296) 面积=2077
+   诊断: 第7个掩码 shape=(968, 1296) 面积=16402
+   诊断: 第8个掩码 shape=(968, 1296) 面积=3802
+   诊断: 第9个掩码 shape=(968, 1296) 面积=12498
+   诊断: 第10个掩码 shape=(968, 1296) 面积=18
+   诊断: 第11个掩码 shape=(968, 1296) 面积=26535
+   诊断: 第12个掩码 shape=(968, 1296) 面积=8899
+   诊断: 第13个掩码 shape=(968, 1296) 面积=18257
+   追踪实例数=14 出框=14 最佳IoU=0.076 (id=9, 20帧)
+[vt] DONE

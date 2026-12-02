@@ -1,0 +1,110 @@
+{
+ "query": "it is a wooden desk chair. it is the chair that is second to last on the right side of the table.",
+ "n_candidates": 7,
+ "candidate_ids": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 768.0,
+   "u": 15.19140625,
+   "v": 87.84114583333333,
+   "x0": 0.0,
+   "x1": 30.0,
+   "y0": 67.0,
+   "y1": 103.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 9702.0,
+   "u": 357.9988662131519,
+   "v": 321.20603999175427,
+   "x0": 320.0,
+   "x1": 395.0,
+   "y0": 248.0,
+   "y1": 422.0,
+   "valid": true
+  },
+  {
+   "id": 2,
+   "area": 3936.0,
+   "u": 183.31529471544715,
+   "v": 117.54090447154472,
+   "x0": 162.0,
+   "x1": 203.0,
+   "y0": 64.0,
+   "y1": 177.0,
+   "valid": true
+  },
+  {
+   "id": 3,
+   "area": 3397.0,
+   "u": 224.2799528996173,
+   "v": 202.2890785987636,
+   "x0": 197.0,
+   "x1": 249.0,
+   "y0": 165.0,
+   "y1": 254.0,
+   "valid": true
+  },
+  {
+   "id": 4,
+   "area": 6811.0,
+   "u": 271.61767728674204,
+   "v": 195.4118337982675,
+   "x0": 248.0,
+   "x1": 296.0,
+   "y0": 111.0,
+   "y1": 294.0,
+   "valid": true
+  },
+  {
+   "id": 5,
+   "area": 3378.0,
+   "u": 224.25458851391355,
+   "v": 125.6696269982238,
+   "x0": 202.0,
+   "x1": 247.0,
+   "y0": 87.0,
+   "y1": 167.0,
+   "valid": true
+  },
+  {
+   "id": 6,
+   "area": 50858.0,
+   "u": 673.0268787604704,
+   "v": 571.9457115891305,
+   "x0": 561.0,
+   "x1": 764.0,
+   "y0": 385.0,
+   "y1": 793.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": 2,
+  "from_end": true,
+  "direction": "right",
+  "raw": "second to last"
+ },
+ "checklist": [
+  "category is 'wooden desk chair'",
+  "has attribute: it's wooden",
+  "spatial/relational condition: it's the second to last chair on the right side of the table",
+  "is the #2 such object counting from right"
+ ],
+ "vlm_pick": null,
+ "geo_pick": 2,
+ "votes": [],
+ "result": 2,
+ "reason": "ordinal geometry (k=2, dir=right)",
+ "selfcheck_violated": null
+}

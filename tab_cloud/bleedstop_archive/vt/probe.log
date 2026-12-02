@@ -1,0 +1,33 @@
+================ VIDEO TRACK PROBE START 2026-12-01 12:01:56 ================
+==== 步骤 A：API 自省 ====
+Sam3VideoModel: <class 'transformers.models.sam3_video.modeling_sam3_video.Sam3VideoModel'>
+Sam3VideoProcessor: <class 'transformers.models.sam3_video.processing_sam3_video.Sam3VideoProcessor'>
+
+== Sam3VideoProcessor 公开方法 ==
+add_text_prompt, apply_chat_template, batch_decode, check_argument_for_proper_class, create_mm_token_type_ids, decode, from_args_and_dict, from_pretrained, get_attributes, get_possibly_dynamic_module, get_processor_dict, init_video_session, model_input_names, post_process_image_text_to_text, post_process_multimodal_output, postprocess_outputs, push_to_hub, register_for_auto_class, save_pretrained, to_dict, to_json_file, to_json_string, valid_processor_kwargs, validate_init_kwargs
+
+== Sam3VideoProcessor.__call__ 签名 ==
+(self, images: Union[ForwardRef('PIL.Image.Image'), numpy.ndarray, ForwardRef('torch.Tensor'), list['PIL.Image.Image'], list[numpy.ndarray], list['torch.Tensor'], NoneType] = None, segmentation_maps: Union[ForwardRef('PIL.Image.Image'), numpy.ndarray, ForwardRef('torch.Tensor'), list['PIL.Image.Image'], list[numpy.ndarray], list['torch.Tensor'], NoneType] = None, original_sizes: list[list[float]] | torch.Tensor | None = None, return_tensors: str | transformers.utils.generic.TensorType | None = None, **kwargs) -> transformers.tokenization_utils_base.BatchEncoding
+
+== Sam3VideoModel.forward 签名 ==
+(self, inference_session: transformers.models.sam3_video.modeling_sam3_video.Sam3VideoInferenceSession, frame_idx: int | None = None, frame: torch.Tensor | None = None, reverse: bool = False, **kwargs)
+
+== Sam2VideoProcessor.__call__ 签名（对照） ==
+(self, images: Union[ForwardRef('PIL.Image.Image'), numpy.ndarray, ForwardRef('torch.Tensor'), list['PIL.Image.Image'], list[numpy.ndarray], list['torch.Tensor'], NoneType] = None, segmentation_maps: Union[ForwardRef('PIL.Image.Image'), numpy.ndarray, ForwardRef('torch.Tensor'), list['PIL.Image.Image'], list[numpy.ndarray], list['torch.Tensor'], NoneType] = None, input_points: list[list[list[list[float]]]] | torch.Tensor | None = None, input_labels: list[list[list[int]]] | torch.Tensor | None = None, input_boxes: list[list[list[float]]] | torch.Tensor | None = None, original_sizes: list[list[float]] | torch.Tensor | None = None, return_tensors: str | transformers.utils.generic.TensorType | None = None, **kwargs) -> transformers.tokenization_utils_base.BatchEncoding
+
+==== 步骤 B：加载模型 ====
+Loading weights:   0%|          | 0/1797 [00:00<?, ?it/s]Loading weights:  17%|█▋        | 314/1797 [00:00<00:00, 3136.29it/s]Loading weights:  35%|███▍      | 628/1797 [00:00<00:01, 946.12it/s] Loading weights:  44%|████▍     | 795/1797 [00:01<00:01, 672.55it/s]Loading weights:  50%|█████     | 905/1797 [00:01<00:01, 552.30it/s]Loading weights:  55%|█████▍    | 985/1797 [00:01<00:01, 527.97it/s]Loading weights:  59%|█████▊    | 1052/1797 [00:01<00:01, 476.91it/s]Loading weights:  62%|██████▏   | 1108/1797 [00:01<00:01, 425.75it/s]Loading weights:  64%|██████▍   | 1155/1797 [00:02<00:01, 430.25it/s]Loading weights:  67%|██████▋   | 1202/1797 [00:02<00:01, 414.71it/s]Loading weights:  69%|██████▉   | 1246/1797 [00:02<00:01, 370.08it/s]Loading weights:  72%|███████▏  | 1297/1797 [00:02<00:01, 394.22it/s]Loading weights:  75%|███████▍  | 1343/1797 [00:02<00:01, 407.09it/s]Loading weights:  77%|███████▋  | 1386/1797 [00:02<00:01, 403.79it/s]Loading weights:  80%|███████▉  | 1432/1797 [00:02<00:00, 417.83it/s]Loading weights:  82%|████████▏ | 1478/1797 [00:02<00:00, 428.97it/s]Loading weights:  93%|█████████▎| 1680/1797 [00:02<00:00, 865.48it/s]Loading weights: 100%|██████████| 1797/1797 [00:02<00:00, 599.57it/s]
+模型加载完成
+/root/autodl-tmp/tab-agent/agent/tools/diag_candidates.py:116: RuntimeWarning: invalid value encountered in matmul
+  pts_w = (T_d2w @ pts_d_h.T).T[:, :3]
+[vt] idx=107 形态 videos+text 失败: ValueError Either images or original_sizes must be provided
+[vt] idx=107 形态 video+text 失败: ValueError Either images or original_sizes must be provided
+[vt] idx=107 形态 videos+text_list 失败: ValueError Either images or original_sizes must be provided
+[vt] idx=107 形态 videos_only 失败: ValueError Either images or original_sizes must be provided
+[vt] idx=158 形态 videos+text 失败: ValueError Either images or original_sizes must be provided
+[vt] idx=158 形态 video+text 失败: ValueError Either images or original_sizes must be provided
+[vt] idx=158 形态 videos+text_list 失败: ValueError Either images or original_sizes must be provided
+[vt] idx=158 形态 videos_only 失败: ValueError Either images or original_sizes must be provided
+[vt] DONE
+退出码 0
+PROBE_DONE 2026-12-01 12:02:28

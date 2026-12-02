@@ -1,0 +1,27 @@
+{
+  "idx": 232,
+  "scene_id": "scene0187_00",
+  "object_id": "0",
+  "object_name": "chair",
+  "query": "the chair is in one of the sides of the room. the color of the chair is brown.",
+  "type": "multiple",
+  "gt_bbox": [
+    -1.6269629686586855,
+    -1.534153326809883,
+    0.3908339638141394,
+    0.9627888195920002,
+    0.954410988056182,
+    0.803912241011858
+  ],
+  "pred_bbox": [
+    -1.5705,
+    1.8664,
+    0.4772,
+    0.9189,
+    1.0346,
+    0.8641
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 524.8
+}

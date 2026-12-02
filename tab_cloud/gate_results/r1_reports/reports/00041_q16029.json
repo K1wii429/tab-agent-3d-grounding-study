@@ -1,0 +1,136 @@
+{
+ "query": "the brown wooden chair. the chair is in the back in the middle.",
+ "n_candidates": 6,
+ "candidate_ids": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 223423.0,
+   "u": 961.7618418873617,
+   "v": 706.4588739744789,
+   "x0": 689.0,
+   "x1": 1290.0,
+   "y0": 367.0,
+   "y1": 961.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 80707.0,
+   "u": 688.7757319687264,
+   "v": 357.7398119122257,
+   "x0": 564.0,
+   "x1": 942.0,
+   "y0": 165.0,
+   "y1": 734.0,
+   "valid": true
+  },
+  {
+   "id": 2,
+   "area": 206949.0,
+   "u": 349.07105132182323,
+   "v": 733.338677645217,
+   "x0": 4.0,
+   "x1": 665.0,
+   "y0": 454.0,
+   "y1": 960.0,
+   "valid": true
+  },
+  {
+   "id": 3,
+   "area": 63394.0,
+   "u": 1043.7978830804177,
+   "v": 295.5199861185601,
+   "x0": 877.0,
+   "x1": 1218.0,
+   "y0": 131.0,
+   "y1": 560.0,
+   "valid": true
+  },
+  {
+   "id": 4,
+   "area": 35787.0,
+   "u": 1242.013356805544,
+   "v": 294.99158912454243,
+   "x0": 1171.0,
+   "x1": 1290.0,
+   "y0": 105.0,
+   "y1": 623.0,
+   "valid": true
+  },
+  {
+   "id": 5,
+   "area": 69577.0,
+   "u": 253.27826724348563,
+   "v": 395.2482429538497,
+   "x0": 50.0,
+   "x1": 484.0,
+   "y0": 258.0,
+   "y1": 728.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": "middle",
+  "from_end": false,
+  "direction": "middle",
+  "raw": "middle"
+ },
+ "checklist": [
+  "category is 'brown wooden chair'",
+  "has attribute: it's brown",
+  "has attribute: it's wooden",
+  "spatial/relational condition: it's in the back",
+  "spatial/relational condition: it's in the middle",
+  "is the MIDDLE one of the group (direction middle)"
+ ],
+ "selfcheck_override": {
+  "from": 0,
+  "to": 3,
+  "violated": "spatial/relational condition: it's in the back"
+ },
+ "vlm_pick": 1,
+ "geo_pick": 0,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     5.0,
+     1
+    ],
+    [
+     4.0,
+     3
+    ],
+    [
+     4.0,
+     4
+    ],
+    [
+     3.0,
+     0
+    ],
+    [
+     3.0,
+     2
+    ],
+    [
+     3.0,
+     5
+    ]
+   ],
+   "chosen_by_model": 1
+  }
+ ],
+ "result": 3,
+ "reason": "ordinal geometry (k=middle, dir=middle); VLM agreed=False (VLM said 1); self-check moved to 3",
+ "selfcheck_violated": "spatial/relational condition: it's in the back"
+}

@@ -1,0 +1,27 @@
+{
+  "idx": 167,
+  "scene_id": "scene0019_00",
+  "object_id": "23",
+  "object_name": "chair",
+  "query": "there are two black chairs situated between six brown chairs and a black couch. this black chair is next to the black couch. it appears to be leather. it is black. there is a snack machine on the opposite wall.",
+  "type": "multiple",
+  "gt_bbox": [
+    1.6377317580356596,
+    -0.3462080972070689,
+    0.44360096067619326,
+    0.862477905567169,
+    0.7791050458850872,
+    0.6846064925193787
+  ],
+  "pred_bbox": [
+    1.613,
+    -0.709,
+    0.389,
+    0.951,
+    1.6,
+    0.807
+  ],
+  "iou": 0.374637265324949,
+  "status": "ok",
+  "seconds": 445.0
+}

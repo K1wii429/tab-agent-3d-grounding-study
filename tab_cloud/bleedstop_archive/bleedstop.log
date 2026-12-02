@@ -1,0 +1,227 @@
+================ BLEEDSTOP START 2026-12-01 23:47:33 ================
+[bleedstop] FAIL count: 54
+[bleedstop] SUCC50 count: 50
+[bleedstop] HY20 count: 20
+=== Step 1: 50 条成功 multiple 对照组（零 API 费） 23:47:34 ===
+Loading weights:   0%|          | 0/1468 [00:00<?, ?it/s]Loading weights:  31%|███       | 455/1468 [00:00<00:00, 4549.47it/s]Loading weights:  62%|██████▏   | 910/1468 [00:00<00:00, 3126.32it/s]Loading weights:  85%|████████▌ | 1249/1468 [00:00<00:00, 2814.78it/s]Loading weights: 100%|██████████| 1468/1468 [00:00<00:00, 2815.36it/s]
+/root/autodl-tmp/tab-agent/agent/tools/diag_candidates.py:116: RuntimeWarning: invalid value encountered in matmul
+  pts_w = (T_d2w @ pts_d_h.T).T[:, :3]
+[fe] 1/50 idx=1 完成
+[fe] 2/50 idx=12 完成
+[fe] 3/50 idx=16 完成
+[fe] 4/50 idx=18 完成
+[fe] 5/50 idx=19 完成
+[fe] 6/50 idx=27 完成
+[fe] 7/50 idx=35 完成
+[fe] 8/50 idx=40 完成
+[fe] 9/50 idx=44 完成
+[fe] 10/50 idx=60 完成
+[fe] 11/50 idx=66 完成
+[fe] 12/50 idx=70 完成
+[fe] 13/50 idx=75 完成
+[fe] 14/50 idx=84 完成
+[fe] 15/50 idx=89 完成
+[fe] 16/50 idx=90 完成
+[fe] 17/50 idx=92 完成
+[fe] 18/50 idx=96 完成
+[fe] 19/50 idx=98 完成
+[fe] 20/50 idx=102 完成
+[fe] 21/50 idx=108 完成
+[fe] 22/50 idx=111 完成
+[fe] 23/50 idx=118 完成
+[fe] 24/50 idx=126 完成
+[fe] 25/50 idx=129 完成
+[fe] 26/50 idx=136 完成
+[fe] 27/50 idx=141 完成
+[fe] 28/50 idx=142 完成
+[fe] 29/50 idx=145 完成
+[fe] 30/50 idx=146 完成
+[fe] 31/50 idx=147 完成
+[fe] 32/50 idx=149 完成
+[fe] 33/50 idx=151 完成
+[fe] 34/50 idx=156 完成
+[fe] 35/50 idx=157 完成
+[fe] 36/50 idx=161 完成
+[fe] 37/50 idx=162 完成
+[fe] 38/50 idx=170 完成
+[fe] 39/50 idx=176 完成
+[fe] 40/50 idx=189 完成
+[fe] 41/50 idx=191 完成
+[fe] 42/50 idx=192 完成
+[fe] 43/50 idx=200 完成
+[fe] 44/50 idx=202 完成
+[fe] 45/50 idx=219 完成
+[fe] 46/50 idx=223 完成
+[fe] 47/50 idx=235 完成
+[fe] 48/50 idx=243 完成
+[fe] 49/50 idx=248 完成
+[fe] 50/50 idx=249 完成
+[fe] DONE
+=== Step 2: 修正版 B2 全量 54 条（GT 实例 + 整帧标注） 23:59:39 ===
+[Client] API mode -> https://tokendance.space/gateway/v1 / model: qwen3.5-35b-a3b
+[usage] call=1 in=595 out=60 | TOTAL in=595 out=60
+[rc] 1/54 idx=9 候选=4 选=4 GT=3 ❌
+[usage] call=2 in=601 out=44 | TOTAL in=1196 out=104
+[rc] 2/54 idx=10 候选=3 选=2 GT=2 ✅
+[usage] call=3 in=599 out=39 | TOTAL in=1795 out=143
+[rc] 3/54 idx=11 候选=3 选=1 GT=2 ❌
+[usage] call=4 in=596 out=41 | TOTAL in=2391 out=184
+[rc] 4/54 idx=17 候选=5 选=7 GT=4 ❌
+[usage] call=5 in=600 out=44 | TOTAL in=2991 out=228
+[rc] 5/54 idx=25 候选=2 选=1 GT=2 ❌
+[usage] call=6 in=598 out=77 | TOTAL in=3589 out=305
+[rc] 6/54 idx=31 候选=7 选=2 GT=3 ❌
+[usage] call=7 in=592 out=35 | TOTAL in=4181 out=340
+[rc] 8/54 idx=48 候选=2 选=2 GT=1 ❌
+[usage] call=8 in=589 out=35 | TOTAL in=4770 out=375
+[rc] 9/54 idx=54 候选=2 选=1 GT=1 ✅
+[usage] call=9 in=596 out=45 | TOTAL in=5366 out=420
+[rc] 10/54 idx=55 候选=2 选=1 GT=1 ✅
+[usage] call=10 in=588 out=35 | TOTAL in=5954 out=455
+[rc] 11/54 idx=57 候选=2 选=2 GT=1 ❌
+[usage] call=11 in=595 out=49 | TOTAL in=6549 out=504
+[rc] 12/54 idx=63 候选=2 选=1 GT=2 ❌
+[usage] call=12 in=588 out=33 | TOTAL in=7137 out=537
+[rc] 13/54 idx=72 候选=6 选=2 GT=6 ❌
+[usage] call=13 in=593 out=35 | TOTAL in=7730 out=572
+[rc] 14/54 idx=76 候选=8 选=2 GT=2 ✅
+[usage] call=14 in=592 out=47 | TOTAL in=8322 out=619
+[rc] 15/54 idx=79 候选=6 选=2 GT=2 ✅
+[usage] call=15 in=590 out=34 | TOTAL in=8912 out=653
+[rc] 16/54 idx=80 候选=6 选=6 GT=6 ✅
+[usage] call=16 in=594 out=54 | TOTAL in=9506 out=707
+[rc] 17/54 idx=82 候选=2 选=2 GT=2 ✅
+[usage] call=17 in=588 out=39 | TOTAL in=10094 out=746
+[rc] 18/54 idx=93 候选=6 选=2 GT=6 ❌
+[usage] call=18 in=589 out=31 | TOTAL in=10683 out=777
+[rc] 19/54 idx=99 候选=2 选=1 GT=1 ✅
+[usage] call=19 in=590 out=45 | TOTAL in=11273 out=822
+[rc] 20/54 idx=105 候选=2 选=1 GT=2 ❌
+[usage] call=20 in=589 out=43 | TOTAL in=11862 out=865
+[rc] 21/54 idx=106 候选=2 选=2 GT=1 ❌
+[usage] call=21 in=590 out=31 | TOTAL in=12452 out=896
+[rc] 22/54 idx=107 候选=5 选=2 GT=1 ❌
+[usage] call=22 in=592 out=42 | TOTAL in=13044 out=938
+[rc] 23/54 idx=120 候选=6 选=1 GT=5 ❌
+[usage] call=23 in=597 out=54 | TOTAL in=13641 out=992
+[rc] 24/54 idx=121 候选=6 选=1 GT=5 ❌
+[usage] call=24 in=606 out=46 | TOTAL in=14247 out=1038
+[rc] 25/54 idx=122 候选=8 选=5 GT=8 ❌
+[usage] call=25 in=588 out=56 | TOTAL in=14835 out=1094
+[rc] 26/54 idx=125 候选=4 选=1 GT=4 ❌
+[usage] call=26 in=597 out=44 | TOTAL in=15432 out=1138
+[rc] 27/54 idx=127 候选=5 选=3 GT=5 ❌
+[usage] call=27 in=607 out=41 | TOTAL in=16039 out=1179
+[rc] 28/54 idx=130 候选=6 选=2 GT=2 ✅
+[usage] call=28 in=607 out=42 | TOTAL in=16646 out=1221
+[rc] 29/54 idx=132 候选=8 选=6 GT=8 ❌
+[usage] call=29 in=595 out=51 | TOTAL in=17241 out=1272
+[rc] 30/54 idx=133 候选=3 选=2 GT=1 ❌
+[usage] call=30 in=603 out=48 | TOTAL in=17844 out=1320
+[rc] 31/54 idx=144 候选=2 选=1 GT=2 ❌
+[usage] call=31 in=597 out=50 | TOTAL in=18441 out=1370
+[rc] 33/54 idx=154 候选=2 选=1 GT=1 ✅
+[usage] call=32 in=591 out=42 | TOTAL in=19032 out=1412
+[rc] 34/54 idx=158 候选=4 选=3 GT=4 ❌
+[usage] call=33 in=598 out=33 | TOTAL in=19630 out=1445
+[rc] 35/54 idx=160 候选=2 选=2 GT=1 ❌
+[usage] call=34 in=591 out=53 | TOTAL in=20221 out=1498
+[rc] 36/54 idx=165 候选=5 选=2 GT=3 ❌
+[usage] call=35 in=618 out=41 | TOTAL in=20839 out=1539
+[rc] 37/54 idx=167 候选=4 选=4 GT=4 ✅
+[usage] call=36 in=585 out=32 | TOTAL in=21424 out=1571
+[rc] 38/54 idx=173 候选=2 选=1 GT=1 ✅
+[usage] call=37 in=587 out=36 | TOTAL in=22011 out=1607
+[rc] 39/54 idx=177 候选=2 选=2 GT=2 ✅
+[usage] call=38 in=602 out=48 | TOTAL in=22613 out=1655
+[rc] 40/54 idx=180 候选=4 选=1 GT=2 ❌
+[usage] call=39 in=420 out=50 | TOTAL in=23033 out=1705
+[rc] 41/54 idx=186 候选=4 选=1 GT=3 ❌
+[usage] call=40 in=594 out=46 | TOTAL in=23627 out=1751
+[rc] 42/54 idx=187 候选=6 选=1 GT=4 ❌
+[usage] call=41 in=597 out=74 | TOTAL in=24224 out=1825
+[rc] 43/54 idx=195 候选=4 选=3 GT=4 ❌
+[usage] call=42 in=596 out=56 | TOTAL in=24820 out=1881
+[rc] 44/54 idx=199 候选=2 选=1 GT=2 ❌
+[usage] call=43 in=595 out=33 | TOTAL in=25415 out=1914
+[rc] 45/54 idx=211 候选=4 选=4 GT=1 ❌
+[usage] call=44 in=593 out=43 | TOTAL in=26008 out=1957
+[rc] 46/54 idx=213 候选=2 选=1 GT=2 ❌
+[usage] call=45 in=588 out=34 | TOTAL in=26596 out=1991
+[rc] 47/54 idx=217 候选=7 选=4 GT=4 ✅
+[usage] call=46 in=600 out=36 | TOTAL in=27196 out=2027
+[rc] 48/54 idx=220 候选=4 选=2 GT=4 ❌
+[usage] call=47 in=584 out=40 | TOTAL in=27780 out=2067
+[rc] 49/54 idx=224 候选=3 选=1 GT=1 ✅
+[usage] call=48 in=593 out=40 | TOTAL in=28373 out=2107
+[rc] 50/54 idx=232 候选=2 选=1 GT=1 ✅
+[usage] call=49 in=590 out=34 | TOTAL in=28963 out=2141
+[rc] 51/54 idx=234 候选=2 选=1 GT=1 ✅
+[usage] call=50 in=593 out=53 | TOTAL in=29556 out=2194
+[rc] 52/54 idx=237 候选=8 选=7 GT=6 ❌
+[usage] call=51 in=590 out=36 | TOTAL in=30146 out=2230
+[rc] 53/54 idx=240 候选=4 选=3 GT=4 ❌
+[usage] call=52 in=590 out=29 | TOTAL in=30736 out=2259
+[rc] 54/54 idx=242 候选=4 选=1 GT=3 ❌
+[rc] DONE
+=== Step 3: 修正坐标系后的 Hybrid 视频追踪（前 20 条零分样本，零 API 费） 00:01:02 ===
+Loading weights:   0%|          | 0/1797 [00:00<?, ?it/s]Loading weights:  20%|█▉        | 351/1797 [00:00<00:00, 3488.10it/s]Loading weights:  39%|███▉      | 700/1797 [00:00<00:00, 2082.64it/s]Loading weights:  52%|█████▏    | 940/1797 [00:00<00:00, 1662.56it/s]Loading weights:  63%|██████▎   | 1127/1797 [00:00<00:00, 1430.68it/s]Loading weights:  71%|███████▏  | 1282/1797 [00:00<00:00, 1349.95it/s]Loading weights:  79%|███████▉  | 1428/1797 [00:00<00:00, 1374.65it/s]Loading weights:  92%|█████████▏| 1652/1797 [00:01<00:00, 1594.47it/s]Loading weights: 100%|██████████| 1797/1797 [00:01<00:00, 1678.90it/s]
+Loading weights:   0%|          | 0/1468 [00:00<?, ?it/s]Loading weights:  24%|██▍       | 356/1468 [00:00<00:00, 3546.50it/s]Loading weights:  48%|████▊     | 711/1468 [00:00<00:00, 2336.39it/s]Loading weights:  66%|██████▌   | 968/1468 [00:00<00:00, 1851.68it/s]Loading weights:  80%|███████▉  | 1171/1468 [00:00<00:00, 1624.13it/s]Loading weights:  92%|█████████▏| 1344/1468 [00:00<00:00, 1518.70it/s]Loading weights: 100%|██████████| 1468/1468 [00:00<00:00, 1699.32it/s]
+[hy] 1/20 idx=9 scene=scene0314_00 帧=20 cls=office chair
+kernels library is not installed. NMS post-processing, hole filling, and sprinkle removal will be skipped. Install it with `pip install kernels` for better mask quality.
+   追踪=4 匹配成功=4 出框=4 混合最佳=0.079 | 仅图像掩码最佳=0.333
+[hy] 2/20 idx=10 scene=scene0378_00 帧=20 cls=desk
+   追踪=2 匹配成功=2 出框=2 混合最佳=0.408 | 仅图像掩码最佳=0.468
+[hy] 3/20 idx=11 scene=scene0329_00 帧=20 cls=chair
+   追踪=6 匹配成功=5 出框=5 混合最佳=0.042 | 仅图像掩码最佳=0.328
+[hy] 4/20 idx=17 scene=scene0644_00 帧=20 cls=monitor
+   追踪=9 匹配成功=9 出框=9 混合最佳=0.071 | 仅图像掩码最佳=0.162
+[hy] 5/20 idx=25 scene=scene0414_00 帧=20 cls=chair
+   追踪=10 匹配成功=9 出框=9 混合最佳=0.089 | 仅图像掩码最佳=0.168
+[hy] 6/20 idx=31 scene=scene0575_00 帧=20 cls=office chair
+   追踪=10 匹配成功=9 出框=9 混合最佳=0.224 | 仅图像掩码最佳=0.248
+[hy] 7/20 idx=34 scene=scene0697_00 帧=20 cls=storage bin
+   追踪=5 匹配成功=5 出框=5 混合最佳=0.250 | 仅图像掩码最佳=0.239
+[hy] 8/20 idx=48 scene=scene0222_00 帧=20 cls=window
+   追踪=6 匹配成功=6 出框=6 混合最佳=0.581 | 仅图像掩码最佳=0.604
+[hy] 9/20 idx=54 scene=scene0500_00 帧=20 cls=window
+   追踪=4 匹配成功=4 出框=4 混合最佳=0.594 | 仅图像掩码最佳=0.681
+[hy] 10/20 idx=55 scene=scene0645_00 帧=20 cls=bed
+   追踪=2 匹配成功=2 出框=2 混合最佳=0.653 | 仅图像掩码最佳=0.657
+[hy] 11/20 idx=57 scene=scene0221_00 帧=16 cls=towel
+   追踪=1 匹配成功=1 出框=1 混合最佳=0.000 | 仅图像掩码最佳=0.046
+[hy] 12/20 idx=63 scene=scene0221_00 帧=20 cls=table
+   追踪=2 匹配成功=2 出框=2 混合最佳=0.148 | 仅图像掩码最佳=0.571
+[hy] 13/20 idx=72 scene=scene0088_00 帧=20 cls=chair
+   追踪=7 匹配成功=6 出框=6 混合最佳=0.230 | 仅图像掩码最佳=0.456
+[hy] 14/20 idx=76 scene=scene0231_00 帧=20 cls=kitchen cabinets
+   追踪=13 匹配成功=11 出框=11 混合最佳=0.429 | 仅图像掩码最佳=0.748
+[hy] 15/20 idx=79 scene=scene0131_00 帧=20 cls=office chair
+   追踪=5 匹配成功=5 出框=5 混合最佳=0.340 | 仅图像掩码最佳=0.707
+[hy] 16/20 idx=80 scene=scene0500_00 帧=16 cls=chair
+   追踪=17 匹配成功=16 出框=16 混合最佳=0.123 | 仅图像掩码最佳=0.432
+[hy] 17/20 idx=82 scene=scene0643_00 帧=20 cls=desk
+   追踪=2 匹配成功=2 出框=2 混合最佳=0.755 | 仅图像掩码最佳=0.858
+[hy] 18/20 idx=93 scene=scene0500_00 帧=20 cls=chair
+   追踪=8 匹配成功=8 出框=8 混合最佳=0.287 | 仅图像掩码最佳=0.676
+[hy] 19/20 idx=99 scene=scene0549_00 帧=20 cls=end table
+   追踪=1 匹配成功=1 出框=1 混合最佳=0.000 | 仅图像掩码最佳=0.104
+[hy] 20/20 idx=105 scene=scene0500_00 帧=20 cls=window
+   追踪=4 匹配成功=4 出框=4 混合最佳=0.342 | 仅图像掩码最佳=0.358
+[hy] DONE
+=== Step 4: 统计检验汇总 00:07:57 ===
+=== 1. 修正版 B2（GT 实例 + 整帧标注） ===
+总记录: 54 | 有效: 52 | 跳过: 2
+有效口径命中: 17/52 = 32.7%  (全量口径: 17/54 = 31.5%)
+精确随机基线 mean(1/n_cand): 31.7% (期望命中 16.50/52)
+泊松二项精确单侧检验 p-value: 0.494166  (不显著)
+排除二选一 (n_cand>=3): 8/33 = 24.2% vs 随机 21.2%
+
+=== 2. 失败组 vs 成功对照组（24 帧统计） ===
+[失败组(54条)] 查询数=54 | 帧数=947 | 好帧(>=0.5)=29/947 (3.06%) | 24帧神谕 IoU=0.3577 acc@0.25=59.3% acc@0.5=27.8% | 平均掩码数=5.42
+[成功对照组(50条)] 查询数=49 | 帧数=673 | 好帧(>=0.5)=27/673 (4.01%) | 24帧神谕 IoU=0.4252 acc@0.25=75.5% acc@0.5=34.7% | 平均掩码数=3.14
+
+=== 3. 修正坐标系后 Hybrid 视频追踪 ===
+样本数=20 | 最佳 Track 平均 IoU=0.2823 (>=0.5: 4/20) | 同窗图像上界平均 IoU=0.0000 (>=0.5: 0/20)
+
+================ BLEEDSTOP ALL DONE 2026-12-02 00:07:58 ================

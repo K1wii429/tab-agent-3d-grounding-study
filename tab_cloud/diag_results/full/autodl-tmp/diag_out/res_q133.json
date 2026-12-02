@@ -1,0 +1,27 @@
+{
+  "idx": 133,
+  "scene_id": "scene0655_00",
+  "object_id": "1",
+  "object_name": "chair",
+  "query": "this is a red office chair. it is at the back head of the table next to a black chair.",
+  "type": "multiple",
+  "gt_bbox": [
+    -2.2125523663679956,
+    -1.4261045078433154,
+    0.5929582991275787,
+    0.7804268156765699,
+    0.7643403702868223,
+    0.5252429842948914
+  ],
+  "pred_bbox": [
+    -2.254,
+    -1.416,
+    0.612,
+    0.588,
+    0.716,
+    0.451
+  ],
+  "iou": 0.6060209643955433,
+  "status": "ok",
+  "seconds": 462.8
+}

@@ -1,0 +1,27 @@
+{
+  "idx": 31,
+  "scene_id": "scene0575_00",
+  "object_id": "2",
+  "object_name": "chair",
+  "query": "a rolling office chair on the right side of the table from the head chair.  it is the second to last chair.",
+  "type": "unique",
+  "gt_bbox": [
+    -0.7204370162620541,
+    -0.15236471127998819,
+    0.4961464208440185,
+    0.7630689122729302,
+    0.9024564960153096,
+    1.0744217801839113
+  ],
+  "pred_bbox": [
+    1.1668,
+    -1.4632,
+    0.7484,
+    0.7557,
+    0.7871,
+    0.7072
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 559.9
+}

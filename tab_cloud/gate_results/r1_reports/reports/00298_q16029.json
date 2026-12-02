@@ -1,0 +1,134 @@
+{
+ "query": "the monitor is the southeast-most one on the eastern-most table. the monitor has a black square center.",
+ "n_candidates": 6,
+ "candidate_ids": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 183395.0,
+   "u": 1041.4064614629624,
+   "v": 297.4147441315194,
+   "x0": 789.0,
+   "x1": 1286.0,
+   "y0": 94.0,
+   "y1": 549.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 5107.0,
+   "u": 28.710593303309185,
+   "v": 95.12336009398864,
+   "x0": 5.0,
+   "x1": 55.0,
+   "y0": 37.0,
+   "y1": 153.0,
+   "valid": true
+  },
+  {
+   "id": 2,
+   "area": 275396.0,
+   "u": 461.18662580429634,
+   "v": 275.5559231070894,
+   "x0": 132.0,
+   "x1": 797.0,
+   "y0": 52.0,
+   "y1": 528.0,
+   "valid": true
+  },
+  {
+   "id": 3,
+   "area": 4268.0,
+   "u": 369.6143392689784,
+   "v": 42.95712277413308,
+   "x0": 279.0,
+   "x1": 463.0,
+   "y0": 30.0,
+   "y1": 56.0,
+   "valid": true
+  },
+  {
+   "id": 4,
+   "area": 12095.0,
+   "u": 92.05919801570897,
+   "v": 68.90814386109963,
+   "x0": 5.0,
+   "x1": 181.0,
+   "y0": 15.0,
+   "y1": 147.0,
+   "valid": true
+  },
+  {
+   "id": 5,
+   "area": 2959.0,
+   "u": 537.9864819195674,
+   "v": 49.588374450827985,
+   "x0": 465.0,
+   "x1": 619.0,
+   "y0": 37.0,
+   "y1": 62.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": "middle",
+  "from_end": false,
+  "direction": "middle",
+  "raw": "middle"
+ },
+ "checklist": [
+  "category is 'monitor'",
+  "has attribute: it has a black square center",
+  "spatial/relational condition: it's the southeast-most one on the eastern-most table",
+  "is the MIDDLE one of the group (direction middle)"
+ ],
+ "selfcheck_override": {
+  "from": 2,
+  "to": 0,
+  "violated": "spatial/relational condition: it's the southeast-most one on the eastern-most table"
+ },
+ "vlm_pick": 0,
+ "geo_pick": 2,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     3.0,
+     0
+    ],
+    [
+     2.0,
+     2
+    ],
+    [
+     -1.0,
+     1
+    ],
+    [
+     -1.0,
+     3
+    ],
+    [
+     -1.0,
+     4
+    ],
+    [
+     -1.0,
+     5
+    ]
+   ],
+   "chosen_by_model": 0
+  }
+ ],
+ "result": 0,
+ "reason": "ordinal geometry (k=middle, dir=middle); VLM agreed=False (VLM said 0); self-check moved to 0",
+ "selfcheck_violated": "spatial/relational condition: it's the southeast-most one on the eastern-most table"
+}

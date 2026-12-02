@@ -1,0 +1,72 @@
+{
+ "query": "this is a brown leather chair located under the first dark brown table immediately inside the door. it is on the middle side of the room, relative to the table.",
+ "n_candidates": 2,
+ "candidate_ids": [
+  0,
+  1
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 163235.0,
+   "u": 116.5723221122921,
+   "v": 564.0247128373204,
+   "x0": 5.0,
+   "x1": 291.0,
+   "y0": 125.0,
+   "y1": 947.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 15425.0,
+   "u": 680.2259967585089,
+   "v": 332.2660615883306,
+   "x0": 580.0,
+   "x1": 758.0,
+   "y0": 164.0,
+   "y1": 815.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": "middle",
+  "from_end": false,
+  "direction": "middle",
+  "raw": "middle"
+ },
+ "checklist": [
+  "category is 'brown leather chair'",
+  "has attribute: it's brown",
+  "has attribute: it's leather",
+  "spatial/relational condition: it's under the first dark brown table immediately inside the door",
+  "spatial/relational condition: it is on the middle side of the room relative to the table",
+  "is the MIDDLE one of the group (direction middle)"
+ ],
+ "selfcheck_override": {
+  "from": 1,
+  "to": 0,
+  "violated": "category is 'brown leather chair'"
+ },
+ "vlm_pick": 0,
+ "geo_pick": 1,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     3.0,
+     0
+    ],
+    [
+     -1.0,
+     1
+    ]
+   ],
+   "chosen_by_model": -1
+  }
+ ],
+ "result": 0,
+ "reason": "ordinal geometry (k=middle, dir=middle); VLM agreed=False (VLM said 0); self-check moved to 0",
+ "selfcheck_violated": "category is 'brown leather chair'"
+}

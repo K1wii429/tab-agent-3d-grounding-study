@@ -1,0 +1,60 @@
+{
+ "query": "there is a circular wooden end table. it is next to a teal couch.",
+ "n_candidates": 2,
+ "candidate_ids": [
+  0,
+  1
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 83666.0,
+   "u": 833.6563478593455,
+   "v": 462.3851146224273,
+   "x0": 626.0,
+   "x1": 1061.0,
+   "y0": 305.0,
+   "y1": 794.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 17388.0,
+   "u": 74.65280653324132,
+   "v": 107.33120542903151,
+   "x0": 0.0,
+   "x1": 189.0,
+   "y0": 29.0,
+   "y1": 282.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": null,
+ "checklist": [
+  "category is 'circular wooden end table'",
+  "has attribute: it's circular",
+  "has attribute: it's wooden",
+  "spatial/relational condition: it's next to a teal couch"
+ ],
+ "vlm_pick": 0,
+ "geo_pick": null,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     4.0,
+     0
+    ],
+    [
+     -1.0,
+     1
+    ]
+   ],
+   "chosen_by_model": 0
+  }
+ ],
+ "result": 0,
+ "reason": "constraint checklist (votes=1)",
+ "selfcheck_violated": null
+}

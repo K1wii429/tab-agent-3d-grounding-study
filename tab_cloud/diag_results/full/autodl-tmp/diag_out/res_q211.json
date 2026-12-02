@@ -1,0 +1,27 @@
+{
+  "idx": 211,
+  "scene_id": "scene0343_00",
+  "object_id": "3",
+  "object_name": "chair",
+  "query": "The table with a light brown wood top and white legs. It has two tall white chairs tucked under it.",
+  "type": "multiple",
+  "gt_bbox": [
+    -0.08877080724740027,
+    -1.5504647491368058,
+    0.5414701721172333,
+    2.179861457767964,
+    0.9245688365633491,
+    1.0599339604377747
+  ],
+  "pred_bbox": [
+    -0.586,
+    -0.126,
+    0.843,
+    1.201,
+    0.537,
+    0.224
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 565.4
+}

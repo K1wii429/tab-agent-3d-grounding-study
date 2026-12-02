@@ -1,0 +1,9 @@
+{"idx": 9, "cls": "office chair", "k": 2, "n_frames_ok": 19, "n_groups": 10, "votes": 6, "consensus_iou": 0.1865, "best_single_iou": 0.3035, "oracle": 0.3257}
+{"idx": 17, "cls": "monitor", "k": -1, "n_frames_ok": 17, "n_groups": 16, "votes": 2, "consensus_iou": 0.0, "best_single_iou": 0.2021, "oracle": 0.2021}
+{"idx": 31, "cls": "office chair", "k": 2, "n_frames_ok": 18, "n_groups": 16, "votes": 2, "consensus_iou": 0.0, "best_single_iou": 0.3897, "oracle": 0.3897}
+{"idx": 70, "cls": "table", "k": 2, "n_frames_ok": 18, "n_groups": 11, "votes": 4, "consensus_iou": 0.0516, "best_single_iou": 0.1073, "oracle": 0.1356}
+{"idx": 80, "cls": "chair", "k": 3, "n_frames_ok": 18, "n_groups": 15, "votes": 3, "consensus_iou": 0.0, "best_single_iou": 0.0227, "oracle": 0.2116}
+{"idx": 88, "cls": "trash can", "k": 2, "n_frames_ok": 9, "n_groups": 6, "votes": 3, "consensus_iou": 0.7061, "best_single_iou": 0.7294, "oracle": 0.7294}
+{"idx": 121, "cls": "chair", "k": 2, "n_frames_ok": 21, "n_groups": 15, "votes": 3, "consensus_iou": 0.1052, "best_single_iou": 0.1548, "oracle": 0.1662}
+{"idx": 122, "cls": "chair", "k": 2, "n_frames_ok": 23, "n_groups": 18, "votes": 3, "consensus_iou": 0.0, "best_single_iou": 0.0677, "oracle": 0.3012}
+{"idx": 165, "cls": "chair", "k": 2, "n_frames_ok": 22, "n_groups": 20, "votes": 2, "consensus_iou": 0.0, "best_single_iou": 0.2401, "oracle": 0.2492}

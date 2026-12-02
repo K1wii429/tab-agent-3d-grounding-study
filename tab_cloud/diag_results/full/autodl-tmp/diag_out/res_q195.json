@@ -1,0 +1,27 @@
+{
+  "idx": 195,
+  "scene_id": "scene0621_00",
+  "object_id": "28",
+  "object_name": "chair",
+  "query": "the chair is left of a desk that is between the two blackboards. the chair is black with a curved back.",
+  "type": "multiple",
+  "gt_bbox": [
+    1.2191889161915777,
+    -0.6004451274499893,
+    0.5452523493385315,
+    0.5005526525034902,
+    0.6105775006818766,
+    0.4632812738418579
+  ],
+  "pred_bbox": [
+    0.339,
+    0.383,
+    0.518,
+    0.544,
+    0.544,
+    0.481
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 736.3
+}

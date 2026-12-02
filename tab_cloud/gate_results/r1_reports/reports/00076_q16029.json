@@ -1,0 +1,72 @@
+{
+ "query": "the trash can is the second closest to the door out of the group of cans. it is rectangular. the trash can with two silver styrofoam trays on top. the trash can located between the empty rectangular bin and the cylindrical recycling bins.",
+ "n_candidates": 2,
+ "candidate_ids": [
+  0,
+  1
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 33911.0,
+   "u": 80.2154463153549,
+   "v": 261.19851965438943,
+   "x0": 5.0,
+   "x1": 157.0,
+   "y0": 128.0,
+   "y1": 386.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 50905.0,
+   "u": 599.2631568608192,
+   "v": 360.7667223259012,
+   "x0": 495.0,
+   "x1": 724.0,
+   "y0": 213.0,
+   "y1": 515.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": 2,
+  "from_end": false,
+  "direction": "front",
+  "raw": "second"
+ },
+ "checklist": [
+  "category is 'rectangular trash can'",
+  "has attribute: it's rectangular",
+  "has attribute: it has two silver styrofoam trays on top",
+  "spatial/relational condition: it's the second closest to the door out of the group of cans",
+  "spatial/relational condition: it's located between the empty rectangular bin and the cylindrical recycling bins",
+  "is the #2 such object counting from front"
+ ],
+ "selfcheck_override": {
+  "from": 0,
+  "to": 1,
+  "violated": "spatial/relational condition: it's the second closest to the door out of the group of cans"
+ },
+ "vlm_pick": 1,
+ "geo_pick": 0,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     6.0,
+     1
+    ],
+    [
+     2.0,
+     0
+    ]
+   ],
+   "chosen_by_model": 1
+  }
+ ],
+ "result": 1,
+ "reason": "constraint checklist (votes=1); overridden by geometry 0; self-check moved to 1",
+ "selfcheck_violated": "spatial/relational condition: it's the second closest to the door out of the group of cans"
+}

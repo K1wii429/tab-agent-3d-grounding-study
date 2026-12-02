@@ -1,0 +1,20 @@
+{
+  "idx": 160,
+  "scene_id": "scene0329_00",
+  "object_id": "1",
+  "object_name": "pillow",
+  "query": "the couch has a pillow on the left side of it. there is a fire extinguisher on the wall behind the couch.",
+  "type": "unique",
+  "gt_bbox": [
+    0.33816069725310793,
+    2.650144892410993,
+    0.3820418203334808,
+    2.1114619420030114,
+    1.2262952648921015,
+    0.8752719759941101
+  ],
+  "pred_bbox": [],
+  "iou": 0.0,
+  "status": "no_bbox",
+  "seconds": 762.1
+}

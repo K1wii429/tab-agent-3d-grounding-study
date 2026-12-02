@@ -1,0 +1,27 @@
+{
+  "idx": 144,
+  "scene_id": "scene0591_00",
+  "object_id": "2",
+  "object_name": "chair",
+  "query": "the chair is pulled into the desk. the chair has a wall with whiteboard behind it. the chair is on the same side with the couch.",
+  "type": "multiple",
+  "gt_bbox": [
+    1.0595015455911159,
+    -1.7594053852591518,
+    0.7836079845695496,
+    0.36172408077383067,
+    0.5397476340551375,
+    0.42329299449920654
+  ],
+  "pred_bbox": [
+    1.3358142061702867,
+    0.6591918661488299,
+    0.4860937760993985,
+    0.9467598265199548,
+    1.5558171726605545,
+    0.778029329527915
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 294.2
+}

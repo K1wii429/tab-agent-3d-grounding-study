@@ -1,0 +1,66 @@
+{
+ "query": "the sink is north of the table in the center. the sink is rectangular and metallic.",
+ "n_candidates": 2,
+ "candidate_ids": [
+  0,
+  1
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 1922.0,
+   "u": 1256.531737773153,
+   "v": 426.1181061394381,
+   "x0": 1212.0,
+   "x1": 1295.0,
+   "y0": 413.0,
+   "y1": 439.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 3263.0,
+   "u": 1121.2874655225253,
+   "v": 424.3585657370518,
+   "x0": 1053.0,
+   "x1": 1191.0,
+   "y0": 410.0,
+   "y1": 439.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": "middle",
+  "from_end": false,
+  "direction": "middle",
+  "raw": "middle"
+ },
+ "checklist": [
+  "category is 'rectangular metallic sink'",
+  "has attribute: it's rectangular",
+  "has attribute: it's metallic",
+  "spatial/relational condition: it's north of the table in the center",
+  "is the MIDDLE one of the group (direction middle)"
+ ],
+ "vlm_pick": 1,
+ "geo_pick": 0,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     5.0,
+     1
+    ],
+    [
+     -1.0,
+     0
+    ]
+   ],
+   "chosen_by_model": 1
+  }
+ ],
+ "result": 0,
+ "reason": "ordinal geometry (k=middle, dir=middle); VLM agreed=False (VLM said 1)",
+ "selfcheck_violated": "category is 'rectangular metallic sink'"
+}

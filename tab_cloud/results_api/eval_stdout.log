@@ -1,0 +1,1506 @@
+[bench] 共 3 条查询
+
+============================================================
+[query 1/3] scene0527_00 | towel
+The rightmost white towel in the row of three hanging ones, located directly next to the door....
+Loading Client: api:qwen3.5-27b...
+[Client] API mode -> https://dashscope.aliyuncs.com/compatible-mode/v1 / model: qwen3.5-27b
+Loading SAM...
+Loading weights:   0%|          | 0/1468 [00:00<?, ?it/s]Loading weights:  39%|███▉      | 575/1468 [00:00<00:00, 5736.71it/s]Loading weights:  78%|███████▊  | 1149/1468 [00:00<00:00, 4443.85it/s]Loading weights: 100%|██████████| 1468/1468 [00:00<00:00, 5340.86it/s]
+Found 1 skills in ./agent/skills
+Loaded skill: 3d_visual_grounding
+Registered tools:  dict_keys(['query_parse', 'read_image_files', 'masks_filter', 'vlm_filter', 'vlm_score', 'argmax_image_and_seg_id', 'segment_target_in_reference', 'vlm_frame_expansion', 'expand_from_secondary_view', 'segment_all_target_object', 'reconstruct_point_cloud', 'centroid_complete', 'calculate_bbox'])
+✅ Copied to: /root/autodl-tmp/eval_workspace_api/q000/scene0527_00
+🧹 Removed 601 files (.png/.txt)
+🤖 Selecting the best skill for the task...
+[usage] call=1 in=191 out=6 | TOTAL in=191 out=6
+✅ Selected Skill: [3d_visual_grounding]
+
+--- Step 1 ---
+[usage] call=2 in=5664 out=92 | TOTAL in=5855 out=98
+
+Thought: To solve this task, I need to follow the 3D Visual Grounding & Reconstruction Pipeline. The first step is to parse the user's query to extract the target class, attributes, conditions, and scene features. This will help in filtering and identifying the correct object in the scene.
+
+Action: query_parse({"query": "The rightmost white towel in the row of three hanging ones, located directly next to the door."})
+
+** Executing Tool: query_parse **
+
+The raw query:  The rightmost white towel in the row of three hanging ones, located directly next to the door.
+[usage] call=3 in=1372 out=96 | TOTAL in=7227 out=194
+Success! The Analysed Query:  {
+  "target_class": "white towel",
+  "attributes": [
+    "it's white"
+  ],
+  "conditions": [
+    "it's the rightmost one in a row of three hanging towels",
+    "it's located directly next to the door"
+  ],
+  "scene_feature": "The scene contains a row of three hanging towels positioned directly next to a door."
+}
+** Tool execution success **
+
+Observation: {
+  "target_class": "white towel",
+  "attributes": [
+    "it's white"
+  ],
+  "conditions": [
+    "it's the rightmost one in a row of three hanging towels",
+    "it's located directly next to the door"
+  ],
+  "scene_feature": "The scene contains a row of three hanging towels positioned directly next to a door."
+}
+
+--- Step 2 ---
+[usage] call=4 in=5858 out=87 | TOTAL in=13085 out=281
+
+Thought: The query has been successfully parsed. The target class is "white towel" with specific attributes and conditions. Now, I need to initialize the image registry by reading all image file paths for the given scene_id (scene0527_00). This will allow me to proceed to the coarse filtering step.
+
+Action: read_image_files({"scene_id": "scene0527_00"})
+
+** Executing Tool: read_image_files **
+** Tool execution success **
+
+Observation: /root/autodl-tmp/eval_workspace_api/q000/image_files.json
+
+--- Step 3 ---
+[usage] call=5 in=5976 out=180 | TOTAL in=19061 out=461
+
+Thought: The image files have been successfully read and saved to a JSON file. The next step is to perform coarse filtering using the masks_filter tool. I will use the default threshold of 0.5 to filter images containing the target class "white towel". If no images are found, I will retry with a lower threshold.
+
+Action: masks_filter({"image_files_path": "/root/autodl-tmp/eval_workspace_api/q000/image_files.json", "parsed_query": "{\"target_class\": \"white towel\", \"attributes\": [\"it's white\"], \"conditions\": [\"it's the rightmost one in a row of three hanging towels\", \"it's located directly next to the door\"], \"scene_feature\": \"The scene contains a row of three hanging towels positioned directly next to a door.\"}", "threshold": 0.5})
+
+** Executing Tool: masks_filter **
+[cache] 已有 300 帧缓存，将跳过
+0it [00:00, ?it/s]0it [00:00, ?it/s]
+** Tool execution success **
+
+Observation: /root/autodl-tmp/eval_workspace_api/q000/mask_filtered_image_files.json, 112
+
+--- Step 4 ---
+[usage] call=6 in=6195 out=184 | TOTAL in=25256 out=645
+
+Thought: Coarse filtering has successfully identified 112 images containing the target class "white towel". Now, I need to perform fine filtering using the vlm_filter tool to verify if these images match the scene_feature constraints (a row of three hanging towels next to a door). If this step removes all images, I will revert to the coarse filtering results.
+
+Action: vlm_filter({"image_files_path": "/root/autodl-tmp/eval_workspace_api/q000/mask_filtered_image_files.json", "parsed_query": "{\"target_class\": \"white towel\", \"attributes\": [\"it's white\"], \"conditions\": [\"it's the rightmost one in a row of three hanging towels\", \"it's located directly next to the door\"], \"scene_feature\": \"The scene contains a row of three hanging towels positioned directly next to a door.\"}"})
+
+** Executing Tool: vlm_filter **
+  0%|          | 0/112 [00:00<?, ?it/s]  1%|          | 1/112 [00:00<01:38,  1.13it/s]  2%|▏         | 2/112 [00:10<11:13,  6.13s/it]  3%|▎         | 3/112 [00:11<06:47,  3.74s/it]  4%|▎         | 4/112 [00:12<04:48,  2.67s/it]  4%|▍         | 5/112 [00:14<04:10,  2.34s/it]  5%|▌         | 6/112 [00:15<03:16,  1.86s/it]  6%|▋         | 7/112 [00:16<02:44,  1.57s/it]  7%|▋         | 8/112 [00:17<02:19,  1.34s/it]  8%|▊         | 9/112 [00:18<02:33,  1.49s/it]  9%|▉         | 10/112 [00:19<02:15,  1.33s/it] 10%|▉         | 11/112 [00:21<02:28,  1.47s/it] 11%|█         | 12/112 [00:34<08:14,  4.95s/it] 12%|█▏        | 13/112 [00:35<06:09,  3.73s/it] 12%|█▎        | 14/112 [00:36<04:40,  2.86s/it] 13%|█▎        | 15/112 [00:40<05:10,  3.20s/it] 14%|█▍        | 16/112 [00:41<04:01,  2.52s/it] 15%|█▌        | 17/112 [00:43<03:40,  2.32s/it] 16%|█▌        | 18/112 [00:44<02:56,  1.88s/it] 17%|█▋        | 19/112 [00:45<02:56,  1.90s/it] 18%|█▊        | 20/112 [00:55<06:12,  4.05s/it] 19%|█▉        | 21/112 [00:55<04:44,  3.12s/it] 20%|█▉        | 22/112 [00:56<03:41,  2.47s/it] 21%|██        | 23/112 [00:57<02:57,  1.99s/it] 21%|██▏       | 24/112 [00:59<02:52,  1.96s/it] 22%|██▏       | 25/112 [01:00<02:32,  1.75s/it] 23%|██▎       | 26/112 [01:06<04:19,  3.01s/it] 24%|██▍       | 27/112 [01:07<03:22,  2.38s/it] 25%|██▌       | 28/112 [01:09<03:08,  2.24s/it] 26%|██▌       | 29/112 [01:11<02:42,  1.96s/it] 27%|██▋       | 30/112 [01:12<02:26,  1.78s/it] 28%|██▊       | 31/112 [01:14<02:28,  1.84s/it] 29%|██▊       | 32/112 [01:22<05:01,  3.76s/it] 29%|██▉       | 33/112 [01:23<03:50,  2.92s/it] 30%|███       | 34/112 [01:26<03:47,  2.92s/it] 31%|███▏      | 35/112 [01:27<03:07,  2.44s/it] 32%|███▏      | 36/112 [01:33<04:24,  3.48s/it] 33%|███▎      | 37/112 [01:35<03:39,  2.93s/it] 34%|███▍      | 38/112 [01:42<05:06,  4.15s/it] 35%|███▍      | 39/112 [01:50<06:24,  5.27s/it] 36%|███▌      | 40/112 [01:56<06:39,  5.55s/it] 37%|███▋      | 41/112 [01:57<04:55,  4.16s/it] 38%|███▊      | 42/112 [01:58<03:42,  3.18s/it] 38%|███▊      | 43/112 [02:04<04:38,  4.04s/it] 39%|███▉      | 44/112 [02:05<03:42,  3.27s/it] 40%|████      | 45/112 [02:06<02:51,  2.55s/it] 41%|████      | 46/112 [02:07<02:22,  2.17s/it] 42%|████▏     | 47/112 [02:14<03:37,  3.35s/it] 43%|████▎     | 48/112 [02:15<02:58,  2.79s/it] 44%|████▍     | 49/112 [02:16<02:23,  2.28s/it] 45%|████▍     | 50/112 [02:23<03:43,  3.60s/it] 46%|████▌     | 51/112 [02:25<03:09,  3.11s/it] 46%|████▋     | 52/112 [02:26<02:26,  2.45s/it] 47%|████▋     | 53/112 [02:26<01:56,  1.97s/it] 48%|████▊     | 54/112 [02:27<01:35,  1.65s/it] 49%|████▉     | 55/112 [02:28<01:24,  1.48s/it] 50%|█████     | 56/112 [02:37<03:27,  3.71s/it] 51%|█████     | 57/112 [02:38<02:38,  2.88s/it] 52%|█████▏    | 58/112 [02:45<03:30,  3.91s/it] 53%|█████▎    | 59/112 [02:46<02:50,  3.22s/it] 54%|█████▎    | 60/112 [02:55<04:17,  4.95s/it] 54%|█████▍    | 61/112 [03:11<06:55,  8.15s/it] 55%|█████▌    | 62/112 [03:14<05:27,  6.54s/it] 56%|█████▋    | 63/112 [03:20<05:11,  6.35s/it] 57%|█████▋    | 64/112 [03:21<03:47,  4.74s/it] 58%|█████▊    | 65/112 [03:22<02:55,  3.74s/it] 59%|█████▉    | 66/112 [03:23<02:15,  2.94s/it] 60%|█████▉    | 67/112 [03:24<01:52,  2.49s/it] 61%|██████    | 68/112 [03:25<01:29,  2.04s/it] 62%|██████▏   | 69/112 [03:27<01:21,  1.90s/it] 62%|██████▎   | 70/112 [03:29<01:21,  1.94s/it] 63%|██████▎   | 71/112 [03:30<01:07,  1.65s/it] 64%|██████▍   | 72/112 [03:32<01:07,  1.69s/it] 65%|██████▌   | 73/112 [03:37<01:41,  2.59s/it] 66%|██████▌   | 74/112 [03:38<01:28,  2.34s/it] 67%|██████▋   | 75/112 [03:40<01:19,  2.15s/it] 68%|██████▊   | 76/112 [03:41<01:04,  1.78s/it] 69%|██████▉   | 77/112 [03:42<00:57,  1.65s/it] 70%|██████▉   | 78/112 [03:43<00:48,  1.43s/it] 71%|███████   | 79/112 [03:52<02:02,  3.71s/it] 71%|███████▏  | 80/112 [03:53<01:31,  2.87s/it] 72%|███████▏  | 81/112 [03:54<01:12,  2.33s/it] 73%|███████▎  | 82/112 [04:01<01:51,  3.71s/it] 74%|███████▍  | 83/112 [04:03<01:27,  3.02s/it] 75%|███████▌  | 84/112 [04:08<01:48,  3.89s/it] 76%|███████▌  | 85/112 [04:17<02:26,  5.44s/it] 77%|███████▋  | 86/112 [04:19<01:48,  4.18s/it] 78%|███████▊  | 87/112 [04:25<01:57,  4.71s/it] 79%|███████▊  | 88/112 [04:26<01:25,  3.58s/it] 79%|███████▉  | 89/112 [04:27<01:04,  2.79s/it] 80%|████████  | 90/112 [04:27<00:48,  2.23s/it] 81%|████████▏ | 91/112 [04:29<00:40,  1.94s/it] 82%|████████▏ | 92/112 [04:38<01:21,  4.07s/it] 83%|████████▎ | 93/112 [04:39<01:00,  3.19s/it] 84%|████████▍ | 94/112 [04:40<00:45,  2.54s/it] 85%|████████▍ | 95/112 [04:41<00:37,  2.20s/it] 86%|████████▌ | 96/112 [04:47<00:53,  3.35s/it] 87%|████████▋ | 97/112 [04:48<00:40,  2.68s/it] 88%|████████▊ | 98/112 [04:49<00:30,  2.14s/it] 88%|████████▊ | 99/112 [04:51<00:27,  2.09s/it] 89%|████████▉ | 100/112 [04:52<00:20,  1.75s/it] 90%|█████████ | 101/112 [04:54<00:17,  1.62s/it] 91%|█████████ | 102/112 [04:55<00:15,  1.52s/it] 92%|█████████▏| 103/112 [04:56<00:12,  1.36s/it] 93%|█████████▎| 104/112 [04:58<00:12,  1.51s/it] 94%|█████████▍| 105/112 [04:59<00:09,  1.34s/it] 95%|█████████▍| 106/112 [05:01<00:09,  1.53s/it] 96%|█████████▌| 107/112 [05:02<00:07,  1.44s/it] 96%|█████████▋| 108/112 [05:03<00:05,  1.37s/it] 97%|█████████▋| 109/112 [05:05<00:04,  1.53s/it] 98%|█████████▊| 110/112 [05:07<00:03,  1.65s/it] 99%|█████████▉| 111/112 [05:08<00:01,  1.44s/it]100%|██████████| 112/112 [05:09<00:00,  1.36s/it]100%|██████████| 112/112 [05:09<00:00,  2.76s/it]
+[usage] call=7 in=801 out=2 | TOTAL in=26057 out=647
+[usage] call=8 in=801 out=2 | TOTAL in=26858 out=649
+[usage] call=9 in=801 out=2 | TOTAL in=27659 out=651
+[usage] call=10 in=801 out=2 | TOTAL in=28460 out=653
+[usage] call=11 in=801 out=2 | TOTAL in=29261 out=655
+[usage] call=12 in=801 out=2 | TOTAL in=30062 out=657
+[usage] call=13 in=801 out=2 | TOTAL in=30863 out=659
+[usage] call=14 in=801 out=2 | TOTAL in=31664 out=661
+[usage] call=15 in=801 out=2 | TOTAL in=32465 out=663
+[usage] call=16 in=801 out=2 | TOTAL in=33266 out=665
+[usage] call=17 in=801 out=2 | TOTAL in=34067 out=667
+[usage] call=18 in=801 out=2 | TOTAL in=34868 out=669
+[usage] call=19 in=801 out=2 | TOTAL in=35669 out=671
+[usage] call=20 in=801 out=2 | TOTAL in=36470 out=673
+[usage] call=21 in=801 out=2 | TOTAL in=37271 out=675
+[usage] call=22 in=801 out=2 | TOTAL in=38072 out=677
+[usage] call=23 in=801 out=2 | TOTAL in=38873 out=679
+[usage] call=24 in=801 out=2 | TOTAL in=39674 out=681
+[usage] call=25 in=801 out=2 | TOTAL in=40475 out=683
+[usage] call=26 in=801 out=2 | TOTAL in=41276 out=685
+[usage] call=27 in=801 out=2 | TOTAL in=42077 out=687
+[usage] call=28 in=801 out=2 | TOTAL in=42878 out=689
+[usage] call=29 in=801 out=2 | TOTAL in=43679 out=691
+[usage] call=30 in=801 out=2 | TOTAL in=44480 out=693
+[usage] call=31 in=801 out=2 | TOTAL in=45281 out=695
+[usage] call=32 in=801 out=2 | TOTAL in=46082 out=697
+[usage] call=33 in=801 out=2 | TOTAL in=46883 out=699
+[usage] call=34 in=801 out=2 | TOTAL in=47684 out=701
+[usage] call=35 in=801 out=2 | TOTAL in=48485 out=703
+[usage] call=36 in=801 out=2 | TOTAL in=49286 out=705
+[usage] call=37 in=801 out=2 | TOTAL in=50087 out=707
+[usage] call=38 in=801 out=2 | TOTAL in=50888 out=709
+[usage] call=39 in=801 out=2 | TOTAL in=51689 out=711
+[usage] call=40 in=801 out=2 | TOTAL in=52490 out=713
+[usage] call=41 in=801 out=2 | TOTAL in=53291 out=715
+[usage] call=42 in=801 out=2 | TOTAL in=54092 out=717
+[usage] call=43 in=801 out=2 | TOTAL in=54893 out=719
+[usage] call=44 in=801 out=2 | TOTAL in=55694 out=721
+[usage] call=45 in=801 out=2 | TOTAL in=56495 out=723
+[usage] call=46 in=801 out=2 | TOTAL in=57296 out=725
+[usage] call=47 in=801 out=2 | TOTAL in=58097 out=727
+[usage] call=48 in=801 out=2 | TOTAL in=58898 out=729
+[usage] call=49 in=801 out=2 | TOTAL in=59699 out=731
+[usage] call=50 in=801 out=2 | TOTAL in=60500 out=733
+[usage] call=51 in=801 out=2 | TOTAL in=61301 out=735
+[usage] call=52 in=801 out=2 | TOTAL in=62102 out=737
+[usage] call=53 in=801 out=2 | TOTAL in=62903 out=739
+[usage] call=54 in=801 out=2 | TOTAL in=63704 out=741
+[usage] call=55 in=801 out=2 | TOTAL in=64505 out=743
+[usage] call=56 in=801 out=2 | TOTAL in=65306 out=745
+[usage] call=57 in=801 out=2 | TOTAL in=66107 out=747
+[usage] call=58 in=801 out=2 | TOTAL in=66908 out=749
+[usage] call=59 in=801 out=2 | TOTAL in=67709 out=751
+[usage] call=60 in=801 out=2 | TOTAL in=68510 out=753
+[usage] call=61 in=801 out=2 | TOTAL in=69311 out=755
+[usage] call=62 in=801 out=2 | TOTAL in=70112 out=757
+[usage] call=63 in=801 out=2 | TOTAL in=70913 out=759
+[usage] call=64 in=801 out=2 | TOTAL in=71714 out=761
+[usage] call=65 in=801 out=2 | TOTAL in=72515 out=763
+[usage] call=66 in=801 out=2 | TOTAL in=73316 out=765
+[usage] call=67 in=801 out=2 | TOTAL in=74117 out=767
+[usage] call=68 in=801 out=2 | TOTAL in=74918 out=769
+[usage] call=69 in=801 out=2 | TOTAL in=75719 out=771
+[usage] call=70 in=801 out=2 | TOTAL in=76520 out=773
+[usage] call=71 in=801 out=2 | TOTAL in=77321 out=775
+[usage] call=72 in=801 out=2 | TOTAL in=78122 out=777
+[usage] call=73 in=801 out=2 | TOTAL in=78923 out=779
+[usage] call=74 in=801 out=2 | TOTAL in=79724 out=781
+[usage] call=75 in=801 out=2 | TOTAL in=80525 out=783
+[usage] call=76 in=801 out=2 | TOTAL in=81326 out=785
+[usage] call=77 in=801 out=2 | TOTAL in=82127 out=787
+[usage] call=78 in=801 out=2 | TOTAL in=82928 out=789
+[usage] call=79 in=801 out=2 | TOTAL in=83729 out=791
+[usage] call=80 in=801 out=2 | TOTAL in=84530 out=793
+[usage] call=81 in=801 out=2 | TOTAL in=85331 out=795
+[usage] call=82 in=801 out=2 | TOTAL in=86132 out=797
+[usage] call=83 in=801 out=2 | TOTAL in=86933 out=799
+[usage] call=84 in=801 out=2 | TOTAL in=87734 out=801
+[usage] call=85 in=801 out=2 | TOTAL in=88535 out=803
+[usage] call=86 in=801 out=2 | TOTAL in=89336 out=805
+[usage] call=87 in=801 out=2 | TOTAL in=90137 out=807
+[usage] call=88 in=801 out=2 | TOTAL in=90938 out=809
+[usage] call=89 in=801 out=2 | TOTAL in=91739 out=811
+[usage] call=90 in=801 out=2 | TOTAL in=92540 out=813
+[usage] call=91 in=801 out=2 | TOTAL in=93341 out=815
+[usage] call=92 in=801 out=2 | TOTAL in=94142 out=817
+[usage] call=93 in=801 out=2 | TOTAL in=94943 out=819
+[usage] call=94 in=801 out=2 | TOTAL in=95744 out=821
+[usage] call=95 in=801 out=2 | TOTAL in=96545 out=823
+[usage] call=96 in=801 out=2 | TOTAL in=97346 out=825
+[usage] call=97 in=801 out=2 | TOTAL in=98147 out=827
+[usage] call=98 in=801 out=2 | TOTAL in=98948 out=829
+[usage] call=99 in=801 out=2 | TOTAL in=99749 out=831
+[usage] call=100 in=801 out=2 | TOTAL in=100550 out=833
+[usage] call=101 in=801 out=2 | TOTAL in=101351 out=835
+[usage] call=102 in=801 out=2 | TOTAL in=102152 out=837
+[usage] call=103 in=801 out=2 | TOTAL in=102953 out=839
+[usage] call=104 in=801 out=2 | TOTAL in=103754 out=841
+[usage] call=105 in=801 out=2 | TOTAL in=104555 out=843
+[usage] call=106 in=801 out=2 | TOTAL in=105356 out=845
+[usage] call=107 in=801 out=2 | TOTAL in=106157 out=847
+[usage] call=108 in=801 out=2 | TOTAL in=106958 out=849
+[usage] call=109 in=801 out=2 | TOTAL in=107759 out=851
+[usage] call=110 in=801 out=2 | TOTAL in=108560 out=853
+[usage] call=111 in=801 out=2 | TOTAL in=109361 out=855
+[usage] call=112 in=801 out=2 | TOTAL in=110162 out=857
+[usage] call=113 in=801 out=2 | TOTAL in=110963 out=859
+[usage] call=114 in=801 out=2 | TOTAL in=111764 out=861
+[usage] call=115 in=801 out=2 | TOTAL in=112565 out=863
+[usage] call=116 in=801 out=2 | TOTAL in=113366 out=865
+[usage] call=117 in=801 out=2 | TOTAL in=114167 out=867
+[usage] call=118 in=801 out=2 | TOTAL in=114968 out=869
+** Tool execution success **
+
+Observation: /root/autodl-tmp/eval_workspace_api/q000/vlm_filtered_image_files.json, 26
+
+--- Step 5 ---
+[usage] call=119 in=6417 out=212 | TOTAL in=121385 out=1081
+
+Thought: The VLM filter has narrowed down the images to 26 that match both the target class and the scene feature. Now, I need to score and rank these images based on how well they align with the query's attributes and conditions (rightmost white towel in a row of three, next to the door). This will help identify the best candidate images for further processing.
+
+Action: vlm_score({"image_files_path": "/root/autodl-tmp/eval_workspace_api/q000/vlm_filtered_image_files.json", "query": "The rightmost white towel in the row of three hanging ones, located directly next to the door.", "parsed_query": "{\"target_class\": \"white towel\", \"attributes\": [\"it's white\"], \"conditions\": [\"it's the rightmost one in a row of three hanging towels\", \"it's located directly next to the door\"], \"scene_feature\": \"The scene contains a row of three hanging towels positioned directly next to a door.\"}"})
+
+** Executing Tool: vlm_score **
+
+The VLM begins scoring each filtered frame...
+  0%|          | 0/26 [00:00<?, ?it/s]  4%|▍         | 1/26 [00:02<00:50,  2.04s/it]  8%|▊         | 2/26 [00:03<00:38,  1.62s/it] 12%|█▏        | 3/26 [00:04<00:33,  1.48s/it] 15%|█▌        | 4/26 [00:11<01:14,  3.40s/it] 19%|█▉        | 5/26 [00:20<01:58,  5.63s/it] 23%|██▎       | 6/26 [00:22<01:24,  4.23s/it] 27%|██▋       | 7/26 [00:24<01:11,  3.78s/it] 31%|███       | 8/26 [00:26<00:55,  3.10s/it] 35%|███▍      | 9/26 [00:27<00:43,  2.56s/it] 38%|███▊      | 10/26 [00:29<00:34,  2.17s/it] 42%|████▏     | 11/26 [00:35<00:51,  3.44s/it] 46%|████▌     | 12/26 [00:36<00:39,  2.79s/it] 50%|█████     | 13/26 [00:44<00:55,  4.25s/it] 54%|█████▍    | 14/26 [00:45<00:40,  3.39s/it] 58%|█████▊    | 15/26 [00:48<00:34,  3.09s/it] 62%|██████▏   | 16/26 [00:49<00:26,  2.61s/it] 65%|██████▌   | 17/26 [00:51<00:20,  2.23s/it] 69%|██████▉   | 18/26 [00:52<00:15,  1.96s/it] 73%|███████▎  | 19/26 [01:00<00:25,  3.64s/it] 77%|███████▋  | 20/26 [01:02<00:19,  3.24s/it] 81%|████████  | 21/26 [01:03<00:13,  2.71s/it] 85%|████████▍ | 22/26 [01:05<00:09,  2.30s/it] 88%|████████▊ | 23/26 [01:11<00:10,  3.54s/it] 92%|█████████▏| 24/26 [01:12<00:05,  2.88s/it] 96%|█████████▌| 25/26 [01:14<00:02,  2.43s/it]100%|██████████| 26/26 [01:16<00:00,  2.23s/it]100%|██████████| 26/26 [01:16<00:00,  2.93s/it]
+[usage] call=120 in=1308 out=21 | TOTAL in=122693 out=1102
+[usage] call=121 in=1308 out=21 | TOTAL in=124001 out=1123
+[usage] call=122 in=1308 out=21 | TOTAL in=125309 out=1144
+[usage] call=123 in=1308 out=21 | TOTAL in=126617 out=1165
+[usage] call=124 in=1308 out=21 | TOTAL in=127925 out=1186
+[usage] call=125 in=1308 out=21 | TOTAL in=129233 out=1207
+[usage] call=126 in=1308 out=21 | TOTAL in=130541 out=1228
+[usage] call=127 in=1308 out=21 | TOTAL in=131849 out=1249
+[usage] call=128 in=1308 out=21 | TOTAL in=133157 out=1270
+[usage] call=129 in=1308 out=21 | TOTAL in=134465 out=1291
+[usage] call=130 in=1308 out=21 | TOTAL in=135773 out=1312
+[usage] call=131 in=1308 out=21 | TOTAL in=137081 out=1333
+[usage] call=132 in=1308 out=21 | TOTAL in=138389 out=1354
+[usage] call=133 in=1308 out=21 | TOTAL in=139697 out=1375
+[usage] call=134 in=1308 out=21 | TOTAL in=141005 out=1396
+[usage] call=135 in=1308 out=21 | TOTAL in=142313 out=1417
+[usage] call=136 in=1308 out=21 | TOTAL in=143621 out=1438
+[usage] call=137 in=1308 out=21 | TOTAL in=144929 out=1459
+[usage] call=138 in=1308 out=21 | TOTAL in=146237 out=1480
+[usage] call=139 in=1308 out=21 | TOTAL in=147545 out=1501
+[usage] call=140 in=1308 out=21 | TOTAL in=148853 out=1522
+[usage] call=141 in=1308 out=21 | TOTAL in=150161 out=1543
+[usage] call=142 in=1308 out=21 | TOTAL in=151469 out=1564
+[usage] call=143 in=1308 out=21 | TOTAL in=152777 out=1585
+[usage] call=144 in=1308 out=21 | TOTAL in=154085 out=1606
+[usage] call=145 in=1308 out=21 | TOTAL in=155393 out=1627
+Success! The scores are: [2.5, 4.0, 5.0, 5.0, 5.0, 5.0, 4.5, 3.0, 3.5, 2.5, 5.0, 5.0, 4.8, 5.0, 5.0, 0.0, 5.0, 4.8, 4.5, 5.0, 5.0, 5.0, 4.8, 4.5, 2.5, 2.5]
+Rank images according to the scores...
+** Tool execution success **
+
+Observation: ('/root/autodl-tmp/eval_workspace_api/q000/vlm_scores.json', '/root/autodl-tmp/eval_workspace_api/q000/vlm_ranked_image_files.json')
+
+--- Step 6 ---
+[usage] call=146 in=6687 out=266 | TOTAL in=162080 out=1893
+
+Thought: The images have been scored and ranked. The next step is to select the optimal view (reference image) and identify the specific target object ID within it. I will use the argmax_image_and_seg_id tool, iterating through the ranked images to find the one that best matches the query description (rightmost white towel in a row of three, next to the door). I will use the same threshold (0.5) as used in the coarse filtering step.
+
+Action: argmax_image_and_seg_id({"scores_path": "/root/autodl-tmp/eval_workspace_api/q000/vlm_scores.json", "image_files_path": "/root/autodl-tmp/eval_workspace_api/q000/vlm_ranked_image_files.json", "query": "The rightmost white towel in the row of three hanging ones, located directly next to the door.", "parsed_query": "{\"target_class\": \"white towel\", \"attributes\": [\"it's white\"], \"conditions\": [\"it's the rightmost one in a row of three hanging towels\", \"it's located directly next to the door\"], \"scene_feature\": \"The scene contains a row of three hanging towels positioned directly next to a door.\"}", "threshold": 0.5})
+
+** Executing Tool: argmax_image_and_seg_id **
+
+Find the image with max score. Attempt 1: Trying image index 4...
+The file name is /root/autodl-tmp/scannet-frames/scene0527_00/00220.jpg
+Saved image with masks, boxes and ids, to /root/autodl-tmp/eval_workspace_api/q000/reference_image_with_mask_box_id.png
+
+The VLM is trying to identify the target object...
+[usage] call=147 in=1087 out=5 | TOTAL in=163167 out=1898
+VLM Parsed ID: 3
+Success! Target found at image index 4 with ID 3
+** Tool execution success **
+
+Observation: ('/root/autodl-tmp/scannet-frames/scene0527_00/00220.jpg', 3, '/root/autodl-tmp/eval_workspace_api/q000/reference_image_mask_results.pth')
+
+--- Step 7 ---
+[usage] call=148 in=7021 out=249 | TOTAL in=170188 out=2147
+
+Thought: The optimal reference image has been selected (00220.jpg) and the target object ID within it has been identified as 3. Now, I need to generate a clean visualization of this specific target object (the rightmost white towel) in the reference view. This will serve as the visual anchor for temporal expansion. I will use the segment_target_in_reference tool with the consistent threshold of 0.5.
+
+Action: segment_target_in_reference({"reference_image_file": "/root/autodl-tmp/scannet-frames/scene0527_00/00220.jpg", "target_id": 3, "reference_image_mask_results_path": "/root/autodl-tmp/eval_workspace_api/q000/reference_image_mask_results.pth", "parsed_query": "{\"target_class\": \"white towel\", \"attributes\": [\"it's white\"], \"conditions\": [\"it's the rightmost one in a row of three hanging towels\", \"it's located directly next to the door\"], \"scene_feature\": \"The scene contains a row of three hanging towels positioned directly next to a door.\"}", "threshold": 0.5})
+
+** Executing Tool: segment_target_in_reference **
+
+Segment only target object in the referecne image...
+** Tool execution success **
+
+Observation: /root/autodl-tmp/eval_workspace_api/q000/reference_image_with_target_mask_box.png
+
+--- Step 8 ---
+[usage] call=149 in=7305 out=291 | TOTAL in=177493 out=2438
+
+Thought: The reference image with the target object (rightmost white towel) isolated has been generated. Now, I need to perform temporal expansion to track this specific towel across the video frames (forward and backward) to collect a continuous sequence of images containing the target. This will help in building a more comprehensive dataset for 3D reconstruction. I will use the vlm_frame_expansion tool with the default max_filtered_num of 16 and the consistent threshold of 0.5.
+
+Action: vlm_frame_expansion({"reference_image_file": "/root/autodl-tmp/scannet-frames/scene0527_00/00220.jpg", "reference_image_with_target_mask_box_file": "/root/autodl-tmp/eval_workspace_api/q000/reference_image_with_target_mask_box.png", "query": "The rightmost white towel in the row of three hanging ones, located directly next to the door.", "parsed_query": "{\"target_class\": \"white towel\", \"attributes\": [\"it's white\"], \"conditions\": [\"it's the rightmost one in a row of three hanging towels\", \"it's located directly next to the door\"], \"scene_feature\": \"The scene contains a row of three hanging towels positioned directly next to a door.\"}", "max_filtered_num": 16, "threshold": 0.5})
+
+** Executing Tool: vlm_frame_expansion **
+
+
+Start expanding frames from the reference...
+Your reference file is /root/autodl-tmp/scannet-frames/scene0527_00/00220.jpg
+
+Then, from reference to right
+[usage] call=150 in=1017 out=2 | TOTAL in=178510 out=2440
+/root/autodl-tmp/scannet-frames/scene0527_00/00221.jpg YES
+[usage] call=151 in=1087 out=5 | TOTAL in=179597 out=2445
+[usage] call=152 in=1319 out=2 | TOTAL in=180916 out=2447
+/root/autodl-tmp/scannet-frames/scene0527_00/00222.jpg YES
+[usage] call=153 in=1087 out=5 | TOTAL in=182003 out=2452
+[usage] call=154 in=1621 out=2 | TOTAL in=183624 out=2454
+/root/autodl-tmp/scannet-frames/scene0527_00/00223.jpg YES
+[usage] call=155 in=1087 out=5 | TOTAL in=184711 out=2459
+[usage] call=156 in=1923 out=2 | TOTAL in=186634 out=2461
+/root/autodl-tmp/scannet-frames/scene0527_00/00224.jpg YES
+[usage] call=157 in=1087 out=5 | TOTAL in=187721 out=2466
+[usage] call=158 in=2225 out=2 | TOTAL in=189946 out=2468
+/root/autodl-tmp/scannet-frames/scene0527_00/00225.jpg YES
+[usage] call=159 in=1087 out=5 | TOTAL in=191033 out=2473
+[usage] call=160 in=2527 out=2 | TOTAL in=193560 out=2475
+/root/autodl-tmp/scannet-frames/scene0527_00/00226.jpg YES
+[usage] call=161 in=1087 out=5 | TOTAL in=194647 out=2480
+[usage] call=162 in=2829 out=2 | TOTAL in=197476 out=2482
+/root/autodl-tmp/scannet-frames/scene0527_00/00227.jpg YES
+[usage] call=163 in=1087 out=5 | TOTAL in=198563 out=2487
+[usage] call=164 in=3131 out=2 | TOTAL in=201694 out=2489
+/root/autodl-tmp/scannet-frames/scene0527_00/00228.jpg YES
+[usage] call=165 in=1087 out=5 | TOTAL in=202781 out=2494
+[usage] call=166 in=3433 out=2 | TOTAL in=206214 out=2496
+/root/autodl-tmp/scannet-frames/scene0527_00/00229.jpg YES
+[usage] call=167 in=1087 out=5 | TOTAL in=207301 out=2501
+[usage] call=168 in=3735 out=2 | TOTAL in=211036 out=2503
+/root/autodl-tmp/scannet-frames/scene0527_00/00230.jpg YES
+[usage] call=169 in=1087 out=5 | TOTAL in=212123 out=2508
+[usage] call=170 in=4037 out=2 | TOTAL in=216160 out=2510
+/root/autodl-tmp/scannet-frames/scene0527_00/00231.jpg YES
+[usage] call=171 in=1087 out=5 | TOTAL in=217247 out=2515
+[usage] call=172 in=4339 out=2 | TOTAL in=221586 out=2517
+/root/autodl-tmp/scannet-frames/scene0527_00/00232.jpg YES
+[usage] call=173 in=1087 out=5 | TOTAL in=222673 out=2522
+[usage] call=174 in=4641 out=2 | TOTAL in=227314 out=2524
+/root/autodl-tmp/scannet-frames/scene0527_00/00233.jpg YES
+[usage] call=175 in=1087 out=5 | TOTAL in=228401 out=2529
+[usage] call=176 in=4943 out=2 | TOTAL in=233344 out=2531
+/root/autodl-tmp/scannet-frames/scene0527_00/00234.jpg YES
+[usage] call=177 in=1087 out=5 | TOTAL in=234431 out=2536
+[usage] call=178 in=5245 out=2 | TOTAL in=239676 out=2538
+/root/autodl-tmp/scannet-frames/scene0527_00/00235.jpg YES
+[usage] call=179 in=1087 out=5 | TOTAL in=240763 out=2543
+
+Then, from reference to left
+[usage] call=180 in=5547 out=2 | TOTAL in=246310 out=2545
+/root/autodl-tmp/scannet-frames/scene0527_00/00219.jpg YES
+[usage] call=181 in=1087 out=5 | TOTAL in=247397 out=2550
+** Tool execution success **
+
+Observation: ('/root/autodl-tmp/eval_workspace_api/q000/expanded_image_files.json', 17)
+
+--- Step 9 ---
+[usage] call=182 in=7635 out=311 | TOTAL in=255032 out=2861
+
+Thought: Temporal expansion has successfully collected 17 frames containing the target towel. However, a single view might not provide complete 3D coverage (e.g., missing the back or sides of the towel). The next critical step is to perform multi-view coverage enhancement by searching for a secondary view that is spatially/temporally distant from the currently collected frames. This will help maximize the 3D reconstruction quality. I will use the expand_from_secondary_view tool with the same threshold of 0.5.
+
+Action: expand_from_secondary_view({"expanded_image_file_path": "/root/autodl-tmp/eval_workspace_api/q000/expanded_image_files.json", "scores_path": "/root/autodl-tmp/eval_workspace_api/q000/vlm_scores.json", "ranked_image_file_path": "/root/autodl-tmp/eval_workspace_api/q000/vlm_ranked_image_files.json", "query": "The rightmost white towel in the row of three hanging ones, located directly next to the door.", "parsed_query": "{\"target_class\": \"white towel\", \"attributes\": [\"it's white\"], \"conditions\": [\"it's the rightmost one in a row of three hanging towels\", \"it's located directly next to the door\"], \"scene_feature\": \"The scene contains a row of three hanging towels positioned directly next to a door.\"}", "max_filtered_num": 16, "threshold": 0.5})
+
+** Executing Tool: expand_from_secondary_view **
+Found new reference frame: /root/autodl-tmp/scannet-frames/scene0527_00/00202.jpg (Distance: 17)
+
+Find the image with max score. Attempt 1: Trying image index 0...
+The file name is /root/autodl-tmp/scannet-frames/scene0527_00/00202.jpg
+Saved image with masks, boxes and ids, to /root/autodl-tmp/eval_workspace_api/q000/reference_image_with_mask_box_id.png
+
+The VLM is trying to identify the target object...
+[usage] call=183 in=1087 out=5 | TOTAL in=256119 out=2866
+VLM Parsed ID: 1
+Success! Target found at image index 0 with ID 1
+
+Segment only target object in the referecne image...
+
+
+Start expanding frames from the reference...
+Your reference file is /root/autodl-tmp/scannet-frames/scene0527_00/00202.jpg
+
+Then, from reference to right
+[usage] call=184 in=1017 out=2 | TOTAL in=257136 out=2868
+/root/autodl-tmp/scannet-frames/scene0527_00/00203.jpg YES
+[usage] call=185 in=1087 out=5 | TOTAL in=258223 out=2873
+[usage] call=186 in=1319 out=2 | TOTAL in=259542 out=2875
+/root/autodl-tmp/scannet-frames/scene0527_00/00204.jpg YES
+[usage] call=187 in=1087 out=5 | TOTAL in=260629 out=2880
+[usage] call=188 in=1621 out=2 | TOTAL in=262250 out=2882
+/root/autodl-tmp/scannet-frames/scene0527_00/00205.jpg YES
+[usage] call=189 in=1087 out=5 | TOTAL in=263337 out=2887
+[usage] call=190 in=1923 out=2 | TOTAL in=265260 out=2889
+/root/autodl-tmp/scannet-frames/scene0527_00/00206.jpg YES
+[usage] call=191 in=1087 out=5 | TOTAL in=266347 out=2894
+[usage] call=192 in=2225 out=2 | TOTAL in=268572 out=2896
+/root/autodl-tmp/scannet-frames/scene0527_00/00207.jpg YES
+[usage] call=193 in=1087 out=5 | TOTAL in=269659 out=2901
+[usage] call=194 in=2527 out=2 | TOTAL in=272186 out=2903
+/root/autodl-tmp/scannet-frames/scene0527_00/00208.jpg YES
+[usage] call=195 in=1087 out=5 | TOTAL in=273273 out=2908
+[usage] call=196 in=2829 out=2 | TOTAL in=276102 out=2910
+/root/autodl-tmp/scannet-frames/scene0527_00/00209.jpg YES
+[usage] call=197 in=1087 out=5 | TOTAL in=277189 out=2915
+[usage] call=198 in=3131 out=2 | TOTAL in=280320 out=2917
+/root/autodl-tmp/scannet-frames/scene0527_00/00210.jpg YES
+[usage] call=199 in=1087 out=5 | TOTAL in=281407 out=2922
+[usage] call=200 in=3433 out=2 | TOTAL in=284840 out=2924
+/root/autodl-tmp/scannet-frames/scene0527_00/00211.jpg YES
+[usage] call=201 in=1087 out=5 | TOTAL in=285927 out=2929
+[usage] call=202 in=3735 out=2 | TOTAL in=289662 out=2931
+/root/autodl-tmp/scannet-frames/scene0527_00/00212.jpg YES
+[usage] call=203 in=1087 out=5 | TOTAL in=290749 out=2936
+[usage] call=204 in=4037 out=2 | TOTAL in=294786 out=2938
+/root/autodl-tmp/scannet-frames/scene0527_00/00213.jpg YES
+[usage] call=205 in=1087 out=5 | TOTAL in=295873 out=2943
+[usage] call=206 in=4339 out=2 | TOTAL in=300212 out=2945
+/root/autodl-tmp/scannet-frames/scene0527_00/00214.jpg YES
+[usage] call=207 in=1087 out=5 | TOTAL in=301299 out=2950
+[usage] call=208 in=4641 out=2 | TOTAL in=305940 out=2952
+/root/autodl-tmp/scannet-frames/scene0527_00/00215.jpg YES
+[usage] call=209 in=1087 out=5 | TOTAL in=307027 out=2957
+[usage] call=210 in=4943 out=2 | TOTAL in=311970 out=2959
+/root/autodl-tmp/scannet-frames/scene0527_00/00216.jpg YES
+[usage] call=211 in=1087 out=5 | TOTAL in=313057 out=2964
+[usage] call=212 in=5245 out=2 | TOTAL in=318302 out=2966
+/root/autodl-tmp/scannet-frames/scene0527_00/00217.jpg YES
+[usage] call=213 in=1087 out=5 | TOTAL in=319389 out=2971
+
+Then, from reference to left
+[usage] call=214 in=5547 out=2 | TOTAL in=324936 out=2973
+/root/autodl-tmp/scannet-frames/scene0527_00/00201.jpg YES
+No [white towel] is found by SAM in /root/autodl-tmp/scannet-frames/scene0527_00/00201.jpg, so skip this image
+** Tool execution success **
+
+Observation: ('/root/autodl-tmp/eval_workspace_api/q000/expanded_image_files.json', 33)
+
+--- Step 10 ---
+[usage] call=215 in=7985 out=222 | TOTAL in=332921 out=3195
+
+Thought: The secondary view expansion has successfully increased the number of collected frames to 33, providing better multi-view coverage. Now, I need to perform final segmentation on all these candidate images to generate precise masks for the target object in each view. This will prepare the data for 3D reconstruction. I will use the segment_all_target_object tool with the consistent threshold of 0.5.
+
+Action: segment_all_target_object({"image_files_path": "/root/autodl-tmp/eval_workspace_api/q000/expanded_image_files.json", "query": "The rightmost white towel in the row of three hanging ones, located directly next to the door.", "parsed_query": "{\"target_class\": \"white towel\", \"attributes\": [\"it's white\"], \"conditions\": [\"it's the rightmost one in a row of three hanging towels\", \"it's located directly next to the door\"], \"scene_feature\": \"The scene contains a row of three hanging towels positioned directly next to a door.\"}", "threshold": 0.5})
+
+** Executing Tool: segment_all_target_object **
+0it [00:00, ?it/s]1it [00:02,  2.29s/it]2it [00:04,  2.09s/it]3it [00:06,  2.29s/it]4it [00:08,  2.12s/it]5it [00:10,  2.02s/it]6it [00:13,  2.44s/it]7it [00:20,  4.02s/it]8it [00:27,  4.94s/it]9it [00:29,  3.97s/it]10it [00:31,  3.33s/it]11it [00:38,  4.48s/it]12it [00:40,  3.66s/it]13it [00:49,  5.24s/it]14it [00:51,  4.31s/it]15it [00:58,  5.12s/it]16it [01:00,  4.15s/it]17it [01:07,  4.98s/it]18it [01:12,  4.98s/it]19it [01:15,  4.39s/it]20it [01:17,  3.64s/it]21it [01:20,  3.56s/it]22it [01:29,  5.29s/it]23it [01:32,  4.34s/it]24it [01:44,  6.85s/it]25it [01:46,  5.29s/it]26it [01:48,  4.39s/it]27it [01:50,  3.60s/it]28it [01:52,  3.19s/it]29it [01:55,  2.92s/it]30it [01:56,  2.55s/it]31it [01:59,  2.68s/it]32it [02:07,  4.24s/it]33it [02:09,  3.52s/it]33it [02:09,  3.92s/it]
+[usage] call=216 in=1087 out=5 | TOTAL in=334008 out=3200
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_0.png, VLM Parsed ID: 1. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00219.jpg
+[usage] call=217 in=1087 out=5 | TOTAL in=335095 out=3205
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_1.png, VLM Parsed ID: 3. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00220.jpg
+[usage] call=218 in=1087 out=5 | TOTAL in=336182 out=3210
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_2.png, VLM Parsed ID: 0. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00221.jpg
+[usage] call=219 in=1087 out=5 | TOTAL in=337269 out=3215
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_3.png, VLM Parsed ID: 3. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00222.jpg
+[usage] call=220 in=1087 out=5 | TOTAL in=338356 out=3220
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_4.png, VLM Parsed ID: 2. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00223.jpg
+[usage] call=221 in=1087 out=5 | TOTAL in=339443 out=3225
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_5.png, VLM Parsed ID: 2. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00224.jpg
+[usage] call=222 in=1087 out=5 | TOTAL in=340530 out=3230
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_6.png, VLM Parsed ID: 1. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00225.jpg
+[usage] call=223 in=1087 out=5 | TOTAL in=341617 out=3235
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_7.png, VLM Parsed ID: 1. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00226.jpg
+[usage] call=224 in=1087 out=5 | TOTAL in=342704 out=3240
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_8.png, VLM Parsed ID: 1. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00227.jpg
+[usage] call=225 in=1087 out=5 | TOTAL in=343791 out=3245
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_9.png, VLM Parsed ID: 3. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00228.jpg
+[usage] call=226 in=1087 out=5 | TOTAL in=344878 out=3250
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_10.png, VLM Parsed ID: 0. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00229.jpg
+[usage] call=227 in=1087 out=5 | TOTAL in=345965 out=3255
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_11.png, VLM Parsed ID: 0. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00230.jpg
+[usage] call=228 in=1087 out=5 | TOTAL in=347052 out=3260
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_12.png, VLM Parsed ID: 2. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00231.jpg
+[usage] call=229 in=1087 out=5 | TOTAL in=348139 out=3265
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_13.png, VLM Parsed ID: 0. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00232.jpg
+[usage] call=230 in=1087 out=5 | TOTAL in=349226 out=3270
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_14.png, VLM Parsed ID: 0. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00233.jpg
+[usage] call=231 in=1087 out=5 | TOTAL in=350313 out=3275
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_15.png, VLM Parsed ID: 0. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00234.jpg
+[usage] call=232 in=1087 out=5 | TOTAL in=351400 out=3280
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_16.png, VLM Parsed ID: 0. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00235.jpg
+[usage] call=233 in=1087 out=5 | TOTAL in=352487 out=3285
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_17.png, VLM Parsed ID: 1. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00202.jpg
+[usage] call=234 in=1087 out=5 | TOTAL in=353574 out=3290
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_18.png, VLM Parsed ID: 3. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00203.jpg
+[usage] call=235 in=1087 out=5 | TOTAL in=354661 out=3295
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_19.png, VLM Parsed ID: 3. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00204.jpg
+[usage] call=236 in=1087 out=5 | TOTAL in=355748 out=3300
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_20.png, VLM Parsed ID: 3. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00205.jpg
+[usage] call=237 in=1087 out=5 | TOTAL in=356835 out=3305
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_21.png, VLM Parsed ID: 1. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00206.jpg
+[usage] call=238 in=1087 out=5 | TOTAL in=357922 out=3310
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_22.png, VLM Parsed ID: 3. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00207.jpg
+[usage] call=239 in=1087 out=5 | TOTAL in=359009 out=3315
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_23.png, VLM Parsed ID: 3. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00208.jpg
+[usage] call=240 in=1087 out=5 | TOTAL in=360096 out=3320
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_24.png, VLM Parsed ID: 1. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00209.jpg
+[usage] call=241 in=1087 out=5 | TOTAL in=361183 out=3325
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_25.png, VLM Parsed ID: 2. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00210.jpg
+[usage] call=242 in=1087 out=5 | TOTAL in=362270 out=3330
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_26.png, VLM Parsed ID: 3. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00211.jpg
+[usage] call=243 in=1087 out=5 | TOTAL in=363357 out=3335
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_27.png, VLM Parsed ID: 3. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00212.jpg
+[usage] call=244 in=1087 out=5 | TOTAL in=364444 out=3340
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_28.png, VLM Parsed ID: 3. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00213.jpg
+[usage] call=245 in=1087 out=5 | TOTAL in=365531 out=3345
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_29.png, VLM Parsed ID: 3. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00214.jpg
+[usage] call=246 in=1087 out=5 | TOTAL in=366618 out=3350
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_30.png, VLM Parsed ID: 1. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00215.jpg
+[usage] call=247 in=1087 out=5 | TOTAL in=367705 out=3355
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_31.png, VLM Parsed ID: 1. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00216.jpg
+[usage] call=248 in=1087 out=5 | TOTAL in=368792 out=3360
+For image /root/autodl-tmp/eval_workspace_api/q000/candidate/candidate_image_with_mask_box_id_32.png, VLM Parsed ID: 0. Raw image: /root/autodl-tmp/scannet-frames/scene0527_00/00217.jpg
+** Tool execution success **
+
+Observation: ('/root/autodl-tmp/eval_workspace_api/q000/final_images.json', '/root/autodl-tmp/eval_workspace_api/q000/final_masks.pth')
+
+--- Step 11 ---
+[usage] call=249 in=8262 out=135 | TOTAL in=377054 out=3495
+
+Thought: The final segmentation has been completed, generating 33 images and their corresponding masks for the target towel. Now, I can proceed to generate an initial 3D point cloud from these segmented images using the reconstruct_point_cloud tool. This will provide a preliminary 3D structure of the towel.
+
+Action: reconstruct_point_cloud({"final_images_file": "/root/autodl-tmp/eval_workspace_api/q000/final_images.json", "final_masks_file": "/root/autodl-tmp/eval_workspace_api/q000/final_masks.pth", "scene_id": "scene0527_00"})
+
+** Executing Tool: reconstruct_point_cloud **
+Reconstruct Object...
+Loading info from /root/autodl-tmp/scannet-dataset/scene0527_00/scene0527_00.txt...
+Intrinsics and Extrinsics loaded.
+Found 33 depth, 33 rgb, 300 extrinsics
+Using all 33 frames...
+Processed 20/33 sampled frames
+Total raw points: 847,268, (847268, 3)
+Sampled 100000 points.
+Points after SOR filter: (92777, 3)
+DBSCAN Cluster: point cloud has 1 clusters
+Points after DBSCAN (Largest Cluster): (92777, 3)
+✅ Saved point cloud to /root/autodl-tmp/eval_workspace_api/q000/pred_pcd.ply
+** Tool execution success **
+
+Observation: /root/autodl-tmp/eval_workspace_api/q000/pred_pcd.ply
+
+--- Step 12 ---
+[usage] call=250 in=8431 out=261 | TOTAL in=385485 out=3756
+
+Thought: An initial 3D point cloud has been generated. However, as per the pipeline instructions, a single view (even with temporal expansion) might still have blind spots. To maximize 3D coverage and ensure a complete reconstruction, I need to perform geometric multi-view expansion using the centroid_complete tool. This tool will use the target's 3D centroid to project and find valid views across other frames in the scene, bypassing VLM limitations and harvesting additional masks from unoccluded perspectives.
+
+Action: centroid_complete({"mask_filtered_images_file": "/root/autodl-tmp/eval_workspace_api/q000/mask_filtered_image_files.json", "pcd_path": "/root/autodl-tmp/eval_workspace_api/q000/pred_pcd.ply", "parsed_query": "{\"target_class\": \"white towel\", \"attributes\": [\"it's white\"], \"conditions\": [\"it's the rightmost one in a row of three hanging towels\", \"it's located directly next to the door\"], \"scene_feature\": \"The scene contains a row of three hanging towels positioned directly next to a door.\"}", "scene_id": "scene0527_00", "threshold": 0.5})
+
+** Executing Tool: centroid_complete **
+
+--- 1. Calculate the 3D Centroid of current pcd: /root/autodl-tmp/eval_workspace_api/q000/pred_pcd.ply ---
+
+--- 2. Retrieving Valid Frames (Geometry & Occlusion Check) ---
+
+✅ Retrieval Complete! Found 44 valid frames out of 112.
+Sample retrieved frames: ['00186', '00188', '00189', '00190', '00191', '00192', '00193', '00194', '00195', '00198', '00202', '00203', '00204', '00205', '00206', '00207', '00208', '00209', '00210', '00211', '00212', '00213', '00214', '00215', '00216', '00217', '00218', '00219', '00220', '00221', '00222', '00223', '00224', '00225', '00226', '00227', '00228', '00229', '00230', '00231', '00232', '00233', '00234', '00235']...
+
+--- 3. Visualizing Centroid on Retrieved Frames ---
+
+✅ All visualizations saved to: /root/autodl-tmp/eval_workspace_api/q000/centroid_vis
+
+--- 4. Segmenting and Filtering Masks using Centroid ---
+[00186] ✅ Target mask validated & saved.
+[00188] ✅ Target mask validated & saved.
+[00189] ✅ Target mask validated & saved.
+[00190] ✅ Target mask validated & saved.
+[00191] ✅ Target mask validated & saved.
+[00192] ✅ Target mask validated & saved.
+[00193] ✅ Target mask validated & saved.
+[00194] ✅ Target mask validated & saved.
+[00195] ✅ Target mask validated & saved.
+[00198] ✅ Target mask validated & saved.
+[00202] ✅ Target mask validated & saved.
+[00203] ✅ Target mask validated & saved.
+[00204] ✅ Target mask validated & saved.
+[00205] ✅ Target mask validated & saved.
+[00206] ✅ Target mask validated & saved.
+[00207] ✅ Target mask validated & saved.
+[00208] ✅ Target mask validated & saved.
+[00209] ✅ Target mask validated & saved.
+[00210] ✅ Target mask validated & saved.
+[00211] ✅ Target mask validated & saved.
+[00212] ✅ Target mask validated & saved.
+[00213] ✅ Target mask validated & saved.
+[00214] ✅ Target mask validated & saved.
+[00215] ✅ Target mask validated & saved.
+[00216] ✅ Target mask validated & saved.
+[00217] ✅ Target mask validated & saved.
+[00218] ✅ Target mask validated & saved.
+[00219] ✅ Target mask validated & saved.
+[00220] ✅ Target mask validated & saved.
+[00221] ✅ Target mask validated & saved.
+[00222] ✅ Target mask validated & saved.
+[00223] ✅ Target mask validated & saved.
+[00224] ✅ Target mask validated & saved.
+[00225] ✅ Target mask validated & saved.
+[00226] ✅ Target mask validated & saved.
+[00227] ✅ Target mask validated & saved.
+[00228] ✅ Target mask validated & saved.
+[00229] ✅ Target mask validated & saved.
+[00230] ✅ Target mask validated & saved.
+[00231] ✅ Target mask validated & saved.
+[00232] ✅ Target mask validated & saved.
+[00233] ✅ Target mask validated & saved.
+[00234] ✅ Target mask validated & saved.
+[00235] ✅ Target mask validated & saved.
+
+✅ All filtered masks saved to: /root/autodl-tmp/eval_workspace_api/q000/centroid_vis_masks
+** Tool execution success **
+
+Observation: ('/root/autodl-tmp/eval_workspace_api/q000/centroid_final_images.json', '/root/autodl-tmp/eval_workspace_api/q000/centroid_final_masks.pth')
+
+--- Step 13 ---
+[usage] call=251 in=8749 out=149 | TOTAL in=394234 out=3905
+
+Thought: The centroid_complete tool has successfully expanded the dataset by finding additional views using geometric projection and depth-based occlusion checks. Now I have a more comprehensive set of images and masks (centroid_final_images.json and centroid_final_masks.pth). The next step is to perform the final dense 3D reconstruction using this updated, complete dataset to replace the preliminary point cloud.
+
+Action: reconstruct_point_cloud({"final_images_file": "/root/autodl-tmp/eval_workspace_api/q000/centroid_final_images.json", "final_masks_file": "/root/autodl-tmp/eval_workspace_api/q000/centroid_final_masks.pth", "scene_id": "scene0527_00"})
+
+** Executing Tool: reconstruct_point_cloud **
+Reconstruct Object...
+Loading info from /root/autodl-tmp/scannet-dataset/scene0527_00/scene0527_00.txt...
+Intrinsics and Extrinsics loaded.
+Found 44 depth, 44 rgb, 300 extrinsics
+Using all 44 frames...
+Processed 20/44 sampled frames
+Processed 40/44 sampled frames
+Total raw points: 1,295,395, (1295395, 3)
+Sampled 100000 points.
+Points after SOR filter: (93117, 3)
+DBSCAN Cluster: point cloud has 1 clusters
+Points after DBSCAN (Largest Cluster): (93117, 3)
+✅ Saved point cloud to /root/autodl-tmp/eval_workspace_api/q000/pred_pcd.ply
+** Tool execution success **
+
+Observation: /root/autodl-tmp/eval_workspace_api/q000/pred_pcd.ply
+
+--- Step 14 ---
+[usage] call=252 in=8932 out=99 | TOTAL in=403166 out=4004
+
+Thought: The final dense 3D point cloud has been successfully generated using the comprehensive dataset from centroid completion. Now, I need to calculate the axis-aligned 3D bounding box of this point cloud to provide the final answer. I will use the calculate_bbox tool with the path to the newly generated PLY file.
+
+Action: calculate_bbox({"pcd_path": "/root/autodl-tmp/eval_workspace_api/q000/pred_pcd.ply"})
+
+** Executing Tool: calculate_bbox **
+** Tool execution success **
+
+Observation: [-1.1756438909351092, -0.467728433852151, 1.0897761701010429, 0.18773168235372317, 0.4654817320985951, 1.1308522071287643]
+
+--- Step 15 ---
+[usage] call=253 in=9163 out=189 | TOTAL in=412329 out=4193
+
+Thought: The 3D bounding box has been successfully calculated for the target object (the rightmost white towel). The result is a list of values representing [cx, cy, cz, dx, dy, dz] in meters. The values are:
+- Center: (-1.1756, -0.4677, 1.0898)
+- Dimensions: (0.1877, 0.4655, 1.1309)
+
+This completes the task. I will now provide the final answer.
+
+Action: Finish[The 3D bounding box for the rightmost white towel is [-1.1756, -0.4677, 1.0898, 0.1877, 0.4655, 1.1309]]
+
+✅ Task Finished Successfully. Final Answer: The 3D bounding box for the rightmost white towel is [-1.1756, -0.4677, 1.0898, 0.1877, 0.4655, 1.1309]
+[query 0] ok iou=0.5021 用时 875.9s | ETA 0.5h
+
+============================================================
+[query 2/3] scene0606_00 | chair
+the chair is west of the left-most table. the chair is dark brown and has four legs. The chair is cl...
+Loading Client: api:qwen3.5-27b...
+[Client] API mode -> https://dashscope.aliyuncs.com/compatible-mode/v1 / model: qwen3.5-27b
+Loading SAM...
+Loading weights:   0%|          | 0/1468 [00:00<?, ?it/s]Loading weights:  38%|███▊      | 551/1468 [00:00<00:00, 5494.66it/s]Loading weights:  75%|███████▌  | 1101/1468 [00:00<00:00, 3810.10it/s]Loading weights: 100%|██████████| 1468/1468 [00:00<00:00, 4582.35it/s]
+Found 1 skills in ./agent/skills
+Loaded skill: 3d_visual_grounding
+Registered tools:  dict_keys(['query_parse', 'read_image_files', 'masks_filter', 'vlm_filter', 'vlm_score', 'argmax_image_and_seg_id', 'segment_target_in_reference', 'vlm_frame_expansion', 'expand_from_secondary_view', 'segment_all_target_object', 'reconstruct_point_cloud', 'centroid_complete', 'calculate_bbox'])
+✅ Copied to: /root/autodl-tmp/eval_workspace_api/q001/scene0606_00
+🧹 Removed 601 files (.png/.txt)
+🤖 Selecting the best skill for the task...
+[usage] call=254 in=200 out=6 | TOTAL in=412529 out=4199
+✅ Selected Skill: [3d_visual_grounding]
+
+--- Step 1 ---
+[usage] call=255 in=5673 out=168 | TOTAL in=418202 out=4367
+
+Thought: I need to follow the 3D Visual Grounding & Reconstruction Pipeline to find and reconstruct the specific chair described in the query. Let me start by parsing the natural language query to extract the structured information needed for subsequent steps.
+
+The query is: "the chair is west of the left-most table. the chair is dark brown and has four legs. The chair is closest to the glass door."
+
+Key elements to extract:
+- target_class: chair
+- attributes: dark brown, four legs
+- conditions: west of the left-most table, closest to the glass door
+- scene_feature: glass door present
+
+Action: query_parse({query: "the chair is west of the left-most table. the chair is dark brown and has four legs. The chair is closest to the glass door."})
+
+Observation: Error parsing action: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+
+--- Step 2 ---
+[usage] call=256 in=5877 out=72 | TOTAL in=424079 out=4439
+
+Thought: The previous action failed due to incorrect JSON formatting. I need to ensure the query parameter is properly formatted with double quotes around both the key and value.
+
+Action: query_parse({"query": "the chair is west of the left-most table. the chair is dark brown and has four legs. The chair is closest to the glass door."})
+
+** Executing Tool: query_parse **
+
+The raw query:  the chair is west of the left-most table. the chair is dark brown and has four legs. The chair is closest to the glass door.
+[usage] call=257 in=1381 out=109 | TOTAL in=425460 out=4548
+Success! The Analysed Query:  {
+  "target_class": "dark brown chair",
+  "attributes": [
+    "it's dark brown",
+    "it has four legs"
+  ],
+  "conditions": [
+    "it's west of the left-most table",
+    "it's closest to the glass door"
+  ],
+  "scene_feature": "The scene contains a left-most table, a dark brown chair with four legs located west of it, and a glass door."
+}
+** Tool execution success **
+
+Observation: {
+  "target_class": "dark brown chair",
+  "attributes": [
+    "it's dark brown",
+    "it has four legs"
+  ],
+  "conditions": [
+    "it's west of the left-most table",
+    "it's closest to the glass door"
+  ],
+  "scene_feature": "The scene contains a left-most table, a dark brown chair with four legs located west of it, and a glass door."
+}
+
+--- Step 3 ---
+[usage] call=258 in=6064 out=65 | TOTAL in=431524 out=4613
+
+Thought: The query has been successfully parsed. Now I need to proceed with Step 2 of the pipeline: Initialize Image Registry by reading all image files from the scene directory for scene0606_00.
+
+Action: read_image_files({"scene_id": "scene0606_00"})
+
+** Executing Tool: read_image_files **
+** Tool execution success **
+
+Observation: /root/autodl-tmp/eval_workspace_api/q001/image_files.json
+
+--- Step 4 ---
+[usage] call=259 in=6160 out=183 | TOTAL in=437684 out=4796
+
+Thought: The image files have been successfully read and saved to a JSON file. Now I need to proceed with Step 3: Coarse Filtering using mask-based filtering to retain only images containing the target class (dark brown chair). I'll use the default threshold of 0.5 initially.
+
+Action: masks_filter({"image_files_path": "/root/autodl-tmp/eval_workspace_api/q001/image_files.json", "parsed_query": "{\"target_class\": \"dark brown chair\", \"attributes\": [\"it's dark brown\", \"it has four legs\"], \"conditions\": [\"it's west of the left-most table\", \"it's closest to the glass door\"], \"scene_feature\": \"The scene contains a left-most table, a dark brown chair with four legs located west of it, and a glass door.\"}", "threshold": 0.5})
+
+** Executing Tool: masks_filter **
+[cache] 已有 300 帧缓存，将跳过
+0it [00:00, ?it/s]0it [00:00, ?it/s]
+** Tool execution success **
+
+Observation: /root/autodl-tmp/eval_workspace_api/q001/mask_filtered_image_files.json, 162
+
+--- Step 5 ---
+[usage] call=260 in=6382 out=180 | TOTAL in=444066 out=4976
+
+Thought: The mask filtering was successful and returned 162 images containing the target class. Now I need to proceed with Step 4: Fine Filtering using VLM to verify if these images match the scene_feature (scene contains a left-most table, dark brown chair, and glass door).
+
+Action: vlm_filter({"image_files_path": "/root/autodl-tmp/eval_workspace_api/q001/mask_filtered_image_files.json", "parsed_query": "{\"target_class\": \"dark brown chair\", \"attributes\": [\"it's dark brown\", \"it has four legs\"], \"conditions\": [\"it's west of the left-most table\", \"it's closest to the glass door\"], \"scene_feature\": \"The scene contains a left-most table, a dark brown chair with four legs located west of it, and a glass door.\"}"})
+
+** Executing Tool: vlm_filter **
+  0%|          | 0/162 [00:00<?, ?it/s]  1%|          | 1/162 [00:09<24:37,  9.17s/it]  1%|          | 2/162 [00:10<12:11,  4.57s/it]  2%|▏         | 3/162 [00:11<07:44,  2.92s/it]  2%|▏         | 4/162 [00:12<05:37,  2.13s/it]  3%|▎         | 5/162 [00:13<04:27,  1.70s/it]  4%|▎         | 6/162 [00:15<04:36,  1.78s/it]  4%|▍         | 7/162 [00:16<04:20,  1.68s/it]  5%|▍         | 8/162 [00:26<11:06,  4.32s/it]  6%|▌         | 9/162 [00:27<08:19,  3.27s/it]  6%|▌         | 10/162 [00:34<10:41,  4.22s/it]  7%|▋         | 11/162 [00:35<08:22,  3.33s/it]  7%|▋         | 12/162 [00:36<06:29,  2.60s/it]  8%|▊         | 13/162 [00:42<08:59,  3.62s/it]  9%|▊         | 14/162 [00:44<07:56,  3.22s/it]  9%|▉         | 15/162 [00:53<12:16,  5.01s/it] 10%|▉         | 16/162 [00:54<09:10,  3.77s/it] 10%|█         | 17/162 [00:55<07:01,  2.91s/it] 11%|█         | 18/162 [00:56<05:54,  2.46s/it] 12%|█▏        | 19/162 [00:59<05:37,  2.36s/it] 12%|█▏        | 20/162 [00:59<04:31,  1.91s/it] 13%|█▎        | 21/162 [01:01<04:12,  1.79s/it] 14%|█▎        | 22/162 [01:02<03:32,  1.52s/it] 14%|█▍        | 23/162 [01:05<04:33,  1.97s/it] 15%|█▍        | 24/162 [01:06<03:51,  1.68s/it] 15%|█▌        | 25/162 [01:07<03:50,  1.68s/it] 16%|█▌        | 26/162 [01:08<03:18,  1.46s/it] 17%|█▋        | 27/162 [01:17<07:53,  3.51s/it] 17%|█▋        | 28/162 [01:18<06:06,  2.74s/it] 18%|█▊        | 29/162 [01:19<04:52,  2.20s/it] 19%|█▊        | 30/162 [01:21<05:01,  2.28s/it] 19%|█▉        | 31/162 [01:22<04:06,  1.88s/it] 20%|█▉        | 32/162 [01:24<04:27,  2.06s/it] 20%|██        | 33/162 [01:26<04:11,  1.95s/it] 21%|██        | 34/162 [01:28<04:07,  1.93s/it] 22%|██▏       | 35/162 [01:29<03:40,  1.74s/it] 22%|██▏       | 36/162 [01:30<03:11,  1.52s/it] 23%|██▎       | 37/162 [01:36<05:55,  2.84s/it] 23%|██▎       | 38/162 [01:39<05:40,  2.75s/it] 24%|██▍       | 39/162 [01:41<05:00,  2.45s/it] 25%|██▍       | 40/162 [01:42<04:03,  1.99s/it] 25%|██▌       | 41/162 [01:43<03:27,  1.71s/it] 26%|██▌       | 42/162 [01:44<02:57,  1.48s/it] 27%|██▋       | 43/162 [01:49<05:33,  2.81s/it] 27%|██▋       | 44/162 [01:56<07:45,  3.95s/it] 28%|██▊       | 45/162 [01:58<06:49,  3.50s/it] 28%|██▊       | 46/162 [02:05<08:45,  4.53s/it] 29%|██▉       | 47/162 [02:06<06:36,  3.45s/it] 30%|██▉       | 48/162 [02:07<05:05,  2.68s/it] 30%|███       | 49/162 [02:13<06:52,  3.65s/it] 31%|███       | 50/162 [02:14<05:30,  2.95s/it] 31%|███▏      | 51/162 [02:15<04:21,  2.35s/it] 32%|███▏      | 52/162 [02:16<03:34,  1.95s/it] 33%|███▎      | 53/162 [02:17<02:58,  1.63s/it] 33%|███▎      | 54/162 [02:19<02:45,  1.53s/it] 34%|███▍      | 55/162 [02:25<05:21,  3.01s/it] 35%|███▍      | 56/162 [02:26<04:13,  2.39s/it] 35%|███▌      | 57/162 [02:27<03:31,  2.01s/it] 36%|███▌      | 58/162 [02:28<03:04,  1.77s/it] 36%|███▋      | 59/162 [02:30<03:00,  1.75s/it] 37%|███▋      | 60/162 [02:31<02:44,  1.61s/it] 38%|███▊      | 61/162 [02:32<02:22,  1.41s/it] 38%|███▊      | 62/162 [02:33<02:05,  1.26s/it] 39%|███▉      | 63/162 [02:34<01:54,  1.15s/it] 40%|███▉      | 64/162 [02:36<02:20,  1.43s/it] 40%|████      | 65/162 [02:37<02:03,  1.28s/it] 41%|████      | 66/162 [02:38<02:00,  1.25s/it] 41%|████▏     | 67/162 [02:39<01:50,  1.16s/it] 42%|████▏     | 68/162 [02:45<04:04,  2.60s/it] 43%|████▎     | 69/162 [02:47<03:52,  2.50s/it] 43%|████▎     | 70/162 [02:49<03:13,  2.10s/it] 44%|████▍     | 71/162 [02:50<02:40,  1.77s/it] 44%|████▍     | 72/162 [02:51<02:17,  1.53s/it] 45%|████▌     | 73/162 [02:52<02:00,  1.35s/it] 46%|████▌     | 74/162 [02:52<01:47,  1.23s/it] 46%|████▋     | 75/162 [02:54<01:44,  1.21s/it] 47%|████▋     | 76/162 [03:00<03:47,  2.64s/it] 48%|████▊     | 77/162 [03:01<03:08,  2.22s/it] 48%|████▊     | 78/162 [03:02<02:35,  1.85s/it] 49%|████▉     | 79/162 [03:03<02:10,  1.57s/it] 49%|████▉     | 80/162 [03:04<01:54,  1.39s/it] 50%|█████     | 81/162 [03:10<03:44,  2.77s/it] 51%|█████     | 82/162 [03:11<02:57,  2.22s/it] 51%|█████     | 83/162 [03:12<02:24,  1.82s/it] 52%|█████▏    | 84/162 [03:12<02:00,  1.55s/it] 52%|█████▏    | 85/162 [03:14<02:02,  1.58s/it] 53%|█████▎    | 86/162 [03:16<02:06,  1.66s/it] 54%|█████▎    | 87/162 [03:17<01:49,  1.45s/it] 54%|█████▍    | 88/162 [03:18<01:36,  1.30s/it] 55%|█████▍    | 89/162 [03:19<01:26,  1.19s/it] 56%|█████▌    | 90/162 [03:20<01:19,  1.10s/it] 56%|█████▌    | 91/162 [03:21<01:15,  1.06s/it] 57%|█████▋    | 92/162 [03:22<01:11,  1.03s/it] 57%|█████▋    | 93/162 [03:23<01:09,  1.01s/it] 58%|█████▊    | 94/162 [03:24<01:06,  1.02it/s] 59%|█████▊    | 95/162 [03:25<01:15,  1.13s/it] 59%|█████▉    | 96/162 [03:26<01:10,  1.07s/it] 60%|█████▉    | 97/162 [03:27<01:06,  1.03s/it] 60%|██████    | 98/162 [03:28<01:05,  1.02s/it] 61%|██████    | 99/162 [03:29<01:08,  1.09s/it] 62%|██████▏   | 100/162 [03:30<01:04,  1.05s/it] 62%|██████▏   | 101/162 [03:31<01:01,  1.00s/it] 63%|██████▎   | 102/162 [03:32<00:57,  1.04it/s] 64%|██████▎   | 103/162 [03:33<00:58,  1.01it/s] 64%|██████▍   | 104/162 [03:35<01:14,  1.28s/it] 65%|██████▍   | 105/162 [03:36<01:10,  1.24s/it] 65%|██████▌   | 106/162 [03:37<01:05,  1.16s/it] 66%|██████▌   | 107/162 [03:38<01:02,  1.14s/it] 67%|██████▋   | 108/162 [03:39<00:58,  1.08s/it] 67%|██████▋   | 109/162 [03:40<00:54,  1.03s/it] 68%|██████▊   | 110/162 [03:41<01:00,  1.16s/it] 69%|██████▊   | 111/162 [03:42<00:55,  1.08s/it] 69%|██████▉   | 112/162 [03:44<00:59,  1.18s/it] 70%|██████▉   | 113/162 [03:45<00:53,  1.10s/it] 70%|███████   | 114/162 [03:45<00:50,  1.05s/it] 71%|███████   | 115/162 [03:46<00:48,  1.03s/it] 72%|███████▏  | 116/162 [03:47<00:46,  1.01s/it] 72%|███████▏  | 117/162 [03:48<00:44,  1.01it/s] 73%|███████▎  | 118/162 [03:49<00:43,  1.01it/s] 73%|███████▎  | 119/162 [03:51<00:45,  1.07s/it] 74%|███████▍  | 120/162 [03:52<00:42,  1.02s/it] 75%|███████▍  | 121/162 [03:52<00:40,  1.00it/s] 75%|███████▌  | 122/162 [03:53<00:39,  1.02it/s] 76%|███████▌  | 123/162 [03:54<00:37,  1.04it/s] 77%|███████▋  | 124/162 [03:55<00:37,  1.03it/s] 77%|███████▋  | 125/162 [03:56<00:36,  1.03it/s] 78%|███████▊  | 126/162 [03:57<00:34,  1.03it/s] 78%|███████▊  | 127/162 [03:58<00:33,  1.04it/s] 79%|███████▉  | 128/162 [04:00<00:38,  1.14s/it] 80%|███████▉  | 129/162 [04:01<00:35,  1.08s/it] 80%|████████  | 130/162 [04:03<00:41,  1.30s/it] 81%|████████  | 131/162 [04:03<00:37,  1.20s/it] 81%|████████▏ | 132/162 [04:04<00:33,  1.13s/it] 82%|████████▏ | 133/162 [04:05<00:31,  1.09s/it] 83%|████████▎ | 134/162 [04:06<00:29,  1.06s/it] 83%|████████▎ | 135/162 [04:08<00:29,  1.09s/it] 84%|████████▍ | 136/162 [04:09<00:28,  1.11s/it] 85%|████████▍ | 137/162 [04:10<00:26,  1.05s/it] 85%|████████▌ | 138/162 [04:11<00:28,  1.17s/it] 86%|████████▌ | 139/162 [04:12<00:25,  1.10s/it] 86%|████████▋ | 140/162 [04:13<00:22,  1.03s/it] 87%|████████▋ | 141/162 [04:15<00:28,  1.36s/it] 88%|████████▊ | 142/162 [04:16<00:24,  1.24s/it] 88%|████████▊ | 143/162 [04:26<01:14,  3.92s/it][usage] call=261 in=810 out=2 | TOTAL in=444876 out=4978
+[usage] call=262 in=810 out=2 | TOTAL in=445686 out=4980
+[usage] call=263 in=810 out=2 | TOTAL in=446496 out=4982
+[usage] call=264 in=810 out=2 | TOTAL in=447306 out=4984
+[usage] call=265 in=810 out=2 | TOTAL in=448116 out=4986
+[usage] call=266 in=810 out=2 | TOTAL in=448926 out=4988
+[usage] call=267 in=810 out=2 | TOTAL in=449736 out=4990
+[usage] call=268 in=810 out=2 | TOTAL in=450546 out=4992
+[usage] call=269 in=810 out=2 | TOTAL in=451356 out=4994
+[usage] call=270 in=810 out=2 | TOTAL in=452166 out=4996
+[usage] call=271 in=810 out=2 | TOTAL in=452976 out=4998
+[usage] call=272 in=810 out=2 | TOTAL in=453786 out=5000
+[usage] call=273 in=810 out=2 | TOTAL in=454596 out=5002
+[usage] call=274 in=810 out=2 | TOTAL in=455406 out=5004
+[usage] call=275 in=810 out=2 | TOTAL in=456216 out=5006
+[usage] call=276 in=810 out=2 | TOTAL in=457026 out=5008
+[usage] call=277 in=810 out=2 | TOTAL in=457836 out=5010
+[usage] call=278 in=810 out=2 | TOTAL in=458646 out=5012
+[usage] call=279 in=810 out=2 | TOTAL in=459456 out=5014
+[usage] call=280 in=810 out=2 | TOTAL in=460266 out=5016
+[usage] call=281 in=810 out=2 | TOTAL in=461076 out=5018
+[usage] call=282 in=810 out=2 | TOTAL in=461886 out=5020
+[usage] call=283 in=810 out=2 | TOTAL in=462696 out=5022
+[usage] call=284 in=810 out=2 | TOTAL in=463506 out=5024
+[usage] call=285 in=810 out=2 | TOTAL in=464316 out=5026
+[usage] call=286 in=810 out=2 | TOTAL in=465126 out=5028
+[usage] call=287 in=810 out=2 | TOTAL in=465936 out=5030
+[usage] call=288 in=810 out=2 | TOTAL in=466746 out=5032
+[usage] call=289 in=810 out=2 | TOTAL in=467556 out=5034
+[usage] call=290 in=810 out=2 | TOTAL in=468366 out=5036
+[usage] call=291 in=810 out=2 | TOTAL in=469176 out=5038
+[usage] call=292 in=810 out=2 | TOTAL in=469986 out=5040
+[usage] call=293 in=810 out=2 | TOTAL in=470796 out=5042
+[usage] call=294 in=810 out=2 | TOTAL in=471606 out=5044
+[usage] call=295 in=810 out=2 | TOTAL in=472416 out=5046
+[usage] call=296 in=810 out=2 | TOTAL in=473226 out=5048
+[usage] call=297 in=810 out=2 | TOTAL in=474036 out=5050
+[usage] call=298 in=810 out=2 | TOTAL in=474846 out=5052
+[usage] call=299 in=810 out=2 | TOTAL in=475656 out=5054
+[usage] call=300 in=810 out=2 | TOTAL in=476466 out=5056
+[usage] call=301 in=810 out=2 | TOTAL in=477276 out=5058
+[usage] call=302 in=810 out=2 | TOTAL in=478086 out=5060
+[usage] call=303 in=810 out=2 | TOTAL in=478896 out=5062
+[usage] call=304 in=810 out=2 | TOTAL in=479706 out=5064
+[usage] call=305 in=810 out=2 | TOTAL in=480516 out=5066
+[usage] call=306 in=810 out=2 | TOTAL in=481326 out=5068
+[usage] call=307 in=810 out=2 | TOTAL in=482136 out=5070
+[usage] call=308 in=810 out=2 | TOTAL in=482946 out=5072
+[usage] call=309 in=810 out=2 | TOTAL in=483756 out=5074
+[usage] call=310 in=810 out=2 | TOTAL in=484566 out=5076
+[usage] call=311 in=810 out=2 | TOTAL in=485376 out=5078
+[usage] call=312 in=810 out=2 | TOTAL in=486186 out=5080
+[usage] call=313 in=810 out=2 | TOTAL in=486996 out=5082
+[usage] call=314 in=810 out=2 | TOTAL in=487806 out=5084
+[usage] call=315 in=810 out=2 | TOTAL in=488616 out=5086
+[usage] call=316 in=810 out=2 | TOTAL in=489426 out=5088
+[usage] call=317 in=810 out=2 | TOTAL in=490236 out=5090
+[usage] call=318 in=810 out=2 | TOTAL in=491046 out=5092
+[usage] call=319 in=810 out=2 | TOTAL in=491856 out=5094
+[usage] call=320 in=810 out=2 | TOTAL in=492666 out=5096
+[usage] call=321 in=810 out=2 | TOTAL in=493476 out=5098
+[usage] call=322 in=810 out=2 | TOTAL in=494286 out=5100
+[usage] call=323 in=810 out=2 | TOTAL in=495096 out=5102
+[usage] call=324 in=810 out=2 | TOTAL in=495906 out=5104
+[usage] call=325 in=810 out=2 | TOTAL in=496716 out=5106
+[usage] call=326 in=810 out=2 | TOTAL in=497526 out=5108
+[usage] call=327 in=810 out=2 | TOTAL in=498336 out=5110
+[usage] call=328 in=810 out=2 | TOTAL in=499146 out=5112
+[usage] call=329 in=810 out=2 | TOTAL in=499956 out=5114
+[usage] call=330 in=810 out=2 | TOTAL in=500766 out=5116
+[usage] call=331 in=810 out=2 | TOTAL in=501576 out=5118
+[usage] call=332 in=810 out=2 | TOTAL in=502386 out=5120
+[usage] call=333 in=810 out=2 | TOTAL in=503196 out=5122
+[usage] call=334 in=810 out=2 | TOTAL in=504006 out=5124
+[usage] call=335 in=810 out=2 | TOTAL in=504816 out=5126
+[usage] call=336 in=810 out=2 | TOTAL in=505626 out=5128
+[usage] call=337 in=810 out=2 | TOTAL in=506436 out=5130
+[usage] call=338 in=810 out=2 | TOTAL in=507246 out=5132
+[usage] call=339 in=810 out=2 | TOTAL in=508056 out=5134
+[usage] call=340 in=810 out=2 | TOTAL in=508866 out=5136
+[usage] call=341 in=810 out=2 | TOTAL in=509676 out=5138
+[usage] call=342 in=810 out=2 | TOTAL in=510486 out=5140
+[usage] call=343 in=810 out=2 | TOTAL in=511296 out=5142
+[usage] call=344 in=810 out=2 | TOTAL in=512106 out=5144
+[usage] call=345 in=810 out=2 | TOTAL in=512916 out=5146
+[usage] call=346 in=810 out=2 | TOTAL in=513726 out=5148
+[usage] call=347 in=810 out=2 | TOTAL in=514536 out=5150
+[usage] call=348 in=810 out=2 | TOTAL in=515346 out=5152
+[usage] call=349 in=810 out=2 | TOTAL in=516156 out=5154
+[usage] call=350 in=810 out=2 | TOTAL in=516966 out=5156
+[usage] call=351 in=810 out=2 | TOTAL in=517776 out=5158
+[usage] call=352 in=810 out=2 | TOTAL in=518586 out=5160
+[usage] call=353 in=810 out=2 | TOTAL in=519396 out=5162
+[usage] call=354 in=810 out=2 | TOTAL in=520206 out=5164
+[usage] call=355 in=810 out=2 | TOTAL in=521016 out=5166
+[usage] call=356 in=810 out=2 | TOTAL in=521826 out=5168
+[usage] call=357 in=810 out=2 | TOTAL in=522636 out=5170
+[usage] call=358 in=810 out=2 | TOTAL in=523446 out=5172
+[usage] call=359 in=810 out=2 | TOTAL in=524256 out=5174
+[usage] call=360 in=810 out=2 | TOTAL in=525066 out=5176
+[usage] call=361 in=810 out=2 | TOTAL in=525876 out=5178
+[usage] call=362 in=810 out=2 | TOTAL in=526686 out=5180
+[usage] call=363 in=810 out=2 | TOTAL in=527496 out=5182
+[usage] call=364 in=810 out=2 | TOTAL in=528306 out=5184
+[usage] call=365 in=810 out=2 | TOTAL in=529116 out=5186
+[usage] call=366 in=810 out=2 | TOTAL in=529926 out=5188
+[usage] call=367 in=810 out=2 | TOTAL in=530736 out=5190
+[usage] call=368 in=810 out=2 | TOTAL in=531546 out=5192
+[usage] call=369 in=810 out=2 | TOTAL in=532356 out=5194
+[usage] call=370 in=810 out=2 | TOTAL in=533166 out=5196
+[usage] call=371 in=810 out=2 | TOTAL in=533976 out=5198
+[usage] call=372 in=810 out=2 | TOTAL in=534786 out=5200
+[usage] call=373 in=810 out=2 | TOTAL in=535596 out=5202
+[usage] call=374 in=810 out=2 | TOTAL in=536406 out=5204
+[usage] call=375 in=810 out=2 | TOTAL in=537216 out=5206
+[usage] call=376 in=810 out=2 | TOTAL in=538026 out=5208
+[usage] call=377 in=810 out=2 | TOTAL in=538836 out=5210
+[usage] call=378 in=810 out=2 | TOTAL in=539646 out=5212
+[usage] call=379 in=810 out=2 | TOTAL in=540456 out=5214
+[usage] call=380 in=810 out=2 | TOTAL in=541266 out=5216
+[usage] call=381 in=810 out=2 | TOTAL in=542076 out=5218
+[usage] call=382 in=810 out=2 | TOTAL in=542886 out=5220
+[usage] call=383 in=810 out=2 | TOTAL in=543696 out=5222
+[usage] call=384 in=810 out=2 | TOTAL in=544506 out=5224
+[usage] call=385 in=810 out=2 | TOTAL in=545316 out=5226
+[usage] call=386 in=810 out=2 | TOTAL in=546126 out=5228
+[usage] call=387 in=810 out=2 | TOTAL in=546936 out=5230
+[usage] call=388 in=810 out=2 | TOTAL in=547746 out=5232
+[usage] call=389 in=810 out=2 | TOTAL in=548556 out=5234
+[usage] call=390 in=810 out=2 | TOTAL in=549366 out=5236
+[usage] call=391 in=810 out=2 | TOTAL in=550176 out=5238
+[usage] call=392 in=810 out=2 | TOTAL in=550986 out=5240
+[usage] call=393 in=810 out=2 | TOTAL in=551796 out=5242
+[usage] call=394 in=810 out=2 | TOTAL in=552606 out=5244
+[usage] call=395 in=810 out=2 | TOTAL in=553416 out=5246
+[usage] call=396 in=810 out=2 | TOTAL in=554226 out=5248
+[usage] call=397 in=810 out=2 | TOTAL in=555036 out=5250
+[usage] call=398 in=810 out=2 | TOTAL in=555846 out=5252
+[usage] call=399 in=810 out=2 | TOTAL in=556656 out=5254
+[usage] call=400 in=810 out=2 | TOTAL in=557466 out=5256
+[usage] call=401 in=810 out=2 | TOTAL in=558276 out=5258
+[usage] call=402 in=810 out=2 | TOTAL in=559086 out=5260
+[usage] call=403 in=810 out=2 | TOTAL in=559896 out=5262
+ 89%|████████▉ | 144/162 [04:27<00:54,  3.03s/it] 90%|████████▉ | 145/162 [04:28<00:40,  2.39s/it] 90%|█████████ | 146/162 [04:29<00:31,  1.96s/it] 91%|█████████ | 147/162 [04:31<00:27,  1.83s/it] 91%|█████████▏| 148/162 [04:32<00:23,  1.66s/it] 92%|█████████▏| 149/162 [04:34<00:24,  1.85s/it] 93%|█████████▎| 150/162 [04:36<00:22,  1.89s/it] 93%|█████████▎| 151/162 [04:37<00:17,  1.60s/it] 94%|█████████▍| 152/162 [04:38<00:14,  1.40s/it] 94%|█████████▍| 153/162 [04:39<00:13,  1.45s/it] 95%|█████████▌| 154/162 [04:40<00:10,  1.29s/it] 96%|█████████▌| 155/162 [04:41<00:08,  1.20s/it] 96%|█████████▋| 156/162 [04:42<00:06,  1.11s/it] 97%|█████████▋| 157/162 [04:44<00:05,  1.14s/it] 98%|█████████▊| 158/162 [04:49<00:10,  2.59s/it] 98%|█████████▊| 159/162 [04:50<00:06,  2.09s/it] 99%|█████████▉| 160/162 [04:52<00:03,  1.85s/it] 99%|█████████▉| 161/162 [04:53<00:01,  1.60s/it]100%|██████████| 162/162 [04:54<00:00,  1.39s/it]100%|██████████| 162/162 [04:54<00:00,  1.82s/it]
+[usage] call=404 in=810 out=2 | TOTAL in=560706 out=5264
+[usage] call=405 in=810 out=2 | TOTAL in=561516 out=5266
+[usage] call=406 in=810 out=2 | TOTAL in=562326 out=5268
+[usage] call=407 in=810 out=2 | TOTAL in=563136 out=5270
+[usage] call=408 in=810 out=2 | TOTAL in=563946 out=5272
+[usage] call=409 in=810 out=2 | TOTAL in=564756 out=5274
+[usage] call=410 in=810 out=2 | TOTAL in=565566 out=5276
+[usage] call=411 in=810 out=2 | TOTAL in=566376 out=5278
+[usage] call=412 in=810 out=2 | TOTAL in=567186 out=5280
+[usage] call=413 in=810 out=2 | TOTAL in=567996 out=5282
+[usage] call=414 in=810 out=2 | TOTAL in=568806 out=5284
+[usage] call=415 in=810 out=2 | TOTAL in=569616 out=5286
+[usage] call=416 in=810 out=2 | TOTAL in=570426 out=5288
+[usage] call=417 in=810 out=2 | TOTAL in=571236 out=5290
+[usage] call=418 in=810 out=2 | TOTAL in=572046 out=5292
+[usage] call=419 in=810 out=2 | TOTAL in=572856 out=5294
+[usage] call=420 in=810 out=2 | TOTAL in=573666 out=5296
+[usage] call=421 in=810 out=2 | TOTAL in=574476 out=5298
+[usage] call=422 in=810 out=2 | TOTAL in=575286 out=5300
+** Tool execution success **
+
+Observation: /root/autodl-tmp/eval_workspace_api/q001/vlm_filtered_image_files.json, 48
+
+--- Step 6 ---
+[usage] call=423 in=6600 out=212 | TOTAL in=581886 out=5512
+
+Thought: The VLM filtering was successful and narrowed down the images to 48 that match both the object class and scene features. Now I need to proceed with Step 5: Scoring & Ranking to score these remaining images based on their alignment with the query's attributes and conditions.
+
+Action: vlm_score({"image_files_path": "/root/autodl-tmp/eval_workspace_api/q001/vlm_filtered_image_files.json", "query": "the chair is west of the left-most table. the chair is dark brown and has four legs. The chair is closest to the glass door.", "parsed_query": "{\"target_class\": \"dark brown chair\", \"attributes\": [\"it's dark brown\", \"it has four legs\"], \"conditions\": [\"it's west of the left-most table\", \"it's closest to the glass door\"], \"scene_feature\": \"The scene contains a left-most table, a dark brown chair with four legs located west of it, and a glass door.\"}"})
+
+** Executing Tool: vlm_score **
+
+The VLM begins scoring each filtered frame...
+  0%|          | 0/48 [00:00<?, ?it/s]  2%|▏         | 1/48 [00:01<01:26,  1.84s/it]  4%|▍         | 2/48 [00:03<01:21,  1.76s/it]  6%|▋         | 3/48 [00:04<01:11,  1.59s/it]  8%|▊         | 4/48 [00:06<01:04,  1.47s/it] 10%|█         | 5/48 [00:07<01:00,  1.41s/it] 12%|█▎        | 6/48 [00:08<00:57,  1.37s/it] 15%|█▍        | 7/48 [00:10<00:55,  1.35s/it] 17%|█▋        | 8/48 [00:11<00:53,  1.35s/it] 19%|█▉        | 9/48 [00:12<00:52,  1.36s/it] 21%|██        | 10/48 [00:14<00:52,  1.37s/it] 23%|██▎       | 11/48 [00:15<00:50,  1.38s/it] 25%|██▌       | 12/48 [00:16<00:49,  1.36s/it] 27%|██▋       | 13/48 [00:18<00:47,  1.36s/it] 29%|██▉       | 14/48 [00:19<00:46,  1.36s/it] 31%|███▏      | 15/48 [00:21<00:44,  1.35s/it] 33%|███▎      | 16/48 [00:27<01:32,  2.91s/it] 35%|███▌      | 17/48 [00:29<01:16,  2.48s/it] 38%|███▊      | 18/48 [00:30<01:07,  2.25s/it] 40%|███▉      | 19/48 [00:32<01:00,  2.08s/it] 42%|████▏     | 20/48 [00:33<00:52,  1.87s/it] 44%|████▍     | 21/48 [00:35<00:47,  1.75s/it] 46%|████▌     | 22/48 [00:36<00:43,  1.68s/it] 48%|████▊     | 23/48 [00:38<00:43,  1.75s/it] 50%|█████     | 24/48 [00:40<00:44,  1.87s/it] 52%|█████▏    | 25/48 [00:42<00:40,  1.77s/it] 54%|█████▍    | 26/48 [00:44<00:40,  1.82s/it] 56%|█████▋    | 27/48 [00:46<00:40,  1.92s/it] 58%|█████▊    | 28/48 [00:48<00:36,  1.81s/it] 60%|██████    | 29/48 [00:50<00:36,  1.92s/it] 62%|██████▎   | 30/48 [00:51<00:31,  1.78s/it] 65%|██████▍   | 31/48 [00:52<00:27,  1.63s/it] 67%|██████▋   | 32/48 [00:54<00:24,  1.56s/it] 69%|██████▉   | 33/48 [00:55<00:22,  1.53s/it] 71%|███████   | 34/48 [00:58<00:25,  1.79s/it] 73%|███████▎  | 35/48 [00:59<00:21,  1.66s/it] 75%|███████▌  | 36/48 [01:00<00:18,  1.57s/it] 77%|███████▋  | 37/48 [01:02<00:16,  1.50s/it] 79%|███████▉  | 38/48 [01:03<00:14,  1.45s/it] 81%|████████▏ | 39/48 [01:04<00:12,  1.41s/it] 83%|████████▎ | 40/48 [01:06<00:11,  1.38s/it] 85%|████████▌ | 41/48 [01:07<00:09,  1.37s/it] 88%|████████▊ | 42/48 [01:08<00:08,  1.33s/it] 90%|████████▉ | 43/48 [01:10<00:06,  1.33s/it] 92%|█████████▏| 44/48 [01:11<00:05,  1.36s/it] 94%|█████████▍| 45/48 [01:12<00:04,  1.35s/it] 96%|█████████▌| 46/48 [01:14<00:02,  1.36s/it] 98%|█████████▊| 47/48 [01:15<00:01,  1.42s/it]100%|██████████| 48/48 [01:17<00:00,  1.39s/it]100%|██████████| 48/48 [01:17<00:00,  1.61s/it]
+[usage] call=424 in=1328 out=21 | TOTAL in=583214 out=5533
+[usage] call=425 in=1328 out=21 | TOTAL in=584542 out=5554
+[usage] call=426 in=1328 out=21 | TOTAL in=585870 out=5575
+[usage] call=427 in=1328 out=21 | TOTAL in=587198 out=5596
+[usage] call=428 in=1328 out=21 | TOTAL in=588526 out=5617
+[usage] call=429 in=1328 out=21 | TOTAL in=589854 out=5638
+[usage] call=430 in=1328 out=21 | TOTAL in=591182 out=5659
+[usage] call=431 in=1328 out=21 | TOTAL in=592510 out=5680
+[usage] call=432 in=1328 out=21 | TOTAL in=593838 out=5701
+[usage] call=433 in=1328 out=21 | TOTAL in=595166 out=5722
+[usage] call=434 in=1328 out=21 | TOTAL in=596494 out=5743
+[usage] call=435 in=1328 out=21 | TOTAL in=597822 out=5764
+[usage] call=436 in=1328 out=21 | TOTAL in=599150 out=5785
+[usage] call=437 in=1328 out=21 | TOTAL in=600478 out=5806
+[usage] call=438 in=1328 out=21 | TOTAL in=601806 out=5827
+[usage] call=439 in=1328 out=21 | TOTAL in=603134 out=5848
+[usage] call=440 in=1328 out=21 | TOTAL in=604462 out=5869
+[usage] call=441 in=1328 out=21 | TOTAL in=605790 out=5890
+[usage] call=442 in=1328 out=21 | TOTAL in=607118 out=5911
+[usage] call=443 in=1328 out=21 | TOTAL in=608446 out=5932
+[usage] call=444 in=1328 out=21 | TOTAL in=609774 out=5953
+[usage] call=445 in=1328 out=21 | TOTAL in=611102 out=5974
+[usage] call=446 in=1328 out=21 | TOTAL in=612430 out=5995
+[usage] call=447 in=1328 out=21 | TOTAL in=613758 out=6016
+[usage] call=448 in=1328 out=21 | TOTAL in=615086 out=6037
+[usage] call=449 in=1328 out=21 | TOTAL in=616414 out=6058
+[usage] call=450 in=1328 out=21 | TOTAL in=617742 out=6079
+[usage] call=451 in=1328 out=21 | TOTAL in=619070 out=6100
+[usage] call=452 in=1328 out=21 | TOTAL in=620398 out=6121
+[usage] call=453 in=1328 out=21 | TOTAL in=621726 out=6142
+[usage] call=454 in=1328 out=21 | TOTAL in=623054 out=6163
+[usage] call=455 in=1328 out=21 | TOTAL in=624382 out=6184
+[usage] call=456 in=1328 out=21 | TOTAL in=625710 out=6205
+[usage] call=457 in=1328 out=21 | TOTAL in=627038 out=6226
+[usage] call=458 in=1328 out=21 | TOTAL in=628366 out=6247
+[usage] call=459 in=1328 out=21 | TOTAL in=629694 out=6268
+[usage] call=460 in=1328 out=21 | TOTAL in=631022 out=6289
+[usage] call=461 in=1328 out=21 | TOTAL in=632350 out=6310
+[usage] call=462 in=1328 out=21 | TOTAL in=633678 out=6331
+[usage] call=463 in=1328 out=21 | TOTAL in=635006 out=6352
+[usage] call=464 in=1328 out=21 | TOTAL in=636334 out=6373
+[usage] call=465 in=1328 out=21 | TOTAL in=637662 out=6394
+[usage] call=466 in=1328 out=21 | TOTAL in=638990 out=6415
+[usage] call=467 in=1328 out=21 | TOTAL in=640318 out=6436
+[usage] call=468 in=1328 out=21 | TOTAL in=641646 out=6457
+[usage] call=469 in=1328 out=21 | TOTAL in=642974 out=6478
+[usage] call=470 in=1328 out=21 | TOTAL in=644302 out=6499
+[usage] call=471 in=1328 out=21 | TOTAL in=645630 out=6520
+Success! The scores are: [4.8, 2.5, 2.1, 4.0, 3.5, 2.5, 2.5, 3.5, 3.8, 4.8, 4.8, 4.0, 4.8, 5.0, 4.5, 4.5, 4.8, 5.0, 4.5, 4.5, 4.8, 4.8, 4.5, 4.5, 4.0, 4.5, 4.5, 4.5, 2.5, 4.0, 4.5, 3.5, 3.8, 4.0, 4.0, 4.8, 4.5, 4.5, 4.5, 3.5, 4.5, 4.5, 4.0, 5.0, 3.5, 2.5, 3.5, 4.8]
+Rank images according to the scores...
+** Tool execution success **
+
+Observation: ('/root/autodl-tmp/eval_workspace_api/q001/vlm_scores.json', '/root/autodl-tmp/eval_workspace_api/q001/vlm_ranked_image_files.json')
+
+--- Step 7 ---
+[usage] call=472 in=6870 out=254 | TOTAL in=652500 out=6774
+
+Thought: The VLM scoring and ranking was successful. Now I need to proceed with Step 6: Optimal View & Target Selection. I'll use the argmax_image_and_seg_id tool to find the best candidate image (highest score) and identify the specific target object ID within it that matches the query description.
+
+Action: argmax_image_and_seg_id({"scores_path": "/root/autodl-tmp/eval_workspace_api/q001/vlm_scores.json", "image_files_path": "/root/autodl-tmp/eval_workspace_api/q001/vlm_ranked_image_files.json", "query": "the chair is west of the left-most table. the chair is dark brown and has four legs. The chair is closest to the glass door.", "parsed_query": "{\"target_class\": \"dark brown chair\", \"attributes\": [\"it's dark brown\", \"it has four legs\"], \"conditions\": [\"it's west of the left-most table\", \"it's closest to the glass door\"], \"scene_feature\": \"The scene contains a left-most table, a dark brown chair with four legs located west of it, and a glass door.\"}", "threshold": 0.5})
+
+** Executing Tool: argmax_image_and_seg_id **
+
+Find the image with max score. Attempt 1: Trying image index 0...
+The file name is /root/autodl-tmp/scannet-frames/scene0606_00/00223.jpg
+Saved image with masks, boxes and ids, to /root/autodl-tmp/eval_workspace_api/q001/reference_image_with_mask_box_id.png
+
+The VLM is trying to identify the target object...
+[usage] call=473 in=1107 out=5 | TOTAL in=653607 out=6779
+VLM Parsed ID: 1
+Success! Target found at image index 0 with ID 1
+** Tool execution success **
+
+Observation: ('/root/autodl-tmp/scannet-frames/scene0606_00/00223.jpg', 1, '/root/autodl-tmp/eval_workspace_api/q001/reference_image_mask_results.pth')
+
+--- Step 8 ---
+[usage] call=474 in=7192 out=261 | TOTAL in=660799 out=7040
+
+Thought: The optimal view and target selection was successful. The reference image is at /root/autodl-tmp/scannet-frames/scene0606_00/00223.jpg, the target object ID is 1, and the mask results are saved. Now I need to proceed with Step 7: Reference Target Isolation by generating a clean visualization of the target object in the reference view.
+
+Action: segment_target_in_reference({"reference_image_file": "/root/autodl-tmp/scannet-frames/scene0606_00/00223.jpg", "target_id": 1, "reference_image_mask_results_path": "/root/autodl-tmp/eval_workspace_api/q001/reference_image_mask_results.pth", "parsed_query": "{\"target_class\": \"dark brown chair\", \"attributes\": [\"it's dark brown\", \"it has four legs\"], \"conditions\": [\"it's west of the left-most table\", \"it's closest to the glass door\"], \"scene_feature\": \"The scene contains a left-most table, a dark brown chair with four legs located west of it, and a glass door.\"}", "threshold": 0.5})
+
+** Executing Tool: segment_target_in_reference **
+
+Segment only target object in the referecne image...
+** Tool execution success **
+
+Observation: /root/autodl-tmp/eval_workspace_api/q001/reference_image_with_target_mask_box.png
+
+--- Step 9 ---
+[usage] call=475 in=7488 out=272 | TOTAL in=668287 out=7312
+
+Thought: The reference target isolation was successful, creating a visualization of the target chair in the reference view. Now I need to proceed with Step 8: Temporal Expansion to track the object frame-by-frame both forward and backward from the reference view to create a continuous video clip containing the target object.
+
+Action: vlm_frame_expansion({"reference_image_file": "/root/autodl-tmp/scannet-frames/scene0606_00/00223.jpg", "reference_image_with_target_mask_box_file": "/root/autodl-tmp/eval_workspace_api/q001/reference_image_with_target_mask_box.png", "query": "the chair is west of the left-most table. the chair is dark brown and has four legs. The chair is closest to the glass door.", "parsed_query": "{\"target_class\": \"dark brown chair\", \"attributes\": [\"it's dark brown\", \"it has four legs\"], \"conditions\": [\"it's west of the left-most table\", \"it's closest to the glass door\"], \"scene_feature\": \"The scene contains a left-most table, a dark brown chair with four legs located west of it, and a glass door.\"}", "max_filtered_num": 16, "threshold": 0.5})
+
+** Executing Tool: vlm_frame_expansion **
+
+
+Start expanding frames from the reference...
+Your reference file is /root/autodl-tmp/scannet-frames/scene0606_00/00223.jpg
+
+Then, from reference to right
+[usage] call=476 in=1017 out=2 | TOTAL in=669304 out=7314
+/root/autodl-tmp/scannet-frames/scene0606_00/00224.jpg YES
+[usage] call=477 in=1107 out=5 | TOTAL in=670411 out=7319
+[usage] call=478 in=1319 out=2 | TOTAL in=671730 out=7321
+/root/autodl-tmp/scannet-frames/scene0606_00/00225.jpg YES
+[usage] call=479 in=1107 out=5 | TOTAL in=672837 out=7326
+[usage] call=480 in=1621 out=2 | TOTAL in=674458 out=7328
+/root/autodl-tmp/scannet-frames/scene0606_00/00226.jpg YES
+[usage] call=481 in=1107 out=5 | TOTAL in=675565 out=7333
+[usage] call=482 in=1923 out=2 | TOTAL in=677488 out=7335
+/root/autodl-tmp/scannet-frames/scene0606_00/00227.jpg YES
+[usage] call=483 in=1107 out=5 | TOTAL in=678595 out=7340
+[usage] call=484 in=2225 out=2 | TOTAL in=680820 out=7342
+/root/autodl-tmp/scannet-frames/scene0606_00/00228.jpg YES
+[usage] call=485 in=1107 out=5 | TOTAL in=681927 out=7347
+[usage] call=486 in=2527 out=2 | TOTAL in=684454 out=7349
+/root/autodl-tmp/scannet-frames/scene0606_00/00229.jpg YES
+[usage] call=487 in=1107 out=5 | TOTAL in=685561 out=7354
+[usage] call=488 in=2829 out=2 | TOTAL in=688390 out=7356
+/root/autodl-tmp/scannet-frames/scene0606_00/00230.jpg YES
+[usage] call=489 in=1107 out=5 | TOTAL in=689497 out=7361
+[usage] call=490 in=3131 out=2 | TOTAL in=692628 out=7363
+/root/autodl-tmp/scannet-frames/scene0606_00/00231.jpg NO
+
+Then, from reference to left
+[usage] call=491 in=3131 out=2 | TOTAL in=695759 out=7365
+/root/autodl-tmp/scannet-frames/scene0606_00/00222.jpg YES
+[usage] call=492 in=1107 out=5 | TOTAL in=696866 out=7370
+[usage] call=493 in=3433 out=2 | TOTAL in=700299 out=7372
+/root/autodl-tmp/scannet-frames/scene0606_00/00221.jpg YES
+[usage] call=494 in=1107 out=5 | TOTAL in=701406 out=7377
+[usage] call=495 in=3735 out=2 | TOTAL in=705141 out=7379
+/root/autodl-tmp/scannet-frames/scene0606_00/00220.jpg YES
+[usage] call=496 in=1107 out=5 | TOTAL in=706248 out=7384
+[usage] call=497 in=4037 out=2 | TOTAL in=710285 out=7386
+/root/autodl-tmp/scannet-frames/scene0606_00/00219.jpg YES
+[usage] call=498 in=1107 out=5 | TOTAL in=711392 out=7391
+[usage] call=499 in=4339 out=2 | TOTAL in=715731 out=7393
+/root/autodl-tmp/scannet-frames/scene0606_00/00218.jpg YES
+[usage] call=500 in=1107 out=5 | TOTAL in=716838 out=7398
+[usage] call=501 in=4641 out=2 | TOTAL in=721479 out=7400
+/root/autodl-tmp/scannet-frames/scene0606_00/00217.jpg YES
+[usage] call=502 in=1107 out=5 | TOTAL in=722586 out=7405
+[usage] call=503 in=4943 out=2 | TOTAL in=727529 out=7407
+/root/autodl-tmp/scannet-frames/scene0606_00/00216.jpg YES
+[usage] call=504 in=1107 out=5 | TOTAL in=728636 out=7412
+[usage] call=505 in=5245 out=2 | TOTAL in=733881 out=7414
+/root/autodl-tmp/scannet-frames/scene0606_00/00215.jpg YES
+[usage] call=506 in=1107 out=5 | TOTAL in=734988 out=7419
+** Tool execution success **
+
+Observation: ('/root/autodl-tmp/eval_workspace_api/q001/expanded_image_files.json', 16)
+
+--- Step 10 ---
+[usage] call=507 in=7799 out=286 | TOTAL in=742787 out=7705
+
+Thought: The temporal expansion was successful and generated 16 frames tracking the target chair. Now I need to proceed with Step 9: Multi-View Coverage Enhancement by searching for a secondary view that is spatially/temporally distant from the currently collected frames to maximize 3D coverage.
+
+Action: expand_from_secondary_view({"expanded_image_file_path": "/root/autodl-tmp/eval_workspace_api/q001/expanded_image_files.json", "scores_path": "/root/autodl-tmp/eval_workspace_api/q001/vlm_scores.json", "ranked_image_file_path": "/root/autodl-tmp/eval_workspace_api/q001/vlm_ranked_image_files.json", "query": "the chair is west of the left-most table. the chair is dark brown and has four legs. The chair is closest to the glass door.", "parsed_query": "{\"target_class\": \"dark brown chair\", \"attributes\": [\"it's dark brown\", \"it has four legs\"], \"conditions\": [\"it's west of the left-most table\", \"it's closest to the glass door\"], \"scene_feature\": \"The scene contains a left-most table, a dark brown chair with four legs located west of it, and a glass door.\"}", "max_filtered_num": 16, "threshold": 0.5})
+
+** Executing Tool: expand_from_secondary_view **
+Found new reference frame: /root/autodl-tmp/scannet-frames/scene0606_00/00141.jpg (Distance: 74)
+
+Find the image with max score. Attempt 1: Trying image index 0...
+The file name is /root/autodl-tmp/scannet-frames/scene0606_00/00141.jpg
+Saved image with masks, boxes and ids, to /root/autodl-tmp/eval_workspace_api/q001/reference_image_with_mask_box_id.png
+
+The VLM is trying to identify the target object...
+[usage] call=508 in=1107 out=5 | TOTAL in=743894 out=7710
+VLM Parsed ID: 1
+Success! Target found at image index 0 with ID 1
+
+Segment only target object in the referecne image...
+
+
+Start expanding frames from the reference...
+Your reference file is /root/autodl-tmp/scannet-frames/scene0606_00/00141.jpg
+
+Then, from reference to right
+[usage] call=509 in=1017 out=2 | TOTAL in=744911 out=7712
+/root/autodl-tmp/scannet-frames/scene0606_00/00142.jpg YES
+[usage] call=510 in=1107 out=5 | TOTAL in=746018 out=7717
+[usage] call=511 in=1319 out=2 | TOTAL in=747337 out=7719
+/root/autodl-tmp/scannet-frames/scene0606_00/00143.jpg YES
+[usage] call=512 in=1107 out=5 | TOTAL in=748444 out=7724
+[usage] call=513 in=1621 out=2 | TOTAL in=750065 out=7726
+/root/autodl-tmp/scannet-frames/scene0606_00/00144.jpg NO
+
+Then, from reference to left
+[usage] call=514 in=1621 out=2 | TOTAL in=751686 out=7728
+/root/autodl-tmp/scannet-frames/scene0606_00/00140.jpg YES
+[usage] call=515 in=1107 out=5 | TOTAL in=752793 out=7733
+[usage] call=516 in=1923 out=2 | TOTAL in=754716 out=7735
+/root/autodl-tmp/scannet-frames/scene0606_00/00139.jpg NO
+** Tool execution success **
+
+Observation: ('/root/autodl-tmp/eval_workspace_api/q001/expanded_image_files.json', 20)
+
+--- Step 11 ---
+[usage] call=517 in=8124 out=228 | TOTAL in=762840 out=7963
+
+Thought: The secondary view expansion was successful, increasing the total number of collected frames from 16 to 20. This provides better multi-view coverage for the 3D reconstruction. Now I need to proceed with Step 10: Candidate Segmentation to generate precise segmentation masks for the target object in every verified candidate frame.
+
+Action: segment_all_target_object({"image_files_path": "/root/autodl-tmp/eval_workspace_api/q001/expanded_image_files.json", "query": "the chair is west of the left-most table. the chair is dark brown and has four legs. The chair is closest to the glass door.", "parsed_query": "{\"target_class\": \"dark brown chair\", \"attributes\": [\"it's dark brown\", \"it has four legs\"], \"conditions\": [\"it's west of the left-most table\", \"it's closest to the glass door\"], \"scene_feature\": \"The scene contains a left-most table, a dark brown chair with four legs located west of it, and a glass door.\"}", "threshold": 0.5})
+
+** Executing Tool: segment_all_target_object **
+0it [00:00, ?it/s]1it [00:01,  1.88s/it]2it [00:08,  4.81s/it]3it [00:15,  5.76s/it]4it [00:17,  4.24s/it]5it [00:19,  3.35s/it]6it [00:21,  2.83s/it]7it [00:23,  2.72s/it]8it [00:25,  2.46s/it]9it [00:27,  2.29s/it]10it [00:29,  2.22s/it]11it [00:31,  2.26s/it]12it [00:33,  2.14s/it]13it [00:35,  2.05s/it]14it [00:37,  1.99s/it]15it [00:39,  1.95s/it]16it [00:41,  1.90s/it]17it [00:42,  1.85s/it]18it [00:44,  1.85s/it]19it [00:46,  1.84s/it]20it [00:49,  2.12s/it]20it [00:49,  2.46s/it]
+[usage] call=518 in=1107 out=5 | TOTAL in=763947 out=7968
+For image /root/autodl-tmp/eval_workspace_api/q001/candidate/candidate_image_with_mask_box_id_0.png, VLM Parsed ID: 0. Raw image: /root/autodl-tmp/scannet-frames/scene0606_00/00215.jpg
+[usage] call=519 in=1107 out=5 | TOTAL in=765054 out=7973
+For image /root/autodl-tmp/eval_workspace_api/q001/candidate/candidate_image_with_mask_box_id_1.png, VLM Parsed ID: 0. Raw image: /root/autodl-tmp/scannet-frames/scene0606_00/00216.jpg
+[usage] call=520 in=1107 out=5 | TOTAL in=766161 out=7978
+For image /root/autodl-tmp/eval_workspace_api/q001/candidate/candidate_image_with_mask_box_id_2.png, VLM Parsed ID: 1. Raw image: /root/autodl-tmp/scannet-frames/scene0606_00/00217.jpg
+[usage] call=521 in=1107 out=5 | TOTAL in=767268 out=7983
+For image /root/autodl-tmp/eval_workspace_api/q001/candidate/candidate_image_with_mask_box_id_3.png, VLM Parsed ID: 2. Raw image: /root/autodl-tmp/scannet-frames/scene0606_00/00218.jpg
+[usage] call=522 in=1107 out=5 | TOTAL in=768375 out=7988
+For image /root/autodl-tmp/eval_workspace_api/q001/candidate/candidate_image_with_mask_box_id_4.png, VLM Parsed ID: 0. Raw image: /root/autodl-tmp/scannet-frames/scene0606_00/00219.jpg
+[usage] call=523 in=1107 out=5 | TOTAL in=769482 out=7993
+For image /root/autodl-tmp/eval_workspace_api/q001/candidate/candidate_image_with_mask_box_id_5.png, VLM Parsed ID: 0. Raw image: /root/autodl-tmp/scannet-frames/scene0606_00/00220.jpg
+[usage] call=524 in=1107 out=5 | TOTAL in=770589 out=7998
+For image /root/autodl-tmp/eval_workspace_api/q001/candidate/candidate_image_with_mask_box_id_6.png, VLM Parsed ID: 1. Raw image: /root/autodl-tmp/scannet-frames/scene0606_00/00221.jpg
+[usage] call=525 in=1107 out=5 | TOTAL in=771696 out=8003
+For image /root/autodl-tmp/eval_workspace_api/q001/candidate/candidate_image_with_mask_box_id_7.png, VLM Parsed ID: 2. Raw image: /root/autodl-tmp/scannet-frames/scene0606_00/00222.jpg
+[usage] call=526 in=1107 out=5 | TOTAL in=772803 out=8008
+For image /root/autodl-tmp/eval_workspace_api/q001/candidate/candidate_image_with_mask_box_id_8.png, VLM Parsed ID: 1. Raw image: /root/autodl-tmp/scannet-frames/scene0606_00/00223.jpg
+[usage] call=527 in=1107 out=5 | TOTAL in=773910 out=8013
+For image /root/autodl-tmp/eval_workspace_api/q001/candidate/candidate_image_with_mask_box_id_9.png, VLM Parsed ID: 1. Raw image: /root/autodl-tmp/scannet-frames/scene0606_00/00224.jpg
+[usage] call=528 in=1107 out=5 | TOTAL in=775017 out=8018
+For image /root/autodl-tmp/eval_workspace_api/q001/candidate/candidate_image_with_mask_box_id_10.png, VLM Parsed ID: 1. Raw image: /root/autodl-tmp/scannet-frames/scene0606_00/00225.jpg
+[usage] call=529 in=1107 out=5 | TOTAL in=776124 out=8023
+For image /root/autodl-tmp/eval_workspace_api/q001/candidate/candidate_image_with_mask_box_id_11.png, VLM Parsed ID: 1. Raw image: /root/autodl-tmp/scannet-frames/scene0606_00/00226.jpg
+[usage] call=530 in=1107 out=5 | TOTAL in=777231 out=8028
+For image /root/autodl-tmp/eval_workspace_api/q001/candidate/candidate_image_with_mask_box_id_12.png, VLM Parsed ID: 0. Raw image: /root/autodl-tmp/scannet-frames/scene0606_00/00227.jpg
+[usage] call=531 in=1107 out=5 | TOTAL in=778338 out=8033
+For image /root/autodl-tmp/eval_workspace_api/q001/candidate/candidate_image_with_mask_box_id_13.png, VLM Parsed ID: 0. Raw image: /root/autodl-tmp/scannet-frames/scene0606_00/00228.jpg
+[usage] call=532 in=1107 out=5 | TOTAL in=779445 out=8038
+For image /root/autodl-tmp/eval_workspace_api/q001/candidate/candidate_image_with_mask_box_id_14.png, VLM Parsed ID: 0. Raw image: /root/autodl-tmp/scannet-frames/scene0606_00/00229.jpg
+[usage] call=533 in=1107 out=5 | TOTAL in=780552 out=8043
+For image /root/autodl-tmp/eval_workspace_api/q001/candidate/candidate_image_with_mask_box_id_15.png, VLM Parsed ID: 1. Raw image: /root/autodl-tmp/scannet-frames/scene0606_00/00230.jpg
+[usage] call=534 in=1107 out=5 | TOTAL in=781659 out=8048
+For image /root/autodl-tmp/eval_workspace_api/q001/candidate/candidate_image_with_mask_box_id_16.png, VLM Parsed ID: 2. Raw image: /root/autodl-tmp/scannet-frames/scene0606_00/00140.jpg
+[usage] call=535 in=1107 out=5 | TOTAL in=782766 out=8053
+For image /root/autodl-tmp/eval_workspace_api/q001/candidate/candidate_image_with_mask_box_id_17.png, VLM Parsed ID: 1. Raw image: /root/autodl-tmp/scannet-frames/scene0606_00/00141.jpg
+[usage] call=536 in=1107 out=5 | TOTAL in=783873 out=8058
+For image /root/autodl-tmp/eval_workspace_api/q001/candidate/candidate_image_with_mask_box_id_18.png, VLM Parsed ID: 1. Raw image: /root/autodl-tmp/scannet-frames/scene0606_00/00142.jpg
+[usage] call=537 in=1107 out=5 | TOTAL in=784980 out=8063
+For image /root/autodl-tmp/eval_workspace_api/q001/candidate/candidate_image_with_mask_box_id_19.png, VLM Parsed ID: 2. Raw image: /root/autodl-tmp/scannet-frames/scene0606_00/00143.jpg
+** Tool execution success **
+
+Observation: ('/root/autodl-tmp/eval_workspace_api/q001/final_images.json', '/root/autodl-tmp/eval_workspace_api/q001/final_masks.pth')
+
+--- Step 12 ---
+[usage] call=538 in=8407 out=117 | TOTAL in=793387 out=8180
+
+Thought: The candidate segmentation was successful, generating final images and masks. Now I need to proceed with Step 11: Initial 3D Reconstruction to create a preliminary point cloud from the segmented target images and masks.
+
+Action: reconstruct_point_cloud({"final_images_file": "/root/autodl-tmp/eval_workspace_api/q001/final_images.json", "final_masks_file": "/root/autodl-tmp/eval_workspace_api/q001/final_masks.pth", "scene_id": "scene0606_00"})
+
+** Executing Tool: reconstruct_point_cloud **
+Reconstruct Object...
+Loading info from /root/autodl-tmp/scannet-dataset/scene0606_00/scene0606_00.txt...
+Intrinsics and Extrinsics loaded.
+Found 20 depth, 20 rgb, 300 extrinsics
+Using all 20 frames...
+Processed 20/20 sampled frames
+Total raw points: 344,257, (344257, 3)
+Sampled 100000 points.
+Points after SOR filter: (98297, 3)
+DBSCAN Cluster: point cloud has 4 clusters
+Points after DBSCAN (Largest Cluster): (95521, 3)
+✅ Saved point cloud to /root/autodl-tmp/eval_workspace_api/q001/pred_pcd.ply
+** Tool execution success **
+
+Observation: /root/autodl-tmp/eval_workspace_api/q001/pred_pcd.ply
+
+--- Step 13 ---
+[usage] call=539 in=8558 out=231 | TOTAL in=801945 out=8411
+
+Thought: The initial 3D reconstruction was successful, creating a preliminary point cloud. Now I need to proceed with Step 12: Geometric Multi-View Expansion using centroid_complete to maximize view coverage by extracting the target's 3D centroid and projecting it across other scene frames using geometric methods.
+
+Action: centroid_complete({"mask_filtered_images_file": "/root/autodl-tmp/eval_workspace_api/q001/mask_filtered_image_files.json", "pcd_path": "/root/autodl-tmp/eval_workspace_api/q001/pred_pcd.ply", "parsed_query": "{\"target_class\": \"dark brown chair\", \"attributes\": [\"it's dark brown\", \"it has four legs\"], \"conditions\": [\"it's west of the left-most table\", \"it's closest to the glass door\"], \"scene_feature\": \"The scene contains a left-most table, a dark brown chair with four legs located west of it, and a glass door.\"}", "scene_id": "scene0606_00", "threshold": 0.5})
+
+** Executing Tool: centroid_complete **
+
+--- 1. Calculate the 3D Centroid of current pcd: /root/autodl-tmp/eval_workspace_api/q001/pred_pcd.ply ---
+
+--- 2. Retrieving Valid Frames (Geometry & Occlusion Check) ---
+
+✅ Retrieval Complete! Found 103 valid frames out of 162.
+Sample retrieved frames: ['00140', '00141', '00142', '00143', '00144', '00145', '00146', '00147', '00148', '00153', '00154', '00155', '00156', '00157', '00158', '00159', '00160', '00161', '00162', '00163', '00164', '00165', '00166', '00167', '00168', '00169', '00170', '00171', '00172', '00173', '00174', '00175', '00176', '00177', '00178', '00179', '00180', '00181', '00182', '00183', '00184', '00185', '00186', '00187', '00188', '00189', '00190', '00191', '00192', '00193', '00194', '00195', '00196', '00197', '00198', '00199', '00200', '00201', '00202', '00203', '00204', '00205', '00206', '00207', '00208', '00209', '00210', '00211', '00212', '00213', '00214', '00215', '00216', '00217', '00218', '00219', '00220', '00221', '00222', '00223', '00224', '00225', '00226', '00227', '00228', '00229', '00230', '00231', '00258', '00259', '00260', '00261', '00262', '00263', '00264', '00265', '00266', '00267', '00268', '00269', '00270', '00271', '00272']...
+
+--- 3. Visualizing Centroid on Retrieved Frames ---
+
+✅ All visualizations saved to: /root/autodl-tmp/eval_workspace_api/q001/centroid_vis
+
+--- 4. Segmenting and Filtering Masks using Centroid ---
+[00140] ⚠️ Fallback activated: Matched mask 2 at distance 8.25px
+[00140] ✅ Target mask validated & saved.
+[00141] ⚠️ Fallback activated: Matched mask 2 at distance 13.00px
+[00141] ✅ Target mask validated & saved.
+[00142] ⚠️ Fallback activated: Matched mask 1 at distance 8.49px
+[00142] ✅ Target mask validated & saved.
+[00143] ✅ Target mask validated & saved.
+[00144] ✅ Target mask validated & saved.
+[00145] ✅ Target mask validated & saved.
+[00146] ⚠️ Fallback activated: Matched mask 2 at distance 7.00px
+[00146] ✅ Target mask validated & saved.
+[00147] ⚠️ Fallback activated: Matched mask 2 at distance 1.00px
+[00147] ✅ Target mask validated & saved.
+[00148] ⚠️ Fallback activated: Matched mask 0 at distance 13.15px
+[00148] ✅ Target mask validated & saved.
+[00153] ⚠️ Fallback activated: Matched mask 2 at distance 19.10px
+[00153] ✅ Target mask validated & saved.
+[00154] ⚠️ Fallback activated: Matched mask 3 at distance 14.21px
+[00154] ✅ Target mask validated & saved.
+[00155] ⚠️ Fallback activated: Matched mask 4 at distance 12.65px
+[00155] ✅ Target mask validated & saved.
+[00156] ⚠️ Fallback activated: Matched mask 1 at distance 16.00px
+[00156] ✅ Target mask validated & saved.
+[00157] ⚠️ Fallback activated: Matched mask 2 at distance 22.02px
+[00157] ✅ Target mask validated & saved.
+[00158] ⚠️ Fallback activated: Matched mask 1 at distance 4.24px
+[00158] ✅ Target mask validated & saved.
+[00159] ✅ Target mask validated & saved.
+[00160] ✅ Target mask validated & saved.
+[00161] ✅ Target mask validated & saved.
+[00162] ✅ Target mask validated & saved.
+[00163] ✅ Target mask validated & saved.
+[00164] ✅ Target mask validated & saved.
+[00165] ✅ Target mask validated & saved.
+[00166] ✅ Target mask validated & saved.
+[00167] ✅ Target mask validated & saved.
+[00168] ✅ Target mask validated & saved.
+[00169] ✅ Target mask validated & saved.
+[00170] ✅ Target mask validated & saved.
+[00171] ✅ Target mask validated & saved.
+[00172] ✅ Target mask validated & saved.
+[00173] ✅ Target mask validated & saved.
+[00174] ✅ Target mask validated & saved.
+[00175] ✅ Target mask validated & saved.
+[00176] ✅ Target mask validated & saved.
+[00177] ✅ Target mask validated & saved.
+[00178] ✅ Target mask validated & saved.
+[00179] ✅ Target mask validated & saved.
+[00180] ✅ Target mask validated & saved.
+[00181] ✅ Target mask validated & saved.
+[00182] ✅ Target mask validated & saved.
+[00183] ✅ Target mask validated & saved.
+[00184] ✅ Target mask validated & saved.
+[00185] ⚠️ Fallback activated: Matched mask 2 at distance 3.00px
+[00185] ✅ Target mask validated & saved.
+[00186] ⚠️ Fallback activated: Matched mask 2 at distance 7.81px
+[00186] ✅ Target mask validated & saved.
+[00187] ⚠️ Fallback activated: Matched mask 2 at distance 9.85px
+[00187] ✅ Target mask validated & saved.
+[00188] ⚠️ Fallback activated: Matched mask 2 at distance 11.40px
+[00188] ✅ Target mask validated & saved.
+[00189] ⚠️ Fallback activated: Matched mask 2 at distance 12.00px
+[00189] ✅ Target mask validated & saved.
+[00190] ⚠️ Fallback activated: Matched mask 2 at distance 10.44px
+[00190] ✅ Target mask validated & saved.
+[00191] ✅ Target mask validated & saved.
+[00192] ✅ Target mask validated & saved.
+[00193] ✅ Target mask validated & saved.
+[00194] ✅ Target mask validated & saved.
+[00195] ✅ Target mask validated & saved.
+[00196] ✅ Target mask validated & saved.
+[00197] ✅ Target mask validated & saved.
+[00198] ⚠️ Fallback activated: Matched mask 2 at distance 2.24px
+[00198] ✅ Target mask validated & saved.
+[00199] ✅ Target mask validated & saved.
+[00200] ✅ Target mask validated & saved.
+[00201] ✅ Target mask validated & saved.
+[00202] ✅ Target mask validated & saved.
+[00203] ✅ Target mask validated & saved.
+[00204] ✅ Target mask validated & saved.
+[00205] ⚠️ Fallback activated: Matched mask 1 at distance 2.00px
+[00205] ✅ Target mask validated & saved.
+[00206] ⚠️ Fallback activated: Matched mask 0 at distance 1.00px
+[00206] ✅ Target mask validated & saved.
+[00207] ✅ Target mask validated & saved.
+[00208] ✅ Target mask validated & saved.
+[00209] ✅ Target mask validated & saved.
+[00210] ✅ Target mask validated & saved.
+[00211] ✅ Target mask validated & saved.
+[00212] ✅ Target mask validated & saved.
+[00213] ✅ Target mask validated & saved.
+[00214] ✅ Target mask validated & saved.
+[00215] ✅ Target mask validated & saved.
+[00216] ✅ Target mask validated & saved.
+[00217] ✅ Target mask validated & saved.
+[00218] ✅ Target mask validated & saved.
+[00219] ✅ Target mask validated & saved.
+[00220] ✅ Target mask validated & saved.
+[00221] ✅ Target mask validated & saved.
+[00222] ✅ Target mask validated & saved.
+[00223] ✅ Target mask validated & saved.
+[00224] ✅ Target mask validated & saved.
+[00225] ✅ Target mask validated & saved.
+[00226] ✅ Target mask validated & saved.
+[00227] ✅ Target mask validated & saved.
+[00228] ✅ Target mask validated & saved.
+[00229] ✅ Target mask validated & saved.
+[00230] ✅ Target mask validated & saved.
+[00231] ✅ Target mask validated & saved.
+[00258] ✅ Target mask validated & saved.
+[00259] ✅ Target mask validated & saved.
+[00260] ✅ Target mask validated & saved.
+[00261] ✅ Target mask validated & saved.
+[00262] ✅ Target mask validated & saved.
+[00263] ✅ Target mask validated & saved.
+[00264] ✅ Target mask validated & saved.
+[00265] ✅ Target mask validated & saved.
+[00266] ✅ Target mask validated & saved.
+[00267] ✅ Target mask validated & saved.
+[00268] ✅ Target mask validated & saved.
+[00269] ✅ Target mask validated & saved.
+[00270] ✅ Target mask validated & saved.
+[00271] ✅ Target mask validated & saved.
+[00272] ✅ Target mask validated & saved.
+
+✅ All filtered masks saved to: /root/autodl-tmp/eval_workspace_api/q001/centroid_vis_masks
+** Tool execution success **
+
+Observation: ('/root/autodl-tmp/eval_workspace_api/q001/centroid_final_images.json', '/root/autodl-tmp/eval_workspace_api/q001/centroid_final_masks.pth')
+
+--- Step 14 ---
+[usage] call=540 in=8846 out=134 | TOTAL in=810791 out=8545
+
+Thought: The centroid completion was successful, generating expanded views using geometric projection. Now I need to proceed with Step 13: Final Dense 3D Reconstruction by calling the reconstruction tool again with the updated comprehensive images and masks from Step 12 to create a final, dense point cloud.
+
+Action: reconstruct_point_cloud({"final_images_file": "/root/autodl-tmp/eval_workspace_api/q001/centroid_final_images.json", "final_masks_file": "/root/autodl-tmp/eval_workspace_api/q001/centroid_final_masks.pth", "scene_id": "scene0606_00"})
+
+** Executing Tool: reconstruct_point_cloud **
+Reconstruct Object...
+Loading info from /root/autodl-tmp/scannet-dataset/scene0606_00/scene0606_00.txt...
+Intrinsics and Extrinsics loaded.
+Found 103 depth, 103 rgb, 300 extrinsics
+Using all 103 frames...
+Processed 20/103 sampled frames
+Processed 40/103 sampled frames
+Processed 60/103 sampled frames
+Processed 80/103 sampled frames
+Processed 100/103 sampled frames
+Total raw points: 1,182,202, (1182202, 3)
+Sampled 100000 points.
+Points after SOR filter: (98098, 3)
+DBSCAN Cluster: point cloud has 8 clusters
+Points after DBSCAN (Largest Cluster): (72961, 3)
+✅ Saved point cloud to /root/autodl-tmp/eval_workspace_api/q001/pred_pcd.ply
+** Tool execution success **
+
+Observation: /root/autodl-tmp/eval_workspace_api/q001/pred_pcd.ply
+
+--- Step 15 ---
+[usage] call=541 in=9014 out=90 | TOTAL in=819805 out=8635
+
+Thought: The final dense 3D reconstruction was successful, creating a comprehensive point cloud. Now I need to proceed with Step 14: 3D Bounding Box Calculation to calculate the axis-aligned 3D bounding box of the reconstructed chair from the point cloud file.
+
+Action: calculate_bbox({"pcd_path": "/root/autodl-tmp/eval_workspace_api/q001/pred_pcd.ply"})
+
+** Executing Tool: calculate_bbox **
+** Tool execution success **
+
+Observation: [0.8418345233446689, 1.518983286788691, 0.49713746842888445, 0.5698171235491971, 0.624499447627521, 1.0474464411643025]
+
+--- Step 16 ---
+[usage] call=542 in=9235 out=251 | TOTAL in=829040 out=8886
+
+Thought: The 3D bounding box calculation was successful. The result shows the axis-aligned bounding box of the reconstructed chair with coordinates [cx, cy, cz, dx, dy, dz] where:
+- cx = 0.8418 (center x)
+- cy = 1.5190 (center y)  
+- cz = 0.4971 (center z)
+- dx = 0.5698 (width)
+- dy = 0.6245 (height)
+- dz = 1.0474 (depth)
+
+All steps of the pipeline have been completed successfully. I can now provide the final answer with the 3D bounding box coordinates for the described chair.
+
+Action: Finish[The 3D bounding box for the dark brown chair west of the left-most table and closest to the glass door is: [0.842, 1.519, 0.497, 0.570, 0.624, 1.047] (format: [cx, cy, cz, dx, dy, dz] in meters)]
+
+✅ Task Finished Successfully. Final Answer: The 3D bounding box for the dark brown chair west of the left-most table and closest to the glass door is: [0.842, 1.519, 0.497, 0.570, 0.624, 1.047] (format: [cx, cy, cz, dx, dy, dz] in meters)
+[query 1] ok iou=0.6107 用时 674.4s | ETA 0.2h
+
+============================================================
+[query 3/3] scene0246_00 | towel
+the white towel is hanging on the wall in the bathroom. it is on the right wall next to the toilet....
+Loading Client: api:qwen3.5-27b...
+[Client] API mode -> https://dashscope.aliyuncs.com/compatible-mode/v1 / model: qwen3.5-27b
+Loading SAM...
+Loading weights:   0%|          | 0/1468 [00:00<?, ?it/s]Loading weights:  35%|███▍      | 509/1468 [00:00<00:00, 5078.20it/s]Loading weights:  69%|██████▉   | 1017/1468 [00:00<00:00, 4438.01it/s]Loading weights: 100%|██████████| 1468/1468 [00:00<00:00, 5649.10it/s]
+Found 1 skills in ./agent/skills
+Loaded skill: 3d_visual_grounding
+Registered tools:  dict_keys(['query_parse', 'read_image_files', 'masks_filter', 'vlm_filter', 'vlm_score', 'argmax_image_and_seg_id', 'segment_target_in_reference', 'vlm_frame_expansion', 'expand_from_secondary_view', 'segment_all_target_object', 'reconstruct_point_cloud', 'centroid_complete', 'calculate_bbox'])
+✅ Copied to: /root/autodl-tmp/eval_workspace_api/q002/scene0246_00
+🧹 Removed 601 files (.png/.txt)
+🤖 Selecting the best skill for the task...
+[usage] call=543 in=194 out=6 | TOTAL in=829234 out=8892
+✅ Selected Skill: [3d_visual_grounding]
+
+--- Step 1 ---
+[usage] call=544 in=5667 out=113 | TOTAL in=834901 out=9005
+
+Thought: To start the 3D Visual Grounding & Reconstruction Pipeline, I need to first parse the user's natural language query to extract the target class and attributes. The scene_id is provided as `scene0246_00`, and the query is "the white towel is hanging on the wall in the bathroom. it is on the right wall next to the toilet."
+
+Action: query_parse({"query": "the white towel is hanging on the wall in the bathroom. it is on the right wall next to the toilet."})
+
+** Executing Tool: query_parse **
+
+The raw query:  the white towel is hanging on the wall in the bathroom. it is on the right wall next to the toilet.
+[usage] call=545 in=1375 out=94 | TOTAL in=836276 out=9099
+Success! The Analysed Query:  {
+  "target_class": "white towel",
+  "attributes": [
+    "it's white"
+  ],
+  "conditions": [
+    "it is on the right wall",
+    "it is next to the toilet",
+    "it is in the bathroom"
+  ],
+  "scene_feature": "The scene contains a bathroom with a white towel hanging on the right wall next to the toilet."
+}
+** Tool execution success **
+
+Observation: {
+  "target_class": "white towel",
+  "attributes": [
+    "it's white"
+  ],
+  "conditions": [
+    "it is on the right wall",
+    "it is next to the toilet",
+    "it is in the bathroom"
+  ],
+  "scene_feature": "The scene contains a bathroom with a white towel hanging on the right wall next to the toilet."
+}
+
+--- Step 2 ---
+[usage] call=546 in=5885 out=108 | TOTAL in=842161 out=9207
+
+Thought: The query has been successfully parsed. The target object is identified as a "white towel", with attributes specifying its color and conditions describing its location (on the right wall next to the toilet in a bathroom). The scene feature is also defined. 
+
+The next step is to initialize the Image Registry by scanning the directory for the specific scene_id `scene0246_00` and saving all image file paths.
+
+Action: read_image_files({"scene_id": "scene0246_00"})
+
+** Executing Tool: read_image_files **
+** Tool execution success **
+
+Observation: /root/autodl-tmp/eval_workspace_api/q002/image_files.json
+
+--- Step 3 ---
+[usage] call=547 in=6024 out=222 | TOTAL in=848185 out=9429
+
+Thought: The image files for the scene `scene0246_00` have been successfully read and saved to a JSON file. The path returned is `/root/autodl-tmp/eval_workspace_api/q002/image_files.json`.
+
+Now, I will proceed to Step 3: Coarse Filtering (Object Masks). I need to apply mask-based filtering using the SAM tool to retain only images containing the target class "white towel". I'll start with the default threshold of 0.5.
+
+Action: masks_filter({"image_files_path": "/root/autodl-tmp/eval_workspace_api/q002/image_files.json", "parsed_query": "{\"target_class\": \"white towel\", \"attributes\": [\"it's white\"], \"conditions\": [\"it is on the right wall\", \"it is next to the toilet\", \"it is in the bathroom\"], \"scene_feature\": \"The scene contains a bathroom with a white towel hanging on the right wall next to the toilet.\"}", "threshold": 0.5})
+
+** Executing Tool: masks_filter **
+[cache] 已有 300 帧缓存，将跳过
+  0%|          | 0/300 [00:00<?, ?it/s]  0%|          | 1/300 [00:00<01:26,  3.47it/s]  1%|          | 2/300 [00:00<01:21,  3.67it/s]  1%|          | 3/300 [00:00<01:19,  3.74it/s]  1%|▏         | 4/300 [00:01<01:18,  3.77it/s]  2%|▏         | 5/300 [00:01<01:17,  3.79it/s]  2%|▏         | 6/300 [00:01<01:17,  3.79it/s]  2%|▏         | 7/300 [00:01<01:17,  3.80it/s]  3%|▎         | 8/300 [00:02<01:16,  3.80it/s]  3%|▎         | 9/300 [00:02<01:16,  3.81it/s]  3%|▎         | 10/300 [00:02<01:16,  3.81it/s]  4%|▎         | 11/300 [00:02<01:15,  3.81it/s]  4%|▍         | 12/300 [00:03<01:15,  3.80it/s]  4%|▍         | 13/300 [00:03<01:15,  3.80it/s]  5%|▍         | 14/300 [00:03<01:15,  3.81it/s]  5%|▌         | 15/300 [00:03<01:14,  3.85it/s]  5%|▌         | 16/300 [00:04<01:13,  3.89it/s]  6%|▌         | 17/300 [00:04<01:12,  3.92it/s]  6%|▌         | 18/300 [00:04<01:11,  3.93it/s]  6%|▋         | 19/300 [00:04<01:11,  3.95it/s]  7%|▋         | 20/300 [00:05<01:10,  3.96it/s]  7%|▋         | 21/300 [00:05<01:10,  3.95it/s]  7%|▋         | 22/300 [00:05<01:10,  3.95it/s]  8%|▊         | 23/300 [00:05<01:09,  3.96it/s]  8%|▊         | 24/300 [00:06<01:09,  3.97it/s]  8%|▊         | 25/300 [00:06<01:09,  3.98it/s]  9%|▊         | 26/300 [00:06<01:08,  3.98it/s]  9%|▉         | 27/300 [00:06<01:08,  3.98it/s]  9%|▉         | 28/300 [00:07<01:08,  3.97it/s] 10%|▉         | 29/300 [00:07<01:08,  3.97it/s] 10%|█         | 30/300 [00:07<01:07,  3.97it/s] 10%|█         | 31/300 [00:07<01:07,  3.98it/s] 11%|█         | 32/300 [00:08<01:07,  3.96it/s] 11%|█         | 33/300 [00:08<01:07,  3.97it/s] 11%|█▏        | 34/300 [00:08<01:07,  3.97it/s] 12%|█▏        | 35/300 [00:08<01:06,  3.97it/s] 12%|█▏        | 36/300 [00:09<01:06,  3.97it/s] 12%|█▏        | 37/300 [00:09<01:06,  3.97it/s] 13%|█▎        | 38/300 [00:09<01:05,  3.97it/s] 13%|█▎        | 39/300 [00:09<01:05,  3.98it/s] 13%|█▎        | 40/300 [00:10<01:05,  3.99it/s] 14%|█▎        | 41/300 [00:10<01:04,  3.99it/s] 14%|█▍        | 42/300 [00:10<01:04,  3.98it/s] 14%|█▍        | 43/300 [00:10<01:04,  3.98it/s] 15%|█▍        | 44/300 [00:11<01:04,  3.99it/s] 15%|█▌        | 45/300 [00:11<01:03,  3.99it/s] 15%|█▌        | 46/300 [00:11<01:03,  3.98it/s] 16%|█▌        | 47/300 [00:11<01:03,  3.98it/s] 16%|█▌        | 48/300 [00:12<01:03,  3.98it/s] 16%|█▋        | 49/300 [00:12<01:02,  3.99it/s] 17%|█▋        | 50/300 [00:12<01:02,  3.98it/s] 17%|█▋        | 51/300 [00:13<01:02,  3.98it/s] 17%|█▋        | 52/300 [00:13<01:02,  3.98it/s] 18%|█▊        | 53/300 [00:13<01:02,  3.98it/s] 18%|█▊        | 54/300 [00:13<01:01,  3.98it/s] 18%|█▊        | 55/300 [00:14<01:01,  3.98it/s] 19%|█▊        | 56/300 [00:14<01:01,  3.98it/s] 19%|█▉        | 57/300 [00:14<01:01,  3.98it/s] 19%|█▉        | 58/300 [00:14<01:00,  3.98it/s] 20%|█▉        | 59/300 [00:15<01:00,  3.98it/s] 20%|██        | 60/300 [00:15<01:00,  3.99it/s] 20%|██        | 61/300 [00:15<00:59,  3.99it/s] 21%|██        | 62/300 [00:15<00:59,  3.98it/s] 21%|██        | 63/300 [00:16<00:59,  3.98it/s] 21%|██▏       | 64/300 [00:16<00:59,  3.98it/s] 22%|██▏       | 65/300 [00:16<00:59,  3.98it/s] 22%|██▏       | 66/300 [00:16<00:58,  3.97it/s] 22%|██▏       | 67/300 [00:17<00:58,  3.97it/s] 23%|██▎       | 68/300 [00:17<00:58,  3.97it/s] 23%|██▎       | 69/300 [00:17<00:58,  3.98it/s] 23%|██▎       | 70/300 [00:17<00:57,  3.98it/s] 24%|██▎       | 71/300 [00:18<00:57,  3.97it/s] 24%|██▍       | 72/300 [00:18<00:57,  3.97it/s] 24%|██▍       | 73/300 [00:18<00:57,  3.98it/s] 25%|██▍       | 74/300 [00:18<00:56,  3.98it/s] 25%|██▌       | 75/300 [00:19<00:56,  3.98it/s] 25%|██▌       | 76/300 [00:19<00:56,  3.97it/s] 26%|██▌       | 77/300 [00:19<00:56,  3.97it/s] 26%|██▌       | 78/300 [00:19<00:55,  3.97it/s] 26%|██▋       | 79/300 [00:20<00:55,  3.97it/s] 27%|██▋       | 80/300 [00:20<00:55,  3.98it/s] 27%|██▋       | 81/300 [00:20<00:55,  3.98it/s] 27%|██▋       | 82/300 [00:20<00:54,  3.97it/s] 28%|██▊       | 83/300 [00:21<00:54,  3.98it/s] 28%|██▊       | 84/300 [00:21<00:54,  3.98it/s] 28%|██▊       | 85/300 [00:21<00:53,  3.98it/s] 29%|██▊       | 86/300 [00:21<00:53,  3.98it/s] 29%|██▉       | 87/300 [00:22<00:53,  3.97it/s] 29%|██▉       | 88/300 [00:22<00:53,  3.97it/s] 30%|██▉       | 89/300 [00:22<00:53,  3.97it/s] 30%|███       | 90/300 [00:22<00:52,  3.96it/s] 30%|███       | 91/300 [00:23<00:52,  3.95it/s] 31%|███       | 92/300 [00:23<00:52,  3.96it/s] 31%|███       | 93/300 [00:23<00:52,  3.97it/s] 31%|███▏      | 94/300 [00:23<00:51,  3.97it/s] 32%|███▏      | 95/300 [00:24<00:51,  4.00it/s] 32%|███▏      | 96/300 [00:24<00:50,  4.01it/s] 32%|███▏      | 97/300 [00:24<00:50,  4.00it/s] 33%|███▎      | 98/300 [00:24<00:50,  3.99it/s] 33%|███▎      | 99/300 [00:25<00:50,  3.98it/s] 33%|███▎      | 100/300 [00:25<00:50,  3.97it/s] 34%|███▎      | 101/300 [00:25<00:50,  3.97it/s] 34%|███▍      | 102/300 [00:25<00:50,  3.96it/s] 34%|███▍      | 103/300 [00:26<00:49,  3.96it/s] 35%|███▍      | 104/300 [00:26<00:49,  3.95it/s] 35%|███▌      | 105/300 [00:26<00:49,  3.94it/s] 35%|███▌      | 106/300 [00:26<00:49,  3.94it/s] 36%|███▌      | 107/300 [00:27<00:49,  3.94it/s] 36%|███▌      | 108/300 [00:27<00:48,  3.95it/s] 36%|███▋      | 109/300 [00:27<00:48,  3.95it/s] 37%|███▋      | 110/300 [00:27<00:48,  3.95it/s] 37%|███▋      | 111/300 [00:28<00:47,  3.95it/s] 37%|███▋      | 112/300 [00:28<00:47,  3.96it/s] 38%|███▊      | 113/300 [00:28<00:47,  3.96it/s] 38%|███▊      | 114/300 [00:28<00:46,  3.96it/s] 38%|███▊      | 115/300 [00:29<00:46,  3.95it/s] 39%|███▊      | 116/300 [00:29<00:46,  3.96it/s] 39%|███▉      | 117/300 [00:29<00:46,  3.96it/s] 39%|███▉      | 118/300 [00:29<00:45,  3.96it/s] 40%|███▉      | 119/300 [00:30<00:45,  3.97it/s] 40%|████      | 120/300 [00:30<00:45,  3.98it/s] 40%|████      | 121/300 [00:30<00:45,  3.98it/s] 41%|████      | 122/300 [00:30<00:44,  3.98it/s] 41%|████      | 123/300 [00:31<00:44,  3.99it/s] 41%|████▏     | 124/300 [00:31<00:44,  3.99it/s] 42%|████▏     | 125/300 [00:31<00:43,  3.98it/s] 42%|████▏     | 126/300 [00:31<00:43,  3.97it/s] 42%|████▏     | 127/300 [00:32<00:43,  3.97it/s] 43%|████▎     | 128/300 [00:32<00:43,  3.97it/s] 43%|████▎     | 129/300 [00:32<00:43,  3.97it/s]

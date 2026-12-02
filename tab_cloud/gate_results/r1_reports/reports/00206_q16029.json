@@ -1,0 +1,141 @@
+{
+ "query": "this is a plain office chair. it si near the corner of the table. it is slightly pulled out and by the white board.",
+ "n_candidates": 7,
+ "candidate_ids": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 90990.0,
+   "u": 1048.803352016705,
+   "v": 590.0114627981097,
+   "x0": 779.0,
+   "x1": 1286.0,
+   "y0": 359.0,
+   "y1": 947.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 13154.0,
+   "u": 195.77831838224114,
+   "v": 57.668617910901624,
+   "x0": 81.0,
+   "x1": 273.0,
+   "y0": 8.0,
+   "y1": 120.0,
+   "valid": true
+  },
+  {
+   "id": 2,
+   "area": 36847.0,
+   "u": 297.54118381415043,
+   "v": 383.23054794148777,
+   "x0": 131.0,
+   "x1": 428.0,
+   "y0": 196.0,
+   "y1": 548.0,
+   "valid": true
+  },
+  {
+   "id": 3,
+   "area": 138917.0,
+   "u": 292.0683069746683,
+   "v": 682.4239006025181,
+   "x0": 11.0,
+   "x1": 562.0,
+   "y0": 321.0,
+   "y1": 956.0,
+   "valid": true
+  },
+  {
+   "id": 4,
+   "area": 28476.0,
+   "u": 166.54059558926815,
+   "v": 185.81229807557241,
+   "x0": 9.0,
+   "x1": 296.0,
+   "y0": 114.0,
+   "y1": 376.0,
+   "valid": true
+  },
+  {
+   "id": 5,
+   "area": 38430.0,
+   "u": 889.428285193859,
+   "v": 414.86492323705437,
+   "x0": 675.0,
+   "x1": 1074.0,
+   "y0": 217.0,
+   "y1": 673.0,
+   "valid": true
+  },
+  {
+   "id": 6,
+   "area": 25752.0,
+   "u": 743.105156881019,
+   "v": 233.11599099099098,
+   "x0": 609.0,
+   "x1": 841.0,
+   "y0": 71.0,
+   "y1": 439.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": null,
+ "checklist": [
+  "category is 'plain office chair'",
+  "has attribute: it's plain",
+  "spatial/relational condition: it's near the corner of the table",
+  "spatial/relational condition: it's slightly pulled out",
+  "spatial/relational condition: it's by the white board"
+ ],
+ "vlm_pick": 0,
+ "geo_pick": null,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     4.0,
+     0
+    ],
+    [
+     3.0,
+     3
+    ],
+    [
+     2.0,
+     2
+    ],
+    [
+     2.0,
+     4
+    ],
+    [
+     2.0,
+     5
+    ],
+    [
+     1.0,
+     1
+    ],
+    [
+     1.0,
+     6
+    ]
+   ],
+   "chosen_by_model": 0
+  }
+ ],
+ "result": 0,
+ "reason": "constraint checklist (votes=1)",
+ "selfcheck_violated": "spatial/relational condition: it's near the corner of the table"
+}

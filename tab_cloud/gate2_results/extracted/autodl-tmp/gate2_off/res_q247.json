@@ -1,0 +1,27 @@
+{
+  "idx": 247,
+  "scene_id": "scene0653_00",
+  "object_id": "44",
+  "object_name": "cabinet",
+  "query": "the file cabinet is below the center desk on the right side of the room. the desk with a computer monitor, a white box and a long black bag. the file cabinet is a dark gray box.",
+  "type": "unique",
+  "gt_bbox": [
+    -0.579690015610695,
+    -2.293587941235543,
+    0.27314810066914563,
+    0.23314030604553215,
+    0.4070260614786143,
+    0.6040143594145775
+  ],
+  "pred_bbox": [
+    -2.59,
+    -0.77,
+    0.42,
+    0.64,
+    0.45,
+    0.64
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 517.7
+}

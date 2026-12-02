@@ -1,0 +1,182 @@
+{
+ "query": "the monitor is the southeast-most one on the eastern-most table. the monitor has a black square center.",
+ "n_candidates": 9,
+ "candidate_ids": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 23359.0,
+   "u": 928.3170940536838,
+   "v": 174.49154501476946,
+   "x0": 849.0,
+   "x1": 1005.0,
+   "y0": 86.0,
+   "y1": 268.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 8476.0,
+   "u": 703.4648419065597,
+   "v": 137.1319018404908,
+   "x0": 661.0,
+   "x1": 746.0,
+   "y0": 74.0,
+   "y1": 224.0,
+   "valid": true
+  },
+  {
+   "id": 2,
+   "area": 2762.0,
+   "u": 16.29109341057205,
+   "v": 91.04779145546705,
+   "x0": 5.0,
+   "x1": 30.0,
+   "y0": 17.0,
+   "y1": 163.0,
+   "valid": true
+  },
+  {
+   "id": 3,
+   "area": 5320.0,
+   "u": 185.51842105263157,
+   "v": 38.55545112781955,
+   "x0": 92.0,
+   "x1": 283.0,
+   "y0": 17.0,
+   "y1": 56.0,
+   "valid": true
+  },
+  {
+   "id": 4,
+   "area": 14806.0,
+   "u": 81.5124273942996,
+   "v": 113.61285965149264,
+   "x0": 23.0,
+   "x1": 136.0,
+   "y0": 24.0,
+   "y1": 195.0,
+   "valid": true
+  },
+  {
+   "id": 5,
+   "area": 26352.0,
+   "u": 793.7940194292653,
+   "v": 179.8484365513054,
+   "x0": 725.0,
+   "x1": 872.0,
+   "y0": 71.0,
+   "y1": 309.0,
+   "valid": true
+  },
+  {
+   "id": 6,
+   "area": 1859.0,
+   "u": 52.087143625605165,
+   "v": 28.443786982248522,
+   "x0": 5.0,
+   "x1": 93.0,
+   "y0": 12.0,
+   "y1": 44.0,
+   "valid": true
+  },
+  {
+   "id": 7,
+   "area": 47033.0,
+   "u": 526.3812854804074,
+   "v": 155.3262177619969,
+   "x0": 392.0,
+   "x1": 661.0,
+   "y0": 57.0,
+   "y1": 271.0,
+   "valid": true
+  },
+  {
+   "id": 8,
+   "area": 40591.0,
+   "u": 263.7776354364268,
+   "v": 141.65797836958933,
+   "x0": 135.0,
+   "x1": 389.0,
+   "y0": 54.0,
+   "y1": 258.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": "middle",
+  "from_end": false,
+  "direction": "middle",
+  "raw": "middle"
+ },
+ "checklist": [
+  "category is 'monitor'",
+  "has attribute: it has a black square center",
+  "spatial/relational condition: it's the southeast-most one on the eastern-most table",
+  "is the MIDDLE one of the group (direction middle)"
+ ],
+ "selfcheck_override": {
+  "from": 8,
+  "to": 5,
+  "violated": "spatial/relational condition: it's the southeast-most one on the eastern-most table"
+ },
+ "vlm_pick": 0,
+ "geo_pick": 8,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     2.0,
+     0
+    ],
+    [
+     2.0,
+     5
+    ],
+    [
+     1.0,
+     4
+    ],
+    [
+     1.0,
+     7
+    ],
+    [
+     1.0,
+     8
+    ],
+    [
+     -1.0,
+     1
+    ],
+    [
+     -1.0,
+     2
+    ],
+    [
+     -1.0,
+     3
+    ],
+    [
+     -1.0,
+     6
+    ]
+   ],
+   "chosen_by_model": 0
+  }
+ ],
+ "result": 5,
+ "reason": "ordinal geometry (k=middle, dir=middle); VLM agreed=False (VLM said 0); self-check moved to 5",
+ "selfcheck_violated": "spatial/relational condition: it's the southeast-most one on the eastern-most table"
+}

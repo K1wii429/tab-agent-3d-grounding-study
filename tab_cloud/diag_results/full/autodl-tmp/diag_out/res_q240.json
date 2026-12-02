@@ -1,0 +1,27 @@
+{
+  "idx": 240,
+  "scene_id": "scene0500_00",
+  "object_id": "8",
+  "object_name": "chair",
+  "query": "a medium sized wooden chair. the chair is in front of a window with blinds.",
+  "type": "multiple",
+  "gt_bbox": [
+    -2.126915838863849,
+    -2.245335416431426,
+    0.48758907045507427,
+    0.6295341014814377,
+    0.6436863518762586,
+    0.8926133662462234
+  ],
+  "pred_bbox": [
+    -1.296,
+    4.242,
+    0.449,
+    0.546,
+    1.409,
+    0.961
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 607.6
+}

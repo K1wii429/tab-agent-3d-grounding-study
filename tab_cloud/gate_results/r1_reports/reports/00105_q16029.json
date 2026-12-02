@@ -1,0 +1,166 @@
+{
+ "query": "it is a wooden desk chair. it is the chair that is second to last on the right side of the table.",
+ "n_candidates": 8,
+ "candidate_ids": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 11280.0,
+   "u": 510.27074468085107,
+   "v": 518.7316489361702,
+   "x0": 468.0,
+   "x1": 566.0,
+   "y0": 373.0,
+   "y1": 639.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 24862.0,
+   "u": 368.81920199501246,
+   "v": 858.2879494811359,
+   "x0": 252.0,
+   "x1": 480.0,
+   "y0": 619.0,
+   "y1": 965.0,
+   "valid": true
+  },
+  {
+   "id": 2,
+   "area": 854.0,
+   "u": 369.7985948477752,
+   "v": 186.02693208430912,
+   "x0": 342.0,
+   "x1": 395.0,
+   "y0": 178.0,
+   "y1": 196.0,
+   "valid": true
+  },
+  {
+   "id": 3,
+   "area": 35473.0,
+   "u": 412.15938883094185,
+   "v": 753.6798410058354,
+   "x0": 253.0,
+   "x1": 566.0,
+   "y0": 374.0,
+   "y1": 964.0,
+   "valid": true
+  },
+  {
+   "id": 4,
+   "area": 9998.0,
+   "u": 663.5291058211642,
+   "v": 378.89187837567516,
+   "x0": 565.0,
+   "x1": 768.0,
+   "y0": 226.0,
+   "y1": 511.0,
+   "valid": true
+  },
+  {
+   "id": 5,
+   "area": 2849.0,
+   "u": 583.1263601263602,
+   "v": 183.74692874692875,
+   "x0": 504.0,
+   "x1": 624.0,
+   "y0": 151.0,
+   "y1": 203.0,
+   "valid": true
+  },
+  {
+   "id": 6,
+   "area": 19340.0,
+   "u": 649.6592037228542,
+   "v": 475.96432264736296,
+   "x0": 539.0,
+   "x1": 759.0,
+   "y0": 283.0,
+   "y1": 721.0,
+   "valid": true
+  },
+  {
+   "id": 7,
+   "area": 8094.0,
+   "u": 685.061403508772,
+   "v": 303.1758092414134,
+   "x0": 599.0,
+   "x1": 765.0,
+   "y0": 188.0,
+   "y1": 368.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": 2,
+  "from_end": true,
+  "direction": "right",
+  "raw": "second to last"
+ },
+ "checklist": [
+  "category is 'wooden desk chair'",
+  "has attribute: it's a wooden desk chair",
+  "spatial/relational condition: it's the second to last chair on the right side of the table",
+  "is the #2 such object counting from right"
+ ],
+ "selfcheck_override": {
+  "from": 2,
+  "to": 1,
+  "violated": "category is 'wooden desk chair'"
+ },
+ "vlm_pick": 4,
+ "geo_pick": 2,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     4.0,
+     4
+    ],
+    [
+     2.0,
+     1
+    ],
+    [
+     2.0,
+     3
+    ],
+    [
+     2.0,
+     6
+    ],
+    [
+     2.0,
+     7
+    ],
+    [
+     -1.0,
+     0
+    ],
+    [
+     -1.0,
+     2
+    ],
+    [
+     -1.0,
+     5
+    ]
+   ],
+   "chosen_by_model": 4
+  }
+ ],
+ "result": 1,
+ "reason": "ordinal geometry (k=2, dir=right); VLM agreed=False (VLM said 4); self-check moved to 1",
+ "selfcheck_violated": "category is 'wooden desk chair'"
+}

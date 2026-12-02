@@ -1,0 +1,27 @@
+{
+  "idx": 235,
+  "scene_id": "scene0606_00",
+  "object_id": "4",
+  "object_name": "chair",
+  "query": "The one in the middle of the three chairs. it is facing right.",
+  "type": "multiple",
+  "gt_bbox": [
+    0.2008991844825747,
+    0.538818093902588,
+    0.47394071211868527,
+    0.7723389165935517,
+    0.7167251211805343,
+    1.0328860860317945
+  ],
+  "pred_bbox": [
+    0.182,
+    0.533,
+    0.485,
+    0.741,
+    0.73,
+    1.043
+  ],
+  "iou": 0.9157425624076718,
+  "status": "ok",
+  "seconds": 795.1
+}

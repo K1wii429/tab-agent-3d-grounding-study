@@ -1,0 +1,54 @@
+{"idx": 9, "cls": "office chair", "n_frames": 24, "n_pick": 8, "base": 0.0, "oracle": 0.3257, "vote_iou": 0.1956, "votes": 4, "groups": 4, "pick_ious": [0.3035, 0.1093, 0.2257, 0.1193, 0.0, 0.1665, 0.1008, 0.0666]}
+{"idx": 10, "cls": "desk", "n_frames": 16, "n_pick": 8, "base": 0.0, "oracle": 0.4675, "vote_iou": 0.0, "votes": 3, "groups": 5, "pick_ious": [0.0, 0.0, 0.0, 0.0994, 0.4675, 0.0, 0.0, 0.4014]}
+{"idx": 11, "cls": "chair", "n_frames": 9, "n_pick": 8, "base": 0.0, "oracle": 0.2388, "vote_iou": 0.0, "votes": 3, "groups": 6, "pick_ious": [0.0, 0.0733, 0.0, 0.0, 0.0, 0.2388, 0.0, 0.1461]}
+{"idx": 17, "cls": "monitor", "n_frames": 19, "n_pick": 8, "base": 0.0, "oracle": 0.2021, "vote_iou": 0.0, "votes": 1, "groups": 8, "pick_ious": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0175, 0.0, 0.0]}
+{"idx": 25, "cls": "chair", "n_frames": 24, "n_pick": 8, "base": 0.0, "oracle": 0.1434, "vote_iou": 0.0, "votes": 3, "groups": 6, "pick_ious": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
+{"idx": 31, "cls": "office chair", "n_frames": 20, "n_pick": 8, "base": 0.0, "oracle": 0.3897, "vote_iou": 0.0, "votes": 4, "groups": 3, "pick_ious": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
+{"idx": 34, "cls": "storage bin", "n_frames": 5, "n_pick": 5, "base": 0.0, "oracle": 0.2062, "vote_iou": 0.0, "votes": 1, "groups": 5, "pick_ious": [0.0, 0.0292, 0.1933, 0.0, 0.0]}
+{"idx": 48, "cls": "window", "n_frames": 4, "n_pick": 4, "base": 0.0, "oracle": 0.1697, "vote_iou": 0.0, "votes": 1, "groups": 4, "pick_ious": [0.0, 0.0009, 0.0, 0.0]}
+{"idx": 54, "cls": "window", "n_frames": 17, "n_pick": 8, "base": 0.0, "oracle": 0.2266, "vote_iou": 0.0, "votes": 1, "groups": 8, "pick_ious": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
+{"idx": 55, "cls": "bed", "n_frames": 7, "n_pick": 7, "base": 0.0, "oracle": 0.4547, "vote_iou": 0.0, "votes": 2, "groups": 5, "pick_ious": [0.0709, 0.0, 0.4547, 0.0, 0.4109, 0.3683, 0.0997]}
+{"idx": 57, "cls": "towel", "n_frames": 1, "n_pick": 1, "base": 0.0, "oracle": 0.0, "vote_iou": 0.0, "votes": 1, "groups": 1, "pick_ious": [0.0]}
+{"idx": 63, "cls": "table", "n_frames": 7, "n_pick": 7, "base": 0.0, "oracle": 0.5709, "vote_iou": 0.0, "votes": 2, "groups": 5, "pick_ious": [0.0, 0.0, 0.5709, 0.187, 0.1073, 0.1474, 0.0]}
+{"idx": 72, "cls": "chair", "n_frames": 24, "n_pick": 7, "base": 0.0, "oracle": 0.3631, "vote_iou": 0.0, "votes": 1, "groups": 7, "pick_ious": [0.0, 0.0, 0.0268, 0.0, 0.0, 0.0413, 0.0]}
+{"idx": 76, "cls": "kitchen cabinets", "n_frames": 15, "n_pick": 8, "base": 0.0, "oracle": 0.1683, "vote_iou": 0.0411, "votes": 2, "groups": 7, "pick_ious": [0.0, 0.0, 0.0, 0.036, 0.0, 0.0438, 0.0086, 0.0]}
+{"idx": 79, "cls": "office chair", "n_frames": 23, "n_pick": 8, "base": 0.0, "oracle": 0.5671, "vote_iou": 0.2978, "votes": 4, "groups": 5, "pick_ious": [0.1969, 0.0, 0.084, 0.0, 0.3872, 0.0, 0.2819, 0.2755]}
+{"idx": 80, "cls": "chair", "n_frames": 24, "n_pick": 6, "base": 0.0, "oracle": 0.2116, "vote_iou": 0.0, "votes": 1, "groups": 6, "pick_ious": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
+{"idx": 82, "cls": "desk", "n_frames": 22, "n_pick": 8, "base": 0.0, "oracle": 0.6752, "vote_iou": 0.0, "votes": 2, "groups": 6, "pick_ious": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
+{"idx": 93, "cls": "chair", "n_frames": 24, "n_pick": 8, "base": 0.0, "oracle": 0.3938, "vote_iou": 0.0, "votes": 1, "groups": 8, "pick_ious": [0.0, 0.0, 0.0, 0.2061, 0.0971, 0.0, 0.0, 0.0]}
+{"idx": 99, "cls": "end table", "n_frames": 5, "n_pick": 5, "base": 0.0, "oracle": 0.0, "vote_iou": 0.0, "votes": 3, "groups": 2, "pick_ious": [0.0, 0.0, 0.0, 0.0, 0.0]}
+{"idx": 105, "cls": "window", "n_frames": 17, "n_pick": 8, "base": 0.0, "oracle": 0.304, "vote_iou": 0.0, "votes": 1, "groups": 8, "pick_ious": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
+{"idx": 106, "cls": "mini fridge", "n_frames": 3, "n_pick": 3, "base": 0.0, "oracle": 0.5945, "vote_iou": 0.0, "votes": 2, "groups": 2, "pick_ious": [0.0, 0.5945, 0.0]}
+{"idx": 107, "cls": "chair", "n_frames": 24, "n_pick": 8, "base": 0.0, "oracle": 0.6081, "vote_iou": 0.0, "votes": 2, "groups": 7, "pick_ious": [0.0, 0.0, 0.0, 0.0, 0.6081, 0.0, 0.0, 0.0]}
+{"idx": 120, "cls": "monitor", "n_frames": 19, "n_pick": 8, "base": 0.0, "oracle": 0.2266, "vote_iou": 0.0, "votes": 3, "groups": 6, "pick_ious": [0.0, 0.0, 0.0, 0.0725, 0.0, 0.0, 0.0, 0.0]}
+{"idx": 121, "cls": "chair", "n_frames": 24, "n_pick": 8, "base": 0.0, "oracle": 0.1662, "vote_iou": 0.0, "votes": 2, "groups": 7, "pick_ious": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
+{"idx": 122, "cls": "chair", "n_frames": 24, "n_pick": 8, "base": 0.0, "oracle": 0.3012, "vote_iou": 0.0, "votes": 1, "groups": 8, "pick_ious": [0.0, 0.0, 0.0, 0.0, 0.0, 0.1147, 0.0, 0.0]}
+{"idx": 125, "cls": "chair", "n_frames": 24, "n_pick": 8, "base": 0.0, "oracle": 0.4002, "vote_iou": 0.0, "votes": 2, "groups": 7, "pick_ious": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
+{"idx": 127, "cls": "chair", "n_frames": 23, "n_pick": 1, "base": 0.0, "oracle": 0.1771, "vote_iou": 0.0, "votes": 1, "groups": 1, "pick_ious": [0.0]}
+{"idx": 130, "cls": "chair", "n_frames": 24, "n_pick": 7, "base": 0.0, "oracle": 0.2885, "vote_iou": 0.0, "votes": 3, "groups": 4, "pick_ious": [0.0, 0.0, 0.0, 0.1199, 0.0, 0.0, 0.0]}
+{"idx": 132, "cls": "kitchen cabinet", "n_frames": 15, "n_pick": 8, "base": 0.0, "oracle": 0.5299, "vote_iou": 0.0, "votes": 1, "groups": 8, "pick_ious": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
+{"idx": 133, "cls": "office chair", "n_frames": 24, "n_pick": 8, "base": 0.0, "oracle": 0.2238, "vote_iou": 0.0, "votes": 1, "groups": 8, "pick_ious": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
+{"idx": 144, "cls": "chair", "n_frames": 8, "n_pick": 7, "base": 0.0, "oracle": 0.1728, "vote_iou": 0.0, "votes": 2, "groups": 5, "pick_ious": [0.0, 0.0, 0.0, 0.1728, 0.1117, 0.0, 0.0716]}
+{"idx": 153, "cls": "shelf", "n_frames": 17, "n_pick": 7, "base": 0.0, "oracle": 0.0029, "vote_iou": 0.0, "votes": 1, "groups": 7, "pick_ious": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
+{"idx": 154, "cls": "bed", "n_frames": 13, "n_pick": 8, "base": 0.0, "oracle": 0.484, "vote_iou": 0.0, "votes": 2, "groups": 7, "pick_ious": [0.0134, 0.1605, 0.0, 0.484, 0.1894, 0.0, 0.0, 0.2053]}
+{"idx": 158, "cls": "chair", "n_frames": 24, "n_pick": 8, "base": 0.0, "oracle": 0.5727, "vote_iou": 0.0, "votes": 3, "groups": 5, "pick_ious": [0.0, 0.0, 0.0, 0.0, 0.0, 0.5727, 0.0, 0.0]}
+{"idx": 160, "cls": "couch", "n_frames": 9, "n_pick": 8, "base": 0.0, "oracle": 0.6924, "vote_iou": 0.6159, "votes": 5, "groups": 3, "pick_ious": [0.531, 0.6744, 0.0, 0.1971, 0.5398, 0.4778, 0.6924, 0.0]}
+{"idx": 165, "cls": "chair", "n_frames": 24, "n_pick": 8, "base": 0.0, "oracle": 0.2492, "vote_iou": 0.0, "votes": 1, "groups": 8, "pick_ious": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
+{"idx": 167, "cls": "chair", "n_frames": 13, "n_pick": 8, "base": 0.0, "oracle": 0.6102, "vote_iou": 0.417, "votes": 4, "groups": 4, "pick_ious": [0.0, 0.6102, 0.0, 0.4074, 0.0203, 0.3236, 0.401, 0.0]}
+{"idx": 173, "cls": "monitor", "n_frames": 20, "n_pick": 6, "base": 0.0, "oracle": 0.5934, "vote_iou": 0.0, "votes": 2, "groups": 4, "pick_ious": [0.0125, 0.0, 0.5934, 0.0, 0.0, 0.0]}
+{"idx": 177, "cls": "door", "n_frames": 8, "n_pick": 7, "base": 0.0, "oracle": 0.1115, "vote_iou": 0.0735, "votes": 1, "groups": 7, "pick_ious": [0.0735, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
+{"idx": 180, "cls": "chair", "n_frames": 15, "n_pick": 8, "base": 0.0, "oracle": 0.3981, "vote_iou": 0.1004, "votes": 3, "groups": 4, "pick_ious": [0.064, 0.1094, 0.0972, 0.0927, 0.1375, 0.1272, 0.0, 0.0]}
+{"idx": 186, "cls": "chair", "n_frames": 24, "n_pick": 8, "base": 0.0, "oracle": 0.3468, "vote_iou": 0.0, "votes": 2, "groups": 6, "pick_ious": [0.1221, 0.0, 0.3468, 0.0, 0.0, 0.0, 0.0, 0.0]}
+{"idx": 187, "cls": "monitor", "n_frames": 19, "n_pick": 8, "base": 0.0, "oracle": 0.07, "vote_iou": 0.0, "votes": 1, "groups": 8, "pick_ious": [0.0, 0.0, 0.0, 0.0, 0.0, 0.011, 0.0163, 0.031]}
+{"idx": 195, "cls": "chair", "n_frames": 24, "n_pick": 8, "base": 0.0, "oracle": 0.2169, "vote_iou": 0.0, "votes": 1, "groups": 8, "pick_ious": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
+{"idx": 199, "cls": "picture", "n_frames": 2, "n_pick": 2, "base": 0.0, "oracle": 0.6568, "vote_iou": 0.0, "votes": 2, "groups": 1, "pick_ious": [0.0, 0.0]}
+{"idx": 211, "cls": "table", "n_frames": 24, "n_pick": 6, "base": 0.0, "oracle": 0.4415, "vote_iou": 0.0408, "votes": 3, "groups": 4, "pick_ious": [0.0842, 0.0, 0.0027, 0.0, 0.0227, 0.0]}
+{"idx": 213, "cls": "shelf", "n_frames": 9, "n_pick": 8, "base": 0.0, "oracle": 0.1214, "vote_iou": 0.1186, "votes": 2, "groups": 5, "pick_ious": [0.1214, 0.1158, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
+{"idx": 217, "cls": "chair", "n_frames": 24, "n_pick": 8, "base": 0.0, "oracle": 0.2957, "vote_iou": 0.0, "votes": 4, "groups": 4, "pick_ious": [0.0, 0.0141, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
+{"idx": 220, "cls": "chair", "n_frames": 24, "n_pick": 8, "base": 0.0, "oracle": 0.5408, "vote_iou": 0.0, "votes": 2, "groups": 5, "pick_ious": [0.0, 0.0, 0.0071, 0.0, 0.4763, 0.0, 0.2833, 0.0]}
+{"idx": 224, "cls": "table", "n_frames": 22, "n_pick": 8, "base": 0.0, "oracle": 0.0364, "vote_iou": 0.0, "votes": 1, "groups": 8, "pick_ious": [0.0, 0.0249, 0.0183, 0.0, 0.0, 0.0364, 0.0, 0.0]}
+{"idx": 232, "cls": "chair", "n_frames": 22, "n_pick": 8, "base": 0.0, "oracle": 0.8715, "vote_iou": 0.7918, "votes": 2, "groups": 7, "pick_ious": [0.0, 0.0, 0.0, 0.0, 0.8715, 0.0, 0.605, 0.0]}
+{"idx": 234, "cls": "table", "n_frames": 22, "n_pick": 8, "base": 0.0, "oracle": 0.8535, "vote_iou": 0.0, "votes": 3, "groups": 5, "pick_ious": [0.2941, 0.2108, 0.0, 0.0, 0.0, 0.0, 0.0, 0.4332]}
+{"idx": 237, "cls": "chair", "n_frames": 24, "n_pick": 8, "base": 0.0, "oracle": 0.4485, "vote_iou": 0.0, "votes": 1, "groups": 8, "pick_ious": [0.0, 0.0, 0.0, 0.0, 0.0, 0.1612, 0.0809, 0.0]}
+{"idx": 240, "cls": "chair", "n_frames": 24, "n_pick": 7, "base": 0.0, "oracle": 0.6426, "vote_iou": 0.0, "votes": 2, "groups": 6, "pick_ious": [0.0, 0.6426, 0.0, 0.0, 0.0, 0.0, 0.0]}
+{"idx": 242, "cls": "washing machines", "n_frames": 21, "n_pick": 7, "base": 0.0, "oracle": 0.2901, "vote_iou": 0.0, "votes": 1, "groups": 7, "pick_ious": [0.0, 0.1677, 0.0, 0.0, 0.0, 0.0499, 0.0]}

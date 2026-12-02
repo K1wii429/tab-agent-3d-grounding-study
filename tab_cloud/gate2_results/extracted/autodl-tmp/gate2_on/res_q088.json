@@ -1,0 +1,27 @@
+{
+  "idx": 88,
+  "scene_id": "scene0251_00",
+  "object_id": "10",
+  "object_name": "door",
+  "query": "the trash can is the second closest to the door out of the group of cans. it is rectangular. the trash can with two silver styrofoam trays on top. the trash can located between the empty rectangular bin and the cylindrical recycling bins.",
+  "type": "multiple",
+  "gt_bbox": [
+    0.5319537323616892,
+    4.733657028379917,
+    1.050023454524994,
+    0.5475269068861306,
+    0.3066639463429457,
+    0.8148654699325563
+  ],
+  "pred_bbox": [
+    1.5039029274659854,
+    3.216847824065061,
+    0.9306337258195323,
+    0.49289434547127575,
+    0.49514404637861187,
+    0.7928048360748966
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 497.4
+}

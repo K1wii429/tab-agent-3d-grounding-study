@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.bak
+*.bak.temp
+.pytest_cache/
+
+# External cloned repo & bulky local workspaces / datasets
+ScholarSeed/
+tab_workspace/
+tab_cloud/autodl-tmp/
+tab_cloud/data/
+tab_cloud/.run_benchmark_launch.sh.*/
+
+# Large binaries, point clouds, weights, archives
+*.ply
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.tgz
+*.tar.gz
+*.zip
+*.7z
+
+# Credentials & local secrets
+.env
+*.key
+relay_key
+*credentials*
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

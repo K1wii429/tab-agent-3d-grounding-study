@@ -1,0 +1,88 @@
+{
+ "query": "a rolling office chair on the right side of the table from the head chair.  it is the second to last chair.",
+ "n_candidates": 5,
+ "candidate_ids": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 55498.0,
+   "u": 995.8162456304732,
+   "v": 382.58054344300695,
+   "x0": 870.0,
+   "x1": 1140.0,
+   "y0": 221.0,
+   "y1": 545.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 47342.0,
+   "u": 654.694668581809,
+   "v": 313.93979975497444,
+   "x0": 536.0,
+   "x1": 832.0,
+   "y0": 180.0,
+   "y1": 466.0,
+   "valid": true
+  },
+  {
+   "id": 2,
+   "area": 7919.0,
+   "u": 367.23108978406367,
+   "v": 239.615102917035,
+   "x0": 324.0,
+   "x1": 409.0,
+   "y0": 178.0,
+   "y1": 321.0,
+   "valid": true
+  },
+  {
+   "id": 3,
+   "area": 17365.0,
+   "u": 1237.1648718687013,
+   "v": 534.5147135041751,
+   "x0": 1080.0,
+   "x1": 1295.0,
+   "y0": 390.0,
+   "y1": 926.0,
+   "valid": true
+  },
+  {
+   "id": 4,
+   "area": 24285.0,
+   "u": 432.1869878525839,
+   "v": 260.8403541280626,
+   "x0": 274.0,
+   "x1": 516.0,
+   "y0": 155.0,
+   "y1": 365.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": 2,
+  "from_end": true,
+  "direction": "right",
+  "raw": "second to last"
+ },
+ "checklist": [
+  "category is 'rolling office chair'",
+  "has attribute: it's rolling",
+  "has attribute: it's an office chair",
+  "spatial/relational condition: it is on the right side of the table from the head chair",
+  "spatial/relational condition: it is the second to last chair",
+  "is the #2 such object counting from right"
+ ],
+ "vlm_pick": null,
+ "geo_pick": 4,
+ "votes": [],
+ "result": 4,
+ "reason": "ordinal geometry (k=2, dir=right)",
+ "selfcheck_violated": "spatial/relational condition: it is on the right side of the table from the head chair"
+}

@@ -1,0 +1,27 @@
+{
+  "idx": 10,
+  "scene_id": "scene0378_00",
+  "object_id": "35",
+  "object_name": "desk",
+  "query": "the object is a desk. if you enter the room it would be located on the right side directly in front of you against the window.",
+  "type": "multiple",
+  "gt_bbox": [
+    -0.6132903949866294,
+    -1.4455269722533224,
+    0.43335771554017066,
+    1.5677233090972902,
+    0.9167047547650338,
+    0.7530726119875908
+  ],
+  "pred_bbox": [
+    -0.6100116277837703,
+    -1.2938786131483537,
+    0.5648635724107967,
+    1.5303856028792888,
+    0.8626837131189689,
+    0.6768981822591091
+  ],
+  "iou": 0.5004456513299714,
+  "status": "ok",
+  "seconds": 658.8
+}

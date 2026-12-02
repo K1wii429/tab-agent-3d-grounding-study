@@ -1,0 +1,74 @@
+{
+ "query": "the object is a chair. it is on the right side of the room from the doorway at the end table. it is the second one next to the wall.",
+ "n_candidates": 4,
+ "candidate_ids": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 22346.0,
+   "u": 986.1264655866822,
+   "v": 374.2320773292759,
+   "x0": 876.0,
+   "x1": 1095.0,
+   "y0": 299.0,
+   "y1": 449.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 15305.0,
+   "u": 1236.4053577262332,
+   "v": 439.52388108461287,
+   "x0": 1161.0,
+   "x1": 1295.0,
+   "y0": 367.0,
+   "y1": 513.0,
+   "valid": true
+  },
+  {
+   "id": 2,
+   "area": 162812.0,
+   "u": 257.166044271921,
+   "v": 738.2028474559614,
+   "x0": 23.0,
+   "x1": 595.0,
+   "y0": 447.0,
+   "y1": 967.0,
+   "valid": true
+  },
+  {
+   "id": 3,
+   "area": 26015.0,
+   "u": 612.0816452046896,
+   "v": 446.4274457044013,
+   "x0": 530.0,
+   "x1": 696.0,
+   "y0": 346.0,
+   "y1": 574.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": 2,
+  "from_end": false,
+  "direction": "right",
+  "raw": "second"
+ },
+ "checklist": [
+  "category is 'chair'",
+  "spatial/relational condition: it is on the right side of the room from the doorway at the end table",
+  "spatial/relational condition: it is the second one next to the wall",
+  "is the #2 such object counting from right"
+ ],
+ "vlm_pick": null,
+ "geo_pick": 0,
+ "votes": [],
+ "result": 0,
+ "reason": "ordinal geometry (k=2, dir=right)",
+ "selfcheck_violated": null
+}

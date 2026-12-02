@@ -1,0 +1,27 @@
+{
+  "idx": 72,
+  "scene_id": "scene0088_00",
+  "object_id": "14",
+  "object_name": "chair",
+  "query": "this is a black chair. it is in the corner of the room.",
+  "type": "multiple",
+  "gt_bbox": [
+    -2.355930368810684,
+    2.0534467934215663,
+    0.6748987146024704,
+    0.6726333114497063,
+    0.5954329662265774,
+    0.5355391800403595
+  ],
+  "pred_bbox": [
+    -0.2297,
+    -1.8764,
+    0.7123,
+    0.6708,
+    0.7975,
+    0.6162
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 831.1
+}

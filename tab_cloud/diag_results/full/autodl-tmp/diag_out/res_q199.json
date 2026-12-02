@@ -1,0 +1,27 @@
+{
+  "idx": 199,
+  "scene_id": "scene0300_00",
+  "object_id": "13",
+  "object_name": "table",
+  "query": "this picture is hanged on the wall besides another picture. two monitors are present on the table under these pictures.",
+  "type": "multiple",
+  "gt_bbox": [
+    -0.27495885931970165,
+    1.4600450913246423,
+    1.980981659011841,
+    0.6174942040579023,
+    0.12567180081298934,
+    0.5315537452697756
+  ],
+  "pred_bbox": [
+    0.6422879806745909,
+    1.5352534848466544,
+    1.9840796418652529,
+    0.6028439312526936,
+    0.17491101105191786,
+    0.4718566991305615
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 115.1
+}

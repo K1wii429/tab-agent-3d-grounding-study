@@ -1,0 +1,27 @@
+{
+  "idx": 17,
+  "scene_id": "scene0644_00",
+  "object_id": "18",
+  "object_name": "monitor",
+  "query": "this is a rectangular flat panel monitor. it is the last monitor on the right in the front row of monitors.",
+  "type": "multiple",
+  "gt_bbox": [
+    -2.0670294027257556,
+    2.2693379695425038,
+    0.9386649330902099,
+    0.584789861796498,
+    0.32009569965553286,
+    0.4164154529571533
+  ],
+  "pred_bbox": [
+    -1.9413346628871806,
+    2.2539610738412494,
+    0.9881163118727576,
+    0.5717132994156016,
+    0.3333017288351261,
+    0.3411995003144077
+  ],
+  "iou": 0.4805558167858986,
+  "status": "ok",
+  "seconds": 511.4
+}

@@ -1,0 +1,27 @@
+{
+  "idx": 9,
+  "scene_id": "scene0314_00",
+  "object_id": "7",
+  "object_name": "chair",
+  "query": "the office chair is black and is pushed out from the desk. the chair is the second from the right.",
+  "type": "unique",
+  "gt_bbox": [
+    1.7684160696711544,
+    -0.297448174905777,
+    0.5396981568629147,
+    0.8239012082185742,
+    0.8311111278667449,
+    1.1208426598459482
+  ],
+  "pred_bbox": [
+    1.65,
+    0.74,
+    0.7,
+    0.76,
+    0.74,
+    0.82
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 725.5
+}

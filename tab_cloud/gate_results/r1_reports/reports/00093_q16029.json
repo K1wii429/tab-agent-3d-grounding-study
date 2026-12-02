@@ -1,0 +1,103 @@
+{
+ "query": "this is a chair. its blue in color and is in the center of the room 5th from each corner.",
+ "n_candidates": 4,
+ "candidate_ids": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 32439.0,
+   "u": 417.2871543512439,
+   "v": 665.5626868892383,
+   "x0": 244.0,
+   "x1": 587.0,
+   "y0": 497.0,
+   "y1": 806.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 2683.0,
+   "u": 27.371971673499814,
+   "v": 934.0532985464033,
+   "x0": 0.0,
+   "x1": 57.0,
+   "y0": 894.0,
+   "y1": 967.0,
+   "valid": true
+  },
+  {
+   "id": 2,
+   "area": 4524.0,
+   "u": 388.3921308576481,
+   "v": 357.7057913351017,
+   "x0": 329.0,
+   "x1": 445.0,
+   "y0": 336.0,
+   "y1": 381.0,
+   "valid": true
+  },
+  {
+   "id": 3,
+   "area": 15077.0,
+   "u": 695.5759766531803,
+   "v": 498.90780659282353,
+   "x0": 601.0,
+   "x1": 768.0,
+   "y0": 387.0,
+   "y1": 672.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": "middle",
+  "from_end": false,
+  "direction": "middle",
+  "raw": "middle"
+ },
+ "checklist": [
+  "category is 'blue chair'",
+  "has attribute: it's blue in color",
+  "spatial/relational condition: it is in the center of the room",
+  "spatial/relational condition: it is 5th from each corner",
+  "is the MIDDLE one of the group (direction middle)"
+ ],
+ "selfcheck_override": {
+  "from": 0,
+  "to": 3,
+  "violated": "category is 'blue chair'"
+ },
+ "vlm_pick": 3,
+ "geo_pick": 0,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     5.0,
+     3
+    ],
+    [
+     -1.0,
+     0
+    ],
+    [
+     -1.0,
+     1
+    ],
+    [
+     -1.0,
+     2
+    ]
+   ],
+   "chosen_by_model": 3
+  }
+ ],
+ "result": 3,
+ "reason": "ordinal geometry (k=middle, dir=middle); VLM agreed=False (VLM said 3); self-check moved to 3",
+ "selfcheck_violated": "category is 'blue chair'"
+}

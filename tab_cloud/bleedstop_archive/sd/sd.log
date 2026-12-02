@@ -1,0 +1,127 @@
+================ SINGLE-FRAME PICK START 2026-11-30 23:37:33 ================
+[Client] API mode -> https://tokendance.space/gateway/v1 / model: qwen3.5-35b-a3b
+Loading weights:   0%|          | 0/1468 [00:00<?, ?it/s]Loading weights:  23%|██▎       | 344/1468 [00:00<00:00, 3438.55it/s]Loading weights:  47%|████▋     | 688/1468 [00:00<00:00, 2695.29it/s]Loading weights:  66%|██████▌   | 968/1468 [00:00<00:00, 1985.56it/s]Loading weights:  81%|████████  | 1186/1468 [00:00<00:00, 1705.33it/s]Loading weights:  93%|█████████▎| 1369/1468 [00:00<00:00, 1443.78it/s]Loading weights: 100%|██████████| 1468/1468 [00:00<00:00, 1693.02it/s]
+[sd] 单帧 SAM3 候选 vs GT 候选，K=16
+[usage] call=1 in=593 out=44 | TOTAL in=593 out=44
+[sd] 1/54 idx=9 候选=5 选=4 IoU=0.000 帧内最佳=0.120
+[usage] call=2 in=599 out=30 | TOTAL in=1192 out=74
+[sd] 2/54 idx=10 候选=4 选=4 IoU=0.026 帧内最佳=0.075
+[usage] call=3 in=597 out=57 | TOTAL in=1789 out=131
+[sd] 3/54 idx=11 候选=5 选=3 IoU=0.000 帧内最佳=0.000
+[usage] call=4 in=594 out=41 | TOTAL in=2383 out=172
+[sd] 4/54 idx=17 候选=10 选=8 IoU=0.225 帧内最佳=0.225
+/root/autodl-tmp/tab-agent/agent/tools/diag_candidates.py:116: RuntimeWarning: invalid value encountered in matmul
+  pts_w = (T_d2w @ pts_d_h.T).T[:, :3]
+[usage] call=5 in=598 out=54 | TOTAL in=2981 out=226
+[sd] 5/54 idx=25 候选=10 选=6 IoU=0.000 帧内最佳=0.000
+[usage] call=6 in=596 out=79 | TOTAL in=3577 out=305
+[sd] 6/54 idx=31 候选=10 选=7 IoU=0.090 帧内最佳=0.149
+[usage] call=7 in=585 out=40 | TOTAL in=4162 out=345
+[sd] 7/54 idx=34 候选=5 选=4 IoU=0.000 帧内最佳=0.000
+[usage] call=8 in=590 out=40 | TOTAL in=4752 out=385
+[sd] 8/54 idx=48 候选=4 选=3 IoU=0.000 帧内最佳=0.150
+[usage] call=9 in=587 out=40 | TOTAL in=5339 out=425
+[sd] 9/54 idx=54 候选=5 选=1 IoU=0.000 帧内最佳=0.000
+[usage] call=10 in=593 out=46 | TOTAL in=5932 out=471
+[sd] 12/54 idx=63 候选=3 选=1 IoU=0.000 帧内最佳=0.000
+[usage] call=11 in=586 out=32 | TOTAL in=6518 out=503
+[sd] 13/54 idx=72 候选=10 选=8 IoU=0.000 帧内最佳=0.000
+[usage] call=12 in=591 out=47 | TOTAL in=7109 out=550
+[sd] 14/54 idx=76 候选=10 选=5 IoU=0.000 帧内最佳=0.000
+[usage] call=13 in=590 out=51 | TOTAL in=7699 out=601
+[sd] 15/54 idx=79 候选=8 选=4 IoU=0.423 帧内最佳=0.423
+[usage] call=14 in=588 out=72 | TOTAL in=8287 out=673
+[sd] 16/54 idx=80 候选=10 选=10 IoU=0.000 帧内最佳=0.014
+[usage] call=15 in=592 out=79 | TOTAL in=8879 out=752
+[sd] 17/54 idx=82 候选=4 选=4 IoU=0.000 帧内最佳=0.000
+[usage] call=16 in=586 out=40 | TOTAL in=9465 out=792
+[sd] 18/54 idx=93 候选=10 选=8 IoU=0.000 帧内最佳=0.000
+[usage] call=17 in=587 out=34 | TOTAL in=10052 out=826
+[sd] 19/54 idx=99 候选=2 选=2 IoU=0.000 帧内最佳=0.000
+[usage] call=18 in=588 out=31 | TOTAL in=10640 out=857
+[sd] 20/54 idx=105 候选=5 选=1 IoU=0.000 帧内最佳=0.000
+[usage] call=19 in=588 out=37 | TOTAL in=11228 out=894
+[sd] 22/54 idx=107 候选=10 选=8 IoU=0.000 帧内最佳=0.000
+[usage] call=20 in=590 out=43 | TOTAL in=11818 out=937
+[sd] 23/54 idx=120 候选=10 选=8 IoU=0.000 帧内最佳=0.003
+[usage] call=21 in=595 out=44 | TOTAL in=12413 out=981
+[sd] 24/54 idx=121 候选=10 选=9 IoU=0.000 帧内最佳=0.000
+[usage] call=22 in=604 out=53 | TOTAL in=13017 out=1034
+[sd] 25/54 idx=122 候选=10 选=2 IoU=0.155 帧内最佳=0.155
+[usage] call=23 in=586 out=49 | TOTAL in=13603 out=1083
+[sd] 26/54 idx=125 候选=10 选=9 IoU=0.000 帧内最佳=0.000
+[usage] call=24 in=595 out=29 | TOTAL in=14198 out=1112
+[sd] 27/54 idx=127 候选=10 选=5 IoU=0.000 帧内最佳=0.004
+[usage] call=25 in=605 out=70 | TOTAL in=14803 out=1182
+[sd] 28/54 idx=130 候选=9 选=3 IoU=0.000 帧内最佳=0.000
+[usage] call=26 in=605 out=44 | TOTAL in=15408 out=1226
+[sd] 29/54 idx=132 候选=10 选=7 IoU=0.000 帧内最佳=0.000
+[usage] call=27 in=593 out=42 | TOTAL in=16001 out=1268
+[sd] 30/54 idx=133 候选=10 选=1 IoU=0.000 帧内最佳=0.000
+[usage] call=28 in=601 out=51 | TOTAL in=16602 out=1319
+[sd] 31/54 idx=144 候选=3 选=3 IoU=0.000 帧内最佳=0.000
+[usage] call=29 in=594 out=45 | TOTAL in=17196 out=1364
+[sd] 32/54 idx=153 候选=10 选=4 IoU=0.000 帧内最佳=0.000
+[usage] call=30 in=595 out=35 | TOTAL in=17791 out=1399
+[sd] 33/54 idx=154 候选=3 选=2 IoU=0.550 帧内最佳=0.550
+[usage] call=31 in=589 out=41 | TOTAL in=18380 out=1440
+[sd] 34/54 idx=158 候选=10 选=7 IoU=0.067 帧内最佳=0.067
+[usage] call=32 in=596 out=49 | TOTAL in=18976 out=1489
+[sd] 35/54 idx=160 候选=2 选=2 IoU=0.674 帧内最佳=0.674
+[usage] call=33 in=589 out=58 | TOTAL in=19565 out=1547
+[sd] 36/54 idx=165 候选=10 选=3 IoU=0.000 帧内最佳=0.078
+[usage] call=34 in=616 out=256 | TOTAL in=20181 out=1803
+[Client] ⚠️ 输出被 max_tokens 截断（finish_reason=length），可调小 TAB_API_MAX_TOKENS 或忽略
+[sd] 37/54 idx=167 候选=3 选=0 IoU=0.000 帧内最佳=0.000
+[usage] call=35 in=583 out=31 | TOTAL in=20764 out=1834
+[sd] 38/54 idx=173 候选=3 选=2 IoU=0.000 帧内最佳=0.249
+[usage] call=36 in=585 out=64 | TOTAL in=21349 out=1898
+[sd] 39/54 idx=177 候选=3 选=1 IoU=0.000 帧内最佳=0.000
+[usage] call=37 in=600 out=61 | TOTAL in=21949 out=1959
+[sd] 40/54 idx=180 候选=7 选=3 IoU=0.127 帧内最佳=0.127
+[usage] call=38 in=418 out=52 | TOTAL in=22367 out=2011
+[sd] 41/54 idx=186 候选=7 选=1 IoU=0.000 帧内最佳=0.245
+[usage] call=39 in=592 out=44 | TOTAL in=22959 out=2055
+[sd] 42/54 idx=187 候选=10 选=8 IoU=0.000 帧内最佳=0.155
+[usage] call=40 in=595 out=71 | TOTAL in=23554 out=2126
+[sd] 43/54 idx=195 候选=10 选=1 IoU=0.000 帧内最佳=0.013
+[usage] call=41 in=594 out=73 | TOTAL in=24148 out=2199
+[sd] 44/54 idx=199 候选=2 选=1 IoU=0.000 帧内最佳=0.648
+[usage] call=42 in=593 out=106 | TOTAL in=24741 out=2305
+[sd] 45/54 idx=211 候选=8 选=0 IoU=0.000 帧内最佳=0.062
+[usage] call=43 in=591 out=61 | TOTAL in=25332 out=2366
+[sd] 46/54 idx=213 候选=6 选=1 IoU=0.000 帧内最佳=0.000
+[usage] call=44 in=586 out=39 | TOTAL in=25918 out=2405
+[sd] 47/54 idx=217 候选=8 选=3 IoU=0.085 帧内最佳=0.085
+[usage] call=45 in=598 out=39 | TOTAL in=26516 out=2444
+[sd] 48/54 idx=220 候选=6 选=2 IoU=0.000 帧内最佳=0.045
+[usage] call=46 in=582 out=35 | TOTAL in=27098 out=2479
+[sd] 49/54 idx=224 候选=3 选=2 IoU=0.000 帧内最佳=0.032
+[usage] call=47 in=591 out=75 | TOTAL in=27689 out=2554
+[sd] 50/54 idx=232 候选=6 选=1 IoU=0.000 帧内最佳=0.000
+[usage] call=48 in=588 out=58 | TOTAL in=28277 out=2612
+[sd] 51/54 idx=234 候选=4 选=2 IoU=0.000 帧内最佳=0.000
+[usage] call=49 in=591 out=39 | TOTAL in=28868 out=2651
+[sd] 52/54 idx=237 候选=10 选=1 IoU=0.000 帧内最佳=0.000
+[usage] call=50 in=588 out=34 | TOTAL in=29456 out=2685
+[sd] 53/54 idx=240 候选=10 选=8 IoU=0.000 帧内最佳=0.033
+[usage] call=51 in=588 out=89 | TOTAL in=30044 out=2774
+[sd] 54/54 idx=242 候选=10 选=10 IoU=0.000 帧内最佳=0.047
+[sd] DONE
+退出码 0
+--- 汇总 ---
+有效 51 条
+
+| 口径 | 平均 IoU | acc@0.25 | acc@0.5 |
+|---|---|---|---|
+| 单帧 SAM3 + VLM 选择（本实验） | 0.047 | 5.9% | 3.9% |
+| 同帧内最佳掩码（上界） | 0.087 | 7.8% | 5.9% |
+
+对照：
+  现有 pipeline（逐帧、只看2帧）  acc@0.5 = 3.7%
+  B2（GT 实例 + 整帧标注）        acc@0.5 = 37.5%
+
+判读：
+  本次 acc@0.5 = 3.9%
+  >=25% -> 差距主要来自"帧数/呈现"，改动小；<10% -> 差距来自掩码质量，需多帧整合
+SD_DONE 2026-11-30 23:45:31

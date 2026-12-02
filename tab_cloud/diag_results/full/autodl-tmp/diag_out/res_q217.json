@@ -1,0 +1,27 @@
+{
+  "idx": 217,
+  "scene_id": "scene0660_00",
+  "object_id": "5",
+  "object_name": "chair",
+  "query": "this is a black chair. it is at the corner of the table.",
+  "type": "multiple",
+  "gt_bbox": [
+    -0.763475970221758,
+    -1.7279866900343896,
+    0.5833592506885529,
+    0.6687293059477804,
+    0.6546345720701217,
+    0.45798736810684204
+  ],
+  "pred_bbox": [
+    -0.614,
+    -1.752,
+    0.583,
+    0.97,
+    0.667,
+    0.486
+  ],
+  "iou": 0.6096743852656293,
+  "status": "ok",
+  "seconds": 689.8
+}

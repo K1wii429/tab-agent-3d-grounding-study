@@ -1,0 +1,66 @@
+{
+ "query": "this is a table. this table is front of the book shelves,the book shelves it is in front of are the second and the third from the left. the third book shelf from the left is shorter than all the rest.",
+ "n_candidates": 2,
+ "candidate_ids": [
+  0,
+  1
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 33512.0,
+   "u": 106.84363809978515,
+   "v": 811.5324361422774,
+   "x0": 5.0,
+   "x1": 202.0,
+   "y0": 574.0,
+   "y1": 963.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 134376.0,
+   "u": 878.3119753527416,
+   "v": 436.4537789486218,
+   "x0": 537.0,
+   "x1": 1286.0,
+   "y0": 295.0,
+   "y1": 944.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": 2,
+  "from_end": false,
+  "direction": "left",
+  "raw": "second and the third from the left"
+ },
+ "checklist": [
+  "category is 'table'",
+  "spatial/relational condition: it's in front of the book shelves",
+  "spatial/relational condition: the second and third book shelves from the left are in front of it",
+  "spatial/relational condition: the third book shelf from the left is shorter than all the rest",
+  "is the #2 such object counting from left"
+ ],
+ "vlm_pick": 1,
+ "geo_pick": 1,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     4.0,
+     1
+    ],
+    [
+     -1.0,
+     0
+    ]
+   ],
+   "chosen_by_model": 1
+  }
+ ],
+ "result": 1,
+ "reason": "ordinal geometry (k=2, dir=left)",
+ "selfcheck_violated": "spatial/relational condition: the second and third book shelves from the left are in front of it"
+}

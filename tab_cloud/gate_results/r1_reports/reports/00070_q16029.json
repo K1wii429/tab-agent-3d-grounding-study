@@ -1,0 +1,136 @@
+{
+ "query": "this is a rectangular flat panel monitor. it is the last monitor on the right in the front row of monitors.",
+ "n_candidates": 6,
+ "candidate_ids": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 127637.0,
+   "u": 891.9019014862462,
+   "v": 442.0726435124611,
+   "x0": 658.0,
+   "x1": 1133.0,
+   "y0": 288.0,
+   "y1": 674.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 47142.0,
+   "u": 480.2711594756268,
+   "v": 377.48833312120826,
+   "x0": 371.0,
+   "x1": 588.0,
+   "y0": 243.0,
+   "y1": 523.0,
+   "valid": true
+  },
+  {
+   "id": 2,
+   "area": 49875.0,
+   "u": 1210.6308771929826,
+   "v": 483.0102656641604,
+   "x0": 1110.0,
+   "x1": 1286.0,
+   "y0": 305.0,
+   "y1": 654.0,
+   "valid": true
+  },
+  {
+   "id": 3,
+   "area": 2989.0,
+   "u": 409.25460020073604,
+   "v": 230.84141853462697,
+   "x0": 315.0,
+   "x1": 471.0,
+   "y0": 208.0,
+   "y1": 252.0,
+   "valid": true
+  },
+  {
+   "id": 4,
+   "area": 51820.0,
+   "u": 240.00285604013894,
+   "v": 307.96873793901966,
+   "x0": 108.0,
+   "x1": 376.0,
+   "y0": 195.0,
+   "y1": 428.0,
+   "valid": true
+  },
+  {
+   "id": 5,
+   "area": 19187.0,
+   "u": 627.57330484182,
+   "v": 281.0772397977797,
+   "x0": 468.0,
+   "x1": 764.0,
+   "y0": 219.0,
+   "y1": 400.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": "last",
+  "from_end": true,
+  "direction": "right",
+  "raw": "last"
+ },
+ "checklist": [
+  "category is 'rectangular flat panel monitor'",
+  "has attribute: it's rectangular",
+  "has attribute: it's a flat panel",
+  "spatial/relational condition: it's the last monitor on the right",
+  "spatial/relational condition: it's in the front row of monitors",
+  "is the LAST such object counting from right"
+ ],
+ "selfcheck_override": {
+  "from": 4,
+  "to": 2,
+  "violated": "spatial/relational condition: it's the last monitor on the right"
+ },
+ "vlm_pick": 2,
+ "geo_pick": 4,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     6.0,
+     2
+    ],
+    [
+     4.0,
+     0
+    ],
+    [
+     4.0,
+     1
+    ],
+    [
+     4.0,
+     3
+    ],
+    [
+     4.0,
+     4
+    ],
+    [
+     4.0,
+     5
+    ]
+   ],
+   "chosen_by_model": 2
+  }
+ ],
+ "result": 2,
+ "reason": "ordinal geometry (k=last, dir=right); VLM agreed=False (VLM said 2); self-check moved to 2",
+ "selfcheck_violated": "spatial/relational condition: it's the last monitor on the right"
+}

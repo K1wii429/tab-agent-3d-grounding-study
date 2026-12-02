@@ -1,0 +1,27 @@
+{
+  "idx": 0,
+  "scene_id": "scene0527_00",
+  "object_id": "11",
+  "object_name": "towel",
+  "query": "The rightmost white towel in the row of three hanging ones, located directly next to the door.",
+  "type": "multiple",
+  "gt_bbox": [
+    -1.1794045947761536,
+    -0.37813472409647675,
+    1.1454104788780213,
+    0.1711022466226817,
+    0.2782799188145697,
+    1.110113263130188
+  ],
+  "pred_bbox": [
+    0.36545289123368063,
+    -0.5627655082692689,
+    0.2215460387180233,
+    0.3876515986920632,
+    0.11565259517050608,
+    0.08513891307887908
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 301.2
+}

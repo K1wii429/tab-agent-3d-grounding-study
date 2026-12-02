@@ -1,0 +1,62 @@
+{
+ "query": "The one in the middle of the three chairs. it is facing right.",
+ "n_candidates": 3,
+ "candidate_ids": [
+  0,
+  1,
+  2
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 172645.0,
+   "u": 1051.9731356251268,
+   "v": 398.14733702105474,
+   "x0": 807.0,
+   "x1": 1295.0,
+   "y0": 189.0,
+   "y1": 747.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 65019.0,
+   "u": 747.4817514880266,
+   "v": 62.25291068764515,
+   "x0": 419.0,
+   "x1": 1012.0,
+   "y0": 0.0,
+   "y1": 186.0,
+   "valid": true
+  },
+  {
+   "id": 2,
+   "area": 142881.0,
+   "u": 360.6410789398171,
+   "v": 275.50746425346966,
+   "x0": 100.0,
+   "x1": 624.0,
+   "y0": 72.0,
+   "y1": 501.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": "middle",
+  "from_end": false,
+  "direction": "middle",
+  "raw": "middle"
+ },
+ "checklist": [
+  "category is 'chair'",
+  "spatial/relational condition: it's in the middle of three chairs",
+  "spatial/relational condition: it's facing right",
+  "is the MIDDLE one of the group (direction middle)"
+ ],
+ "vlm_pick": null,
+ "geo_pick": 1,
+ "votes": [],
+ "result": 1,
+ "reason": "ordinal geometry (k=middle, dir=middle)",
+ "selfcheck_violated": null
+}

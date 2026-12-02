@@ -1,0 +1,27 @@
+{
+  "idx": 153,
+  "scene_id": "scene0203_00",
+  "object_id": "7",
+  "object_name": "table",
+  "query": "this table is to the left of the couch. it's positioned on the floor between the rug and the carpet.",
+  "type": "unique",
+  "gt_bbox": [
+    -1.249812238791585,
+    0.31040644557118413,
+    0.3261251823026836,
+    0.8358037956678865,
+    0.47217019989252096,
+    0.8154491642490029
+  ],
+  "pred_bbox": [
+    -0.2203433611814004,
+    -0.591468105411576,
+    0.1936102497281541,
+    0.8723550309192316,
+    0.9791593473220037,
+    0.5800387618221723
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 677.2
+}

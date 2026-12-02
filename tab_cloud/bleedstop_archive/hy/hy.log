@@ -1,0 +1,12 @@
+Loading weights:   0%|          | 0/1797 [00:00<?, ?it/s]Loading weights:  22%|██▏       | 398/1797 [00:00<00:00, 3968.68it/s]Loading weights:  44%|████▍     | 795/1797 [00:00<00:00, 2062.20it/s]Loading weights:  58%|█████▊    | 1050/1797 [00:00<00:00, 1665.60it/s]Loading weights:  69%|██████▉   | 1245/1797 [00:00<00:00, 1478.70it/s]Loading weights:  78%|███████▊  | 1408/1797 [00:00<00:00, 1463.93it/s]Loading weights:  95%|█████████▌| 1715/1797 [00:00<00:00, 1851.33it/s]Loading weights: 100%|██████████| 1797/1797 [00:00<00:00, 1843.52it/s]
+Loading weights:   0%|          | 0/1468 [00:00<?, ?it/s]Loading weights:  27%|██▋       | 393/1468 [00:00<00:00, 3907.43it/s]Loading weights:  53%|█████▎    | 784/1468 [00:00<00:00, 2509.82it/s]Loading weights:  72%|███████▏  | 1063/1468 [00:00<00:00, 1862.40it/s]Loading weights:  87%|████████▋ | 1274/1468 [00:00<00:00, 1556.99it/s]Loading weights:  99%|█████████▊| 1446/1468 [00:00<00:00, 1588.37it/s]Loading weights: 100%|██████████| 1468/1468 [00:00<00:00, 1815.53it/s]
+[hy] 1/4 idx=107 scene=scene0500_00 帧=20 cls=chair
+kernels library is not installed. NMS post-processing, hole filling, and sprinkle removal will be skipped. Install it with `pip install kernels` for better mask quality.
+   追踪=26 匹配成功=26 出框=26 混合最佳=0.000 | 仅图像掩码最佳=0.000
+[hy] 2/4 idx=158 scene=scene0621_00 帧=20 cls=chair
+   追踪=12 匹配成功=12 出框=12 混合最佳=0.008 | 仅图像掩码最佳=0.009
+[hy] 3/4 idx=9 scene=scene0314_00 帧=20 cls=office chair
+   追踪=2 匹配成功=2 出框=2 混合最佳=0.000 | 仅图像掩码最佳=0.000
+[hy] 4/4 idx=31 scene=scene0575_00 帧=20 cls=office chair
+   追踪=5 匹配成功=5 出框=5 混合最佳=0.000 | 仅图像掩码最佳=0.000
+[hy] DONE

@@ -1,0 +1,91 @@
+{
+ "query": "this is a black chair. it is in the corner of the room.",
+ "n_candidates": 4,
+ "candidate_ids": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 96954.0,
+   "u": 935.0478680611424,
+   "v": 417.39485735503433,
+   "x0": 711.0,
+   "x1": 1108.0,
+   "y0": 200.0,
+   "y1": 799.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 50683.0,
+   "u": 1174.1520628218534,
+   "v": 607.2371801195667,
+   "x0": 955.0,
+   "x1": 1295.0,
+   "y0": 441.0,
+   "y1": 821.0,
+   "valid": true
+  },
+  {
+   "id": 2,
+   "area": 33299.0,
+   "u": 387.7124538274423,
+   "v": 368.3086579176552,
+   "x0": 276.0,
+   "x1": 543.0,
+   "y0": 222.0,
+   "y1": 913.0,
+   "valid": true
+  },
+  {
+   "id": 3,
+   "area": 14462.0,
+   "u": 1252.0462591619416,
+   "v": 890.5177707094455,
+   "x0": 1189.0,
+   "x1": 1295.0,
+   "y0": 774.0,
+   "y1": 967.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": null,
+ "checklist": [
+  "category is 'black chair'",
+  "has attribute: it's black",
+  "spatial/relational condition: it's in the corner of the room"
+ ],
+ "vlm_pick": 0,
+ "geo_pick": null,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     3.0,
+     0
+    ],
+    [
+     2.0,
+     1
+    ],
+    [
+     2.0,
+     3
+    ],
+    [
+     -1.0,
+     2
+    ]
+   ],
+   "chosen_by_model": 0
+  }
+ ],
+ "result": 0,
+ "reason": "constraint checklist (votes=1)",
+ "selfcheck_violated": null
+}

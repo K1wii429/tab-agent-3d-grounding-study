@@ -1,0 +1,27 @@
+{
+  "idx": 180,
+  "scene_id": "scene0606_00",
+  "object_id": "27",
+  "object_name": "chair",
+  "query": "the chair is west of the left-most table. the chair is dark brown and has four legs. The chair is closest to the glass door.",
+  "type": "multiple",
+  "gt_bbox": [
+    0.9785019440751075,
+    1.5365127278511528,
+    0.4992618166824579,
+    0.6980772948923111,
+    0.6392463935523036,
+    1.036733727902174
+  ],
+  "pred_bbox": [
+    0.8489114881668332,
+    1.5239145052660308,
+    0.49751454525912536,
+    0.576714292707186,
+    0.6305333125920898,
+    1.0468719484637778
+  ],
+  "iou": 0.6352662514130483,
+  "status": "ok",
+  "seconds": 631.2
+}

@@ -1,0 +1,27 @@
+{
+  "idx": 224,
+  "scene_id": "scene0621_00",
+  "object_id": "2",
+  "object_name": "table",
+  "query": "this table is in the middle. it is square.",
+  "type": "multiple",
+  "gt_bbox": [
+    -0.31304718132972736,
+    0.36446758507430554,
+    0.640848126373291,
+    1.240615577219963,
+    1.20311305556941,
+    0.09873223304748535
+  ],
+  "pred_bbox": [
+    0.457,
+    2.711,
+    0.473,
+    2.809,
+    1.946,
+    0.638
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 451.6
+}

@@ -1,0 +1,54 @@
+{"idx": 9, "cls": "office chair", "n": 68, "best_orig": 0.3257, "best_grown": 0.2509, "grown_seed_rank": 0, "absorbed": 1, "real_orig": 0.3257, "real_grown": 0.2509, "real_absorbed": 1}
+{"idx": 10, "cls": "desk", "n": 36, "best_orig": 0.4675, "best_grown": 0.4604, "grown_seed_rank": 4, "absorbed": 1, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 0}
+{"idx": 11, "cls": "chair", "n": 20, "best_orig": 0.2388, "best_grown": 0.2053, "grown_seed_rank": 7, "absorbed": 1, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 1}
+{"idx": 17, "cls": "monitor", "n": 117, "best_orig": 0.2021, "best_grown": 0.0236, "grown_seed_rank": 8, "absorbed": 2, "real_orig": 0.0099, "real_grown": 0.0099, "real_absorbed": 0}
+{"idx": 25, "cls": "chair", "n": 173, "best_orig": 0.1434, "best_grown": 0.1108, "grown_seed_rank": 8, "absorbed": 0, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 4}
+{"idx": 31, "cls": "office chair", "n": 74, "best_orig": 0.3897, "best_grown": 0.0, "grown_seed_rank": 0, "absorbed": 0, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 0}
+{"idx": 34, "cls": "storage bin", "n": 16, "best_orig": 0.2062, "best_grown": 0.2055, "grown_seed_rank": 8, "absorbed": 4, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 0}
+{"idx": 48, "cls": "window", "n": 10, "best_orig": 0.1697, "best_grown": 0.1697, "grown_seed_rank": 1, "absorbed": 0, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 1}
+{"idx": 54, "cls": "window", "n": 36, "best_orig": 0.2266, "best_grown": 0.0, "grown_seed_rank": 0, "absorbed": 1, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 1}
+{"idx": 55, "cls": "bed", "n": 7, "best_orig": 0.4547, "best_grown": 0.5337, "grown_seed_rank": 4, "absorbed": 1, "real_orig": 0.0709, "real_grown": 0.0709, "real_absorbed": 0}
+{"idx": 57, "cls": "towel", "n": 1, "best_orig": 0.0, "best_grown": 0.0, "grown_seed_rank": 0, "absorbed": 0, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 0}
+{"idx": 63, "cls": "table", "n": 10, "best_orig": 0.5709, "best_grown": 0.5709, "grown_seed_rank": 2, "absorbed": 0, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 1}
+{"idx": 72, "cls": "chair", "n": 234, "best_orig": 0.3631, "best_grown": 0.3208, "grown_seed_rank": 7, "absorbed": 1, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 1}
+{"idx": 76, "cls": "kitchen cabinets", "n": 142, "best_orig": 0.1683, "best_grown": 0.0467, "grown_seed_rank": 9, "absorbed": 2, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 0}
+{"idx": 79, "cls": "office chair", "n": 65, "best_orig": 0.5671, "best_grown": 0.2402, "grown_seed_rank": 0, "absorbed": 2, "real_orig": 0.1969, "real_grown": 0.2402, "real_absorbed": 2}
+{"idx": 80, "cls": "chair", "n": 234, "best_orig": 0.2116, "best_grown": 0.0, "grown_seed_rank": 0, "absorbed": 1, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 1}
+{"idx": 82, "cls": "desk", "n": 31, "best_orig": 0.6752, "best_grown": 0.6752, "grown_seed_rank": 9, "absorbed": 0, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 0}
+{"idx": 93, "cls": "chair", "n": 234, "best_orig": 0.3938, "best_grown": 0.0971, "grown_seed_rank": 5, "absorbed": 0, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 1}
+{"idx": 99, "cls": "end table", "n": 7, "best_orig": 0.0, "best_grown": 0.0, "grown_seed_rank": 0, "absorbed": 2, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 2}
+{"idx": 105, "cls": "window", "n": 36, "best_orig": 0.304, "best_grown": 0.0, "grown_seed_rank": 0, "absorbed": 1, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 1}
+{"idx": 106, "cls": "mini fridge", "n": 3, "best_orig": 0.5945, "best_grown": 0.5945, "grown_seed_rank": 1, "absorbed": 0, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 1}
+{"idx": 107, "cls": "chair", "n": 234, "best_orig": 0.6081, "best_grown": 0.6081, "grown_seed_rank": 5, "absorbed": 0, "real_orig": 0.0786, "real_grown": 0.0784, "real_absorbed": 1}
+{"idx": 120, "cls": "monitor", "n": 117, "best_orig": 0.2266, "best_grown": 0.0695, "grown_seed_rank": 5, "absorbed": 2, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 0}
+{"idx": 121, "cls": "chair", "n": 96, "best_orig": 0.1662, "best_grown": 0.072, "grown_seed_rank": 9, "absorbed": 1, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 2}
+{"idx": 122, "cls": "chair", "n": 206, "best_orig": 0.3012, "best_grown": 0.0943, "grown_seed_rank": 7, "absorbed": 3, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 3}
+{"idx": 125, "cls": "chair", "n": 146, "best_orig": 0.4002, "best_grown": 0.0, "grown_seed_rank": 0, "absorbed": 0, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 0}
+{"idx": 127, "cls": "chair", "n": 191, "best_orig": 0.1771, "best_grown": 0.0, "grown_seed_rank": 0, "absorbed": 0, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 0}
+{"idx": 130, "cls": "chair", "n": 99, "best_orig": 0.2885, "best_grown": 0.1036, "grown_seed_rank": 3, "absorbed": 1, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 2}
+{"idx": 132, "cls": "kitchen cabinet", "n": 153, "best_orig": 0.5299, "best_grown": 0.5299, "grown_seed_rank": 4, "absorbed": 0, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 0}
+{"idx": 133, "cls": "office chair", "n": 183, "best_orig": 0.2238, "best_grown": 0.1177, "grown_seed_rank": 2, "absorbed": 0, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 0}
+{"idx": 144, "cls": "chair", "n": 15, "best_orig": 0.1728, "best_grown": 0.1565, "grown_seed_rank": 4, "absorbed": 0, "real_orig": 0.1483, "real_grown": 0.1431, "real_absorbed": 1}
+{"idx": 153, "cls": "shelf", "n": 102, "best_orig": 0.0029, "best_grown": 0.0, "grown_seed_rank": 0, "absorbed": 0, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 0}
+{"idx": 154, "cls": "bed", "n": 18, "best_orig": 0.484, "best_grown": 0.5947, "grown_seed_rank": 3, "absorbed": 1, "real_orig": 0.0134, "real_grown": 0.0134, "real_absorbed": 0}
+{"idx": 158, "cls": "chair", "n": 149, "best_orig": 0.5727, "best_grown": 0.5727, "grown_seed_rank": 5, "absorbed": 0, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 0}
+{"idx": 160, "cls": "couch", "n": 12, "best_orig": 0.6924, "best_grown": 0.744, "grown_seed_rank": 5, "absorbed": 3, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 2}
+{"idx": 165, "cls": "chair", "n": 234, "best_orig": 0.2492, "best_grown": 0.0, "grown_seed_rank": 0, "absorbed": 1, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 1}
+{"idx": 167, "cls": "chair", "n": 32, "best_orig": 0.6102, "best_grown": 0.586, "grown_seed_rank": 5, "absorbed": 1, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 3}
+{"idx": 173, "cls": "monitor", "n": 25, "best_orig": 0.5934, "best_grown": 0.5934, "grown_seed_rank": 4, "absorbed": 0, "real_orig": 0.249, "real_grown": 0.2492, "real_absorbed": 2}
+{"idx": 177, "cls": "door", "n": 19, "best_orig": 0.1115, "best_grown": 0.1036, "grown_seed_rank": 8, "absorbed": 1, "real_orig": 0.0735, "real_grown": 0.0735, "real_absorbed": 0}
+{"idx": 180, "cls": "chair", "n": 49, "best_orig": 0.3981, "best_grown": 0.3899, "grown_seed_rank": 6, "absorbed": 1, "real_orig": 0.064, "real_grown": 0.1057, "real_absorbed": 2}
+{"idx": 186, "cls": "chair", "n": 84, "best_orig": 0.3468, "best_grown": 0.3468, "grown_seed_rank": 2, "absorbed": 0, "real_orig": 0.2184, "real_grown": 0.1934, "real_absorbed": 2}
+{"idx": 187, "cls": "monitor", "n": 117, "best_orig": 0.07, "best_grown": 0.0163, "grown_seed_rank": 9, "absorbed": 0, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 0}
+{"idx": 195, "cls": "chair", "n": 149, "best_orig": 0.2169, "best_grown": 0.0, "grown_seed_rank": 0, "absorbed": 0, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 0}
+{"idx": 199, "cls": "picture", "n": 4, "best_orig": 0.6568, "best_grown": 0.6367, "grown_seed_rank": 0, "absorbed": 1, "real_orig": 0.6477, "real_grown": 0.6367, "real_absorbed": 1}
+{"idx": 211, "cls": "table", "n": 86, "best_orig": 0.4415, "best_grown": 0.1495, "grown_seed_rank": 1, "absorbed": 4, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 2}
+{"idx": 213, "cls": "shelf", "n": 37, "best_orig": 0.1214, "best_grown": 0.1216, "grown_seed_rank": 1, "absorbed": 1, "real_orig": 0.0764, "real_grown": 0.0764, "real_absorbed": 0}
+{"idx": 217, "cls": "chair", "n": 118, "best_orig": 0.2957, "best_grown": 0.1449, "grown_seed_rank": 8, "absorbed": 1, "real_orig": 0.0, "real_grown": 0.0219, "real_absorbed": 4}
+{"idx": 220, "cls": "chair", "n": 58, "best_orig": 0.5408, "best_grown": 0.2833, "grown_seed_rank": 6, "absorbed": 0, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 0}
+{"idx": 224, "cls": "table", "n": 39, "best_orig": 0.0364, "best_grown": 0.0364, "grown_seed_rank": 5, "absorbed": 0, "real_orig": 0.0269, "real_grown": 0.0269, "real_absorbed": 0}
+{"idx": 232, "cls": "chair", "n": 51, "best_orig": 0.8715, "best_grown": 0.605, "grown_seed_rank": 9, "absorbed": 0, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 2}
+{"idx": 234, "cls": "table", "n": 23, "best_orig": 0.8535, "best_grown": 0.5632, "grown_seed_rank": 9, "absorbed": 1, "real_orig": 0.2941, "real_grown": 0.2941, "real_absorbed": 0}
+{"idx": 237, "cls": "chair", "n": 206, "best_orig": 0.4485, "best_grown": 0.1445, "grown_seed_rank": 7, "absorbed": 3, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 3}
+{"idx": 240, "cls": "chair", "n": 234, "best_orig": 0.6426, "best_grown": 0.6426, "grown_seed_rank": 2, "absorbed": 0, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 1}
+{"idx": 242, "cls": "washing machines", "n": 169, "best_orig": 0.2901, "best_grown": 0.1677, "grown_seed_rank": 1, "absorbed": 0, "real_orig": 0.0, "real_grown": 0.0, "real_absorbed": 1}

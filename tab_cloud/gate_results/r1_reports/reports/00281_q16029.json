@@ -1,0 +1,70 @@
+{
+ "query": "this table is in the middle. it is square.",
+ "n_candidates": 2,
+ "candidate_ids": [
+  0,
+  1
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 193807.0,
+   "u": 1055.6569422157095,
+   "v": 780.6263292863518,
+   "x0": 669.0,
+   "x1": 1295.0,
+   "y0": 459.0,
+   "y1": 967.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 76121.0,
+   "u": 578.0145032251285,
+   "v": 296.71852708188277,
+   "x0": 226.0,
+   "x1": 965.0,
+   "y0": 199.0,
+   "y1": 656.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": "middle",
+  "from_end": false,
+  "direction": "middle",
+  "raw": "middle"
+ },
+ "checklist": [
+  "category is 'square table'",
+  "has attribute: it's square",
+  "spatial/relational condition: it's in the middle",
+  "is the MIDDLE one of the group (direction middle)"
+ ],
+ "selfcheck_override": {
+  "from": 0,
+  "to": 1,
+  "violated": "category is 'square table'"
+ },
+ "vlm_pick": 1,
+ "geo_pick": 0,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     4.0,
+     1
+    ],
+    [
+     -1.0,
+     0
+    ]
+   ],
+   "chosen_by_model": 1
+  }
+ ],
+ "result": 1,
+ "reason": "ordinal geometry (k=middle, dir=middle); VLM agreed=False (VLM said 1); self-check moved to 1",
+ "selfcheck_violated": "category is 'square table'"
+}

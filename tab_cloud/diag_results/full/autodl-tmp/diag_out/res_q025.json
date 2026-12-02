@@ -1,0 +1,27 @@
+{
+  "idx": 25,
+  "scene_id": "scene0414_00",
+  "object_id": "11",
+  "object_name": "chair",
+  "query": "this is a plain office chair. it si near the corner of the table. it is slightly pulled out and by the white board.",
+  "type": "multiple",
+  "gt_bbox": [
+    -1.0594840932361487,
+    2.7434623961806297,
+    1.0548258276367188,
+    0.609300877051234,
+    0.5781353992538452,
+    0.4675095081329347
+  ],
+  "pred_bbox": [
+    -1.63,
+    -2.31,
+    0.54,
+    0.74,
+    1.46,
+    0.69
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 792.1
+}

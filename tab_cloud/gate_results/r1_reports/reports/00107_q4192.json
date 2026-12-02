@@ -1,0 +1,66 @@
+{
+ "query": "the office chair is black and is pushed out from the desk. the chair is the second from the right.",
+ "n_candidates": 2,
+ "candidate_ids": [
+  0,
+  1
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 272998.0,
+   "u": 269.2361958695668,
+   "v": 475.5556121290266,
+   "x0": 0.0,
+   "x1": 606.0,
+   "y0": 68.0,
+   "y1": 963.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 65387.0,
+   "u": 369.43127838867053,
+   "v": 196.250906143423,
+   "x0": 176.0,
+   "x1": 580.0,
+   "y0": 3.0,
+   "y1": 473.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": 2,
+  "from_end": false,
+  "direction": "right",
+  "raw": "second from the right"
+ },
+ "checklist": [
+  "category is 'black office chair'",
+  "has attribute: it's black",
+  "spatial/relational condition: it is pushed out from the desk",
+  "spatial/relational condition: it is the second from the right",
+  "is the #2 such object counting from right"
+ ],
+ "vlm_pick": 1,
+ "geo_pick": 0,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     5.0,
+     1
+    ],
+    [
+     3.0,
+     0
+    ]
+   ],
+   "chosen_by_model": 1
+  }
+ ],
+ "result": 0,
+ "reason": "ordinal geometry (k=2, dir=right); VLM agreed=False (VLM said 1)",
+ "selfcheck_violated": "it is the second from the right"
+}

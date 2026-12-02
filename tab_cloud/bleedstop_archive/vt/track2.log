@@ -1,0 +1,9 @@
+Loading weights:   0%|          | 0/1797 [00:00<?, ?it/s]Loading weights:  18%|█▊        | 330/1797 [00:00<00:00, 3287.45it/s]Loading weights:  37%|███▋      | 659/1797 [00:00<00:00, 2192.79it/s]Loading weights:  54%|█████▍    | 968/1797 [00:00<00:00, 2513.84it/s]Loading weights:  69%|██████▉   | 1240/1797 [00:00<00:00, 2389.59it/s]Loading weights:  83%|████████▎ | 1491/1797 [00:00<00:00, 2227.52it/s]Loading weights: 100%|██████████| 1797/1797 [00:00<00:00, 2541.42it/s]
+[vt] 1/2 idx=107 scene=scene0500_00 帧=16 cls=chair
+   文本提示已加入
+kernels library is not installed. NMS post-processing, hole filling, and sprinkle removal will be skipped. Install it with `pip install kernels` for better mask quality.
+   追踪实例数=65 出框=64 最佳IoU=0.056 (id=9, 3帧)
+[vt] 2/2 idx=158 scene=scene0621_00 帧=16 cls=chair
+   文本提示已加入
+   追踪实例数=34 出框=34 最佳IoU=0.078 (id=14, 2帧)
+[vt] DONE

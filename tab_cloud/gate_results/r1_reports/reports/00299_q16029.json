@@ -1,0 +1,213 @@
+{
+ "query": "the brown wooden chair. the chair is in the back in the middle.",
+ "n_candidates": 15,
+ "candidate_ids": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 4485.0,
+   "u": 880.6657748049053,
+   "v": 279.7674470457079,
+   "x0": 837.0,
+   "x1": 939.0,
+   "y0": 252.0,
+   "y1": 308.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 7882.0,
+   "u": 1118.0451662014716,
+   "v": 350.1714031971581,
+   "x0": 1053.0,
+   "x1": 1193.0,
+   "y0": 313.0,
+   "y1": 533.0,
+   "valid": true
+  },
+  {
+   "id": 2,
+   "area": 49637.0,
+   "u": 1077.9647238954813,
+   "v": 722.3936982492899,
+   "x0": 970.0,
+   "x1": 1285.0,
+   "y0": 498.0,
+   "y1": 960.0,
+   "valid": true
+  },
+  {
+   "id": 3,
+   "area": 7547.0,
+   "u": 1120.1489333510003,
+   "v": 344.755134490526,
+   "x0": 1059.0,
+   "x1": 1184.0,
+   "y0": 313.0,
+   "y1": 379.0,
+   "valid": true
+  },
+  {
+   "id": 4,
+   "area": 45591.0,
+   "u": 781.6596696716457,
+   "v": 595.2759316531772,
+   "x0": 653.0,
+   "x1": 926.0,
+   "y0": 415.0,
+   "y1": 795.0,
+   "valid": true
+  },
+  {
+   "id": 5,
+   "area": 15309.0,
+   "u": 691.4047945652884,
+   "v": 353.9750473577634,
+   "x0": 630.0,
+   "x1": 751.0,
+   "y0": 276.0,
+   "y1": 473.0,
+   "valid": true
+  },
+  {
+   "id": 6,
+   "area": 1904.0,
+   "u": 517.125525210084,
+   "v": 278.7610294117647,
+   "x0": 486.0,
+   "x1": 566.0,
+   "y0": 262.0,
+   "y1": 332.0,
+   "valid": true
+  },
+  {
+   "id": 7,
+   "area": 14342.0,
+   "u": 554.1073072095942,
+   "v": 357.9016176265514,
+   "x0": 499.0,
+   "x1": 610.0,
+   "y0": 278.0,
+   "y1": 476.0,
+   "valid": true
+  },
+  {
+   "id": 8,
+   "area": 2921.0,
+   "u": 651.3276275248203,
+   "v": 295.0551181102362,
+   "x0": 621.0,
+   "x1": 705.0,
+   "y0": 255.0,
+   "y1": 426.0,
+   "valid": true
+  },
+  {
+   "id": 9,
+   "area": 11402.0,
+   "u": 991.4710577091738,
+   "v": 320.00078933520433,
+   "x0": 936.0,
+   "x1": 1055.0,
+   "y0": 260.0,
+   "y1": 379.0,
+   "valid": true
+  },
+  {
+   "id": 10,
+   "area": 34395.0,
+   "u": 1219.1197848524496,
+   "v": 826.7942142753308,
+   "x0": 1134.0,
+   "x1": 1291.0,
+   "y0": 629.0,
+   "y1": 964.0,
+   "valid": true
+  },
+  {
+   "id": 11,
+   "area": 17973.0,
+   "u": 883.950648194514,
+   "v": 502.0955878261837,
+   "x0": 774.0,
+   "x1": 976.0,
+   "y0": 360.0,
+   "y1": 671.0,
+   "valid": true
+  },
+  {
+   "id": 12,
+   "area": 7639.0,
+   "u": 777.4189029977746,
+   "v": 303.86176201073437,
+   "x0": 734.0,
+   "x1": 838.0,
+   "y0": 253.0,
+   "y1": 382.0,
+   "valid": true
+  },
+  {
+   "id": 13,
+   "area": 15321.0,
+   "u": 874.5973500424254,
+   "v": 377.8718099340774,
+   "x0": 801.0,
+   "x1": 966.0,
+   "y0": 309.0,
+   "y1": 499.0,
+   "valid": true
+  },
+  {
+   "id": 14,
+   "area": 4673.0,
+   "u": 1121.5730793922535,
+   "v": 297.14123689278836,
+   "x0": 1062.0,
+   "x1": 1196.0,
+   "y0": 269.0,
+   "y1": 364.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": "middle",
+  "from_end": false,
+  "direction": "middle",
+  "raw": "middle"
+ },
+ "checklist": [
+  "category is 'brown wooden chair'",
+  "has attribute: it's brown",
+  "has attribute: it's wooden",
+  "spatial/relational condition: it's in the back",
+  "spatial/relational condition: it's in the middle",
+  "is the MIDDLE one of the group (direction middle)"
+ ],
+ "selfcheck_override": {
+  "from": 0,
+  "to": 13,
+  "violated": "is the MIDDLE one of the group (direction middle)"
+ },
+ "vlm_pick": null,
+ "geo_pick": 0,
+ "votes": [],
+ "result": 13,
+ "reason": "ordinal geometry (k=middle, dir=middle); self-check moved to 13",
+ "selfcheck_violated": "is the MIDDLE one of the group (direction middle)"
+}

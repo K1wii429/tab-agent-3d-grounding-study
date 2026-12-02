@@ -1,0 +1,54 @@
+{"idx": 9, "cls": "office chair", "n_cand": 5, "pick": 4, "pick_iou": 0.0, "best_iou": 0.1202, "hit05": false, "oracle05": false, "why": "The object labeled '4' is a black office chair located at th"}
+{"idx": 10, "cls": "desk", "n_cand": 4, "pick": 4, "pick_iou": 0.0263, "best_iou": 0.0752, "hit05": false, "oracle05": false, "why": "The object is a yellow desk positioned against the window on"}
+{"idx": 11, "cls": "chair", "n_cand": 5, "pick": 3, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The object labeled '3' is a black chair positioned at a desk"}
+{"idx": 17, "cls": "monitor", "n_cand": 10, "pick": 8, "pick_iou": 0.2251, "best_iou": 0.2251, "hit05": false, "oracle05": false, "why": "The object labeled with number 8 is a rectangular flat panel"}
+{"idx": 25, "cls": "chair", "n_cand": 10, "pick": 6, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The chair labeled 6 is located at the corner of the table on"}
+{"idx": 31, "cls": "office chair", "n_cand": 10, "pick": 7, "pick_iou": 0.0903, "best_iou": 0.1492, "hit05": false, "oracle05": false, "why": "The chair labeled 7 is a yellow rolling office chair located"}
+{"idx": 34, "cls": "storage bin", "n_cand": 5, "pick": 4, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The object labeled with number 4 is a box-shaped storage bin"}
+{"idx": 48, "cls": "window", "n_cand": 4, "pick": 3, "pick_iou": 0.0, "best_iou": 0.1496, "hit05": false, "oracle05": false, "why": "The object labeled '3' is a blue window blind located to the"}
+{"idx": 54, "cls": "window", "n_cand": 5, "pick": 1, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The object labeled '1' is a window located directly adjacent"}
+{"idx": 55, "note": "no_frame"}
+{"idx": 57, "note": "no_frame"}
+{"idx": 63, "cls": "table", "n_cand": 3, "pick": 1, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The object labeled '1' is a red table that appears square or"}
+{"idx": 72, "cls": "chair", "n_cand": 10, "pick": 8, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The object labeled '8' is a black chair located in the botto"}
+{"idx": 76, "cls": "kitchen cabinets", "n_cand": 10, "pick": 5, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The object labeled 5 is a dark brown kitchen cabinet located"}
+{"idx": 79, "cls": "office chair", "n_cand": 8, "pick": 4, "pick_iou": 0.4225, "best_iou": 0.4225, "hit05": false, "oracle05": false, "why": "The object labeled '4' is a yellowish-grey chair positioned "}
+{"idx": 80, "cls": "chair", "n_cand": 10, "pick": 10, "pick_iou": 0.0, "best_iou": 0.0142, "hit05": false, "oracle05": false, "why": "The object labeled 10 is a chair positioned under the table "}
+{"idx": 82, "cls": "desk", "n_cand": 4, "pick": 4, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The description mentions a wooden desk with monitors and a p"}
+{"idx": 93, "cls": "chair", "n_cand": 10, "pick": 8, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The chair labeled 8 is a brown wooden chair located in the b"}
+{"idx": 99, "cls": "end table", "n_cand": 2, "pick": 2, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The object labeled '2' is a small, round table positioned ne"}
+{"idx": 105, "cls": "window", "n_cand": 5, "pick": 1, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The window labeled '1' is brightly lit and positioned direct"}
+{"idx": 106, "note": "no_frame"}
+{"idx": 107, "cls": "chair", "n_cand": 10, "pick": 8, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The object labeled 8 is a brown wooden chair located in the "}
+{"idx": 120, "cls": "monitor", "n_cand": 10, "pick": 8, "pick_iou": 0.0, "best_iou": 0.0031, "hit05": false, "oracle05": false, "why": "The monitor labeled 8 is rectangular and positioned to the r"}
+{"idx": 121, "cls": "chair", "n_cand": 10, "pick": 9, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The object labeled 9 is a wooden desk chair positioned secon"}
+{"idx": 122, "cls": "chair", "n_cand": 10, "pick": 2, "pick_iou": 0.1548, "best_iou": 0.1548, "hit05": false, "oracle05": false, "why": "The object is a chair located on the far right side of the r"}
+{"idx": 125, "cls": "chair", "n_cand": 10, "pick": 9, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The object labeled 9 is a black chair located on the right s"}
+{"idx": 127, "cls": "chair", "n_cand": 10, "pick": 5, "pick_iou": 0.0, "best_iou": 0.0044, "hit05": false, "oracle05": false, "why": "The object labeled with number 5 is a chair and it is blue i"}
+{"idx": 130, "cls": "chair", "n_cand": 9, "pick": 3, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The object labeled '3' is a blue office chair positioned und"}
+{"idx": 132, "cls": "kitchen cabinet", "n_cand": 10, "pick": 7, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The object labeled with number 7 is a yellow wooden cabinet "}
+{"idx": 133, "cls": "office chair", "n_cand": 10, "pick": 1, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The object labeled '1' is a red office chair positioned at t"}
+{"idx": 144, "cls": "chair", "n_cand": 3, "pick": 3, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The object labeled '3' is a blue chair positioned at the des"}
+{"idx": 153, "cls": "shelf", "n_cand": 10, "pick": 4, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The object labeled '4' is a small table located on the floor"}
+{"idx": 154, "cls": "bed", "n_cand": 3, "pick": 2, "pick_iou": 0.5501, "best_iou": 0.5501, "hit05": true, "oracle05": true, "why": "The object labeled '2' is the bed with a green cover and a l"}
+{"idx": 158, "cls": "chair", "n_cand": 10, "pick": 7, "pick_iou": 0.0667, "best_iou": 0.0667, "hit05": false, "oracle05": false, "why": "The object labeled 7 is a gray padded chair with wheels (rol"}
+{"idx": 160, "cls": "couch", "n_cand": 2, "pick": 2, "pick_iou": 0.6744, "best_iou": 0.6744, "hit05": true, "oracle05": true, "why": "The description refers to the green couch which has a black "}
+{"idx": 165, "cls": "chair", "n_cand": 10, "pick": 3, "pick_iou": 0.0, "best_iou": 0.0783, "hit05": false, "oracle05": false, "why": "The blue chair labeled '3' is positioned on the right side o"}
+{"idx": 167, "cls": "chair", "n_cand": 3, "pick": 0, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": ""}
+{"idx": 173, "cls": "monitor", "n_cand": 3, "pick": 2, "pick_iou": 0.0, "best_iou": 0.249, "hit05": false, "oracle05": false, "why": "The object labeled with number 2 is a white monitor lying on"}
+{"idx": 177, "cls": "door", "n_cand": 3, "pick": 1, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The object labeled '1' is a large brown door located on the "}
+{"idx": 180, "cls": "chair", "n_cand": 7, "pick": 3, "pick_iou": 0.1272, "best_iou": 0.1272, "hit05": false, "oracle05": false, "why": "The object labeled '3' is a dark brown chair with four legs,"}
+{"idx": 186, "cls": "chair", "n_cand": 7, "pick": 1, "pick_iou": 0.0, "best_iou": 0.2447, "hit05": false, "oracle05": false, "why": "The object labeled '1' is a red chair located on the left si"}
+{"idx": 187, "cls": "monitor", "n_cand": 10, "pick": 8, "pick_iou": 0.0, "best_iou": 0.155, "hit05": false, "oracle05": false, "why": "The monitor labeled 8 is the rightmost (southeast-most) on t"}
+{"idx": 195, "cls": "chair", "n_cand": 10, "pick": 1, "pick_iou": 0.0, "best_iou": 0.0129, "hit05": false, "oracle05": false, "why": "The object labeled '1' is a black chair with a curved back. "}
+{"idx": 199, "cls": "picture", "n_cand": 2, "pick": 1, "pick_iou": 0.0, "best_iou": 0.6477, "hit05": false, "oracle05": true, "why": "The description refers to a picture hanging on the wall. Obj"}
+{"idx": 211, "cls": "table", "n_cand": 8, "pick": 0, "pick_iou": 0.0, "best_iou": 0.0617, "hit05": false, "oracle05": false, "why": ""}
+{"idx": 213, "cls": "shelf", "n_cand": 6, "pick": 1, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The object labeled '1' is the topmost red surface on the wir"}
+{"idx": 217, "cls": "chair", "n_cand": 8, "pick": 3, "pick_iou": 0.0847, "best_iou": 0.0847, "hit05": false, "oracle05": false, "why": "The object labeled with number 3 is a black chair located at"}
+{"idx": 220, "cls": "chair", "n_cand": 6, "pick": 2, "pick_iou": 0.0, "best_iou": 0.0447, "hit05": false, "oracle05": false, "why": "The object labeled '2' is a green chair located on the right"}
+{"idx": 224, "cls": "table", "n_cand": 3, "pick": 2, "pick_iou": 0.0, "best_iou": 0.0324, "hit05": false, "oracle05": false, "why": "The object labeled '2' is a table located in the middle of t"}
+{"idx": 232, "cls": "chair", "n_cand": 6, "pick": 1, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The object labeled '1' is a chair located in the background "}
+{"idx": 234, "cls": "table", "n_cand": 4, "pick": 2, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The object labeled '2' is a round table located on the right"}
+{"idx": 237, "cls": "chair", "n_cand": 10, "pick": 1, "pick_iou": 0.0, "best_iou": 0.0, "hit05": false, "oracle05": false, "why": "The chair labeled '1' is positioned at the front-left corner"}
+{"idx": 240, "cls": "chair", "n_cand": 10, "pick": 8, "pick_iou": 0.0, "best_iou": 0.0332, "hit05": false, "oracle05": false, "why": "The chair labeled '8' is a medium-sized wooden chair located"}
+{"idx": 242, "cls": "washing machines", "n_cand": 10, "pick": 10, "pick_iou": 0.0, "best_iou": 0.0467, "hit05": false, "oracle05": false, "why": "The object labeled 10 is a white washing machine located on "}

@@ -1,0 +1,27 @@
+{
+  "idx": 120,
+  "scene_id": "scene0644_00",
+  "object_id": "19",
+  "object_name": "door",
+  "query": "there is a rectangular monitor. it is to the right of the one closest to the door.",
+  "type": "unique",
+  "gt_bbox": [
+    -0.6701107794694892,
+    -1.777355142889023,
+    0.9237161775875091,
+    0.5340515186824799,
+    0.2100153003573424,
+    0.3716493248939514
+  ],
+  "pred_bbox": [
+    0.0457,
+    1.346,
+    0.9807,
+    1.0423,
+    0.8859,
+    0.4804
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 415.1
+}

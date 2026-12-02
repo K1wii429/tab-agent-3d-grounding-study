@@ -1,0 +1,20 @@
+{"idx": 9, "cls": "office chair", "n_track": 4, "n_assigned": 4, "n_boxes": 4, "best_iou": 0.0794, "best_tracks_frames": 20, "img_only_best": 0.3329, "hit05": false}
+{"idx": 10, "cls": "desk", "n_track": 2, "n_assigned": 2, "n_boxes": 2, "best_iou": 0.4081, "best_tracks_frames": 20, "img_only_best": 0.4682, "hit05": false}
+{"idx": 11, "cls": "chair", "n_track": 6, "n_assigned": 5, "n_boxes": 5, "best_iou": 0.0416, "best_tracks_frames": 17, "img_only_best": 0.3276, "hit05": false}
+{"idx": 17, "cls": "monitor", "n_track": 9, "n_assigned": 9, "n_boxes": 9, "best_iou": 0.0711, "best_tracks_frames": 15, "img_only_best": 0.1617, "hit05": false}
+{"idx": 25, "cls": "chair", "n_track": 10, "n_assigned": 9, "n_boxes": 9, "best_iou": 0.0888, "best_tracks_frames": 19, "img_only_best": 0.1676, "hit05": false}
+{"idx": 31, "cls": "office chair", "n_track": 10, "n_assigned": 9, "n_boxes": 9, "best_iou": 0.2239, "best_tracks_frames": 11, "img_only_best": 0.2476, "hit05": false}
+{"idx": 34, "cls": "storage bin", "n_track": 5, "n_assigned": 5, "n_boxes": 5, "best_iou": 0.2501, "best_tracks_frames": 15, "img_only_best": 0.2388, "hit05": false}
+{"idx": 48, "cls": "window", "n_track": 6, "n_assigned": 6, "n_boxes": 6, "best_iou": 0.5814, "best_tracks_frames": 5, "img_only_best": 0.6035, "hit05": true}
+{"idx": 54, "cls": "window", "n_track": 4, "n_assigned": 4, "n_boxes": 4, "best_iou": 0.5942, "best_tracks_frames": 1, "img_only_best": 0.6813, "hit05": true}
+{"idx": 55, "cls": "bed", "n_track": 2, "n_assigned": 2, "n_boxes": 2, "best_iou": 0.6529, "best_tracks_frames": 18, "img_only_best": 0.6568, "hit05": true}
+{"idx": 57, "cls": "towel", "n_track": 1, "n_assigned": 1, "n_boxes": 1, "best_iou": 0.0, "best_tracks_frames": 1, "img_only_best": 0.0461, "hit05": false}
+{"idx": 63, "cls": "table", "n_track": 2, "n_assigned": 2, "n_boxes": 2, "best_iou": 0.1482, "best_tracks_frames": 20, "img_only_best": 0.5709, "hit05": false}
+{"idx": 72, "cls": "chair", "n_track": 7, "n_assigned": 6, "n_boxes": 6, "best_iou": 0.2301, "best_tracks_frames": 19, "img_only_best": 0.4555, "hit05": false}
+{"idx": 76, "cls": "kitchen cabinets", "n_track": 13, "n_assigned": 11, "n_boxes": 11, "best_iou": 0.4286, "best_tracks_frames": 5, "img_only_best": 0.7483, "hit05": false}
+{"idx": 79, "cls": "office chair", "n_track": 5, "n_assigned": 5, "n_boxes": 5, "best_iou": 0.3397, "best_tracks_frames": 20, "img_only_best": 0.7074, "hit05": false}
+{"idx": 80, "cls": "chair", "n_track": 17, "n_assigned": 16, "n_boxes": 16, "best_iou": 0.1234, "best_tracks_frames": 15, "img_only_best": 0.4319, "hit05": false}
+{"idx": 82, "cls": "desk", "n_track": 2, "n_assigned": 2, "n_boxes": 2, "best_iou": 0.7552, "best_tracks_frames": 15, "img_only_best": 0.8575, "hit05": true}
+{"idx": 93, "cls": "chair", "n_track": 8, "n_assigned": 8, "n_boxes": 8, "best_iou": 0.2873, "best_tracks_frames": 15, "img_only_best": 0.6762, "hit05": false}
+{"idx": 99, "cls": "end table", "n_track": 1, "n_assigned": 1, "n_boxes": 1, "best_iou": 0.0, "best_tracks_frames": 3, "img_only_best": 0.1043, "hit05": false}
+{"idx": 105, "cls": "window", "n_track": 4, "n_assigned": 4, "n_boxes": 4, "best_iou": 0.3416, "best_tracks_frames": 12, "img_only_best": 0.3576, "hit05": false}

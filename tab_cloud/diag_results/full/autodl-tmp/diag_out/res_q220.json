@@ -1,0 +1,27 @@
+{
+  "idx": 220,
+  "scene_id": "scene0494_00",
+  "object_id": "11",
+  "object_name": "chair",
+  "query": "this is a black chair in a small classroom.  it is on the right side of the table and is next to the wall.",
+  "type": "multiple",
+  "gt_bbox": [
+    0.6118212256305218,
+    0.899757164854586,
+    0.5765323416328431,
+    0.5095323357911115,
+    0.6035505631701945,
+    0.6971015930175781
+  ],
+  "pred_bbox": [
+    -0.2120457167568539,
+    0.2514414148302008,
+    0.5908579013030241,
+    0.5254206030319044,
+    0.5737504182233603,
+    0.7015885519340543
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 629.7
+}

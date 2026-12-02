@@ -1,0 +1,27 @@
+{
+  "idx": 70,
+  "scene_id": "scene0030_00",
+  "object_id": "48",
+  "object_name": "table",
+  "query": "this is a table. this table is front of the book shelves,the book shelves it is in front of are the second and the third from the left. the third book shelf from the left is shorter than all the rest.",
+  "type": "multiple",
+  "gt_bbox": [
+    -1.027630073318362,
+    -0.9222007302258011,
+    0.6998835096645355,
+    0.8997822413136958,
+    1.5652867532725332,
+    0.11127978563308716
+  ],
+  "pred_bbox": [
+    -1.016083923426149,
+    -0.8966734731470902,
+    0.7576954080434812,
+    0.998140163014676,
+    1.5778787337641136,
+    0.1842788298376049
+  ],
+  "iou": 0.3889183795275451,
+  "status": "ok",
+  "seconds": 483.4
+}

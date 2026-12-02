@@ -1,0 +1,82 @@
+{
+ "query": "the sink is north of the table in the center. the sink is rectangular and metallic.",
+ "n_candidates": 3,
+ "candidate_ids": [
+  0,
+  1,
+  2
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 2329.0,
+   "u": 252.2434521253757,
+   "v": 422.73722627737226,
+   "x0": 184.0,
+   "x1": 319.0,
+   "y0": 410.0,
+   "y1": 436.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 5722.0,
+   "u": 185.75183502271932,
+   "v": 427.4112198531982,
+   "x0": 45.0,
+   "x1": 319.0,
+   "y0": 407.0,
+   "y1": 446.0,
+   "valid": true
+  },
+  {
+   "id": 2,
+   "area": 2533.0,
+   "u": 116.60876431109357,
+   "v": 432.79194630872485,
+   "x0": 45.0,
+   "x1": 181.0,
+   "y0": 420.0,
+   "y1": 446.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": "middle",
+  "from_end": false,
+  "direction": "middle",
+  "raw": "middle"
+ },
+ "checklist": [
+  "category is 'rectangular metallic sink'",
+  "has attribute: it's rectangular",
+  "has attribute: it's metallic",
+  "spatial/relational condition: it's north of the table in the center",
+  "is the MIDDLE one of the group (direction middle)"
+ ],
+ "vlm_pick": 1,
+ "geo_pick": 1,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     5.0,
+     1
+    ],
+    [
+     4.0,
+     0
+    ],
+    [
+     4.0,
+     2
+    ]
+   ],
+   "chosen_by_model": 1
+  }
+ ],
+ "result": 1,
+ "reason": "ordinal geometry (k=middle, dir=middle)",
+ "selfcheck_violated": null
+}

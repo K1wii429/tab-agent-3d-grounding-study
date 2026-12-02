@@ -1,0 +1,158 @@
+{
+ "query": "a chair sits near a long wooden table. it is the second chair from the right.",
+ "n_candidates": 11,
+ "candidate_ids": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 44448.0,
+   "u": 1163.9128869690426,
+   "v": 613.1717962562994,
+   "x0": 1054.0,
+   "x1": 1286.0,
+   "y0": 381.0,
+   "y1": 890.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 88348.0,
+   "u": 182.23991488205732,
+   "v": 651.7271811472812,
+   "x0": 8.0,
+   "x1": 377.0,
+   "y0": 385.0,
+   "y1": 957.0,
+   "valid": true
+  },
+  {
+   "id": 2,
+   "area": 18033.0,
+   "u": 450.72367326567957,
+   "v": 331.0525702878057,
+   "x0": 342.0,
+   "x1": 548.0,
+   "y0": 202.0,
+   "y1": 510.0,
+   "valid": true
+  },
+  {
+   "id": 3,
+   "area": 23494.0,
+   "u": 1051.8122499361539,
+   "v": 477.90491189239805,
+   "x0": 977.0,
+   "x1": 1212.0,
+   "y0": 287.0,
+   "y1": 664.0,
+   "valid": true
+  },
+  {
+   "id": 4,
+   "area": 51663.0,
+   "u": 238.87011981495462,
+   "v": 460.02227900044517,
+   "x0": 66.0,
+   "x1": 438.0,
+   "y0": 292.0,
+   "y1": 662.0,
+   "valid": true
+  },
+  {
+   "id": 5,
+   "area": 27868.0,
+   "u": 1247.9484713650065,
+   "v": 769.0462896512129,
+   "x0": 1165.0,
+   "x1": 1291.0,
+   "y0": 524.0,
+   "y1": 964.0,
+   "valid": true
+  },
+  {
+   "id": 6,
+   "area": 12079.0,
+   "u": 536.7661230234291,
+   "v": 234.22982034936666,
+   "x0": 456.0,
+   "x1": 615.0,
+   "y0": 137.0,
+   "y1": 372.0,
+   "valid": true
+  },
+  {
+   "id": 7,
+   "area": 19382.0,
+   "u": 675.3434114126509,
+   "v": 246.30961717057065,
+   "x0": 591.0,
+   "x1": 746.0,
+   "y0": 152.0,
+   "y1": 384.0,
+   "valid": true
+  },
+  {
+   "id": 8,
+   "area": 43904.0,
+   "u": 114.252277696793,
+   "v": 854.2008017492711,
+   "x0": 4.0,
+   "x1": 266.0,
+   "y0": 673.0,
+   "y1": 964.0,
+   "valid": true
+  },
+  {
+   "id": 9,
+   "area": 20525.0,
+   "u": 940.2583678440926,
+   "v": 395.6583191230207,
+   "x0": 869.0,
+   "x1": 1016.0,
+   "y0": 235.0,
+   "y1": 540.0,
+   "valid": true
+  },
+  {
+   "id": 10,
+   "area": 36893.0,
+   "u": 369.9363564903911,
+   "v": 388.5920906405009,
+   "x0": 234.0,
+   "x1": 499.0,
+   "y0": 239.0,
+   "y1": 611.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": 2,
+  "from_end": false,
+  "direction": "right",
+  "raw": "second chair from the right"
+ },
+ "checklist": [
+  "category is 'chair'",
+  "spatial/relational condition: it's near a long wooden table",
+  "spatial/relational condition: it's the second chair from the right",
+  "is the #2 such object counting from right"
+ ],
+ "vlm_pick": null,
+ "geo_pick": 0,
+ "votes": [],
+ "result": 0,
+ "reason": "ordinal geometry (k=2, dir=right)",
+ "selfcheck_violated": null
+}

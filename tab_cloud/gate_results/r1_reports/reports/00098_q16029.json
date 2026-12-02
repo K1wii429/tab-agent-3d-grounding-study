@@ -1,0 +1,209 @@
+{
+ "query": "the object is a chair. it is on the right side of the room from the doorway at the end table. it is the second one next to the wall.",
+ "n_candidates": 11,
+ "candidate_ids": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 17311.0,
+   "u": 1153.5582577551845,
+   "v": 343.30096470452315,
+   "x0": 1014.0,
+   "x1": 1264.0,
+   "y0": 222.0,
+   "y1": 513.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 5814.0,
+   "u": 225.50515995872033,
+   "v": 396.0113519091847,
+   "x0": 191.0,
+   "x1": 282.0,
+   "y0": 242.0,
+   "y1": 547.0,
+   "valid": true
+  },
+  {
+   "id": 2,
+   "area": 97993.0,
+   "u": 992.7125406916821,
+   "v": 815.3029400059188,
+   "x0": 799.0,
+   "x1": 1241.0,
+   "y0": 522.0,
+   "y1": 967.0,
+   "valid": true
+  },
+  {
+   "id": 3,
+   "area": 4347.0,
+   "u": 1237.7586841499885,
+   "v": 438.9100529100529,
+   "x0": 1179.0,
+   "x1": 1295.0,
+   "y0": 376.0,
+   "y1": 564.0,
+   "valid": true
+  },
+  {
+   "id": 4,
+   "area": 38510.0,
+   "u": 119.7863412100753,
+   "v": 506.04274214489743,
+   "x0": 0.0,
+   "x1": 274.0,
+   "y0": 296.0,
+   "y1": 733.0,
+   "valid": true
+  },
+  {
+   "id": 5,
+   "area": 14012.0,
+   "u": 491.3502711961176,
+   "v": 376.8930916357408,
+   "x0": 426.0,
+   "x1": 570.0,
+   "y0": 240.0,
+   "y1": 540.0,
+   "valid": true
+  },
+  {
+   "id": 6,
+   "area": 15698.0,
+   "u": 140.8550770798828,
+   "v": 318.6456873487068,
+   "x0": 28.0,
+   "x1": 282.0,
+   "y0": 208.0,
+   "y1": 588.0,
+   "valid": true
+  },
+  {
+   "id": 7,
+   "area": 17990.0,
+   "u": 862.5688160088938,
+   "v": 397.7301834352418,
+   "x0": 724.0,
+   "x1": 948.0,
+   "y0": 258.0,
+   "y1": 570.0,
+   "valid": true
+  },
+  {
+   "id": 8,
+   "area": 23455.0,
+   "u": 627.3676401620123,
+   "v": 440.822084843317,
+   "x0": 526.0,
+   "x1": 739.0,
+   "y0": 272.0,
+   "y1": 636.0,
+   "valid": true
+  },
+  {
+   "id": 9,
+   "area": 7864.0,
+   "u": 94.80200915564598,
+   "v": 237.99885554425228,
+   "x0": 27.0,
+   "x1": 161.0,
+   "y0": 208.0,
+   "y1": 268.0,
+   "valid": true
+  },
+  {
+   "id": 10,
+   "area": 7536.0,
+   "u": 632.5343683651805,
+   "v": 240.7087314225053,
+   "x0": 581.0,
+   "x1": 693.0,
+   "y0": 195.0,
+   "y1": 359.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": 2,
+  "from_end": false,
+  "direction": "right",
+  "raw": "second"
+ },
+ "checklist": [
+  "category is 'chair'",
+  "spatial/relational condition: it is on the right side of the room from the doorway at the end table",
+  "spatial/relational condition: it is the second one next to the wall",
+  "is the #2 such object counting from right"
+ ],
+ "vlm_pick": 2,
+ "geo_pick": 0,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     2.0,
+     2
+    ],
+    [
+     1.0,
+     0
+    ],
+    [
+     1.0,
+     1
+    ],
+    [
+     1.0,
+     3
+    ],
+    [
+     1.0,
+     4
+    ],
+    [
+     1.0,
+     5
+    ],
+    [
+     1.0,
+     6
+    ],
+    [
+     1.0,
+     7
+    ],
+    [
+     1.0,
+     8
+    ],
+    [
+     1.0,
+     9
+    ],
+    [
+     1.0,
+     10
+    ]
+   ],
+   "chosen_by_model": null
+  }
+ ],
+ "result": 0,
+ "reason": "ordinal geometry (k=2, dir=right); VLM agreed=False (VLM said 2)",
+ "selfcheck_violated": "is the #2 such object counting from right"
+}

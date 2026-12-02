@@ -1,0 +1,4 @@
+{"idx": 107, "cls": "chair", "n_track": 26, "n_assigned": 26, "n_boxes": 26, "best_iou": 0.0, "best_tracks_frames": 19, "img_only_best": 0.0, "hit05": false}
+{"idx": 158, "cls": "chair", "n_track": 12, "n_assigned": 12, "n_boxes": 12, "best_iou": 0.0083, "best_tracks_frames": 4, "img_only_best": 0.0087, "hit05": false}
+{"idx": 9, "cls": "office chair", "n_track": 2, "n_assigned": 2, "n_boxes": 2, "best_iou": 0.0, "best_tracks_frames": 20, "img_only_best": 0.0, "hit05": false}
+{"idx": 31, "cls": "office chair", "n_track": 5, "n_assigned": 5, "n_boxes": 5, "best_iou": 0.0, "best_tracks_frames": 3, "img_only_best": 0.0, "hit05": false}

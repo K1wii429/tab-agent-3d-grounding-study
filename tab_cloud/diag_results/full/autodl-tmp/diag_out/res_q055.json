@@ -1,0 +1,27 @@
+{
+  "idx": 55,
+  "scene_id": "scene0645_00",
+  "object_id": "20",
+  "object_name": "bed",
+  "query": "this is a bed. it is to the left of another bed. there is nothing except pillows on the bed.",
+  "type": "multiple",
+  "gt_bbox": [
+    -2.288594065043926,
+    -0.7118050179898738,
+    0.749767042145133,
+    2.1196223272676464,
+    1.5960452770934102,
+    1.5104680843651295
+  ],
+  "pred_bbox": [
+    -2.07,
+    -0.74,
+    0.39,
+    1.72,
+    1.5,
+    0.81
+  ],
+  "iou": 0.3960868794803925,
+  "status": "ok",
+  "seconds": 280.0
+}

@@ -1,0 +1,27 @@
+{
+  "idx": 213,
+  "scene_id": "scene0377_00",
+  "object_id": "4",
+  "object_name": "rack",
+  "query": "this is a rack object with different surfaces atop each other. there are objects on top of them.",
+  "type": "unique",
+  "gt_bbox": [
+    0.2738024873538838,
+    2.732258565035194,
+    1.0699339474449159,
+    0.6501429134610444,
+    0.9221828072544929,
+    0.5236209630966188
+  ],
+  "pred_bbox": [
+    -0.7706752313092173,
+    1.2020483140823195,
+    1.2912093870253694,
+    0.06676274693553719,
+    0.16919641273010155,
+    0.14046906987962204
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 77.8
+}

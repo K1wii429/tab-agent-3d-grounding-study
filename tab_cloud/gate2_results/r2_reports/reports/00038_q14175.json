@@ -1,0 +1,51 @@
+{
+ "query": "the office chair is black and is pushed out from the desk. the chair is the second from the right.",
+ "n_candidates": 2,
+ "candidate_ids": [
+  0,
+  1
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 34854.0,
+   "u": 78.68416824467779,
+   "v": 155.91157399437654,
+   "x0": 0.0,
+   "x1": 184.0,
+   "y0": 0.0,
+   "y1": 487.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 181670.0,
+   "u": 696.1550558705345,
+   "v": 478.67510320911543,
+   "x0": 380.0,
+   "x1": 967.0,
+   "y0": 114.0,
+   "y1": 952.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": {
+  "k": 2,
+  "from_end": false,
+  "direction": "right",
+  "raw": "second from the right"
+ },
+ "checklist": [
+  "category is 'black office chair'",
+  "has attribute: it's black",
+  "spatial/relational condition: it is pushed out from the desk",
+  "spatial/relational condition: it is the second from the right",
+  "is the #2 such object counting from right"
+ ],
+ "vlm_pick": null,
+ "geo_pick": 0,
+ "votes": [],
+ "result": 0,
+ "reason": "ordinal geometry (k=2, dir=right)",
+ "selfcheck_violated": null
+}

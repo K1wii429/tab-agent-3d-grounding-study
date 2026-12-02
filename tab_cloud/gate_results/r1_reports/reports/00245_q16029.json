@@ -1,0 +1,64 @@
+{
+ "query": "there is a rectangular monitor. it is to the right of the one closest to the door.",
+ "n_candidates": 2,
+ "candidate_ids": [
+  0,
+  1
+ ],
+ "candidate_stats": [
+  {
+   "id": 0,
+   "area": 134292.0,
+   "u": 1130.9852262234533,
+   "v": 488.1328299526405,
+   "x0": 960.0,
+   "x1": 1286.0,
+   "y0": 269.0,
+   "y1": 715.0,
+   "valid": true
+  },
+  {
+   "id": 1,
+   "area": 333176.0,
+   "u": 583.5000870410834,
+   "v": 453.78139181693757,
+   "x0": 202.0,
+   "x1": 979.0,
+   "y0": 232.0,
+   "y1": 710.0,
+   "valid": true
+  }
+ ],
+ "ordinal_spec": null,
+ "checklist": [
+  "category is 'rectangular monitor'",
+  "has attribute: it's rectangular",
+  "spatial/relational condition: it is to the right of the one closest to the door"
+ ],
+ "selfcheck_override": {
+  "from": 0,
+  "to": 1,
+  "violated": "spatial/relational condition: it is to the right of the one closest to the door"
+ },
+ "vlm_pick": 0,
+ "geo_pick": null,
+ "votes": [
+  {
+   "vote": 0,
+   "pairs": [
+    [
+     3.0,
+     0
+    ],
+    [
+     2.0,
+     1
+    ]
+   ],
+   "chosen_by_model": 0
+  }
+ ],
+ "result": 1,
+ "reason": "constraint checklist (votes=1); self-check moved to 1",
+ "selfcheck_violated": "spatial/relational condition: it is to the right of the one closest to the door"
+}

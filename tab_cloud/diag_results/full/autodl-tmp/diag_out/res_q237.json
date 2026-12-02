@@ -1,0 +1,27 @@
+{
+  "idx": 237,
+  "scene_id": "scene0196_00",
+  "object_id": "13",
+  "object_name": "chair",
+  "query": "The chair at the front-left corner of the table that is closest to the black wall-mounted device.",
+  "type": "multiple",
+  "gt_bbox": [
+    1.550718498191595,
+    1.2176910763682125,
+    0.4144744305272102,
+    0.7088136480312341,
+    0.5762675612928865,
+    0.7492785304784775
+  ],
+  "pred_bbox": [
+    -0.3327,
+    1.1967,
+    0.4139,
+    1.0003,
+    0.7068,
+    0.8432
+  ],
+  "iou": 0.0,
+  "status": "ok",
+  "seconds": 748.8
+}

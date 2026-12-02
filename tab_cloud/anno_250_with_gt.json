@@ -1,0 +1,4252 @@
+[
+ {
+  "idx": 0,
+  "scene_id": "scene0196_00",
+  "object_id": "33",
+  "object_name": "chair",
+  "description": "this is a chair. it sets between 2 tables.",
+  "gt_bbox": [
+   1.6986040323982237,
+   -0.5201142338488101,
+   0.3894698946137428,
+   0.6059639233179093,
+   0.4993891084866524,
+   0.7621574848890305
+  ],
+  "type": "multiple",
+  "paper_iou": 0.1555089907148213
+ },
+ {
+  "idx": 1,
+  "scene_id": "scene0222_00",
+  "object_id": "16",
+  "object_name": "bed",
+  "description": "the trash can is the right one out of a row of two trash cans next to the bed. the trash can is blue and has a plastic bag on top.",
+  "gt_bbox": [
+   -0.5222388516078293,
+   -3.077993477198035,
+   0.17132509672427176,
+   0.4345568071706891,
+   0.42412040980011234,
+   0.40440503507852554
+  ],
+  "type": "multiple",
+  "paper_iou": 0.5312962881544425
+ },
+ {
+  "idx": 2,
+  "scene_id": "scene0207_00",
+  "object_id": "0",
+  "object_name": "table",
+  "description": "this is a small night stand kept close to the wall. a table on the left and bed on the right are kept close to it.",
+  "gt_bbox": [
+   0.6664228349410297,
+   2.6311262401634448,
+   0.24474447829300164,
+   0.6780231513202191,
+   0.6052176909863949,
+   0.5508975367993116
+  ],
+  "type": "unique",
+  "paper_iou": 0.08724921201925014
+ },
+ {
+  "idx": 3,
+  "scene_id": "scene0050_00",
+  "object_id": "11",
+  "object_name": "sofa",
+  "description": "a brown ottomon with two black knapsacks and a tissue box on it sits in front of a matching brown leather sofa, which is up against a wall. to its left is a black piano.",
+  "gt_bbox": [
+   -0.5629915757827758,
+   -0.4675839999401572,
+   0.23835590509927274,
+   0.7069625653600695,
+   1.1990469773364074,
+   0.5236008651554585
+  ],
+  "type": "unique",
+  "paper_iou": 0.6485361689110245
+ },
+ {
+  "idx": 4,
+  "scene_id": "scene0645_00",
+  "object_id": "28",
+  "object_name": "pillow",
+  "description": "the brown pillow. it is on the left side of the long couch.",
+  "gt_bbox": [
+   2.3242945340156558,
+   1.734073121855736,
+   0.5861503196954727,
+   0.43125989652633656,
+   0.37841553610420187,
+   0.2821461856365204
+  ],
+  "type": "multiple",
+  "paper_iou": 0.5773372686118229
+ },
+ {
+  "idx": 5,
+  "scene_id": "scene0647_00",
+  "object_id": "11",
+  "object_name": "table",
+  "description": "this is a metallic round table with a base of one pole. it is below the picture on the wall and between two red stools.",
+  "gt_bbox": [
+   -1.2362797518169286,
+   2.6461781784714455,
+   0.6323340307693481,
+   0.7087894122964147,
+   0.695741683148146,
+   1.032317876815796
+  ],
+  "type": "multiple",
+  "paper_iou": 0.3486896351134588
+ },
+ {
+  "idx": 6,
+  "scene_id": "scene0651_00",
+  "object_id": "10",
+  "object_name": "chair",
+  "description": "this chair is on the right side. it is facing left.",
+  "gt_bbox": [
+   -1.0410071539924144,
+   -1.9191521959787008,
+   0.42780806467795374,
+   0.6091510350694653,
+   0.7183532581650018,
+   0.8498423770070076
+  ],
+  "type": "multiple",
+  "paper_iou": 0.04345063894479906
+ },
+ {
+  "idx": 7,
+  "scene_id": "scene0246_00",
+  "object_id": "20",
+  "object_name": "towel",
+  "description": "the white towel is hanging on the wall in the bathroom. it is on the right wall next to the toilet.",
+  "gt_bbox": [
+   0.10738540230274252,
+   0.35285254607009886,
+   0.5982879615392684,
+   0.09442529007148703,
+   0.7387556266975404,
+   0.7113530933856964
+  ],
+  "type": "unique",
+  "paper_iou": 0.7219823783721139
+ },
+ {
+  "idx": 8,
+  "scene_id": "scene0648_00",
+  "object_id": "3",
+  "object_name": "door",
+  "description": "a door stands in the hall. it's to the right of some clothes hanging on the wall.",
+  "gt_bbox": [
+   -0.3947948788189887,
+   -1.7639255915747887,
+   0.3384843205441237,
+   0.6948559468178749,
+   0.24127987047314647,
+   0.8251532353460789
+  ],
+  "type": "unique",
+  "paper_iou": 0.14561051309618514
+ },
+ {
+  "idx": 9,
+  "scene_id": "scene0314_00",
+  "object_id": "7",
+  "object_name": "chair",
+  "description": "the office chair is black and is pushed out from the desk. the chair is the second from the right.",
+  "gt_bbox": [
+   1.7684160696711544,
+   -0.297448174905777,
+   0.5396981568629147,
+   0.8239012082185742,
+   0.8311111278667449,
+   1.1208426598459482
+  ],
+  "type": "multiple",
+  "paper_iou": 0.6382824647493843
+ },
+ {
+  "idx": 10,
+  "scene_id": "scene0378_00",
+  "object_id": "35",
+  "object_name": "desk",
+  "description": "the object is a desk. if you enter the room it would be located on the right side directly in front of you against the window.",
+  "gt_bbox": [
+   -0.6132903949866294,
+   -1.4455269722533224,
+   0.43335771554017066,
+   1.5677233090972902,
+   0.9167047547650338,
+   0.7530726119875908
+  ],
+  "type": "multiple",
+  "paper_iou": 0.4731368098248616
+ },
+ {
+  "idx": 11,
+  "scene_id": "scene0329_00",
+  "object_id": "34",
+  "object_name": "chair",
+  "description": "the chair is black and pushed into a desk. it is the chair furthest to the left. that is on the left.",
+  "gt_bbox": [
+   -0.42004782118606565,
+   -1.7662174251503941,
+   0.7710131788711547,
+   0.5894880756664278,
+   0.5872687829065324,
+   0.4533712863922119
+  ],
+  "type": "multiple",
+  "paper_iou": 0.6767325886191611
+ },
+ {
+  "idx": 12,
+  "scene_id": "scene0697_00",
+  "object_id": "16",
+  "object_name": "table",
+  "description": "this is a white two drawer storage bin.  it is between the bedside table and the wall.",
+  "gt_bbox": [
+   1.227867103575349,
+   -1.9648878587175609,
+   0.25247833840513234,
+   0.4753403522107602,
+   0.40156006104397735,
+   0.5575750023126602
+  ],
+  "type": "multiple",
+  "paper_iou": 0.24102884052350296
+ },
+ {
+  "idx": 13,
+  "scene_id": "scene0221_00",
+  "object_id": "15",
+  "object_name": "door",
+  "description": "The bathroom sink counter with light wood trim, located directly to the left of the wooden door.",
+  "gt_bbox": [
+   1.277812775553226,
+   -3.6229476229457855,
+   0.8604632364788055,
+   0.20751388349819244,
+   0.11652939370393778,
+   0.11626487970352173
+  ],
+  "type": "unique",
+  "paper_iou": 0.015506855580218179
+ },
+ {
+  "idx": 14,
+  "scene_id": "scene0665_00",
+  "object_id": "6",
+  "object_name": "chair",
+  "description": "The blue chair located to the left of the round table near the red railing and stairs.",
+  "gt_bbox": [
+   2.933476081904412,
+   -1.772498148453713,
+   0.8365664401054382,
+   0.6564192339448933,
+   0.6399895583324424,
+   0.42953312397003174
+  ],
+  "type": "multiple",
+  "paper_iou": 0.7695588092375831
+ },
+ {
+  "idx": 15,
+  "scene_id": "scene0565_00",
+  "object_id": "36",
+  "object_name": "shelf",
+  "description": "this shelf is on the other side. it is on the wall.",
+  "gt_bbox": [
+   1.6638265923907756,
+   -2.233542162840366,
+   0.8316880102410316,
+   0.480951640071392,
+   1.0675420226020815,
+   1.5082047432661057
+  ],
+  "type": "multiple",
+  "paper_iou": 0.09240503377693585
+ },
+ {
+  "idx": 16,
+  "scene_id": "scene0695_00",
+  "object_id": "9",
+  "object_name": "chair",
+  "description": "the office chair tucked under the desk. the chair is closest to the charging phone. it is facing towards to the opended door.",
+  "gt_bbox": [
+   0.3339843088637593,
+   0.343975187346816,
+   0.6019976323146821,
+   0.3639313722412587,
+   0.5787897477676869,
+   0.46557134389877325
+  ],
+  "type": "multiple",
+  "paper_iou": 0.5323034612363661
+ },
+ {
+  "idx": 17,
+  "scene_id": "scene0644_00",
+  "object_id": "18",
+  "object_name": "monitor",
+  "description": "this is a rectangular flat panel monitor. it is the last monitor on the right in the front row of monitors.",
+  "gt_bbox": [
+   -2.0670294027257556,
+   2.2693379695425038,
+   0.9386649330902099,
+   0.584789861796498,
+   0.32009569965553286,
+   0.4164154529571533
+  ],
+  "type": "multiple",
+  "paper_iou": 0.4634678650072139
+ },
+ {
+  "idx": 18,
+  "scene_id": "scene0550_00",
+  "object_id": "15",
+  "object_name": "sink",
+  "description": "a white sink. on the side of the bathroom.",
+  "gt_bbox": [
+   -0.9077044753077623,
+   -0.044307031897485194,
+   0.4793764451498985,
+   0.43002629836118267,
+   0.5584871273721457,
+   0.6542921811342239
+  ],
+  "type": "multiple",
+  "paper_iou": 0.15648191449848994
+ },
+ {
+  "idx": 19,
+  "scene_id": "scene0144_00",
+  "object_id": "2",
+  "object_name": "door",
+  "description": "the multi color curtain is closest to the open closet door.  right in front of this curtain there is door straight ahead.",
+  "gt_bbox": [
+   -0.699951751235962,
+   1.3445465095861404,
+   1.4679761035671235,
+   0.5071692570261954,
+   0.234883765038699,
+   1.2118237614631653
+  ],
+  "type": "multiple",
+  "paper_iou": 0.3706785570360042
+ },
+ {
+  "idx": 20,
+  "scene_id": "scene0664_00",
+  "object_id": "20",
+  "object_name": "picture",
+  "description": "this is a framed picture on the wall in the bathroom. it is above the toilet.",
+  "gt_bbox": [
+   0.770277075085759,
+   0.1741932269083858,
+   1.5038828533973694,
+   0.03283059941697131,
+   0.42823706369841097,
+   0.5316857099533081
+  ],
+  "type": "unique",
+  "paper_iou": 0.4948618576547836
+ },
+ {
+  "idx": 21,
+  "scene_id": "scene0307_00",
+  "object_id": "12",
+  "object_name": "white",
+  "description": "there is a white drying rack. placed next to another one.",
+  "gt_bbox": [
+   -1.4999264105364083,
+   0.6601156116205453,
+   0.4729599776959419,
+   1.0729694064934252,
+   0.6225347681314944,
+   0.8315472453832626
+  ],
+  "type": "multiple",
+  "paper_iou": 0.2543922274273079
+ },
+ {
+  "idx": 22,
+  "scene_id": "scene0435_00",
+  "object_id": "59",
+  "object_name": "chair",
+  "description": "this is a black chair facing away from the viewer. it is closest to the viewer.",
+  "gt_bbox": [
+   -1.289371415545225,
+   1.3838122896150944,
+   0.4830929222468137,
+   0.6733419031238557,
+   0.6280403597249986,
+   1.0403743125498295
+  ],
+  "type": "unique",
+  "paper_iou": 0.4533514244399195
+ },
+ {
+  "idx": 23,
+  "scene_id": "scene0231_00",
+  "object_id": "85",
+  "object_name": "cabinet",
+  "description": "there is a rectangular silver refrigerator. it is at the side of the room and next to brown cabinets.",
+  "gt_bbox": [
+   2.3487184490740303,
+   1.7013299174721235,
+   0.9181704566702842,
+   1.018609126838209,
+   0.3585199672703743,
+   1.7268557101488113
+  ],
+  "type": "unique",
+  "paper_iou": 0.6533890674394254
+ },
+ {
+  "idx": 24,
+  "scene_id": "scene0193_00",
+  "object_id": "5",
+  "object_name": "chair",
+  "description": "this is a black ,rolling office chair. this chair sits at the desk,at the end of the bed.",
+  "gt_bbox": [
+   0.7857802556462288,
+   -0.004627429519534099,
+   0.5564725597457886,
+   0.5610564325237277,
+   0.5739952326447963,
+   0.6522173881530762
+  ],
+  "type": "unique",
+  "paper_iou": 0.3946700613638067
+ },
+ {
+  "idx": 25,
+  "scene_id": "scene0414_00",
+  "object_id": "11",
+  "object_name": "chair",
+  "description": "this is a plain office chair. it si near the corner of the table. it is slightly pulled out and by the white board.",
+  "gt_bbox": [
+   -1.0594840932361487,
+   2.7434623961806297,
+   1.0548258276367188,
+   0.609300877051234,
+   0.5781353992538452,
+   0.4675095081329347
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 26,
+  "scene_id": "scene0153_00",
+  "object_id": "1",
+  "object_name": "cabinet",
+  "description": "an oval shaped sink. it is above a white cabinet.",
+  "gt_bbox": [
+   -0.7015879729938508,
+   0.7634677579879763,
+   0.785884756477356,
+   0.40522557497024536,
+   0.2835521697998047,
+   0.18179452419281006
+  ],
+  "type": "unique",
+  "paper_iou": 0.6764433730428848
+ },
+ {
+  "idx": 27,
+  "scene_id": "scene0658_00",
+  "object_id": "10",
+  "object_name": "shelf",
+  "description": "the shelf is black. there is a white lamp on top of it.",
+  "gt_bbox": [
+   -1.6849947404983041,
+   0.5393179129151704,
+   0.6270430510754585,
+   0.36433218364834796,
+   0.5829553309062718,
+   1.2224671691656113
+  ],
+  "type": "multiple",
+  "paper_iou": 0.5058846626643428
+ },
+ {
+  "idx": 28,
+  "scene_id": "scene0328_00",
+  "object_id": "2",
+  "object_name": "fridge",
+  "description": "large larder style stainless steel fridge freezer. has a split upper and lower areas with large wide handle. located to the left of the large larder style kitchen unit.",
+  "gt_bbox": [
+   -1.0731953676133155,
+   -0.7331542660579684,
+   0.8329164826644659,
+   0.2911951744780543,
+   0.826713714832306,
+   1.689777035266161
+  ],
+  "type": "unique",
+  "paper_iou": 0.4812429394630082
+ },
+ {
+  "idx": 29,
+  "scene_id": "scene0329_00",
+  "object_id": "27",
+  "object_name": "door",
+  "description": "the trash can is right of the right-most door on the northern wall. the trash can is a trapezoidal prism and gray.",
+  "gt_bbox": [
+   3.696941317733765,
+   -2.7165302168970102,
+   0.7587738121013641,
+   0.30793588980865483,
+   0.35620900508308395,
+   0.3938215374946594
+  ],
+  "type": "multiple",
+  "paper_iou": 0.16512526788303095
+ },
+ {
+  "idx": 30,
+  "scene_id": "scene0550_00",
+  "object_id": "5",
+  "object_name": "door",
+  "description": "there is a black and white toilet. it is to the left of the bathroom stall door.",
+  "gt_bbox": [
+   0.874665415640131,
+   -0.6989335074366033,
+   0.33204230908107757,
+   0.38528237007913013,
+   0.6579083368987442,
+   0.680117279291153
+  ],
+  "type": "unique",
+  "paper_iou": 0.5476425016169948
+ },
+ {
+  "idx": 31,
+  "scene_id": "scene0575_00",
+  "object_id": "2",
+  "object_name": "chair",
+  "description": "a rolling office chair on the right side of the table from the head chair.  it is the second to last chair.",
+  "gt_bbox": [
+   -0.7204370162620541,
+   -0.15236471127998819,
+   0.4961464208440185,
+   0.7630689122729302,
+   0.9024564960153096,
+   1.0744217801839113
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 32,
+  "scene_id": "scene0231_00",
+  "object_id": "10",
+  "object_name": "sofa",
+  "description": "this is a pillow. its pink in color and is on top of the pattered sofa.",
+  "gt_bbox": [
+   -2.3858409804408547,
+   -0.47299917698836347,
+   0.49514604815101626,
+   0.4094124131479262,
+   0.3542641011719705,
+   0.17434614896774292
+  ],
+  "type": "unique",
+  "paper_iou": 0.7433787512126466
+ },
+ {
+  "idx": 33,
+  "scene_id": "scene0690_00",
+  "object_id": "23",
+  "object_name": "chair",
+  "description": "the chair is south of the northwestern-most bookshelf. the chair is white and has four legs.",
+  "gt_bbox": [
+   0.28255620433688167,
+   -2.5187793274858,
+   0.5609588249554635,
+   0.6755678431901933,
+   0.43234428052091634,
+   0.8507799953222275
+  ],
+  "type": "multiple",
+  "paper_iou": 0.4958747609250428
+ },
+ {
+  "idx": 34,
+  "scene_id": "scene0697_00",
+  "object_id": "16",
+  "object_name": "box",
+  "description": "this storage bin is on the top right. it is box shaped.",
+  "gt_bbox": [
+   1.227867103575349,
+   -1.9648878587175609,
+   0.25247833840513234,
+   0.4753403522107602,
+   0.40156006104397735,
+   0.5575750023126602
+  ],
+  "type": "multiple",
+  "paper_iou": 0.19048973631986854
+ },
+ {
+  "idx": 35,
+  "scene_id": "scene0088_00",
+  "object_id": "17",
+  "object_name": "chair",
+  "description": "this is a black chair. the back of the chair is against the wall.",
+  "gt_bbox": [
+   2.571409862170219,
+   -0.575472669056654,
+   0.47153747159290316,
+   0.5715728010692587,
+   0.5950354873538017,
+   0.9564175307750702
+  ],
+  "type": "multiple",
+  "paper_iou": 0.5312330785417543
+ },
+ {
+  "idx": 36,
+  "scene_id": "scene0606_00",
+  "object_id": "25",
+  "object_name": "fridge",
+  "description": "this is a white fridge with posters on it",
+  "gt_bbox": [
+   2.1960278497810366,
+   -1.2114022806897164,
+   0.6627862264385223,
+   0.9699607680549622,
+   0.24355468274021153,
+   1.164542019367218
+  ],
+  "type": "unique",
+  "paper_iou": 0.5017791495913592
+ },
+ {
+  "idx": 37,
+  "scene_id": "scene0081_00",
+  "object_id": "1",
+  "object_name": "table",
+  "description": "a red cube shaped footrest. the footrest is near the end of a large blue couch and a wooden table.",
+  "gt_bbox": [
+   -1.6335668657315225,
+   -0.9131939014457165,
+   0.2487142670023441,
+   0.7032827518528402,
+   0.6225040402820705,
+   0.48705726116895676
+  ],
+  "type": "multiple",
+  "paper_iou": 0.040411384953662303
+ },
+ {
+  "idx": 38,
+  "scene_id": "scene0307_00",
+  "object_id": "33",
+  "object_name": "door",
+  "description": "in the room there is a cream colored door to the left of the wooden shelves and to the right of the water heater.  the door is slightly open and has a door handle about half way up on the right side.",
+  "gt_bbox": [
+   -2.68666342098099,
+   -1.831966384085566,
+   1.013842762569189,
+   0.41952153258144875,
+   0.9340225672190787,
+   1.9749971106648445
+  ],
+  "type": "multiple",
+  "paper_iou": 0.3936135008052932
+ },
+ {
+  "idx": 39,
+  "scene_id": "scene0608_00",
+  "object_id": "26",
+  "object_name": "picture",
+  "description": "there is a long black couch in the room. it is by the wall with a picture.",
+  "gt_bbox": [
+   1.4907179527575374,
+   0.8040975890656712,
+   0.42950608161687853,
+   1.0367332402294878,
+   2.350684567289114,
+   0.9168922454118729
+  ],
+  "type": "unique",
+  "paper_iou": 0.8684124029896242
+ },
+ {
+  "idx": 40,
+  "scene_id": "scene0618_00",
+  "object_id": "3",
+  "object_name": "chair",
+  "description": "the chair is left of the table north of the green table. the chair is brown with four legs.",
+  "gt_bbox": [
+   2.0772998655045036,
+   -0.30003113509392687,
+   0.547889392809987,
+   0.6149779871044161,
+   0.6467342701931003,
+   1.1120387874543667
+  ],
+  "type": "multiple",
+  "paper_iou": 0.5455996497457355
+ },
+ {
+  "idx": 41,
+  "scene_id": "scene0678_00",
+  "object_id": "4",
+  "object_name": "white",
+  "description": "The white plastic laundry basket sitting on the machine, directly below the framed instruction sign on the wall.",
+  "gt_bbox": [
+   2.4092484489471913,
+   -1.3400161194715499,
+   1.1950081438102722,
+   0.49854533651876487,
+   0.6602036546459196,
+   0.30585968494415283
+  ],
+  "type": "unique",
+  "paper_iou": 0.8431453859273942
+ },
+ {
+  "idx": 42,
+  "scene_id": "scene0671_00",
+  "object_id": "20",
+  "object_name": "wall",
+  "description": "there are two carts with shelves and wheels against the wall. the one we want is on the left.",
+  "gt_bbox": [
+   -1.678255354988575,
+   -0.28953432622838005,
+   0.44542749806308746,
+   0.4570439465675351,
+   0.5921723345088958,
+   0.8565634191036224
+  ],
+  "type": "multiple",
+  "paper_iou": 0.6998208447373884
+ },
+ {
+  "idx": 43,
+  "scene_id": "scene0095_00",
+  "object_id": "12",
+  "object_name": "chair",
+  "description": "this is a chair. it sets against the wall by another chair.",
+  "gt_bbox": [
+   -1.0248360142291781,
+   -3.2295373750198193,
+   0.6697472380752564,
+   0.4476367997088433,
+   0.513564371003806,
+   0.48011398315429693
+  ],
+  "type": "multiple",
+  "paper_iou": 0.2904074235860582
+ },
+ {
+  "idx": 44,
+  "scene_id": "scene0353_00",
+  "object_id": "5",
+  "object_name": "chair",
+  "description": "the chair is covered with an orange blanket",
+  "gt_bbox": [
+   -0.17263598622065768,
+   -1.93889161771208,
+   0.25884297009587287,
+   0.6341876303087473,
+   0.5638576143211125,
+   0.7813946828246117
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 45,
+  "scene_id": "scene0633_00",
+  "object_id": "9",
+  "object_name": "window",
+  "description": "it is a white window. the white window is behind the curtain.",
+  "gt_bbox": [
+   -0.15978216246074428,
+   1.2121637429341228,
+   1.0772989233417511,
+   0.439348271149397,
+   0.1396323326418698,
+   0.8161396384239197
+  ],
+  "type": "unique",
+  "paper_iou": 0.13366339321585802
+ },
+ {
+  "idx": 46,
+  "scene_id": "scene0670_00",
+  "object_id": "32",
+  "object_name": "highlighted",
+  "description": "the highlighted object is the kitchen refrigerator. it has a freezer on top. it appears to have stainless steel components. there are magnets and other items stuck to the front and side of it.",
+  "gt_bbox": [
+   -0.9804317688607574,
+   -0.5024900917010309,
+   0.8627458850922585,
+   0.8646349510735274,
+   0.8410689678883556,
+   1.6824208945035934
+  ],
+  "type": "unique",
+  "paper_iou": 0.49266706096852153
+ },
+ {
+  "idx": 47,
+  "scene_id": "scene0025_00",
+  "object_id": "41",
+  "object_name": "pillow",
+  "description": "the pillow is on a black couch that is placed in the northern corner of the room with a whiteboard above it. it has a dirty silver color and is shaped like a rectangular prism with one of the sides caved in.",
+  "gt_bbox": [
+   1.3432514291242956,
+   2.0798406028625966,
+   0.4339990732040405,
+   0.6333748589302299,
+   0.5466340047483442,
+   0.21623611450195312
+  ],
+  "type": "unique",
+  "paper_iou": 0.7554855272041707
+ },
+ {
+  "idx": 48,
+  "scene_id": "scene0222_00",
+  "object_id": "28",
+  "object_name": "bed",
+  "description": "the window has blinds on it. it is to the right of the bed in the room.",
+  "gt_bbox": [
+   -1.668974087855315,
+   -1.5670932345854607,
+   1.352291880039215,
+   0.26284183963854235,
+   1.375556495321729,
+   1.3650087118148804
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 49,
+  "scene_id": "scene0574_00",
+  "object_id": "2",
+  "object_name": "bench",
+  "description": "This bench is on the bottom corner. It has a beige cushion and dark wooden legs.",
+  "gt_bbox": [
+   -0.5058053174948696,
+   -0.8197378483858109,
+   0.2734080701063871,
+   0.8323367643613819,
+   0.46995057486438707,
+   0.5636405684053898
+  ],
+  "type": "unique",
+  "paper_iou": 0.8043070878610915
+ },
+ {
+  "idx": 50,
+  "scene_id": "scene0356_00",
+  "object_id": "14",
+  "object_name": "chair",
+  "description": "the chair is black and is pushed into the desk. it is located pushed into the desk across from the bed.",
+  "gt_bbox": [
+   -0.31271503286612035,
+   1.2311947404908539,
+   0.4478949655697346,
+   0.6443114894092083,
+   0.51510765699327,
+   0.8811362013220787
+  ],
+  "type": "unique",
+  "paper_iou": 0.5300639704424241
+ },
+ {
+  "idx": 51,
+  "scene_id": "scene0518_00",
+  "object_id": "19",
+  "object_name": "tv",
+  "description": "this tv is on the left wall. it is black.",
+  "gt_bbox": [
+   1.20871163646695,
+   0.3445614684621092,
+   1.0360946655769347,
+   0.2856598947046398,
+   0.9598168936016558,
+   0.6704031229019164
+  ],
+  "type": "unique",
+  "paper_iou": 0.5399628130957577
+ },
+ {
+  "idx": 52,
+  "scene_id": "scene0695_00",
+  "object_id": "5",
+  "object_name": "shelf",
+  "description": "the large hanging curtain. the curtain is next to the little shelf.",
+  "gt_bbox": [
+   0.28912804295349137,
+   -1.5383126712499262,
+   1.1156126295824051,
+   0.9980262796239854,
+   0.6270362103115321,
+   1.6327024400234222
+  ],
+  "type": "unique",
+  "paper_iou": 0.3129683540851486
+ },
+ {
+  "idx": 53,
+  "scene_id": "scene0207_00",
+  "object_id": "6",
+  "object_name": "box",
+  "description": "the refrigerator is in a corner and left of the oven. the refrigerator is a white, boxy prism.",
+  "gt_bbox": [
+   -1.7510273843921422,
+   -3.0931443494296076,
+   0.6032820488663913,
+   0.38766714549660697,
+   0.6145425029993046,
+   1.242656733840704
+  ],
+  "type": "unique",
+  "paper_iou": 0.3052907318056868
+ },
+ {
+  "idx": 54,
+  "scene_id": "scene0500_00",
+  "object_id": "23",
+  "object_name": "window",
+  "description": "this is a window in the meeting room. it is near the chalkboard.",
+  "gt_bbox": [
+   3.697660207888335,
+   -3.851584527101144,
+   1.1395078467884063,
+   0.37256824365943686,
+   1.5345655107040717,
+   1.4579281210899353
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 55,
+  "scene_id": "scene0645_00",
+  "object_id": "20",
+  "object_name": "bed",
+  "description": "this is a bed. it is to the left of another bed. there is nothing except pillows on the bed.",
+  "gt_bbox": [
+   -2.288594065043926,
+   -0.7118050179898738,
+   0.749767042145133,
+   2.1196223272676464,
+   1.5960452770934102,
+   1.5104680843651295
+  ],
+  "type": "multiple",
+  "paper_iou": 0.41364333004986187
+ },
+ {
+  "idx": 56,
+  "scene_id": "scene0670_00",
+  "object_id": "7",
+  "object_name": "window",
+  "description": "this window is bright. it is facing inward.",
+  "gt_bbox": [
+   -1.5641423893958564,
+   1.0754153709405363,
+   1.5300232137622833,
+   0.36004837305282233,
+   1.7860971689023377,
+   1.2925581336021423
+  ],
+  "type": "unique",
+  "paper_iou": 0.013170606996572022
+ },
+ {
+  "idx": 57,
+  "scene_id": "scene0221_00",
+  "object_id": "50",
+  "object_name": "door",
+  "description": "The hairdryer hanging on the wall to the left of the door.",
+  "gt_bbox": [
+   1.2055647770242688,
+   -4.008566878869177,
+   1.2184003042259217,
+   0.31791366160011236,
+   0.14117041254973417,
+   0.3901301622390747
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 58,
+  "scene_id": "scene0207_00",
+  "object_id": "12",
+  "object_name": "desk",
+  "description": "there is a window. it is to the left of the desk and shelves.",
+  "gt_bbox": [
+   -0.8616870277903674,
+   3.0595149872475855,
+   1.4652244127693175,
+   0.8534406987696886,
+   0.3300431447803973,
+   1.724570631980896
+  ],
+  "type": "multiple",
+  "paper_iou": 0.47331409161175686
+ },
+ {
+  "idx": 59,
+  "scene_id": "scene0149_00",
+  "object_id": "12",
+  "object_name": "chair",
+  "description": "the kitchen table chair. the chair is on the right under the table.",
+  "gt_bbox": [
+   0.41221436109614384,
+   -1.627642897266627,
+   0.4833666683092117,
+   0.3801482321548464,
+   0.267647980947018,
+   0.8597284257411957
+  ],
+  "type": "unique",
+  "paper_iou": 0.3489391266537051
+ },
+ {
+  "idx": 60,
+  "scene_id": "scene0648_00",
+  "object_id": "37",
+  "object_name": "picture",
+  "description": "this is a white pillow. it is under the picture. on the right side of the window.",
+  "gt_bbox": [
+   1.5411805005672725,
+   1.0806590416767299,
+   1.1750569098968506,
+   0.7302867519162,
+   0.3386816205855012,
+   0.32119035720825195
+  ],
+  "type": "multiple",
+  "paper_iou": 0.5516804678161321
+ },
+ {
+  "idx": 61,
+  "scene_id": "scene0696_00",
+  "object_id": "21",
+  "object_name": "sofa",
+  "description": "The tall wooden cabinet in the corner, located next to the floral sofa, with a glass dome and a black rectangular object sitting on top.",
+  "gt_bbox": [
+   -2.2088882523684497,
+   -2.25374206689471,
+   0.6540795921554565,
+   0.788638485969305,
+   1.8021383004077673,
+   1.340191125869751
+  ],
+  "type": "multiple",
+  "paper_iou": 0.3425353409351385
+ },
+ {
+  "idx": 62,
+  "scene_id": "scene0527_00",
+  "object_id": "23",
+  "object_name": "towel",
+  "description": "this towel is curled. it is hung.",
+  "gt_bbox": [
+   -1.1838776791555659,
+   -0.6064474633218462,
+   1.0180045075893402,
+   0.1784992363736182,
+   0.27885003567076483,
+   1.0836289525032043
+  ],
+  "type": "multiple",
+  "paper_iou": 0.3887818834792645
+ },
+ {
+  "idx": 63,
+  "scene_id": "scene0221_00",
+  "object_id": "47",
+  "object_name": "table",
+  "description": "there is a square beige table. it is next to a large rectangular table at the side of the room.",
+  "gt_bbox": [
+   1.3066467680485245,
+   -0.1959332961468696,
+   0.29171020260238645,
+   0.606084846443653,
+   0.7632399036598199,
+   0.46893250942230225
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 64,
+  "scene_id": "scene0246_00",
+  "object_id": "6",
+  "object_name": "toilet",
+  "description": "it is a white toilet with the lid up at the end of the bathroom. there is a toilet on the right side hanging up.",
+  "gt_bbox": [
+   -0.1664799745626444,
+   1.1014029410991668,
+   0.3531229487624168,
+   0.5690589915485389,
+   0.7179574280509948,
+   0.7775300294160843
+  ],
+  "type": "unique",
+  "paper_iou": 0.7482140297727612
+ },
+ {
+  "idx": 65,
+  "scene_id": "scene0535_00",
+  "object_id": "13",
+  "object_name": "chair",
+  "description": "the white book shelf is in the back corner of the room. there is no door around it. there is a window to the right of it. it is behind the black chair.",
+  "gt_bbox": [
+   -0.8853520768785477,
+   0.9681188252295256,
+   0.995034534357071,
+   0.4912038411006927,
+   1.0804812286798953,
+   1.5833317637443542
+  ],
+  "type": "unique",
+  "paper_iou": 0.5531496010815741
+ },
+ {
+  "idx": 66,
+  "scene_id": "scene0426_00",
+  "object_id": "32",
+  "object_name": "bag",
+  "description": "the green instrument backpack has a gray rolled up sleeping bag in front of it. the instrument backpack is to the left of the white dresser.",
+  "gt_bbox": [
+   0.22229606703948968,
+   -1.3249161344184877,
+   0.5717199680306913,
+   0.4067494392747879,
+   0.24493106480741522,
+   1.0466358736157417
+  ],
+  "type": "multiple",
+  "paper_iou": 0.3062669977311101
+ },
+ {
+  "idx": 67,
+  "scene_id": "scene0278_00",
+  "object_id": "11",
+  "object_name": "chair",
+  "description": "the chair is on the opposite side from the green paper cutter and has a chair to its right. the chair is gold and has four legs.",
+  "gt_bbox": [
+   0.7476238172819614,
+   0.0783664751355646,
+   0.401794286359787,
+   0.6455780503530502,
+   0.6410701069893836,
+   0.8318044543266296
+  ],
+  "type": "multiple",
+  "paper_iou": 0.48792514321378716
+ },
+ {
+  "idx": 68,
+  "scene_id": "scene0655_00",
+  "object_id": "6",
+  "object_name": "chair",
+  "description": "this is a yellow office chair. it is facing the table. it is closest to the screen on the left.",
+  "gt_bbox": [
+   -0.6461371432601213,
+   1.5702174747464661,
+   0.618260396328926,
+   0.576859820226431,
+   0.6097254187531478,
+   0.4511942565441131
+  ],
+  "type": "multiple",
+  "paper_iou": 0
+ },
+ {
+  "idx": 69,
+  "scene_id": "scene0629_00",
+  "object_id": "22",
+  "object_name": "door",
+  "description": "it is a black cabinet. the black cabinet is sitting next to the white cabinet and the white rail across from the white door.",
+  "gt_bbox": [
+   -0.27506244228398813,
+   0.8785640027585029,
+   0.3812767160072327,
+   1.2093609009664057,
+   0.5238385928239819,
+   0.7906192541122437
+  ],
+  "type": "multiple",
+  "paper_iou": 0.7560953029405463
+ },
+ {
+  "idx": 70,
+  "scene_id": "scene0030_00",
+  "object_id": "48",
+  "object_name": "table",
+  "description": "this is a table. this table is front of the book shelves,the book shelves it is in front of are the second and the third from the left. the third book shelf from the left is shorter than all the rest.",
+  "gt_bbox": [
+   -1.027630073318362,
+   -0.9222007302258011,
+   0.6998835096645355,
+   0.8997822413136958,
+   1.5652867532725332,
+   0.11127978563308716
+  ],
+  "type": "multiple",
+  "paper_iou": 0.008196777718233593
+ },
+ {
+  "idx": 71,
+  "scene_id": "scene0550_00",
+  "object_id": "6",
+  "object_name": "window",
+  "description": "two windows. on the side of the bathroom.",
+  "gt_bbox": [
+   -0.20571860261376163,
+   -1.1699549427338132,
+   1.314646171962738,
+   1.1709960827876031,
+   0.5189924730535523,
+   1.2091585397720337
+  ],
+  "type": "unique",
+  "paper_iou": 0.1172383116566064
+ },
+ {
+  "idx": 72,
+  "scene_id": "scene0088_00",
+  "object_id": "14",
+  "object_name": "chair",
+  "description": "this is a black chair. it is in the corner of the room.",
+  "gt_bbox": [
+   -2.355930368810684,
+   2.0534467934215663,
+   0.6748987146024704,
+   0.6726333114497063,
+   0.5954329662265774,
+   0.5355391800403595
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 73,
+  "scene_id": "scene0583_00",
+  "object_id": "21",
+  "object_name": "trash",
+  "description": "the trash can is located along the far wall of the room. the trash can is also directly to the right of the toilet and underneath the toilet paper.",
+  "gt_bbox": [
+   0.9097361119533776,
+   1.3665437291543485,
+   0.5560192624282836,
+   0.29909307815003405,
+   0.3328243186049462,
+   0.4355452060699463
+  ],
+  "type": "unique",
+  "paper_iou": 0.8404913887705197
+ },
+ {
+  "idx": 74,
+  "scene_id": "scene0621_00",
+  "object_id": "3",
+  "object_name": "chair",
+  "description": "this is a simple dark square table with four chairs pushed up to it.  it is near the end of the room.  the chair on its right side is a rolling office chair.",
+  "gt_bbox": [
+   0.23303204210889317,
+   2.3900685330795053,
+   0.6950175129985809,
+   1.2396933440449236,
+   1.172178783931971,
+   0.15522462129592896
+  ],
+  "type": "multiple",
+  "paper_iou": 0.7666597863207272
+ },
+ {
+  "idx": 75,
+  "scene_id": "scene0435_00",
+  "object_id": "44",
+  "object_name": "table",
+  "description": "the pillow on the bed farther from the door. it is the top pillow on the side of the bed that is closer to the table between the beds.",
+  "gt_bbox": [
+   1.6647800249588491,
+   1.1265858975065943,
+   0.7723501971874237,
+   0.4458595408167838,
+   0.6366094550607206,
+   0.2513095736503601
+  ],
+  "type": "multiple",
+  "paper_iou": 0.860409740685694
+ },
+ {
+  "idx": 76,
+  "scene_id": "scene0231_00",
+  "object_id": "46",
+  "object_name": "door",
+  "description": "there are dark brown kitchen cabinet. they are beneath the counter directly to the left of the doorway.",
+  "gt_bbox": [
+   0.5209525853116519,
+   -2.1227774467322833,
+   0.389443226985693,
+   1.0754985137929918,
+   0.10218163060045216,
+   0.8748552277684212
+  ],
+  "type": "multiple",
+  "paper_iou": 0.2421904007587617
+ },
+ {
+  "idx": 77,
+  "scene_id": "scene0599_00",
+  "object_id": "3",
+  "object_name": "trash",
+  "description": "trashcan sitting in a hallway.",
+  "gt_bbox": [
+   -1.024006305796623,
+   -2.262218005702138,
+   0.46687188084149356,
+   0.5634962357592581,
+   0.30651490238976464,
+   0.8510674461722374
+  ],
+  "type": "unique",
+  "paper_iou": 0.7992334147841659
+ },
+ {
+  "idx": 78,
+  "scene_id": "scene0203_00",
+  "object_id": "4",
+  "object_name": "table",
+  "description": "the coffee table is black and on top of an area rug that has 2 semi-circles on it.  the coffee table has a book on it and is in front of a couch and across from a bookshelf.",
+  "gt_bbox": [
+   -0.41433595527708544,
+   -0.6257450297772886,
+   0.22525955419802668,
+   0.651077619177103,
+   0.9266593028283121,
+   0.4993548169732094
+  ],
+  "type": "unique",
+  "paper_iou": 0.4814340309732928
+ },
+ {
+  "idx": 79,
+  "scene_id": "scene0131_00",
+  "object_id": "4",
+  "object_name": "chair",
+  "description": "The grey chair tucked into the corner workspace, sitting between another chair and the whiteboard wall.",
+  "gt_bbox": [
+   -0.7617707366077902,
+   -3.2109051434217695,
+   0.4330604015251398,
+   0.6312761942858698,
+   0.7296053788373476,
+   0.8993438296020031
+  ],
+  "type": "multiple",
+  "paper_iou": 0.21148705235439005
+ },
+ {
+  "idx": 80,
+  "scene_id": "scene0500_00",
+  "object_id": "38",
+  "object_name": "chair",
+  "description": "a chair sits pulled under a table. it's the third chair from the left.",
+  "gt_bbox": [
+   -0.9155030037796492,
+   0.49533596604228025,
+   0.5437353419818878,
+   0.5522603784203528,
+   0.6597212235808376,
+   0.8269192576408386
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 81,
+  "scene_id": "scene0552_00",
+  "object_id": "20",
+  "object_name": "oven",
+  "description": "this toaster oven is black. it is on the far hard surface.",
+  "gt_bbox": [
+   2.071902059918404,
+   -0.8802867734401228,
+   1.0266319298534394,
+   0.3396467100830076,
+   0.42096367672395707,
+   0.23355823755264293
+  ],
+  "type": "unique",
+  "paper_iou": 0.691702221295692
+ },
+ {
+  "idx": 82,
+  "scene_id": "scene0643_00",
+  "object_id": "20",
+  "object_name": "desk",
+  "description": "this is a wooden desk. the desk setup with two monitors and a mobile phone charging on the surface.",
+  "gt_bbox": [
+   -1.310871097449541,
+   1.5355992935322524,
+   0.42295726419794555,
+   0.803811478638172,
+   1.6496201342051031,
+   0.8715776614844799
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 83,
+  "scene_id": "scene0169_00",
+  "object_id": "9",
+  "object_name": "chair",
+  "description": "the picture is above the counter that's between two chairs. the picture is blue, gold, and white.",
+  "gt_bbox": [
+   1.3777132223887438,
+   2.981859826805949,
+   1.6586524025039673,
+   1.0157710318913455,
+   0.07001338755202235,
+   0.6237576007843018
+  ],
+  "type": "unique",
+  "paper_iou": 0.44037318720618623
+ },
+ {
+  "idx": 84,
+  "scene_id": "scene0462_00",
+  "object_id": "6",
+  "object_name": "door",
+  "description": "The door is opened. it is located to the left of the shredding console.",
+  "gt_bbox": [
+   -0.7699985833652022,
+   2.0365927203407286,
+   1.0503386071522236,
+   1.1597995903916358,
+   0.4140753466320035,
+   2.1401306614279747
+  ],
+  "type": "multiple",
+  "paper_iou": 0.536651503624486
+ },
+ {
+  "idx": 85,
+  "scene_id": "scene0377_00",
+  "object_id": "2",
+  "object_name": "blue",
+  "description": "this is a blue furnace. its front is facing away fron the viewer.",
+  "gt_bbox": [
+   -0.3076517655194997,
+   -0.3447429300659004,
+   0.6104138207519652,
+   0.7722353764750958,
+   1.1705093342598083,
+   1.2831730153411627
+  ],
+  "type": "unique",
+  "paper_iou": 0.6004806876849591
+ },
+ {
+  "idx": 86,
+  "scene_id": "scene0423_00",
+  "object_id": "5",
+  "object_name": "chair",
+  "description": "a small circular table sits in the middle of the floor. it's surrounded by four chairs.",
+  "gt_bbox": [
+   -0.2558531545667653,
+   -0.24272249247694044,
+   0.22815761245715616,
+   0.4396075087661746,
+   0.4783763800153733,
+   0.4501863457262516
+  ],
+  "type": "unique",
+  "paper_iou": 0.6586788999876759
+ },
+ {
+  "idx": 87,
+  "scene_id": "scene0207_00",
+  "object_id": "20",
+  "object_name": "door",
+  "description": "this is the closet doors in the corner of the room. a bed is present in front of the closet.",
+  "gt_bbox": [
+   1.435045115249634,
+   -0.019460797274709396,
+   1.0807362958195208,
+   1.7334372946023942,
+   0.5959835703074932,
+   2.032535456120968
+  ],
+  "type": "multiple",
+  "paper_iou": 0.04752377504775439
+ },
+ {
+  "idx": 88,
+  "scene_id": "scene0251_00",
+  "object_id": "10",
+  "object_name": "door",
+  "description": "the trash can is the second closest to the door out of the group of cans. it is rectangular. the trash can with two silver styrofoam trays on top. the trash can located between the empty rectangular bin and the cylindrical recycling bins.",
+  "gt_bbox": [
+   0.5319537323616892,
+   4.733657028379917,
+   1.050023454524994,
+   0.5475269068861306,
+   0.3066639463429457,
+   0.8148654699325563
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 89,
+  "scene_id": "scene0474_00",
+  "object_id": "40",
+  "object_name": "sofa",
+  "description": "there is a rectangular computer tower. it is on a stand with wheels next to a sofa.",
+  "gt_bbox": [
+   -0.9765498282959462,
+   0.6264648870250584,
+   0.3121356347818375,
+   0.24599158183860803,
+   0.3708581333268879,
+   0.5000085532665253
+  ],
+  "type": "multiple",
+  "paper_iou": 0.28995565575652893
+ },
+ {
+  "idx": 90,
+  "scene_id": "scene0343_00",
+  "object_id": "14",
+  "object_name": "table",
+  "description": "The small light wood table with two slatted shelves underneath, positioned between the stainless steel trolley and the white shelving unit.",
+  "gt_bbox": [
+   2.157015616973996,
+   -0.25459658708834665,
+   0.25980801903712747,
+   0.5238928424675464,
+   0.6418019116034506,
+   0.8553428985178471
+  ],
+  "type": "multiple",
+  "paper_iou": 0.7051369394151176
+ },
+ {
+  "idx": 91,
+  "scene_id": "scene0011_00",
+  "object_id": "5",
+  "object_name": "chair",
+  "description": "you are looking for the chair closest to the front. it is on the right side, right behind the chair leg.",
+  "gt_bbox": [
+   0.03169330494976008,
+   -1.010406265531778,
+   0.5144993873562813,
+   0.5163914212331773,
+   0.5397685137534145,
+   0.9954047054052353
+  ],
+  "type": "multiple",
+  "paper_iou": 0.4980320250283369
+ },
+ {
+  "idx": 92,
+  "scene_id": "scene0535_00",
+  "object_id": "9",
+  "object_name": "chair",
+  "description": "a black chair. in front of the door.",
+  "gt_bbox": [
+   0.27041827741718305,
+   -2.372945739983082,
+   0.4179316944103241,
+   0.4809873866567611,
+   0.45766671859645935,
+   0.13841301202774048
+  ],
+  "type": "multiple",
+  "paper_iou": 0.29215112435568275
+ },
+ {
+  "idx": 93,
+  "scene_id": "scene0500_00",
+  "object_id": "42",
+  "object_name": "chair",
+  "description": "the brown wooden chair. the chair is in the back in the middle.",
+  "gt_bbox": [
+   -0.6946219148090482,
+   4.822733810843825,
+   0.3795347678222656,
+   0.6656853347414731,
+   0.6794722168028358,
+   0.8327263593673706
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 94,
+  "scene_id": "scene0435_00",
+  "object_id": "22",
+  "object_name": "sink",
+  "description": "this is a sink basin that is empty. it is white and tan.",
+  "gt_bbox": [
+   0.5228631767013074,
+   -2.5655897159432177,
+   0.8699870458755492,
+   0.6371115569787023,
+   0.4896932517621515,
+   0.29302048683166493
+  ],
+  "type": "unique",
+  "paper_iou": 0.4866624294378141
+ },
+ {
+  "idx": 95,
+  "scene_id": "scene0648_00",
+  "object_id": "3",
+  "object_name": "door",
+  "description": "the door is open facing the inside of the small bedroom. it sits midway in the wall and has a closet on one side of it.",
+  "gt_bbox": [
+   -0.3947948788189887,
+   -1.7639255915747887,
+   0.3384843205441237,
+   0.6948559468178749,
+   0.24127987047314647,
+   0.8251532353460789
+  ],
+  "type": "unique",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 96,
+  "scene_id": "scene0496_00",
+  "object_id": "5",
+  "object_name": "chair",
+  "description": "this is a black chair .  there are many black chairs in this room . but there are only two chairs that are right in front  of the blackboard .  if you are looking at the blackboard give me the chair on the left .  if you are standing behind the chairs it is the chair on the right .",
+  "gt_bbox": [
+   -1.2674779873919486,
+   -0.5040185479577183,
+   0.483439039278984,
+   0.5668913754401208,
+   0.6441895954004526,
+   0.9476448595523834
+  ],
+  "type": "multiple",
+  "paper_iou": 0.4437075056443422
+ },
+ {
+  "idx": 97,
+  "scene_id": "scene0231_00",
+  "object_id": "78",
+  "object_name": "grey",
+  "description": "this is a grey patterned couch. its on the wall where the entry way is on the left.",
+  "gt_bbox": [
+   -2.9834438020496368,
+   -0.5070430484728815,
+   0.4714698799774647,
+   1.9434905640501974,
+   0.9770235506281855,
+   0.9723307713866234
+  ],
+  "type": "unique",
+  "paper_iou": 0.745079652517918
+ },
+ {
+  "idx": 98,
+  "scene_id": "scene0608_00",
+  "object_id": "29",
+  "object_name": "chair",
+  "description": "The dark armchair with two blue patterned pillows, located to the right of the lamp and backing against the stair railing.",
+  "gt_bbox": [
+   -0.3766589304864406,
+   1.9362168491549494,
+   0.4160423348605633,
+   1.2855852778086663,
+   1.1721223603301052,
+   0.9184989705681801
+  ],
+  "type": "multiple",
+  "paper_iou": 0.7859865449066974
+ },
+ {
+  "idx": 99,
+  "scene_id": "scene0549_00",
+  "object_id": "6",
+  "object_name": "table",
+  "description": "there is a circular wooden end table. it is next to a teal couch.",
+  "gt_bbox": [
+   -2.362511844734311,
+   1.7886556587817073,
+   0.4926903082485199,
+   0.6124821080930234,
+   0.6604151230634452,
+   0.6982010006904602
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 100,
+  "scene_id": "scene0207_00",
+  "object_id": "54",
+  "object_name": "microwave",
+  "description": "the microwave is white.",
+  "gt_bbox": [
+   -0.2993526134498117,
+   -3.361997269872428,
+   0.8434684849681855,
+   0.2197257031083107,
+   0.47137020894288995,
+   0.319995939731598
+  ],
+  "type": "unique",
+  "paper_iou": 0.7235119423347148
+ },
+ {
+  "idx": 101,
+  "scene_id": "scene0203_00",
+  "object_id": "44",
+  "object_name": "chair",
+  "description": "the armchair on the left side of the room. it is grey.",
+  "gt_bbox": [
+   1.133592758328915,
+   -3.5022605742901565,
+   0.6462249165382385,
+   0.8267911180591583,
+   0.8038345522463324,
+   0.7711783647537231
+  ],
+  "type": "unique",
+  "paper_iou": 0.43783625907539775
+ },
+ {
+  "idx": 102,
+  "scene_id": "scene0552_00",
+  "object_id": "4",
+  "object_name": "chair",
+  "description": "The wooden chair located to the front-right of the printer, with another chair standing to its right. It sits with its back to the table, directly in front of the green bucket.",
+  "gt_bbox": [
+   -0.7408116328551766,
+   0.157561043512821,
+   0.5446296417503357,
+   0.5614201018953322,
+   0.5294833382511139,
+   0.4023658037185669
+  ],
+  "type": "multiple",
+  "paper_iou": 0.8045222583852436
+ },
+ {
+  "idx": 103,
+  "scene_id": "scene0203_00",
+  "object_id": "4",
+  "object_name": "table",
+  "description": "there is a rectangular dark coffee table. it is in front of a couch and at the center of the room.",
+  "gt_bbox": [
+   -0.41433595527708544,
+   -0.6257450297772886,
+   0.22525955419802668,
+   0.651077619177103,
+   0.9266593028283121,
+   0.4993548169732094
+  ],
+  "type": "unique",
+  "paper_iou": 0.48050174831419323
+ },
+ {
+  "idx": 104,
+  "scene_id": "scene0307_00",
+  "object_id": "15",
+  "object_name": "shelf",
+  "description": "the brown shelf is to the left of the window. it is so tall that it reaches the ceiling.",
+  "gt_bbox": [
+   -3.512444147896409,
+   0.002689339749447961,
+   1.0666505891180038,
+   0.9380993127481938,
+   2.7681932804277096,
+   2.0529790222644806
+  ],
+  "type": "multiple",
+  "paper_iou": 0.008371081997931986
+ },
+ {
+  "idx": 105,
+  "scene_id": "scene0500_00",
+  "object_id": "25",
+  "object_name": "chair",
+  "description": "a window is lit up in the wall. it's behind a row of chairs.",
+  "gt_bbox": [
+   3.065070744795343,
+   0.32908992008855575,
+   0.9056557285346984,
+   0.5732618881681373,
+   1.6953609209285299,
+   0.9271689653396606
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 106,
+  "scene_id": "scene0131_00",
+  "object_id": "33",
+  "object_name": "fridge",
+  "description": "the tiny mini fridge. the mini fridge on the corner by the whiteboard.",
+  "gt_bbox": [
+   -1.7286894791543486,
+   -1.147192895118177,
+   0.38335988618040084,
+   0.512789734587193,
+   0.5009809797245266,
+   0.7668960243463516
+  ],
+  "type": "multiple",
+  "paper_iou": 0.6963381943025444
+ },
+ {
+  "idx": 107,
+  "scene_id": "scene0500_00",
+  "object_id": "1",
+  "object_name": "chair",
+  "description": "a brown wooden chair. it is in between multiple wooden chairs next to a wall.",
+  "gt_bbox": [
+   -0.11787546735227106,
+   4.807429118955135,
+   0.3695293235340118,
+   0.6421611175501347,
+   0.6678775086069111,
+   0.8165809512138367
+  ],
+  "type": "multiple",
+  "paper_iou": 0.3108215800209916
+ },
+ {
+  "idx": 108,
+  "scene_id": "scene0257_00",
+  "object_id": "6",
+  "object_name": "chair",
+  "description": "the door is right of the purple chair. the door is a brown rectangle.",
+  "gt_bbox": [
+   2.7469302122108936,
+   1.5039337758171563,
+   0.6601230099296569,
+   0.7490631251730928,
+   0.9695865015711789,
+   1.554461121559143
+  ],
+  "type": "multiple",
+  "paper_iou": 0.7093023010214341
+ },
+ {
+  "idx": 109,
+  "scene_id": "scene0700_00",
+  "object_id": "31",
+  "object_name": "chair",
+  "description": "there is a rectangular radiator. it is next to a white chair.",
+  "gt_bbox": [
+   0.12992401455342767,
+   -2.2007161731263394,
+   0.2441732465814352,
+   1.3907540683562756,
+   0.18304607594752298,
+   0.4997699148952961
+  ],
+  "type": "unique",
+  "paper_iou": 0.4522811581182072
+ },
+ {
+  "idx": 110,
+  "scene_id": "scene0277_00",
+  "object_id": "12",
+  "object_name": "window",
+  "description": "this radiator is attached to the wall under the window. two trash cans are present in front of this.",
+  "gt_bbox": [
+   0.28591904281784586,
+   2.0064395016446115,
+   0.38903878708505635,
+   0.8906150477593244,
+   0.1660308139133453,
+   0.6364850252866745
+  ],
+  "type": "unique",
+  "paper_iou": 0.3929025434732891
+ },
+ {
+  "idx": 111,
+  "scene_id": "scene0535_00",
+  "object_id": "9",
+  "object_name": "chair",
+  "description": "the black chair is located in front of the wooden door. the chair is also located to the right of a white shelving unit.",
+  "gt_bbox": [
+   0.27041827741718305,
+   -2.372945739983082,
+   0.4179316944103241,
+   0.4809873866567611,
+   0.45766671859645935,
+   0.13841301202774048
+  ],
+  "type": "multiple",
+  "paper_iou": 0.2974411689221565
+ },
+ {
+  "idx": 112,
+  "scene_id": "scene0084_00",
+  "object_id": "33",
+  "object_name": "toilet",
+  "description": "the radiator on the wall. the radiator is next to the toilet.",
+  "gt_bbox": [
+   -2.5122913844433796,
+   1.1225271786444408,
+   0.320241123500824,
+   0.1330120590885433,
+   0.7776990736084433,
+   0.6131935119628906
+  ],
+  "type": "unique",
+  "paper_iou": 0.6562601824354601
+ },
+ {
+  "idx": 113,
+  "scene_id": "scene0699_00",
+  "object_id": "16",
+  "object_name": "chair",
+  "description": "the chair is north of the closet. the chair is white and has four legs.",
+  "gt_bbox": [
+   -0.9002170958108904,
+   -1.5098844899852868,
+   0.3900028159613609,
+   0.570060273944855,
+   0.4423098205291036,
+   0.7847013026475906
+  ],
+  "type": "unique",
+  "paper_iou": 0.45016491514064505
+ },
+ {
+  "idx": 114,
+  "scene_id": "scene0435_00",
+  "object_id": "59",
+  "object_name": "chair",
+  "description": "this is a desk chair facing towards a desk. it is dark colored and pushed in.",
+  "gt_bbox": [
+   -1.289371415545225,
+   1.3838122896150944,
+   0.4830929222468137,
+   0.6733419031238557,
+   0.6280403597249986,
+   1.0403743125498295
+  ],
+  "type": "unique",
+  "paper_iou": 0.4512095284913018
+ },
+ {
+  "idx": 115,
+  "scene_id": "scene0354_00",
+  "object_id": "15",
+  "object_name": "trash",
+  "description": "this is a trash can that has a bag in it.  it is left of the counter on the floor in the corner.",
+  "gt_bbox": [
+   1.5467399381384852,
+   -1.8121250722222333,
+   0.21668785149502756,
+   0.3695247346248629,
+   0.3037564305524838,
+   0.3544020876288414
+  ],
+  "type": "unique",
+  "paper_iou": 0.6395284479012966
+ },
+ {
+  "idx": 116,
+  "scene_id": "scene0552_00",
+  "object_id": "10",
+  "object_name": "table",
+  "description": "a wooden square table. in the middle of the room.",
+  "gt_bbox": [
+   -0.06693003945600973,
+   1.0783659143773912,
+   0.6967819714336395,
+   1.0136766006910802,
+   0.9602879298747777,
+   0.11576205492019653
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 117,
+  "scene_id": "scene0458_00",
+  "object_id": "6",
+  "object_name": "toilet",
+  "description": "this is a toilet. it is made of porcelain.",
+  "gt_bbox": [
+   -0.3707830094531178,
+   -0.5639213088892925,
+   0.31277550215765837,
+   0.6743529787231684,
+   0.5005411570928544,
+   0.7723903441801667
+  ],
+  "type": "unique",
+  "paper_iou": 0.863313424720986
+ },
+ {
+  "idx": 118,
+  "scene_id": "scene0338_00",
+  "object_id": "15",
+  "object_name": "cabinet",
+  "description": "The dark wall-mounted cabinet located directly above the recycling counter. The hanging cabinet positioned to the left of the paper posted on the wall.",
+  "gt_bbox": [
+   -1.3536986003627776,
+   -0.9509898970189097,
+   1.5922184706726075,
+   0.16562798447418237,
+   1.8821805876665119,
+   0.7845921516418457
+  ],
+  "type": "multiple",
+  "paper_iou": 0.1652274118853812
+ },
+ {
+  "idx": 119,
+  "scene_id": "scene0527_00",
+  "object_id": "11",
+  "object_name": "towel",
+  "description": "the towel is hanging on the wall. it is the right most towel hanging. it is light colored.",
+  "gt_bbox": [
+   -1.1794045947761536,
+   -0.37813472409647675,
+   1.1454104788780213,
+   0.1711022466226817,
+   0.2782799188145697,
+   1.110113263130188
+  ],
+  "type": "multiple",
+  "paper_iou": 0.4468661505737752
+ },
+ {
+  "idx": 120,
+  "scene_id": "scene0644_00",
+  "object_id": "19",
+  "object_name": "door",
+  "description": "there is a rectangular monitor. it is to the right of the one closest to the door.",
+  "gt_bbox": [
+   -0.6701107794694892,
+   -1.777355142889023,
+   0.9237161775875091,
+   0.5340515186824799,
+   0.2100153003573424,
+   0.3716493248939514
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 121,
+  "scene_id": "scene0095_00",
+  "object_id": "31",
+  "object_name": "chair",
+  "description": "it is a wooden desk chair. it is the chair that is second to last on the right side of the table.",
+  "gt_bbox": [
+   0.7284967406347993,
+   1.2002853095372914,
+   0.5928173410053253,
+   0.5205136805398465,
+   0.5031905566375245,
+   0.46255904436111456
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 122,
+  "scene_id": "scene0196_00",
+  "object_id": "20",
+  "object_name": "chair",
+  "description": "the object is a chair. it is on the right side of the room from the doorway at the end table. it is the second one next to the wall.",
+  "gt_bbox": [
+   2.342021362116933,
+   1.181788673314929,
+   0.3754792576987743,
+   0.6854455733788019,
+   0.5250277460768218,
+   0.6426016464829445
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 123,
+  "scene_id": "scene0246_00",
+  "object_id": "11",
+  "object_name": "cabinet",
+  "description": "this is a white cabinet. it is to the left of a toilet.",
+  "gt_bbox": [
+   -0.8002169481210701,
+   1.2693630522336958,
+   1.116195506509781,
+   0.4323686043033601,
+   0.30098050791358943,
+   1.9092966914176943
+  ],
+  "type": "unique",
+  "paper_iou": 0.27622494869277364
+ },
+ {
+  "idx": 124,
+  "scene_id": "scene0553_00",
+  "object_id": "11",
+  "object_name": "door",
+  "description": "there is a rectangular brown door. it is next to a light switch.",
+  "gt_bbox": [
+   0.1521858363212346,
+   -1.4790681883774999,
+   0.9186990605680943,
+   1.5803803826696872,
+   0.0962130905015468,
+   1.8343118354678154
+  ],
+  "type": "unique",
+  "paper_iou": 0.33714923020291776
+ },
+ {
+  "idx": 125,
+  "scene_id": "scene0169_00",
+  "object_id": "44",
+  "object_name": "chair",
+  "description": "this is a black chair. it is to the left of another chair.",
+  "gt_bbox": [
+   0.3370593281577823,
+   1.1936818272373673,
+   0.4411814585762024,
+   0.6878844792416094,
+   0.6943757526030543,
+   0.8372879028320312
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 126,
+  "scene_id": "scene0430_00",
+  "object_id": "11",
+  "object_name": "chair",
+  "description": "this is a black chair on the right corner. it has an object on it.",
+  "gt_bbox": [
+   2.322327420492649,
+   1.7747750076447724,
+   0.4830994460906982,
+   0.6041003793611521,
+   0.5636544140050415,
+   0.8359977006912231
+  ],
+  "type": "multiple",
+  "paper_iou": 0.7956416836283761
+ },
+ {
+  "idx": 127,
+  "scene_id": "scene0249_00",
+  "object_id": "13",
+  "object_name": "chair",
+  "description": "this is a chair. its blue in color and is in the center of the room 5th from each corner.",
+  "gt_bbox": [
+   0.8354227171206474,
+   1.5764238280520444,
+   0.6069645717868805,
+   0.4962564517889022,
+   0.41725076526355753,
+   0.4657266736030578
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 128,
+  "scene_id": "scene0648_00",
+  "object_id": "29",
+  "object_name": "chair",
+  "description": "the waist height white oscillating fan is positioned beside the bed and desk chair. if you enter the bedroom door and continue straight ahead you will run into it before reaching the bed. against the rear wall.",
+  "gt_bbox": [
+   -0.5447170286038516,
+   0.00631700690752246,
+   0.4773345638405979,
+   0.44531830568087105,
+   0.2369825283700231,
+   1.1560879359021783
+  ],
+  "type": "unique",
+  "paper_iou": 0.7794855061614557
+ },
+ {
+  "idx": 129,
+  "scene_id": "scene0378_00",
+  "object_id": "40",
+  "object_name": "chair",
+  "description": "a green and black chair is pulled out from a desk. there is a keyboard to the left of it.",
+  "gt_bbox": [
+   0.26334314769113065,
+   -0.5600457363313436,
+   0.42017865034618973,
+   0.6288864000022414,
+   0.6490148344743245,
+   0.8913072301074862
+  ],
+  "type": "multiple",
+  "paper_iou": 0.4672862044850151
+ },
+ {
+  "idx": 130,
+  "scene_id": "scene0030_00",
+  "object_id": "5",
+  "object_name": "chair",
+  "description": "this is a brown leather chair located under the first dark brown table immediately inside the door.  it is on the middle side of the room, relative to the table.",
+  "gt_bbox": [
+   -0.42382338768410666,
+   0.504567625532031,
+   0.4173064867544174,
+   0.5825415062713626,
+   0.4910965822694302,
+   0.7588935196399689
+  ],
+  "type": "multiple",
+  "paper_iou": 0.5604241840278004
+ },
+ {
+  "idx": 131,
+  "scene_id": "scene0671_00",
+  "object_id": "7",
+  "object_name": "cabinet",
+  "description": "this cabinet is on the other side. its green in color.",
+  "gt_bbox": [
+   1.645369968048453,
+   -0.5287789624841213,
+   0.6347009541746378,
+   0.37162608323550206,
+   1.4783911320405005,
+   1.2511122338473797
+  ],
+  "type": "unique",
+  "paper_iou": 0.47138867085743363
+ },
+ {
+  "idx": 132,
+  "scene_id": "scene0231_00",
+  "object_id": "77",
+  "object_name": "cabinet",
+  "description": "wooden cabinets are on the wall to the left of the kitchen sink.  they are in the corner, to the left of the windows that sit above the sink.",
+  "gt_bbox": [
+   3.5308581251035935,
+   -2.4841291810493473,
+   1.6998904169425963,
+   0.9231303161094182,
+   0.3993088772926332,
+   0.8292337656021118
+  ],
+  "type": "multiple",
+  "paper_iou": 0.5707652003398314
+ },
+ {
+  "idx": 133,
+  "scene_id": "scene0655_00",
+  "object_id": "1",
+  "object_name": "chair",
+  "description": "this is a red office chair. it is at the back head of the table next to a black chair.",
+  "gt_bbox": [
+   -2.2125523663679956,
+   -1.4261045078433154,
+   0.5929582991275787,
+   0.7804268156765699,
+   0.7643403702868223,
+   0.5252429842948914
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 134,
+  "scene_id": "scene0593_00",
+  "object_id": "8",
+  "object_name": "cabinet",
+  "description": "the trash can is on the floor to the left of the cabinet. there is a small white bin beside it, to the right.",
+  "gt_bbox": [
+   -1.1834842780364156,
+   2.2766273219704627,
+   0.3013315128035545,
+   0.35890046392858044,
+   0.3480194033043382,
+   0.3933953791856766
+  ],
+  "type": "multiple",
+  "paper_iou": 0.5820872497312761
+ },
+ {
+  "idx": 135,
+  "scene_id": "scene0221_00",
+  "object_id": "10",
+  "object_name": "chair",
+  "description": "a counter/desk where a tv often sits. it is beside the black chair.",
+  "gt_bbox": [
+   1.2461193682410716,
+   1.0182113357939717,
+   0.3265978386827707,
+   0.7369610268473625,
+   1.6522587212905882,
+   0.8047512285411358
+  ],
+  "type": "unique",
+  "paper_iou": 0.830638870837076
+ },
+ {
+  "idx": 136,
+  "scene_id": "scene0608_00",
+  "object_id": "28",
+  "object_name": "chair",
+  "description": "this is a black sofa chair. it is to the left of the lamp.",
+  "gt_bbox": [
+   -1.03725225549078,
+   0.69591692990315,
+   0.3147787372529507,
+   1.2317377592792513,
+   1.2630734547426696,
+   0.8290113285183907
+  ],
+  "type": "multiple",
+  "paper_iou": 0.90283957436836
+ },
+ {
+  "idx": 137,
+  "scene_id": "scene0084_00",
+  "object_id": "19",
+  "object_name": "sink",
+  "description": "this is a white soap dispenser. it is above the sink.",
+  "gt_bbox": [
+   0.7722869352179769,
+   -0.47582481431984913,
+   1.1065279246006012,
+   0.14020539550948152,
+   0.16704145637750623,
+   0.27831190824508667
+  ],
+  "type": "unique",
+  "paper_iou": 0.4762305166810255
+ },
+ {
+  "idx": 138,
+  "scene_id": "scene0414_00",
+  "object_id": "17",
+  "object_name": "chair",
+  "description": "The black 4-legged chair in the corner, with its back against the wall outlets. is is against the wall by the plugins.",
+  "gt_bbox": [
+   -0.7023159693365693,
+   3.134208291855335,
+   0.8323685677433015,
+   0.6921822050012354,
+   0.6649629806823727,
+   0.6661927103996278
+  ],
+  "type": "multiple",
+  "paper_iou": 0.4114881927304901
+ },
+ {
+  "idx": 139,
+  "scene_id": "scene0580_00",
+  "object_id": "15",
+  "object_name": "table",
+  "description": "there is a cylindrical table. it is next to a curtain.",
+  "gt_bbox": [
+   0.8630644750347136,
+   0.687602581838489,
+   0.3176192896327973,
+   0.4485743112106322,
+   0.3912288157494066,
+   0.593370258808136
+  ],
+  "type": "unique",
+  "paper_iou": 0.6500486200846336
+ },
+ {
+  "idx": 140,
+  "scene_id": "scene0609_00",
+  "object_id": "5",
+  "object_name": "table",
+  "description": "the table is brown. the table is on the right side of the room.",
+  "gt_bbox": [
+   -0.5289253389933706,
+   0.7802608371097148,
+   0.44073847407507893,
+   0.9040758550850154,
+   1.5644165727775694,
+   0.7615878060460091
+  ],
+  "type": "multiple",
+  "paper_iou": 0.11747882073363997
+ },
+ {
+  "idx": 141,
+  "scene_id": "scene0378_00",
+  "object_id": "43",
+  "object_name": "chair",
+  "description": "there is a square brown chair. it is against the wall and next to the door.",
+  "gt_bbox": [
+   -1.2719817625105976,
+   0.3763588713023067,
+   0.3900382536729574,
+   0.5756990631967784,
+   0.510889737638831,
+   0.8184395916759968
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 142,
+  "scene_id": "scene0414_00",
+  "object_id": "14",
+  "object_name": "chair",
+  "description": "The gray chair against the wall, located to the left of the black chair with a red backpack.",
+  "gt_bbox": [
+   -1.8323590077601672,
+   -0.1637231331686973,
+   0.7995742411994935,
+   0.6332265336906908,
+   0.5906762585387232,
+   0.5678642988204957
+  ],
+  "type": "multiple",
+  "paper_iou": 0.17356713695404052
+ },
+ {
+  "idx": 143,
+  "scene_id": "scene0616_00",
+  "object_id": "13",
+  "object_name": "chair",
+  "description": "the chair is sitting with a round table behind it. The chair facing towards the two large beige armchairs. it's positioned centrally in front of the brick fireplace, not off to the side.",
+  "gt_bbox": [
+   0.6616487942148449,
+   0.10725383498239527,
+   0.5576720319795608,
+   0.5831728224930763,
+   0.6115659622960088,
+   0.41121479868888855
+  ],
+  "type": "multiple",
+  "paper_iou": 0.7765556065710725
+ },
+ {
+  "idx": 144,
+  "scene_id": "scene0591_00",
+  "object_id": "2",
+  "object_name": "chair",
+  "description": "the chair is pulled into the desk. the chair has a wall with whiteboard behind it. the chair is on the same side with the couch.",
+  "gt_bbox": [
+   1.0595015455911159,
+   -1.7594053852591518,
+   0.7836079845695496,
+   0.36172408077383067,
+   0.5397476340551375,
+   0.42329299449920654
+  ],
+  "type": "multiple",
+  "paper_iou": 0.6566205846292492
+ },
+ {
+  "idx": 145,
+  "scene_id": "scene0565_00",
+  "object_id": "22",
+  "object_name": "cart",
+  "description": "the cart is below the announcement board. the cart is to the left of the black cart.",
+  "gt_bbox": [
+   -1.9186017513257863,
+   1.4062285631597344,
+   0.4747202574416399,
+   0.5355616462870838,
+   0.9041117891041637,
+   0.9361776672303677
+  ],
+  "type": "multiple",
+  "paper_iou": 0.7678562544727767
+ },
+ {
+  "idx": 146,
+  "scene_id": "scene0665_00",
+  "object_id": "17",
+  "object_name": "table",
+  "description": "it is a round table. the white table is sitting behind the brown desks. there is a coat on the table.",
+  "gt_bbox": [
+   2.0867565353379245,
+   0.8129355766017433,
+   0.9084426679611206,
+   1.8744666475925449,
+   1.8895033691782956,
+   0.1405484676361084
+  ],
+  "type": "multiple",
+  "paper_iou": 0.6563822470727216
+ },
+ {
+  "idx": 147,
+  "scene_id": "scene0609_00",
+  "object_id": "1",
+  "object_name": "chair",
+  "description": "the chair is next to the northeast-most table. the chair is black with four legs.",
+  "gt_bbox": [
+   -0.15494899233025317,
+   1.1954467578326466,
+   0.4751778292100429,
+   0.6387660708724261,
+   0.6670485617420674,
+   0.8796063736081123
+  ],
+  "type": "multiple",
+  "paper_iou": 0.779677475879505
+ },
+ {
+  "idx": 148,
+  "scene_id": "scene0231_00",
+  "object_id": "80",
+  "object_name": "chair",
+  "description": "this is a armchair. its closest to the window in the room. holding a bright green cylindrical object on its seat.",
+  "gt_bbox": [
+   -3.0495598425234554,
+   1.8222822657826538,
+   0.6325862751231193,
+   0.9154447549664972,
+   0.9088233649643658,
+   1.0967074781656265
+  ],
+  "type": "multiple",
+  "paper_iou": 0.7231944017529782
+ },
+ {
+  "idx": 149,
+  "scene_id": "scene0607_00",
+  "object_id": "17",
+  "object_name": "table",
+  "description": "the sink is north of the table in the center. the sink is rectangular and metallic.",
+  "gt_bbox": [
+   1.5794020965883138,
+   -0.14371789059922113,
+   0.8528711428279877,
+   0.4753623684936763,
+   0.45342787601202783,
+   0.21980959177017212
+  ],
+  "type": "multiple",
+  "paper_iou": 0.3702575807059269
+ },
+ {
+  "idx": 150,
+  "scene_id": "scene0406_00",
+  "object_id": "5",
+  "object_name": "shower",
+  "description": "this is a white bathtub. it is behind a shower curtain.",
+  "gt_bbox": [
+   0.15728134551262857,
+   -0.5881512333372236,
+   0.17505233688008787,
+   1.4396447259008882,
+   0.7852777593535185,
+   0.37172742560505867
+  ],
+  "type": "unique",
+  "paper_iou": 0.6188048117907148
+ },
+ {
+  "idx": 151,
+  "scene_id": "scene0378_00",
+  "object_id": "37",
+  "object_name": "chair",
+  "description": "a bookshelf is against the wall with a door to the left of it. this bookshelf has a desk and chair in front of it.",
+  "gt_bbox": [
+   1.2090596693622844,
+   1.339264281347245,
+   1.0044063710873723,
+   0.4385427745196969,
+   1.0520600534996392,
+   2.041068946942687
+  ],
+  "type": "multiple",
+  "paper_iou": 0.6028742226912434
+ },
+ {
+  "idx": 152,
+  "scene_id": "scene0256_00",
+  "object_id": "9",
+  "object_name": "table",
+  "description": "the curtain is by the white table. the curtain is gray.",
+  "gt_bbox": [
+   -0.6107443663252741,
+   1.118620469915718,
+   1.1767461965574024,
+   2.1689555662440956,
+   0.2837794293920397,
+   2.373126793652773
+  ],
+  "type": "multiple",
+  "paper_iou": 0.3344959595379136
+ },
+ {
+  "idx": 153,
+  "scene_id": "scene0203_00",
+  "object_id": "7",
+  "object_name": "table",
+  "description": "this table is to the left of the couch. it's positioned on the floor between the rug and the carpet.",
+  "gt_bbox": [
+   -1.249812238791585,
+   0.31040644557118413,
+   0.3261251823026836,
+   0.8358037956678865,
+   0.47217019989252096,
+   0.8154491642490029
+  ],
+  "type": "multiple",
+  "paper_iou": 0.9170470264704348
+ },
+ {
+  "idx": 154,
+  "scene_id": "scene0221_00",
+  "object_id": "7",
+  "object_name": "bed",
+  "description": "the bed is on the left side of the room. it has a green cover. there is a laptop on it.",
+  "gt_bbox": [
+   -0.7514218918187623,
+   -0.06564025774908067,
+   0.4794331342183948,
+   2.1310091225724217,
+   1.6422722033629413,
+   1.1458903346210718
+  ],
+  "type": "multiple",
+  "paper_iou": 0.2583413914414478
+ },
+ {
+  "idx": 155,
+  "scene_id": "scene0559_00",
+  "object_id": "15",
+  "object_name": "table",
+  "description": "this is a tan end table. it is in between to couches.",
+  "gt_bbox": [
+   0.542667563684702,
+   -3.067339262063742,
+   0.56646245353508,
+   0.6769988582367898,
+   0.6583613075389874,
+   0.08790415525436401
+  ],
+  "type": "unique",
+  "paper_iou": 0.5408156644205214
+ },
+ {
+  "idx": 156,
+  "scene_id": "scene0565_00",
+  "object_id": "19",
+  "object_name": "door",
+  "description": "the door is to the right of the desk. the door has shelves in front of it.",
+  "gt_bbox": [
+   -1.5015575576916933,
+   -2.912405684778094,
+   0.7165311622574329,
+   0.5261220458939075,
+   0.15891694739675533,
+   1.396012507379055
+  ],
+  "type": "multiple",
+  "paper_iou": 0.12742113455473422
+ },
+ {
+  "idx": 157,
+  "scene_id": "scene0658_00",
+  "object_id": "4",
+  "object_name": "table",
+  "description": "the cabinet is on the left of the table. the cabinet is black with four legs.",
+  "gt_bbox": [
+   1.3982730298150776,
+   -0.29920503671073884,
+   0.40050188953828814,
+   0.6047551318914888,
+   0.9363326455492973,
+   0.793977364897728
+  ],
+  "type": "multiple",
+  "paper_iou": 0.6215728436958036
+ },
+ {
+  "idx": 158,
+  "scene_id": "scene0621_00",
+  "object_id": "39",
+  "object_name": "chair",
+  "description": "the gray padded chair is on rollers. it is the only rolling chair at the table.",
+  "gt_bbox": [
+   -0.8659995027835371,
+   -1.4774300250785353,
+   0.37427796061992646,
+   0.6525156152539255,
+   0.5895326398735046,
+   0.81271031498909
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 159,
+  "scene_id": "scene0356_00",
+  "object_id": "14",
+  "object_name": "chair",
+  "description": "it is a black adjustable desk chair. it is pushed up under the desk table that is against the wall from the left side of the bed.",
+  "gt_bbox": [
+   -0.31271503286612035,
+   1.2311947404908539,
+   0.4478949655697346,
+   0.6443114894092083,
+   0.51510765699327,
+   0.8811362013220787
+  ],
+  "type": "unique",
+  "paper_iou": 0.5511128332535539
+ },
+ {
+  "idx": 160,
+  "scene_id": "scene0329_00",
+  "object_id": "1",
+  "object_name": "pillow",
+  "description": "the couch has a pillow on the left side of it. there is a fire extinguisher on the wall behind the couch.",
+  "gt_bbox": [
+   0.33816069725310793,
+   2.650144892410993,
+   0.3820418203334808,
+   2.1114619420030114,
+   1.2262952648921015,
+   0.8752719759941101
+  ],
+  "type": "multiple",
+  "paper_iou": 0.5800028072511854
+ },
+ {
+  "idx": 161,
+  "scene_id": "scene0616_00",
+  "object_id": "17",
+  "object_name": "door",
+  "description": "this is a black door with a silver metal handle. it is the entrance to the room. the painting on the wall next to it",
+  "gt_bbox": [
+   -3.0623229267702095,
+   -0.5974785837113858,
+   0.9782550938534738,
+   0.11647065944194868,
+   1.0537517604789737,
+   1.982779249548912
+  ],
+  "type": "multiple",
+  "paper_iou": 0.19591909342401853
+ },
+ {
+  "idx": 162,
+  "scene_id": "scene0334_00",
+  "object_id": "8",
+  "object_name": "bench",
+  "description": "there is a long rectangular bench. it is next to another wide bench that's closer to the pillar.",
+  "gt_bbox": [
+   0.5624514908720251,
+   -1.0661835356270075,
+   0.3730261835155487,
+   0.6977717284348017,
+   1.9188113038203718,
+   0.25269418954849243
+  ],
+  "type": "multiple",
+  "paper_iou": 0.7896624941070974
+ },
+ {
+  "idx": 163,
+  "scene_id": "scene0608_00",
+  "object_id": "12",
+  "object_name": "door",
+  "description": "there is a rectangular door. it is next to a map.",
+  "gt_bbox": [
+   1.8641052456450016,
+   2.8052693700662186,
+   1.516843612766266,
+   0.16193585428610446,
+   0.9033570974492284,
+   1.594659686088562
+  ],
+  "type": "unique",
+  "paper_iou": 0.46602604571285167
+ },
+ {
+  "idx": 164,
+  "scene_id": "scene0354_00",
+  "object_id": "2",
+  "object_name": "chair",
+  "description": "this is a red office chair.  it is at the end with the tv and to the left.",
+  "gt_bbox": [
+   -0.5979053574272393,
+   -0.479604154320717,
+   0.6179789946441651,
+   0.6201010343310833,
+   0.6498048842897419,
+   0.596977949142456
+  ],
+  "type": "multiple",
+  "paper_iou": 0.8119767860521634
+ },
+ {
+  "idx": 165,
+  "scene_id": "scene0500_00",
+  "object_id": "4",
+  "object_name": "chair",
+  "description": "a chair sits near a long wooden table. it is the second chair from the right.",
+  "gt_bbox": [
+   1.0390047619563343,
+   1.1910754191958906,
+   0.424580665186882,
+   0.6248192317545415,
+   0.6048570781767362,
+   0.8681792318820953
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 166,
+  "scene_id": "scene0527_00",
+  "object_id": "11",
+  "object_name": "towel",
+  "description": "The rightmost white towel in the row of three hanging ones, located directly next to the door.",
+  "gt_bbox": [
+   -1.1794045947761536,
+   -0.37813472409647675,
+   1.1454104788780213,
+   0.1711022466226817,
+   0.2782799188145697,
+   1.110113263130188
+  ],
+  "type": "multiple",
+  "paper_iou": 0.506161292867917
+ },
+ {
+  "idx": 167,
+  "scene_id": "scene0019_00",
+  "object_id": "23",
+  "object_name": "chair",
+  "description": "there are two black chairs situated between six brown chairs and a black couch. this black chair is next to the black couch. it appears to be leather. it is black. there is a snack machine on the opposite wall.",
+  "gt_bbox": [
+   1.6377317580356596,
+   -0.3462080972070689,
+   0.44360096067619326,
+   0.862477905567169,
+   0.7791050458850872,
+   0.6846064925193787
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 168,
+  "scene_id": "scene0131_00",
+  "object_id": "9",
+  "object_name": "chair",
+  "description": "this is a black office chair. it is to the left of a computer tower.",
+  "gt_bbox": [
+   0.3390111307675838,
+   1.2607610435442926,
+   0.5749372089614868,
+   0.5711396828050612,
+   0.5723396900057791,
+   0.7832491397857666
+  ],
+  "type": "multiple",
+  "paper_iou": 0.2591406527151985
+ },
+ {
+  "idx": 169,
+  "scene_id": "scene0011_00",
+  "object_id": "18",
+  "object_name": "tv",
+  "description": "this is a big screen tv. it is affixed to the wall.",
+  "gt_bbox": [
+   -0.48281092206645027,
+   -3.0757821272673604,
+   1.4895106690254212,
+   1.5593860970892908,
+   0.26265512259006485,
+   0.982845664024353
+  ],
+  "type": "unique",
+  "paper_iou": 0.7671016981040697
+ },
+ {
+  "idx": 170,
+  "scene_id": "scene0222_00",
+  "object_id": "20",
+  "object_name": "bed",
+  "description": "the pillow is on top of a bed that is to the left of a desk and a drawer. the pillow is a white rectangle.",
+  "gt_bbox": [
+   1.6414378082543615,
+   1.533071321233034,
+   0.819485245136261,
+   0.4524659945394993,
+   0.7561151291847228,
+   0.13355040550231934
+  ],
+  "type": "multiple",
+  "paper_iou": 0.4123828789006368
+ },
+ {
+  "idx": 171,
+  "scene_id": "scene0329_00",
+  "object_id": "43",
+  "object_name": "door",
+  "description": "the whiteboard is on the white wall. it is to the right of the doors.",
+  "gt_bbox": [
+   -3.092196922683239,
+   1.9775025038491487,
+   1.3508041584949493,
+   0.28609158120632205,
+   3.0338773232138156,
+   1.417522370815277
+  ],
+  "type": "unique",
+  "paper_iou": 0.7671451893226896
+ },
+ {
+  "idx": 172,
+  "scene_id": "scene0063_00",
+  "object_id": "13",
+  "object_name": "table",
+  "description": "this is a brown table. it sets along the wall, with a microwave on top of it.",
+  "gt_bbox": [
+   -2.339752751481891,
+   -0.8275981487927437,
+   0.9235493561363219,
+   0.9563284884655472,
+   1.0172990326800346,
+   0.24817025661468495
+  ],
+  "type": "unique",
+  "paper_iou": 0.5151238407093531
+ },
+ {
+  "idx": 173,
+  "scene_id": "scene0565_00",
+  "object_id": "2",
+  "object_name": "monitor",
+  "description": "this is a white monitor. it is on the floor.",
+  "gt_bbox": [
+   1.0832812987992766,
+   0.04540918991672971,
+   0.2826491157665253,
+   0.506156550869465,
+   0.5210332204015256,
+   0.43282240629196167
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 174,
+  "scene_id": "scene0304_00",
+  "object_id": "9",
+  "object_name": "cabinet",
+  "description": "the cabinet is in the middle of the room. the cabinet is a white prism with a blue top.",
+  "gt_bbox": [
+   -0.03646401009798034,
+   1.2128385360231397,
+   0.5685765901634694,
+   0.8264408316259385,
+   1.917737775662423,
+   1.1389952525496483
+  ],
+  "type": "unique",
+  "paper_iou": 0.6003581045254398
+ },
+ {
+  "idx": 175,
+  "scene_id": "scene0356_00",
+  "object_id": "9",
+  "object_name": "cabinet",
+  "description": "a small wooden cabinet. there is three small bins near it.",
+  "gt_bbox": [
+   -0.8263036416145562,
+   1.5522445319206417,
+   1.1531556707725525,
+   0.35242294519400597,
+   0.8176487606078984,
+   0.7850745916366577
+  ],
+  "type": "unique",
+  "paper_iou": 0.8721348038415825
+ },
+ {
+  "idx": 176,
+  "scene_id": "scene0700_00",
+  "object_id": "34",
+  "object_name": "trash",
+  "description": "it is a black trash can. the black trash can sits to the left of another black trash can that has a clear white trash bag in it.",
+  "gt_bbox": [
+   -0.8332728280038835,
+   0.9521775508657695,
+   0.1722152802686691,
+   0.2942900773234367,
+   0.37918043858170547,
+   0.34893175959587097
+  ],
+  "type": "multiple",
+  "paper_iou": 0.5610747041947677
+ },
+ {
+  "idx": 177,
+  "scene_id": "scene0050_00",
+  "object_id": "10",
+  "object_name": "chair",
+  "description": "this is a brown door. it is across from an armchair.",
+  "gt_bbox": [
+   1.7724587371301648,
+   -1.0369160001747608,
+   0.9709392695710659,
+   0.07958590524768816,
+   0.8303752843031882,
+   1.9614416435360909
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 178,
+  "scene_id": "scene0196_00",
+  "object_id": "5",
+  "object_name": "chair",
+  "description": "there is a table that has six chairs tucked under it. it also has a red and black bag on it.",
+  "gt_bbox": [
+   -0.29528319185650354,
+   1.4977020720273253,
+   0.3834661944169998,
+   1.159062082790613,
+   0.7046685306804179,
+   0.720257967710495
+  ],
+  "type": "multiple",
+  "paper_iou": 0.38083794212042504
+ },
+ {
+  "idx": 179,
+  "scene_id": "scene0702_00",
+  "object_id": "10",
+  "object_name": "fan",
+  "description": "the exhaust fan is on the back wall of the room. it is to the right of the shower curtain.",
+  "gt_bbox": [
+   0.2506442087002396,
+   0.9870217146607638,
+   1.9211450146827698,
+   0.24837109075772762,
+   0.02713914972615228,
+   0.24876248836517334
+  ],
+  "type": "unique",
+  "paper_iou": 0.49797558683188237
+ },
+ {
+  "idx": 180,
+  "scene_id": "scene0606_00",
+  "object_id": "27",
+  "object_name": "chair",
+  "description": "the chair is west of the left-most table. the chair is dark brown and has four legs. The chair is closest to the glass door.",
+  "gt_bbox": [
+   0.9785019440751075,
+   1.5365127278511528,
+   0.4992618166824579,
+   0.6980772948923111,
+   0.6392463935523036,
+   1.036733727902174
+  ],
+  "type": "multiple",
+  "paper_iou": 0.604546087125973
+ },
+ {
+  "idx": 181,
+  "scene_id": "scene0139_00",
+  "object_id": "19",
+  "object_name": "sink",
+  "description": "this is a white soap dispenser. it is above a sink.",
+  "gt_bbox": [
+   -0.5431831207275392,
+   -1.5808904778349997,
+   1.4076999202079774,
+   0.2346815712261201,
+   0.11764414775145093,
+   0.27185165882110596
+  ],
+  "type": "unique",
+  "paper_iou": 0.3837085203427188
+ },
+ {
+  "idx": 182,
+  "scene_id": "scene0353_00",
+  "object_id": "11",
+  "object_name": "pillow",
+  "description": "the object referenced here is a long black couch against a wall in the room. it has various pillows on it and is near a hanging orange sweater and a whiteboard.",
+  "gt_bbox": [
+   -1.0830210297841132,
+   -1.1391728751188515,
+   0.35244722928881644,
+   1.0312475477717515,
+   2.176351604397297,
+   0.9316121116280556
+  ],
+  "type": "unique",
+  "paper_iou": 0.4279162324472495
+ },
+ {
+  "idx": 183,
+  "scene_id": "scene0377_00",
+  "object_id": "11",
+  "object_name": "chair",
+  "description": "there is a chair with an orange seat in the back of the room, facing away from the wall. there is a blue container to the right.",
+  "gt_bbox": [
+   0.5315771284747124,
+   -1.590395718402624,
+   0.35158484036943316,
+   0.5023502801876067,
+   0.6357072775144577,
+   0.7963488260284066
+  ],
+  "type": "unique",
+  "paper_iou": 0.6925397670170518
+ },
+ {
+  "idx": 184,
+  "scene_id": "scene0550_00",
+  "object_id": "3",
+  "object_name": "door",
+  "description": "a brown wooden door. on the left to the paper box.",
+  "gt_bbox": [
+   0.26480528364971323,
+   -0.1375557571871876,
+   1.0014352822656631,
+   0.48562388756686437,
+   0.6185767116523981,
+   1.5947119891643524
+  ],
+  "type": "unique",
+  "paper_iou": 0.5164648292274642
+ },
+ {
+  "idx": 185,
+  "scene_id": "scene0658_00",
+  "object_id": "3",
+  "object_name": "chair",
+  "description": "there is a black desk with a clear rectangular glass. the desk is located near the window, and has a office chair pulled up to it.",
+  "gt_bbox": [
+   1.221676133874178,
+   -1.4155380854765174,
+   0.39740701894116404,
+   0.8761611838088035,
+   1.3969375778501036,
+   0.8145642504096031
+  ],
+  "type": "unique",
+  "paper_iou": 0.5784048786863072
+ },
+ {
+  "idx": 186,
+  "scene_id": "scene0689_00",
+  "object_id": "12",
+  "object_name": "chair",
+  "description": "the chair the right-most one on the northern side of the table. the chair is red with two arms.",
+  "gt_bbox": [
+   0.6190068669674398,
+   -0.3626304157719613,
+   0.43474086814931034,
+   0.6095721972360613,
+   0.5744493938603399,
+   0.9452546155080199
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 187,
+  "scene_id": "scene0644_00",
+  "object_id": "17",
+  "object_name": "table",
+  "description": "the monitor is the southeast-most one on the eastern-most table. the monitor has a black square center.",
+  "gt_bbox": [
+   -0.09321767154502814,
+   1.6463629046537878,
+   0.927457531337738,
+   0.6110894658226966,
+   0.16363057572507844,
+   0.43502557277679443
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 188,
+  "scene_id": "scene0251_00",
+  "object_id": "13",
+  "object_name": "table",
+  "description": "the door is next to the trash can and a table. the door is a brown rectangle.",
+  "gt_bbox": [
+   2.442351369896948,
+   2.6774358591055867,
+   1.1903419376392366,
+   0.4576414954159258,
+   0.45284154198074367,
+   1.2556657195091248
+  ],
+  "type": "multiple",
+  "paper_iou": 0.7001628493999558
+ },
+ {
+  "idx": 189,
+  "scene_id": "scene0207_00",
+  "object_id": "13",
+  "object_name": "shelf",
+  "description": "The window located immediately to the right of the wooden wall-mounted bookshelf.",
+  "gt_bbox": [
+   0.7327715604804755,
+   3.1321220462778205,
+   1.367128429502487,
+   0.8607645356476306,
+   0.48464359091818343,
+   1.5805235505104065
+  ],
+  "type": "multiple",
+  "paper_iou": 0.7501399384475874
+ },
+ {
+  "idx": 190,
+  "scene_id": "scene0621_00",
+  "object_id": "0",
+  "object_name": "chair",
+  "description": "the table is black and against the back right wall. there are chairs around it.",
+  "gt_bbox": [
+   0.9351650195481773,
+   -3.2614766074073316,
+   0.7829311751937866,
+   0.9329807486672399,
+   1.131075545737744,
+   0.18007469177246094
+  ],
+  "type": "multiple",
+  "paper_iou": 0.5211588104727582
+ },
+ {
+  "idx": 191,
+  "scene_id": "scene0025_00",
+  "object_id": "34",
+  "object_name": "keyboard",
+  "description": "this is a white keyboard. it is located below the computer screen on the right.",
+  "gt_bbox": [
+   -0.7380710191496016,
+   -1.682169019333035,
+   0.7149121281471252,
+   0.5026300681813956,
+   0.47262963709980266,
+   0.051142215728759766
+  ],
+  "type": "multiple",
+  "paper_iou": 0.27808920875260246
+ },
+ {
+  "idx": 192,
+  "scene_id": "scene0652_00",
+  "object_id": "13",
+  "object_name": "bed",
+  "description": "a white pillow (the front one) on the bed. on the right side of the black pillow. on the left side of a framed photo.",
+  "gt_bbox": [
+   -1.962136705993891,
+   -0.585532678314447,
+   0.9132429181041717,
+   0.3929745281319621,
+   0.7836584840359686,
+   0.39544564485549916
+  ],
+  "type": "multiple",
+  "paper_iou": 0.8106214493938821
+ },
+ {
+  "idx": 193,
+  "scene_id": "scene0382_00",
+  "object_id": "3",
+  "object_name": "black",
+  "description": "this is a black mattress. it is to the right of the radiator.",
+  "gt_bbox": [
+   1.28893423299253,
+   -0.9801945850309135,
+   0.5178554944791793,
+   0.5919768196241852,
+   1.0040791597936156,
+   1.0559135973453522
+  ],
+  "type": "unique",
+  "paper_iou": 0.7150704238821656
+ },
+ {
+  "idx": 194,
+  "scene_id": "scene0608_00",
+  "object_id": "27",
+  "object_name": "sofa",
+  "description": "The pillow resting on the top backrest of the sofa, located directly underneath the world map on the wall.",
+  "gt_bbox": [
+   1.825066344995022,
+   1.3095102903047502,
+   0.8792810696125031,
+   0.3767465583431724,
+   0.4083214214654567,
+   0.16145700216293335
+  ],
+  "type": "multiple",
+  "paper_iou": 0.47552711492725164
+ },
+ {
+  "idx": 195,
+  "scene_id": "scene0621_00",
+  "object_id": "28",
+  "object_name": "chair",
+  "description": "the chair is left of a desk that is between the two blackboards. the chair is black with a curved back.",
+  "gt_bbox": [
+   1.2191889161915777,
+   -0.6004451274499893,
+   0.5452523493385315,
+   0.5005526525034902,
+   0.6105775006818766,
+   0.4632812738418579
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 196,
+  "scene_id": "scene0474_00",
+  "object_id": "19",
+  "object_name": "door",
+  "description": "this is a closed door. it is wooden and has a handle.",
+  "gt_bbox": [
+   -0.560524368344307,
+   -2.4200220739282368,
+   1.078431343497753,
+   1.0789401853790281,
+   0.13449599444127092,
+   2.1831547170877457
+  ],
+  "type": "unique",
+  "paper_iou": 0.6317416530823007
+ },
+ {
+  "idx": 197,
+  "scene_id": "scene0329_00",
+  "object_id": "1",
+  "object_name": "bag",
+  "description": "it is a brown leather couch with a bag on the left cushion. there is a fire extinguisher behind it and it is across from another identical couch.",
+  "gt_bbox": [
+   0.33816069725310793,
+   2.650144892410993,
+   0.3820418203334808,
+   2.1114619420030114,
+   1.2262952648921015,
+   0.8752719759941101
+  ],
+  "type": "multiple",
+  "paper_iou": 0.5650838339389553
+ },
+ {
+  "idx": 198,
+  "scene_id": "scene0095_00",
+  "object_id": "55",
+  "object_name": "window",
+  "description": "this is a rectangular radiator. it is under a window.",
+  "gt_bbox": [
+   -1.7412473553557095,
+   1.9861657944262923,
+   0.3749945545847416,
+   0.1355222695067524,
+   0.9000123332509395,
+   0.6419305130839348
+  ],
+  "type": "unique",
+  "paper_iou": 0.5014102427545392
+ },
+ {
+  "idx": 199,
+  "scene_id": "scene0300_00",
+  "object_id": "13",
+  "object_name": "table",
+  "description": "this picture is hanged on the wall besides another picture. two monitors are present on the table under these pictures.",
+  "gt_bbox": [
+   -0.27495885931970165,
+   1.4600450913246423,
+   1.980981659011841,
+   0.6174942040579023,
+   0.12567180081298934,
+   0.5315537452697756
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 200,
+  "scene_id": "scene0663_00",
+  "object_id": "6",
+  "object_name": "chair",
+  "description": "this is a gray office chair. it is to the left of the monitors.",
+  "gt_bbox": [
+   -0.17164195985651015,
+   -1.133268574678421,
+   0.4671914857113362,
+   0.6670800723295213,
+   0.6125568404407504,
+   1.0623905882239342
+  ],
+  "type": "multiple",
+  "paper_iou": 0.6160107898075898
+ },
+ {
+  "idx": 201,
+  "scene_id": "scene0144_00",
+  "object_id": "8",
+  "object_name": "bed",
+  "description": "this is a white rectangular pillow. it is sitting at the head of the bed.",
+  "gt_bbox": [
+   1.6560470271654129,
+   0.9661207983410953,
+   0.8893559379806519,
+   0.27950369308853107,
+   0.7917347605963947,
+   0.2998471260070802
+  ],
+  "type": "unique",
+  "paper_iou": 0.47915015995656
+ },
+ {
+  "idx": 202,
+  "scene_id": "scene0077_00",
+  "object_id": "1",
+  "object_name": "window",
+  "description": "this printer is directly below the window. it is sitting on the counter, in the corner.",
+  "gt_bbox": [
+   1.0699885372959972,
+   1.4225072292406558,
+   1.1754764942207336,
+   0.6458294433124068,
+   0.6308936611344815,
+   0.4831644296646118
+  ],
+  "type": "multiple",
+  "paper_iou": 0.6814577398873306
+ },
+ {
+  "idx": 203,
+  "scene_id": "scene0354_00",
+  "object_id": "15",
+  "object_name": "trash",
+  "description": "the trash can is grey and is on the floor. it is in the far corner of the room against the red wall and the glass wall.",
+  "gt_bbox": [
+   1.5467399381384852,
+   -1.8121250722222333,
+   0.21668785149502756,
+   0.3695247346248629,
+   0.3037564305524838,
+   0.3544020876288414
+  ],
+  "type": "unique",
+  "paper_iou": 0.6397707154085471
+ },
+ {
+  "idx": 204,
+  "scene_id": "scene0695_00",
+  "object_id": "18",
+  "object_name": "shelf",
+  "description": "the small wooden bookshelf. the shelf is by the desk.",
+  "gt_bbox": [
+   1.025853543410063,
+   -0.774484881830573,
+   0.35955891177546984,
+   0.5480671988058092,
+   1.0152616914389125,
+   0.7763134576380253
+  ],
+  "type": "unique",
+  "paper_iou": 0.468724281479906
+ },
+ {
+  "idx": 205,
+  "scene_id": "scene0046_00",
+  "object_id": "32",
+  "object_name": "sink",
+  "description": "there is a white toilet flush panel above the toilet. it is to the left of the sink.",
+  "gt_bbox": [
+   0.9789991385854484,
+   -0.8545619624255898,
+   0.9907232404003143,
+   0.04501547668290151,
+   0.42077242589592956,
+   0.2101331353187561
+  ],
+  "type": "unique",
+  "paper_iou": 0.5175178657483593
+ },
+ {
+  "idx": 206,
+  "scene_id": "scene0580_00",
+  "object_id": "0",
+  "object_name": "bed",
+  "description": "there is a square brown nightstand. it is left of the bed.",
+  "gt_bbox": [
+   -1.3478500620145089,
+   1.388932343673766,
+   0.27552839684104924,
+   0.5650017005475536,
+   0.5021479526714085,
+   0.5556121468544006
+  ],
+  "type": "unique",
+  "paper_iou": 0.6727871719385061
+ },
+ {
+  "idx": 207,
+  "scene_id": "scene0474_00",
+  "object_id": "40",
+  "object_name": "rectangular",
+  "description": "there is a rectangular computer tower. it is on a stand with wheels.",
+  "gt_bbox": [
+   -0.9765498282959462,
+   0.6264648870250584,
+   0.3121356347818375,
+   0.24599158183860803,
+   0.3708581333268879,
+   0.5000085532665253
+  ],
+  "type": "multiple",
+  "paper_iou": 0.2848315686846098
+ },
+ {
+  "idx": 208,
+  "scene_id": "scene0329_00",
+  "object_id": "11",
+  "object_name": "table",
+  "description": "this is a white shelf. it is between tables.",
+  "gt_bbox": [
+   0.43275678690624214,
+   -2.3449907691459666,
+   1.076013484046936,
+   0.6544078617057804,
+   1.621643187713623,
+   1.773613691329956
+  ],
+  "type": "unique",
+  "paper_iou": 0.6420311430887674
+ },
+ {
+  "idx": 209,
+  "scene_id": "scene0353_00",
+  "object_id": "8",
+  "object_name": "shelf",
+  "description": "the bookshelf has a white board leaning on it. the bookshelf has 3 layers.",
+  "gt_bbox": [
+   -0.8485286176716835,
+   -2.6063121557926237,
+   0.44280703257799153,
+   0.8363562862366738,
+   0.2748994670394067,
+   1.1867884248495102
+  ],
+  "type": "unique",
+  "paper_iou": 0.43875678656499006
+ },
+ {
+  "idx": 210,
+  "scene_id": "scene0221_00",
+  "object_id": "21",
+  "object_name": "bed",
+  "description": "this picture is located on the back wall of the room. it is above the bed with a laptop on it.",
+  "gt_bbox": [
+   -1.8190812704448704,
+   0.057656462590753854,
+   1.5002866434135438,
+   0.1331942513437272,
+   0.9037372225903271,
+   1.0368705987930298
+  ],
+  "type": "multiple",
+  "paper_iou": 0.6397443565347113
+ },
+ {
+  "idx": 211,
+  "scene_id": "scene0343_00",
+  "object_id": "3",
+  "object_name": "chair",
+  "description": "The table with a light brown wood top and white legs. It has two tall white chairs tucked under it.",
+  "gt_bbox": [
+   -0.08877080724740027,
+   -1.5504647491368058,
+   0.5414701721172333,
+   2.179861457767964,
+   0.9245688365633491,
+   1.0599339604377747
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 212,
+  "scene_id": "scene0653_00",
+  "object_id": "36",
+  "object_name": "chair",
+  "description": "it is a beige and black chair, positioned against the wall. The chair to the left of the black filing cabinet with a white box on top. there is no desk around.",
+  "gt_bbox": [
+   -2.3477877654412986,
+   0.48110476822477577,
+   0.5645644290695191,
+   0.5347444526746274,
+   0.6863537668048143,
+   0.970160961151123
+  ],
+  "type": "multiple",
+  "paper_iou": 0.5817873010023181
+ },
+ {
+  "idx": 213,
+  "scene_id": "scene0377_00",
+  "object_id": "4",
+  "object_name": "rack",
+  "description": "this is a rack object with different surfaces atop each other. there are objects on top of them.",
+  "gt_bbox": [
+   0.2738024873538838,
+   2.732258565035194,
+   1.0699339474449159,
+   0.6501429134610444,
+   0.9221828072544929,
+   0.5236209630966188
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 214,
+  "scene_id": "scene0608_00",
+  "object_id": "12",
+  "object_name": "door",
+  "description": "the door is rectangular and white. it is located to the left of the world map on the wall.",
+  "gt_bbox": [
+   1.8641052456450016,
+   2.8052693700662186,
+   1.516843612766266,
+   0.16193585428610446,
+   0.9033570974492284,
+   1.594659686088562
+  ],
+  "type": "unique",
+  "paper_iou": 0.45140539823850606
+ },
+ {
+  "idx": 215,
+  "scene_id": "scene0338_00",
+  "object_id": "2",
+  "object_name": "cabinet",
+  "description": "there is a rectangular dark cabinet. it is next to a white cabinet.",
+  "gt_bbox": [
+   1.5585932719774247,
+   1.3874603686599731,
+   0.5346791119375229,
+   0.6504448360671997,
+   0.6167505679779053,
+   0.9769940674304962
+  ],
+  "type": "unique",
+  "paper_iou": 0.8820259338583046
+ },
+ {
+  "idx": 216,
+  "scene_id": "scene0518_00",
+  "object_id": "16",
+  "object_name": "chair",
+  "description": "the backpack is yellow. the backpack is on the back of the black chair.",
+  "gt_bbox": [
+   -0.4799815135558846,
+   -0.8904497179815776,
+   0.7512979209918976,
+   0.49472514813923785,
+   0.3897795214819908,
+   0.4666852355003357
+  ],
+  "type": "unique",
+  "paper_iou": 0.5099670812078048
+ },
+ {
+  "idx": 217,
+  "scene_id": "scene0660_00",
+  "object_id": "5",
+  "object_name": "chair",
+  "description": "this is a black chair. it is at the corner of the table.",
+  "gt_bbox": [
+   -0.763475970221758,
+   -1.7279866900343896,
+   0.5833592506885529,
+   0.6687293059477804,
+   0.6546345720701217,
+   0.45798736810684204
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 218,
+  "scene_id": "scene0552_00",
+  "object_id": "32",
+  "object_name": "chair",
+  "description": "it is a gray trash can. the gray trash can sits at the bottom right of the long beige table behind the brown chairs.",
+  "gt_bbox": [
+   -1.8080409615643618,
+   1.0426302433086634,
+   0.3751940326182842,
+   0.5358068229938744,
+   0.3470798046777248,
+   0.6764042153954506
+  ],
+  "type": "multiple",
+  "paper_iou": 0.6065624031039999
+ },
+ {
+  "idx": 219,
+  "scene_id": "scene0645_00",
+  "object_id": "64",
+  "object_name": "bed",
+  "description": "this pillow is on the bed. it is brown. there is nothing on the bed except two white pillows.",
+  "gt_bbox": [
+   -2.5595186035046575,
+   -0.8014021971354484,
+   0.7658378345966339,
+   0.2149882805604939,
+   0.6063343353719713,
+   0.14122480154037476
+  ],
+  "type": "multiple",
+  "paper_iou": 0.2500778826385494
+ },
+ {
+  "idx": 220,
+  "scene_id": "scene0494_00",
+  "object_id": "11",
+  "object_name": "chair",
+  "description": "this is a black chair in a small classroom.  it is on the right side of the table and is next to the wall.",
+  "gt_bbox": [
+   0.6118212256305218,
+   0.899757164854586,
+   0.5765323416328431,
+   0.5095323357911115,
+   0.6035505631701945,
+   0.6971015930175781
+  ],
+  "type": "multiple",
+  "paper_iou": 0.7543799572552489
+ },
+ {
+  "idx": 221,
+  "scene_id": "scene0329_00",
+  "object_id": "43",
+  "object_name": "door",
+  "description": "the whiteboard is next to two doors. the whiteboard is a long, white rectangle.",
+  "gt_bbox": [
+   -3.092196922683239,
+   1.9775025038491487,
+   1.3508041584949493,
+   0.28609158120632205,
+   3.0338773232138156,
+   1.417522370815277
+  ],
+  "type": "unique",
+  "paper_iou": 0.7475053787093716
+ },
+ {
+  "idx": 222,
+  "scene_id": "scene0616_00",
+  "object_id": "5",
+  "object_name": "table",
+  "description": "it is a grey circular table in the corner of the room. there is a lamp on top of it.",
+  "gt_bbox": [
+   -2.3786651316180225,
+   1.328985455585435,
+   0.4162025161194801,
+   1.0763195781888963,
+   1.073916004575163,
+   0.8512886017560959
+  ],
+  "type": "multiple",
+  "paper_iou": 0.14202586135957765
+ },
+ {
+  "idx": 223,
+  "scene_id": "scene0629_00",
+  "object_id": "14",
+  "object_name": "door",
+  "description": "the picture is affixed to the wall. it is located to the left of the door.",
+  "gt_bbox": [
+   1.4881212041933536,
+   1.4106883492760358,
+   1.77235626102829,
+   0.07028393541479128,
+   0.9788964435886744,
+   0.6833888292312622
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 224,
+  "scene_id": "scene0621_00",
+  "object_id": "2",
+  "object_name": "table",
+  "description": "this table is in the middle. it is square.",
+  "gt_bbox": [
+   -0.31304718132972736,
+   0.36446758507430554,
+   0.640848126373291,
+   1.240615577219963,
+   1.20311305556941,
+   0.09873223304748535
+  ],
+  "type": "multiple",
+  "paper_iou": 0.6400928225526684
+ },
+ {
+  "idx": 225,
+  "scene_id": "scene0500_00",
+  "object_id": "12",
+  "object_name": "chair",
+  "description": "the object is a wooden chair. it is the right most chair against the wall. there is a large window behind it.",
+  "gt_bbox": [
+   0.8047002360481025,
+   3.828773730142117,
+   0.39466504927062984,
+   0.6286811500918865,
+   0.6023686935341361,
+   0.8399624824523926
+  ],
+  "type": "multiple",
+  "paper_iou": 0.5166996784267855
+ },
+ {
+  "idx": 226,
+  "scene_id": "scene0412_00",
+  "object_id": "6",
+  "object_name": "door",
+  "description": "there are two large wooden doors. the doors are a golden wooden color with large dark handles.",
+  "gt_bbox": [
+   0.1618788126985169,
+   -3.157524166144848,
+   0.7695457577371598,
+   1.871040182861201,
+   0.12968844192957896,
+   1.5289308726787567
+  ],
+  "type": "unique",
+  "paper_iou": 0.3159053270666138
+ },
+ {
+  "idx": 227,
+  "scene_id": "scene0496_00",
+  "object_id": "10",
+  "object_name": "chair",
+  "description": "the grey cushioned chair has wooden arms on each side. this grey cushioned chair has another beside it on the left.",
+  "gt_bbox": [
+   -0.7470218753228185,
+   2.2606934495152236,
+   0.3830781242141723,
+   0.803756466938019,
+   0.9544921088194842,
+   0.737579345703125
+  ],
+  "type": "multiple",
+  "paper_iou": 0.3916237304018261
+ },
+ {
+  "idx": 228,
+  "scene_id": "scene0423_00",
+  "object_id": "1",
+  "object_name": "chair",
+  "description": "the armchair is to the right of the other chair. it is facing the table.",
+  "gt_bbox": [
+   0.7094866247739793,
+   -0.23656916214990642,
+   0.39205675288963315,
+   0.696652350252152,
+   0.721841924521446,
+   0.5847359299659729
+  ],
+  "type": "multiple",
+  "paper_iou": 0.7902158334539513
+ },
+ {
+  "idx": 229,
+  "scene_id": "scene0558_00",
+  "object_id": "1",
+  "object_name": "chair",
+  "description": "it is a chair.  there is a table in front and a bookshelf behind it. a backpack is in the seat.",
+  "gt_bbox": [
+   -0.5064956513843537,
+   0.645212520499349,
+   0.38225627697032694,
+   0.5767955489659311,
+   0.6587141938459873,
+   0.9461883027106524
+  ],
+  "type": "multiple",
+  "paper_iou": 0.8827573997473676
+ },
+ {
+  "idx": 230,
+  "scene_id": "scene0664_00",
+  "object_id": "3",
+  "object_name": "sink",
+  "description": "the sink is white. it is on top of the counter.",
+  "gt_bbox": [
+   -0.010956413803994647,
+   -0.7139837948844434,
+   0.872696904548645,
+   0.609380339778781,
+   0.47360514542055165,
+   0.2990086078643799
+  ],
+  "type": "unique",
+  "paper_iou": 0.4457360077760835
+ },
+ {
+  "idx": 231,
+  "scene_id": "scene0257_00",
+  "object_id": "6",
+  "object_name": "chair",
+  "description": "there is one purple chair in the room the purple chair is in front of a brown wooden door .  the wooden door is the item  we are looking for . the brown wooden door has shiny brass hardware . the purple chair and the brown wooden door are to the  right of the big desk in front of all the little desks in the room .",
+  "gt_bbox": [
+   2.7469302122108936,
+   1.5039337758171563,
+   0.6601230099296569,
+   0.7490631251730928,
+   0.9695865015711789,
+   1.554461121559143
+  ],
+  "type": "multiple",
+  "paper_iou": 0
+ },
+ {
+  "idx": 232,
+  "scene_id": "scene0187_00",
+  "object_id": "0",
+  "object_name": "chair",
+  "description": "the chair is in one of the sides of the room. the color of the chair is brown.",
+  "gt_bbox": [
+   -1.6269629686586855,
+   -1.534153326809883,
+   0.3908339638141394,
+   0.9627888195920002,
+   0.954410988056182,
+   0.803912241011858
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 233,
+  "scene_id": "scene0208_00",
+  "object_id": "7",
+  "object_name": "bench",
+  "description": "the bench is between two large bookshelves. the bench is rectangular and red brown in color.",
+  "gt_bbox": [
+   -2.0940238848900785,
+   -1.4546263955526344,
+   0.5521947774574756,
+   3.00654409047985,
+   3.98059747055912,
+   1.0793362483382225
+  ],
+  "type": "unique",
+  "paper_iou": 0
+ },
+ {
+  "idx": 234,
+  "scene_id": "scene0355_00",
+  "object_id": "15",
+  "object_name": "table",
+  "description": "the table is brown and round. it is on the right side of the room.",
+  "gt_bbox": [
+   -2.5658383815393453,
+   -0.0037801372324226534,
+   0.7293136325473786,
+   1.2199321993799206,
+   1.1608972197268006,
+   0.8382698893547058
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 235,
+  "scene_id": "scene0606_00",
+  "object_id": "4",
+  "object_name": "chair",
+  "description": "The one in the middle of the three chairs. it is facing right.",
+  "gt_bbox": [
+   0.2008991844825747,
+   0.538818093902588,
+   0.47394071211868527,
+   0.7723389165935517,
+   0.7167251211805343,
+   1.0328860860317945
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 236,
+  "scene_id": "scene0025_00",
+  "object_id": "41",
+  "object_name": "pillow",
+  "description": "this is a small square gray pillow. it is located on a black couch.",
+  "gt_bbox": [
+   1.3432514291242956,
+   2.0798406028625966,
+   0.4339990732040405,
+   0.6333748589302299,
+   0.5466340047483442,
+   0.21623611450195312
+  ],
+  "type": "unique",
+  "paper_iou": 0.7600565021305343
+ },
+ {
+  "idx": 237,
+  "scene_id": "scene0196_00",
+  "object_id": "13",
+  "object_name": "chair",
+  "description": "The chair at the front-left corner of the table that is closest to the black wall-mounted device.",
+  "gt_bbox": [
+   1.550718498191595,
+   1.2176910763682125,
+   0.4144744305272102,
+   0.7088136480312341,
+   0.5762675612928865,
+   0.7492785304784775
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 238,
+  "scene_id": "scene0131_00",
+  "object_id": "27",
+  "object_name": "monitor",
+  "description": "this is a black keyboard. it is in front of a monitor.",
+  "gt_bbox": [
+   0.06975472573935987,
+   3.160399046688497,
+   0.8989248121490478,
+   0.4625883438823223,
+   0.27140183957874786,
+   0.06837630271911621
+  ],
+  "type": "unique",
+  "paper_iou": 0.5623278836618935
+ },
+ {
+  "idx": 239,
+  "scene_id": "scene0316_00",
+  "object_id": "3",
+  "object_name": "ottoman",
+  "description": "an ottoman made from leather. it is the one furthest to the left.",
+  "gt_bbox": [
+   -1.3749290149662048,
+   0.8102612789237945,
+   0.2445791761277914,
+   0.8171731464703381,
+   0.8574375295144023,
+   0.4374772794544697
+  ],
+  "type": "multiple",
+  "paper_iou": 0.6836250779974486
+ },
+ {
+  "idx": 240,
+  "scene_id": "scene0500_00",
+  "object_id": "8",
+  "object_name": "chair",
+  "description": "a medium sized wooden chair. the chair is in front of a window with blinds.",
+  "gt_bbox": [
+   -2.126915838863849,
+   -2.245335416431426,
+   0.48758907045507427,
+   0.6295341014814377,
+   0.6436863518762586,
+   0.8926133662462234
+  ],
+  "type": "multiple",
+  "paper_iou": 0.5837675608576045
+ },
+ {
+  "idx": 241,
+  "scene_id": "scene0695_00",
+  "object_id": "16",
+  "object_name": "trash",
+  "description": "the rectangle trash can. the trash can is by the hamper.",
+  "gt_bbox": [
+   -1.073015611765444,
+   -2.1785806647410686,
+   0.18621740654599667,
+   0.37364903969872,
+   0.40026477024400187,
+   0.4083928056061268
+  ],
+  "type": "unique",
+  "paper_iou": 0.6835093071187704
+ },
+ {
+  "idx": 242,
+  "scene_id": "scene0678_00",
+  "object_id": "12",
+  "object_name": "island",
+  "description": "there are white washing machines. they are an island in the middle of the room.",
+  "gt_bbox": [
+   -0.41624857575500096,
+   0.1570330989551545,
+   0.5566132292428017,
+   1.1510795017254347,
+   3.885767119099617,
+   1.1094294041395187
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 243,
+  "scene_id": "scene0690_00",
+  "object_id": "10",
+  "object_name": "lamp",
+  "description": "this is a lamp . the lamp is at the corner of the room.",
+  "gt_bbox": [
+   -2.4979467601225376,
+   1.472159007527113,
+   0.8883698134651183,
+   0.33692301912832345,
+   0.372594178625107,
+   0.5191272497177123
+  ],
+  "type": "multiple",
+  "paper_iou": 0.796362115877541
+ },
+ {
+  "idx": 244,
+  "scene_id": "scene0663_00",
+  "object_id": "4",
+  "object_name": "door",
+  "description": "an l-shaped desk with a wood top.  it is on the right of the door.",
+  "gt_bbox": [
+   0.6819406768391133,
+   1.3088951277170775,
+   0.3937264140927792,
+   1.5911190334067344,
+   2.1672943329755068,
+   0.8865315392613411
+  ],
+  "type": "multiple",
+  "paper_iou": 0.03197239208666576
+ },
+ {
+  "idx": 245,
+  "scene_id": "scene0412_00",
+  "object_id": "16",
+  "object_name": "table",
+  "description": "the recycling bin is under the right side of the white table. it is green at the top. on the right is an iron cabinet refrigerator",
+  "gt_bbox": [
+   0.08746749228262884,
+   1.7462356851725578,
+   0.306522031840086,
+   0.29321892882776224,
+   0.4225867679114348,
+   0.6608860269188881
+  ],
+  "type": "multiple",
+  "paper_iou": 0.6675650264720806
+ },
+ {
+  "idx": 246,
+  "scene_id": "scene0559_00",
+  "object_id": "15",
+  "object_name": "table",
+  "description": "the item is in end table. what is the only in end table found between the two couches in the room.",
+  "gt_bbox": [
+   0.542667563684702,
+   -3.067339262063742,
+   0.56646245353508,
+   0.6769988582367898,
+   0.6583613075389874,
+   0.08790415525436401
+  ],
+  "type": "unique",
+  "paper_iou": 0
+ },
+ {
+  "idx": 247,
+  "scene_id": "scene0653_00",
+  "object_id": "44",
+  "object_name": "cabinet",
+  "description": "the file cabinet is below the center desk on the right side of the room. the desk with a computer monitor, a white box and a long black bag. the file cabinet is a dark gray box.",
+  "gt_bbox": [
+   -0.579690015610695,
+   -2.293587941235543,
+   0.27314810066914563,
+   0.23314030604553215,
+   0.4070260614786143,
+   0.6040143594145775
+  ],
+  "type": "multiple",
+  "paper_iou": 0.7577736090176779
+ },
+ {
+  "idx": 248,
+  "scene_id": "scene0329_00",
+  "object_id": "12",
+  "object_name": "chair",
+  "description": "the monitor is opposite the desk with two monitors, and is next to the white shelf/cabinet. there is a black, non-rolling chair at the same desk.",
+  "gt_bbox": [
+   -0.11741665842533117,
+   -2.141950921631814,
+   1.1556349778633117,
+   0.5371638133354192,
+   0.43157746314430234,
+   0.3956385850906372
+  ],
+  "type": "multiple",
+  "paper_iou": 0.0
+ },
+ {
+  "idx": 249,
+  "scene_id": "scene0426_00",
+  "object_id": "23",
+  "object_name": "bed",
+  "description": "there is a rectangular red pillow. it is on the right side of a bed.",
+  "gt_bbox": [
+   -0.025273645635534248,
+   1.9241973551817686,
+   0.7760087524452209,
+   1.1614405562661214,
+   0.3449690186159313,
+   0.42454540729522705
+  ],
+  "type": "multiple",
+  "paper_iou": 0.7221033775961154
+ }
+]

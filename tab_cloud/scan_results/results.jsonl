@@ -1,0 +1,21 @@
+{"idx": 17, "scene": "scene0644_00", "class": "monitor", "n_frames": 25, "n_masks": 128, "best_iou": 0.2353, "best_frame": "00288.jpg", "best_seg": 0}
+{"idx": 25, "scene": "scene0414_00", "class": "chair", "n_frames": 25, "n_masks": 193, "best_iou": 0.1434, "best_frame": "00156.jpg", "best_seg": 6}
+{"idx": 54, "scene": "scene0500_00", "class": "window", "n_frames": 25, "n_masks": 45, "best_iou": 0.2266, "best_frame": "00204.jpg", "best_seg": 2}
+{"idx": 57, "scene": "scene0221_00", "class": "towel", "n_frames": 25, "n_masks": 1, "best_iou": 0.0, "best_frame": null, "best_seg": null}
+{"idx": 63, "scene": "scene0221_00", "class": "table", "n_frames": 25, "n_masks": 10, "best_iou": 0.5709, "best_frame": "00240.jpg", "best_seg": 0}
+{"idx": 72, "scene": "scene0088_00", "class": "chair", "n_frames": 25, "n_masks": 238, "best_iou": 0.3631, "best_frame": "00024.jpg", "best_seg": 4}
+{"idx": 105, "scene": "scene0500_00", "class": "window", "n_frames": 25, "n_masks": 45, "best_iou": 0.304, "best_frame": "00132.jpg", "best_seg": 1}
+{"idx": 107, "scene": "scene0500_00", "class": "chair", "n_frames": 25, "n_masks": 261, "best_iou": 0.6081, "best_frame": "00048.jpg", "best_seg": 3}
+{"idx": 120, "scene": "scene0644_00", "class": "monitor", "n_frames": 25, "n_masks": 128, "best_iou": 0.2266, "best_frame": "00168.jpg", "best_seg": 2}
+{"idx": 122, "scene": "scene0196_00", "class": "chair", "n_frames": 25, "n_masks": 230, "best_iou": 0.3012, "best_frame": "00096.jpg", "best_seg": 1}
+{"idx": 125, "scene": "scene0169_00", "class": "chair", "n_frames": 25, "n_masks": 162, "best_iou": 0.4002, "best_frame": "00192.jpg", "best_seg": 0}
+{"idx": 153, "scene": "scene0203_00", "class": "shelf", "n_frames": 25, "n_masks": 113, "best_iou": 0.0029, "best_frame": "00156.jpg", "best_seg": 0}
+{"idx": 158, "scene": "scene0621_00", "class": "chair", "n_frames": 25, "n_masks": 156, "best_iou": 0.5727, "best_frame": "00240.jpg", "best_seg": 4}
+{"idx": 177, "scene": "scene0050_00", "class": "door", "n_frames": 25, "n_masks": 22, "best_iou": 0.1115, "best_frame": "00120.jpg", "best_seg": 0}
+{"idx": 186, "scene": "scene0689_00", "class": "chair", "n_frames": 25, "n_masks": 88, "best_iou": 0.3468, "best_frame": "00024.jpg", "best_seg": 4}
+{"idx": 187, "scene": "scene0644_00", "class": "monitor", "n_frames": 25, "n_masks": 128, "best_iou": 0.07, "best_frame": "00060.jpg", "best_seg": 3}
+{"idx": 213, "scene": "scene0377_00", "class": "shelf", "n_frames": 25, "n_masks": 39, "best_iou": 0.1214, "best_frame": "00168.jpg", "best_seg": 0}
+{"idx": 224, "scene": "scene0621_00", "class": "table", "n_frames": 25, "n_masks": 42, "best_iou": 0.0364, "best_frame": "00060.jpg", "best_seg": 0}
+{"idx": 234, "scene": "scene0355_00", "class": "table", "n_frames": 25, "n_masks": 25, "best_iou": 0.8535, "best_frame": "00180.jpg", "best_seg": 0}
+{"idx": 240, "scene": "scene0500_00", "class": "chair", "n_frames": 25, "n_masks": 261, "best_iou": 0.6426, "best_frame": "00264.jpg", "best_seg": 1}
+{"idx": 242, "scene": "scene0678_00", "class": "washing machines", "n_frames": 25, "n_masks": 179, "best_iou": 0.2901, "best_frame": "00240.jpg", "best_seg": 3}
