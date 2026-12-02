@@ -1,0 +1,54 @@
+{"idx": 9, "mode": "full", "cls": "office chair", "frame": "00156.jpg", "n_cand": 4, "random_p": 0.25, "pick": 4, "gt_pos": 3, "ok": false, "why": "Second from right per spatial summary; black chair."}
+{"idx": 10, "mode": "full", "cls": "desk", "frame": "00012.jpg", "n_cand": 3, "random_p": 0.3333, "pick": 2, "gt_pos": 2, "ok": true, "why": "Rightmost object under window"}
+{"idx": 11, "mode": "full", "cls": "chair", "frame": "00192.jpg", "n_cand": 3, "random_p": 0.3333, "pick": 2, "gt_pos": 2, "ok": true, "why": "Black chair, left of candidate 3"}
+{"idx": 17, "mode": "full", "cls": "monitor", "frame": "00036.jpg", "n_cand": 5, "random_p": 0.2, "pick": 1, "gt_pos": 4, "ok": false, "why": "Rightmost monitor in the row"}
+{"idx": 25, "mode": "full", "cls": "chair", "frame": "00144.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 2, "ok": true, "why": "Candidate 2 is near the whiteboard and table corner."}
+{"idx": 31, "mode": "full", "cls": "office chair", "frame": "00192.jpg", "n_cand": 7, "random_p": 0.1429, "pick": 3, "gt_pos": 3, "ok": true, "why": "Right side chair, second from head (1->3->2)."}
+{"idx": 34, "skip": "gt_not_rendered"}
+{"idx": 48, "mode": "full", "cls": "window", "frame": "00144.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "Window with blinds visible; spatially right of bed label in BEV."}
+{"idx": 54, "mode": "full", "cls": "window", "frame": "00084.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "Near blackboard, tall height (window-like)"}
+{"idx": 55, "mode": "full", "cls": "bed", "frame": "00252.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "Candidate 1 is left of Candidate 2"}
+{"idx": 57, "mode": "full", "cls": "towel", "frame": "00000.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "Candidate 1 is the hairdryer with coiled cord left of door."}
+{"idx": 63, "mode": "full", "cls": "table", "frame": "00204.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 2, "ok": false, "why": "Matches square dimensions (0.81x0.85m) and side location."}
+{"idx": 72, "mode": "full", "cls": "chair", "frame": "00192.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 6, "gt_pos": 6, "ok": true, "why": "Rightmost and farthest object, located in top-right corner of BEV map."}
+{"idx": 76, "mode": "full", "cls": "kitchen cabinets", "frame": "00156.jpg", "n_cand": 8, "random_p": 0.125, "pick": 2, "gt_pos": 2, "ok": true, "why": "Dark brown cabinet under counter, left of window/door"}
+{"idx": 79, "mode": "full", "cls": "office chair", "frame": "00276.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 3, "gt_pos": 2, "ok": false, "why": "Rightmost chair adjacent to whiteboard and another chair"}
+{"idx": 80, "mode": "full", "cls": "chair", "frame": "00252.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 2, "gt_pos": 6, "ok": false, "why": "Third from left in spatial order [6, 5, 2...]"}
+{"idx": 82, "mode": "full", "cls": "desk", "frame": "00240.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 2, "ok": false, "why": "Candidate 1 is under a monitor and right of the chair, fitting a desk descriptio"}
+{"idx": 93, "mode": "full", "cls": "chair", "frame": "00252.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 6, "gt_pos": 6, "ok": true, "why": "Candidate 6 is the farthest (back) and laterally central (3rd of 6)."}
+{"idx": 99, "mode": "full", "cls": "end table", "frame": "00000.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "Candidate 1 is the end table next to the teal couch."}
+{"idx": 105, "mode": "full", "cls": "window", "frame": "00084.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 2, "ok": true, "why": "Candidate 2 is the bright window on the left wall behind chairs."}
+{"idx": 106, "mode": "full", "cls": "mini fridge", "frame": "00264.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 1, "ok": false, "why": "Matches visual fridge shape and proximity to whiteboard."}
+{"idx": 107, "mode": "full", "cls": "chair", "frame": "00252.jpg", "n_cand": 5, "random_p": 0.2, "pick": 4, "gt_pos": 1, "ok": false, "why": "Candidate 4 is between chairs 3 and 1 along the window wall."}
+{"idx": 120, "mode": "full", "cls": "monitor", "frame": "00276.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 1, "gt_pos": 5, "ok": false, "why": "Monitor 1 is to the right of Monitor 4, the closest monitor."}
+{"idx": 121, "mode": "full", "cls": "chair", "frame": "00096.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 5, "gt_pos": 5, "ok": true, "why": "Candidate 5 is the second furthest chair on the right side."}
+{"idx": 122, "mode": "full", "cls": "chair", "frame": "00072.jpg", "n_cand": 8, "random_p": 0.125, "pick": 5, "gt_pos": 8, "ok": false, "why": "Right side, second chair from camera along the wall."}
+{"idx": 125, "mode": "full", "cls": "chair", "frame": "00216.jpg", "n_cand": 4, "random_p": 0.25, "pick": 4, "gt_pos": 4, "ok": true, "why": "Leftmost candidate, left of chair with backpack"}
+{"idx": 127, "mode": "full", "cls": "chair", "frame": "00204.jpg", "n_cand": 5, "random_p": 0.2, "pick": 3, "gt_pos": 5, "ok": false, "why": "Blue box, 5th from right, farthest chair"}
+{"idx": 130, "mode": "full", "cls": "chair", "frame": "00264.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 6, "gt_pos": 2, "ok": false, "why": "Central position, aligned with table, near door side"}
+{"idx": 132, "mode": "full", "cls": "kitchen cabinet", "frame": "00156.jpg", "n_cand": 8, "random_p": 0.125, "pick": 6, "gt_pos": 8, "ok": false, "why": "Visually left of sink (3) and described as 'left of/under sink'"}
+{"idx": 133, "mode": "full", "cls": "office chair", "frame": "00012.jpg", "n_cand": 3, "random_p": 0.3333, "pick": 2, "gt_pos": 1, "ok": false, "why": "Red chair at far end next to black chair"}
+{"idx": 144, "mode": "full", "cls": "chair", "frame": "00000.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 2, "ok": true, "why": "Left side of room, aligned with couch"}
+{"idx": 153, "skip": "gt_not_rendered"}
+{"idx": 154, "mode": "full", "cls": "bed", "frame": "00060.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "Laptop visible on left bed"}
+{"idx": 158, "mode": "full", "cls": "chair", "frame": "00228.jpg", "n_cand": 4, "random_p": 0.25, "pick": 4, "gt_pos": 4, "ok": true, "why": "Visible roller base, closest to table"}
+{"idx": 160, "mode": "full", "cls": "couch", "frame": "00012.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "Candidate 1 is against the wall in BEV, matching fire extinguisher location."}
+{"idx": 165, "mode": "full", "cls": "chair", "frame": "00084.jpg", "n_cand": 5, "random_p": 0.2, "pick": 2, "gt_pos": 3, "ok": false, "why": "Second from right per spatial summary"}
+{"idx": 167, "mode": "full", "cls": "chair", "frame": "00036.jpg", "n_cand": 4, "random_p": 0.25, "pick": 4, "gt_pos": 4, "ok": true, "why": "Rightmost chair, 0.00m from couch, matches spatial summary."}
+{"idx": 173, "mode": "full", "cls": "monitor", "frame": "00228.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "White-framed screen lying on floor"}
+{"idx": 177, "mode": "full", "cls": "door", "frame": "00120.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 2, "ok": true, "why": "Candidate 2 is the brown door visible on the right."}
+{"idx": 180, "mode": "full", "cls": "chair", "frame": "00144.jpg", "n_cand": 4, "random_p": 0.25, "pick": 2, "gt_pos": 2, "ok": true, "why": "Left of table, closest to glass doors"}
+{"idx": 186, "mode": "full", "cls": "chair", "frame": "00048.jpg", "n_cand": 4, "random_p": 0.25, "pick": 1, "gt_pos": 3, "ok": false, "why": "Only red chair visible; matches color and arm description."}
+{"idx": 187, "mode": "full", "cls": "monitor", "frame": "00276.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 1, "gt_pos": 4, "ok": false, "why": "Front-right monitor on main desk (SE-most)."}
+{"idx": 195, "mode": "full", "cls": "chair", "frame": "00024.jpg", "n_cand": 4, "random_p": 0.25, "pick": 4, "gt_pos": 4, "ok": true, "why": "Black chair with curved back, left of desk."}
+{"idx": 199, "mode": "full", "cls": "picture", "frame": "00156.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 2, "ok": false, "why": "Centrally located, near window, above prominent monitor"}
+{"idx": 211, "mode": "full", "cls": "table", "frame": "00180.jpg", "n_cand": 4, "random_p": 0.25, "pick": 1, "gt_pos": 1, "ok": true, "why": "Largest size, tallest height (fits tall chairs), closest to chairs (0.00m), in f"}
+{"idx": 213, "mode": "full", "cls": "shelf", "frame": "00144.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 2, "ok": false, "why": "Matches rack description with shelves and items"}
+{"idx": 217, "mode": "full", "cls": "chair", "frame": "00252.jpg", "n_cand": 7, "random_p": 0.1429, "pick": 4, "gt_pos": 4, "ok": true, "why": "Closest black chair at the near end/corner of the table."}
+{"idx": 220, "mode": "full", "cls": "chair", "frame": "00036.jpg", "n_cand": 4, "random_p": 0.25, "pick": 2, "gt_pos": 4, "ok": false, "why": "Located right of table, matches spatial metrics"}
+{"idx": 224, "mode": "full", "cls": "table", "frame": "00024.jpg", "n_cand": 3, "random_p": 0.3333, "pick": 1, "gt_pos": 1, "ok": true, "why": "Middle table with square dimensions (1.24x1.20m)"}
+{"idx": 232, "mode": "full", "cls": "chair", "frame": "00192.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "Candidate 1 is brown/beige; Candidate 2 is green."}
+{"idx": 234, "mode": "full", "cls": "table", "frame": "00240.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "Round brown table is rightmost candidate"}
+{"idx": 237, "mode": "full", "cls": "chair", "frame": "00072.jpg", "n_cand": 8, "random_p": 0.125, "pick": 6, "gt_pos": 6, "ok": true, "why": "Chair at table near black device (top-left)"}
+{"idx": 240, "mode": "full", "cls": "chair", "frame": "00240.jpg", "n_cand": 4, "random_p": 0.25, "pick": 3, "gt_pos": 4, "ok": false, "why": "Rightmost chair adjacent to window"}
+{"idx": 242, "mode": "full", "cls": "washing machines", "frame": "00012.jpg", "n_cand": 4, "random_p": 0.25, "pick": 1, "gt_pos": 3, "ok": false, "why": "Candidate 1 corresponds to the washing machines in the center."}

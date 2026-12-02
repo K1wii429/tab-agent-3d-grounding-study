@@ -1,0 +1,54 @@
+{"idx": 9, "cls": "office chair", "frame": "00156.jpg", "n_cand": 4, "random_p": 0.25, "pick": 3, "gt_pos": 3, "ok": true, "why": "Chair 3 is the only black chair shown. It is positioned further away from the de"}
+{"idx": 10, "cls": "desk", "frame": "00012.jpg", "n_cand": 3, "random_p": 0.3333, "pick": 3, "gt_pos": 2, "ok": false, "why": "The BEV map shows object 3 as the large desk situated directly in front of the c"}
+{"idx": 11, "cls": "chair", "frame": "00192.jpg", "n_cand": 3, "random_p": 0.3333, "pick": 3, "gt_pos": 2, "ok": false, "why": "In the BEV map, object 3 is positioned furthest to the left relative to the othe"}
+{"idx": 17, "cls": "monitor", "frame": "00036.jpg", "n_cand": 5, "random_p": 0.2, "pick": 1, "gt_pos": 4, "ok": false, "why": "In the first-person view (Image 1), candidate 1 is the rightmost monitor in the "}
+{"idx": 25, "cls": "chair", "frame": "00144.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 2, "ok": true, "why": "Object 2 is the chair located near the whiteboard and in the corner of the table"}
+{"idx": 31, "cls": "office chair", "frame": "00192.jpg", "n_cand": 7, "random_p": 0.1429, "pick": 4, "gt_pos": 3, "ok": false, "why": "From the head chair (7), the chairs on the right side are ordered 6, 4, 5. The s"}
+{"idx": 34, "skip": "gt_not_rendered"}
+{"idx": 48, "cls": "window", "frame": "00144.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "Image 1 shows candidate 1 as a window with blinds, while candidate 2 is a monito"}
+{"idx": 54, "cls": "window", "frame": "00084.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 1, "ok": false, "why": "Image 1 clearly shows candidate 2 highlighting a window with green curtains. Ima"}
+{"idx": 55, "cls": "bed", "frame": "00252.jpg", "n_cand": 2, "random_p": 0.5, "pick": 0, "gt_pos": 1, "ok": false, "why": ""}
+{"idx": 57, "cls": "towel", "frame": "00000.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 1, "ok": false, "why": "In the first-person view, the object labeled '2' is clearly a hairdryer hanging "}
+{"idx": 63, "cls": "table", "frame": "00204.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 2, "ok": false, "why": "Object 1 is a small, square-shaped beige table visible in the foreground, positi"}
+{"idx": 72, "cls": "chair", "frame": "00192.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 6, "gt_pos": 6, "ok": true, "why": "Object 6 is a black chair located in the far corner of the room, near the doorfr"}
+{"idx": 76, "cls": "kitchen cabinets", "frame": "00156.jpg", "n_cand": 8, "random_p": 0.125, "pick": 1, "gt_pos": 2, "ok": false, "why": "Object 1 is a dark brown cabinet unit located beneath the counter and immediatel"}
+{"idx": 79, "cls": "office chair", "frame": "00276.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 2, "gt_pos": 2, "ok": true, "why": "In the BEV map, object 2 (green) is positioned in the corner area next to the wh"}
+{"idx": 80, "cls": "chair", "frame": "00252.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 6, "gt_pos": 6, "ok": true, "why": "Object 6 is the third chair in the row located on the left side of the table rel"}
+{"idx": 82, "cls": "desk", "frame": "00240.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 2, "ok": false, "why": "Candidate 1 corresponds to the object labeled 'table' on the BEV map and visuall"}
+{"idx": 93, "cls": "chair", "frame": "00252.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 2, "gt_pos": 6, "ok": false, "why": "The object labeled '2' is a brown wooden chair located at the far end ('back') o"}
+{"idx": 99, "cls": "end table", "frame": "00000.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "In the BEV map, object 1 is a circular table located directly adjacent to a teal"}
+{"idx": 105, "cls": "window", "frame": "00084.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 2, "ok": true, "why": "The object labeled '2' in both views corresponds to the window on the left wall."}
+{"idx": 106, "cls": "mini fridge", "frame": "00264.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 1, "ok": false, "why": "The object labeled '2' is a small black mini fridge. In the BEV map, it is posit"}
+{"idx": 107, "cls": "chair", "frame": "00252.jpg", "n_cand": 5, "random_p": 0.2, "pick": 1, "gt_pos": 1, "ok": true, "why": "Candidate 1 is a brown wooden chair located along the wall with the windows. In "}
+{"idx": 120, "cls": "monitor", "frame": "00276.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 4, "gt_pos": 5, "ok": false, "why": "Monitor 2 is the one closest to the door (bottom of BEV). Monitor 4 is the recta"}
+{"idx": 121, "cls": "chair", "frame": "00096.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 5, "gt_pos": 5, "ok": true, "why": "The chairs on the right side of the table are ordered by distance from the camer"}
+{"idx": 122, "cls": "chair", "frame": "00072.jpg", "n_cand": 8, "random_p": 0.125, "pick": 0, "gt_pos": 8, "ok": false, "why": ""}
+{"idx": 125, "cls": "chair", "frame": "00216.jpg", "n_cand": 4, "random_p": 0.25, "pick": 0, "gt_pos": 4, "ok": false, "why": ""}
+{"idx": 127, "cls": "chair", "frame": "00204.jpg", "n_cand": 5, "random_p": 0.2, "pick": 3, "gt_pos": 5, "ok": false, "why": "Object 3 is a blue chair located on the far right side of the main table in the "}
+{"idx": 130, "cls": "chair", "frame": "00264.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 5, "gt_pos": 2, "ok": false, "why": "Candidate 5 is the purple chair located directly adjacent to the large table (ID"}
+{"idx": 132, "cls": "kitchen cabinet", "frame": "00156.jpg", "n_cand": 8, "random_p": 0.125, "pick": 0, "gt_pos": 8, "ok": false, "why": ""}
+{"idx": 133, "cls": "office chair", "frame": "00012.jpg", "n_cand": 3, "random_p": 0.3333, "pick": 2, "gt_pos": 1, "ok": false, "why": "Candidate 2 is a red office chair located at the far end ('head') of the table r"}
+{"idx": 144, "cls": "chair", "frame": "00000.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 2, "ok": false, "why": "Candidate 1 is the chair pulled into the desk. In the BEV map, it is located on "}
+{"idx": 153, "skip": "gt_not_rendered"}
+{"idx": 154, "cls": "bed", "frame": "00060.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "The bed described has a green cover and a laptop on it. In Image 1, the bed in t"}
+{"idx": 158, "cls": "chair", "frame": "00228.jpg", "n_cand": 4, "random_p": 0.25, "pick": 4, "gt_pos": 4, "ok": true, "why": "The object labeled 4 is the gray/brown chair with a wheeled base (rollers) visib"}
+{"idx": 160, "cls": "couch", "frame": "00012.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 1, "ok": false, "why": "Object 2 is the large brown couch shown in the first-person view. It clearly has"}
+{"idx": 165, "cls": "chair", "frame": "00084.jpg", "n_cand": 5, "random_p": 0.2, "pick": 2, "gt_pos": 3, "ok": false, "why": "In the BEV map, chair 2 is positioned at the rightmost end of the row of chairs "}
+{"idx": 167, "cls": "chair", "frame": "00036.jpg", "n_cand": 4, "random_p": 0.25, "pick": 4, "gt_pos": 4, "ok": true, "why": "Object 4 is the black leather chair located immediately adjacent to the black co"}
+{"idx": 173, "cls": "monitor", "frame": "00228.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 1, "ok": false, "why": "Object 2 is a white monitor located on the floor near the desk and cabinets, mat"}
+{"idx": 177, "cls": "door", "frame": "00120.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 2, "ok": true, "why": "Image 1 shows a brown door-like structure labeled '2' next to the armchair. Imag"}
+{"idx": 180, "cls": "chair", "frame": "00144.jpg", "n_cand": 4, "random_p": 0.25, "pick": 2, "gt_pos": 2, "ok": true, "why": "Object 2 is a chair located to the west of the table (object 3) and is the candi"}
+{"idx": 186, "cls": "chair", "frame": "00048.jpg", "n_cand": 4, "random_p": 0.25, "pick": 1, "gt_pos": 3, "ok": false, "why": "Chair 1 is the only candidate located on the northern side of the table (top in "}
+{"idx": 187, "cls": "monitor", "frame": "00276.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 6, "gt_pos": 4, "ok": false, "why": "Object 6 is located on the eastern-most table (bottom-right in BEV) and is the s"}
+{"idx": 195, "cls": "chair", "frame": "00024.jpg", "n_cand": 4, "random_p": 0.25, "pick": 4, "gt_pos": 4, "ok": true, "why": "The description specifies a black chair with a curved back located to the left o"}
+{"idx": 199, "cls": "picture", "frame": "00156.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 2, "ok": false, "why": "The image shows two framed pictures hanging on the wall. Picture 1 (red box) is "}
+{"idx": 211, "cls": "table", "frame": "00180.jpg", "n_cand": 4, "random_p": 0.25, "pick": 4, "gt_pos": 1, "ok": false, "why": "Object 4 corresponds to the large rectangular table with a light brown wood top "}
+{"idx": 213, "cls": "shelf", "frame": "00144.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 2, "ok": false, "why": "The object labeled '1' in both views is a multi-tiered rack or shelving unit wit"}
+{"idx": 217, "cls": "chair", "frame": "00252.jpg", "n_cand": 7, "random_p": 0.1429, "pick": 4, "gt_pos": 4, "ok": true, "why": "Object 4 is a black chair located at the end (corner) of the row of chairs along"}
+{"idx": 220, "cls": "chair", "frame": "00036.jpg", "n_cand": 4, "random_p": 0.25, "pick": 2, "gt_pos": 4, "ok": false, "why": "Object 2 is a black chair located on the right side of the table (from the camer"}
+{"idx": 224, "cls": "table", "frame": "00024.jpg", "n_cand": 3, "random_p": 0.3333, "pick": 1, "gt_pos": 1, "ok": true, "why": "Object 1 is located in the center of the room layout as shown in the BEV map and"}
+{"idx": 232, "cls": "chair", "frame": "00192.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "Object 1 is a brown armchair located on the left side of the room relative to th"}
+{"idx": 234, "cls": "table", "frame": "00240.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "Object 1 is the brown round table located on the right side of the room relative"}
+{"idx": 237, "cls": "chair", "frame": "00072.jpg", "n_cand": 8, "random_p": 0.125, "pick": 6, "gt_pos": 6, "ok": true, "why": "The black wall-mounted device is visible in the top-left background of Image 1. "}
+{"idx": 240, "cls": "chair", "frame": "00240.jpg", "n_cand": 4, "random_p": 0.25, "pick": 1, "gt_pos": 4, "ok": false, "why": "Candidate 1 is a medium-sized wooden chair located at the far end of the table, "}
+{"idx": 242, "cls": "washing machines", "frame": "00012.jpg", "n_cand": 4, "random_p": 0.25, "pick": 1, "gt_pos": 3, "ok": false, "why": "The image shows white washing machines in the center of the room. Object 1 highl"}

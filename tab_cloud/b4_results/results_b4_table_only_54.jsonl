@@ -1,0 +1,54 @@
+{"idx": 9, "mode": "table_only", "cls": "office chair", "frame": "00156.jpg", "n_cand": 4, "random_p": 0.25, "pick": 4, "gt_pos": 3, "ok": false, "why": "Candidate 4 is the second from right and pushed out."}
+{"idx": 10, "mode": "table_only", "cls": "desk", "frame": "00012.jpg", "n_cand": 3, "random_p": 0.3333, "pick": 2, "gt_pos": 2, "ok": true, "why": "Candidate 2 is the desk against the window on the right."}
+{"idx": 11, "mode": "table_only", "cls": "chair", "frame": "00192.jpg", "n_cand": 3, "random_p": 0.3333, "pick": 2, "gt_pos": 2, "ok": true, "why": "Candidate 2 is the leftmost black chair at a desk."}
+{"idx": 17, "mode": "table_only", "cls": "monitor", "frame": "00036.jpg", "n_cand": 5, "random_p": 0.2, "pick": 1, "gt_pos": 4, "ok": false, "why": "Rightmost monitor in the front row."}
+{"idx": 25, "mode": "table_only", "cls": "chair", "frame": "00144.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 2, "ok": false, "why": "Candidate 1 is the closest chair near the table corner."}
+{"idx": 31, "mode": "table_only", "cls": "office chair", "frame": "00192.jpg", "n_cand": 7, "random_p": 0.1429, "pick": 3, "gt_pos": 3, "ok": true, "why": "Candidate 3 is the second-to-last chair on the right side of the table."}
+{"idx": 34, "skip": "gt_not_rendered"}
+{"idx": 48, "mode": "table_only", "cls": "window", "frame": "00144.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 1, "ok": false, "why": "Candidate 2 is to the right of the bed and matches window description."}
+{"idx": 54, "mode": "table_only", "cls": "window", "frame": "00084.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 1, "ok": false, "why": "Candidate 2 is the window near the chalkboard."}
+{"idx": 55, "mode": "table_only", "cls": "bed", "frame": "00252.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "Candidate 1 is the leftmost bed closest to the camera."}
+{"idx": 57, "mode": "table_only", "cls": "towel", "frame": "00000.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 1, "ok": false, "why": "Candidate 2 is the hairdryer on the left wall."}
+{"idx": 63, "mode": "table_only", "cls": "table", "frame": "00204.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 2, "ok": false, "why": "Candidate 1 is the beige table next to the desk."}
+{"idx": 72, "mode": "table_only", "cls": "chair", "frame": "00192.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 6, "gt_pos": 6, "ok": true, "why": "Candidate 6 is the rightmost chair in the far corner."}
+{"idx": 76, "mode": "table_only", "cls": "kitchen cabinets", "frame": "00156.jpg", "n_cand": 8, "random_p": 0.125, "pick": 6, "gt_pos": 2, "ok": false, "why": "Candidate 6 is the dark brown cabinet left of the doorway."}
+{"idx": 79, "mode": "table_only", "cls": "office chair", "frame": "00276.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 2, "gt_pos": 2, "ok": true, "why": "Candidate 2 is the grey chair located between another chair and the whiteboard w"}
+{"idx": 80, "mode": "table_only", "cls": "chair", "frame": "00252.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 6, "gt_pos": 6, "ok": true, "why": "Candidate 6 is the leftmost chair (rank 1) under the table."}
+{"idx": 82, "mode": "table_only", "cls": "desk", "frame": "00240.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 2, "ok": true, "why": "Candidate 2 is the desk with monitors and phone."}
+{"idx": 93, "mode": "table_only", "cls": "chair", "frame": "00252.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 1, "gt_pos": 6, "ok": false, "why": "Candidate 1 is the furthest back and centrally located."}
+{"idx": 99, "mode": "table_only", "cls": "end table", "frame": "00000.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "Candidate 1 is the circular wooden end table next to the teal couch."}
+{"idx": 105, "mode": "table_only", "cls": "window", "frame": "00084.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 2, "ok": true, "why": "Candidate 2 is the lit window behind chairs."}
+{"idx": 106, "mode": "table_only", "cls": "mini fridge", "frame": "00264.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 1, "ok": false, "why": "Candidate 2 is the mini fridge near the whiteboard."}
+{"idx": 107, "mode": "table_only", "cls": "chair", "frame": "00252.jpg", "n_cand": 5, "random_p": 0.2, "pick": 1, "gt_pos": 1, "ok": true, "why": "Candidate 1 is the rightmost chair near the wall."}
+{"idx": 120, "mode": "table_only", "cls": "monitor", "frame": "00276.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 1, "gt_pos": 5, "ok": false, "why": "Monitor 1 is right of monitor 4 (closest to door)."}
+{"idx": 121, "mode": "table_only", "cls": "chair", "frame": "00096.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 5, "gt_pos": 5, "ok": true, "why": "Candidate 5 is the second chair from the right."}
+{"idx": 122, "mode": "table_only", "cls": "chair", "frame": "00072.jpg", "n_cand": 8, "random_p": 0.125, "pick": 5, "gt_pos": 8, "ok": false, "why": "Rightmost chair near back wall"}
+{"idx": 125, "mode": "table_only", "cls": "chair", "frame": "00216.jpg", "n_cand": 4, "random_p": 0.25, "pick": 4, "gt_pos": 4, "ok": true, "why": "Candidate 4 is the black chair on the left."}
+{"idx": 127, "mode": "table_only", "cls": "chair", "frame": "00204.jpg", "n_cand": 5, "random_p": 0.2, "pick": 3, "gt_pos": 5, "ok": false, "why": "Candidate 3 is the only blue chair."}
+{"idx": 130, "mode": "table_only", "cls": "chair", "frame": "00264.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 1, "gt_pos": 2, "ok": false, "why": "Candidate 1 is the closest chair (1.84m) and matches the description of being un"}
+{"idx": 132, "mode": "table_only", "cls": "kitchen cabinet", "frame": "00156.jpg", "n_cand": 8, "random_p": 0.125, "pick": 6, "gt_pos": 8, "ok": false, "why": "Left of sink and in corner as described."}
+{"idx": 133, "mode": "table_only", "cls": "office chair", "frame": "00012.jpg", "n_cand": 3, "random_p": 0.3333, "pick": 2, "gt_pos": 1, "ok": false, "why": "Candidate 2 is the red chair at the far end of the table."}
+{"idx": 144, "mode": "table_only", "cls": "chair", "frame": "00000.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 2, "ok": false, "why": "Candidate 1 is the chair pulled into the desk."}
+{"idx": 153, "skip": "gt_not_rendered"}
+{"idx": 154, "mode": "table_only", "cls": "bed", "frame": "00060.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "Candidate 1 is the left bed with a laptop."}
+{"idx": 158, "mode": "table_only", "cls": "chair", "frame": "00228.jpg", "n_cand": 4, "random_p": 0.25, "pick": 4, "gt_pos": 4, "ok": true, "why": "Candidate 4 is the closest rolling chair at the table."}
+{"idx": 160, "mode": "table_only", "cls": "couch", "frame": "00012.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 1, "ok": false, "why": "Candidate 2 is the couch on the left."}
+{"idx": 165, "mode": "table_only", "cls": "chair", "frame": "00084.jpg", "n_cand": 5, "random_p": 0.2, "pick": 5, "gt_pos": 3, "ok": false, "why": "Rightmost chair (rank 5) near table."}
+{"idx": 167, "mode": "table_only", "cls": "chair", "frame": "00036.jpg", "n_cand": 4, "random_p": 0.25, "pick": 4, "gt_pos": 4, "ok": true, "why": "Rightmost chair next to black couch."}
+{"idx": 173, "mode": "table_only", "cls": "monitor", "frame": "00228.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 1, "ok": false, "why": "Candidate 2 is the white monitor on the floor."}
+{"idx": 177, "mode": "table_only", "cls": "door", "frame": "00120.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 2, "ok": true, "why": "Candidate 2 is the brown door across from the armchair."}
+{"idx": 180, "mode": "table_only", "cls": "chair", "frame": "00144.jpg", "n_cand": 4, "random_p": 0.25, "pick": 2, "gt_pos": 2, "ok": true, "why": "Candidate 2 is the leftmost chair near glass doors."}
+{"idx": 186, "mode": "table_only", "cls": "chair", "frame": "00048.jpg", "n_cand": 4, "random_p": 0.25, "pick": 1, "gt_pos": 3, "ok": false, "why": "Candidate 1 is the leftmost chair (red) behind the table."}
+{"idx": 187, "mode": "table_only", "cls": "monitor", "frame": "00276.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 1, "gt_pos": 4, "ok": false, "why": "Candidate 1 is the rightmost monitor on the eastern table."}
+{"idx": 195, "mode": "table_only", "cls": "chair", "frame": "00024.jpg", "n_cand": 4, "random_p": 0.25, "pick": 3, "gt_pos": 4, "ok": false, "why": "Leftmost chair (3) is left of desk between blackboards."}
+{"idx": 199, "mode": "table_only", "cls": "picture", "frame": "00156.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 2, "ok": false, "why": "Candidate 1 is the right picture next to Candidate 2."}
+{"idx": 211, "mode": "table_only", "cls": "table", "frame": "00180.jpg", "n_cand": 4, "random_p": 0.25, "pick": 4, "gt_pos": 1, "ok": false, "why": "Candidate 4 is the large table with wood top and chairs."}
+{"idx": 213, "mode": "table_only", "cls": "shelf", "frame": "00144.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 2, "ok": false, "why": "Candidate 1 is a wall-mounted rack with stacked surfaces and items."}
+{"idx": 217, "mode": "table_only", "cls": "chair", "frame": "00252.jpg", "n_cand": 7, "random_p": 0.1429, "pick": 4, "gt_pos": 4, "ok": true, "why": "Closest black chair at table corner."}
+{"idx": 220, "mode": "table_only", "cls": "chair", "frame": "00036.jpg", "n_cand": 4, "random_p": 0.25, "pick": 2, "gt_pos": 4, "ok": false, "why": "Candidate 2 is the rightmost chair next to the wall."}
+{"idx": 224, "mode": "table_only", "cls": "table", "frame": "00024.jpg", "n_cand": 3, "random_p": 0.3333, "pick": 1, "gt_pos": 1, "ok": true, "why": "Candidate 1 is the middle table and appears square."}
+{"idx": 232, "mode": "table_only", "cls": "chair", "frame": "00192.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "Candidate 1 is the brown armchair on the left."}
+{"idx": 234, "mode": "table_only", "cls": "table", "frame": "00240.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "Candidate 1 is the brown round table on the right."}
+{"idx": 237, "mode": "table_only", "cls": "chair", "frame": "00072.jpg", "n_cand": 8, "random_p": 0.125, "pick": 7, "gt_pos": 6, "ok": false, "why": "Candidate 7 is the closest chair on the left side of the table."}
+{"idx": 240, "mode": "table_only", "cls": "chair", "frame": "00240.jpg", "n_cand": 4, "random_p": 0.25, "pick": 3, "gt_pos": 4, "ok": false, "why": "Candidate 3 is the only chair positioned directly in front of a window with blin"}
+{"idx": 242, "mode": "table_only", "cls": "washing machines", "frame": "00012.jpg", "n_cand": 4, "random_p": 0.25, "pick": 1, "gt_pos": 3, "ok": false, "why": "Candidate 1 is the closest washing machine to the camera."}

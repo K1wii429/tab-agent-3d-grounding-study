@@ -1,0 +1,54 @@
+{"idx": 9, "mode": "heading_bev", "cls": "office chair", "frame": "00156.jpg", "n_cand": 4, "random_p": 0.25, "pick": 4, "gt_pos": 3, "ok": false, "why": "Chair 4 is black and second from right."}
+{"idx": 10, "mode": "heading_bev", "cls": "desk", "frame": "00012.jpg", "n_cand": 3, "random_p": 0.3333, "pick": 2, "gt_pos": 2, "ok": true, "why": "Object 2 is the desk against the window on the right."}
+{"idx": 11, "mode": "heading_bev", "cls": "chair", "frame": "00192.jpg", "n_cand": 3, "random_p": 0.3333, "pick": 2, "gt_pos": 2, "ok": true, "why": "Chair 2 is black and furthest left at the desk."}
+{"idx": 17, "mode": "heading_bev", "cls": "monitor", "frame": "00036.jpg", "n_cand": 5, "random_p": 0.2, "pick": 1, "gt_pos": 4, "ok": false, "why": "Rightmost monitor in the front row."}
+{"idx": 25, "mode": "heading_bev", "cls": "chair", "frame": "00144.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 2, "ok": true, "why": "Chair 2 is near the whiteboard and table corner."}
+{"idx": 31, "mode": "heading_bev", "cls": "office chair", "frame": "00192.jpg", "n_cand": 7, "random_p": 0.1429, "pick": 2, "gt_pos": 3, "ok": false, "why": "Green chair is on the right side of the table."}
+{"idx": 34, "skip": "gt_not_rendered"}
+{"idx": 48, "mode": "heading_bev", "cls": "window", "frame": "00144.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 1, "ok": false, "why": "Object 2 is the window with blinds to the right of the bed."}
+{"idx": 54, "mode": "heading_bev", "cls": "window", "frame": "00084.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 1, "ok": false, "why": "Object 2 is the window near the blackboard."}
+{"idx": 55, "mode": "heading_bev", "cls": "bed", "frame": "00252.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "Object 1 is the bed to the left of object 2."}
+{"idx": 57, "mode": "heading_bev", "cls": "towel", "frame": "00000.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 1, "ok": false, "why": "Object 2 is the hairdryer on the left wall."}
+{"idx": 63, "mode": "heading_bev", "cls": "table", "frame": "00204.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 2, "ok": false, "why": "Object 1 is the beige table next to the desk."}
+{"idx": 72, "mode": "heading_bev", "cls": "chair", "frame": "00192.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 6, "gt_pos": 6, "ok": true, "why": "Object 6 is a black chair located in the far corner."}
+{"idx": 76, "mode": "heading_bev", "cls": "kitchen cabinets", "frame": "00156.jpg", "n_cand": 8, "random_p": 0.125, "pick": 2, "gt_pos": 2, "ok": true, "why": "Cabinet is dark brown and left of doorway."}
+{"idx": 79, "mode": "heading_bev", "cls": "office chair", "frame": "00276.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 2, "gt_pos": 2, "ok": true, "why": "Green chair is between yellow chair and whiteboard."}
+{"idx": 80, "mode": "heading_bev", "cls": "chair", "frame": "00252.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 6, "gt_pos": 6, "ok": true, "why": "Third chair from left under table."}
+{"idx": 82, "mode": "heading_bev", "cls": "desk", "frame": "00240.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 2, "ok": false, "why": "Object 1 is the desk with monitors."}
+{"idx": 93, "mode": "heading_bev", "cls": "chair", "frame": "00252.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 2, "gt_pos": 6, "ok": false, "why": "Chair 2 is centrally located in the back row."}
+{"idx": 99, "mode": "heading_bev", "cls": "end table", "frame": "00000.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "Object 1 is the circular wooden end table next to the teal couch."}
+{"idx": 105, "mode": "heading_bev", "cls": "window", "frame": "00084.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 2, "ok": true, "why": "Window is visible behind chairs on the left."}
+{"idx": 106, "mode": "heading_bev", "cls": "mini fridge", "frame": "00264.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 1, "ok": false, "why": "Object 2 is the mini fridge by the whiteboard."}
+{"idx": 107, "mode": "heading_bev", "cls": "chair", "frame": "00252.jpg", "n_cand": 5, "random_p": 0.2, "pick": 2, "gt_pos": 1, "ok": false, "why": "Chair 2 is centrally located between other chairs."}
+{"idx": 120, "mode": "heading_bev", "cls": "monitor", "frame": "00276.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 1, "gt_pos": 5, "ok": false, "why": "Monitor 1 is right of monitor 4 (closest to door)."}
+{"idx": 121, "mode": "heading_bev", "cls": "chair", "frame": "00096.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 1, "gt_pos": 5, "ok": false, "why": "Chair is second to last on the right side of the table."}
+{"idx": 122, "mode": "heading_bev", "cls": "chair", "frame": "00072.jpg", "n_cand": 8, "random_p": 0.125, "pick": 2, "gt_pos": 8, "ok": false, "why": "Chair 2 is the second chair along the right wall."}
+{"idx": 125, "mode": "heading_bev", "cls": "chair", "frame": "00216.jpg", "n_cand": 4, "random_p": 0.25, "pick": 4, "gt_pos": 4, "ok": true, "why": "Object 4 is the black chair to the left of object 1."}
+{"idx": 127, "mode": "heading_bev", "cls": "chair", "frame": "00204.jpg", "n_cand": 5, "random_p": 0.2, "pick": 3, "gt_pos": 5, "ok": false, "why": "Blue chair located centrally in the room."}
+{"idx": 130, "mode": "heading_bev", "cls": "chair", "frame": "00264.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 2, "gt_pos": 2, "ok": true, "why": "Green chair (2) is under the table near the door."}
+{"idx": 132, "mode": "heading_bev", "cls": "kitchen cabinet", "frame": "00156.jpg", "n_cand": 8, "random_p": 0.125, "pick": 6, "gt_pos": 8, "ok": false, "why": "Cabinet in corner left of sink and window"}
+{"idx": 133, "mode": "heading_bev", "cls": "office chair", "frame": "00012.jpg", "n_cand": 3, "random_p": 0.3333, "pick": 2, "gt_pos": 1, "ok": false, "why": "Chair 2 is at the table head next to a black chair."}
+{"idx": 144, "mode": "heading_bev", "cls": "chair", "frame": "00000.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 2, "ok": false, "why": "Chair 1 is pulled in and near the wall."}
+{"idx": 153, "skip": "gt_not_rendered"}
+{"idx": 154, "mode": "heading_bev", "cls": "bed", "frame": "00060.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "Bed on left with laptop and green cover."}
+{"idx": 158, "mode": "heading_bev", "cls": "chair", "frame": "00228.jpg", "n_cand": 4, "random_p": 0.25, "pick": 4, "gt_pos": 4, "ok": true, "why": "Object 4 is the only rolling chair at the table."}
+{"idx": 160, "mode": "heading_bev", "cls": "couch", "frame": "00012.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 1, "ok": false, "why": "Couch with pillow and fire extinguisher behind it."}
+{"idx": 165, "mode": "heading_bev", "cls": "chair", "frame": "00084.jpg", "n_cand": 5, "random_p": 0.2, "pick": 2, "gt_pos": 3, "ok": false, "why": "Chair 2 is the second from right near table."}
+{"idx": 167, "mode": "heading_bev", "cls": "chair", "frame": "00036.jpg", "n_cand": 4, "random_p": 0.25, "pick": 4, "gt_pos": 4, "ok": true, "why": "Chair 4 is the black leather chair next to the couch."}
+{"idx": 173, "mode": "heading_bev", "cls": "monitor", "frame": "00228.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 1, "ok": false, "why": "Object 2 is the white monitor on the floor."}
+{"idx": 177, "mode": "heading_bev", "cls": "door", "frame": "00120.jpg", "n_cand": 2, "random_p": 0.5, "pick": 2, "gt_pos": 2, "ok": true, "why": "Object 2 is the brown door across from the armchair."}
+{"idx": 180, "mode": "heading_bev", "cls": "chair", "frame": "00144.jpg", "n_cand": 4, "random_p": 0.25, "pick": 1, "gt_pos": 2, "ok": false, "why": "Object 1 is the leftmost chair near glass doors."}
+{"idx": 186, "mode": "heading_bev", "cls": "chair", "frame": "00048.jpg", "n_cand": 4, "random_p": 0.25, "pick": 1, "gt_pos": 3, "ok": false, "why": "Object 1 is the red chair on the far side of the table."}
+{"idx": 187, "mode": "heading_bev", "cls": "monitor", "frame": "00276.jpg", "n_cand": 6, "random_p": 0.1667, "pick": 1, "gt_pos": 4, "ok": false, "why": "Monitor 1 is the southeast-most on the eastern table."}
+{"idx": 195, "mode": "heading_bev", "cls": "chair", "frame": "00024.jpg", "n_cand": 4, "random_p": 0.25, "pick": 2, "gt_pos": 4, "ok": false, "why": "Chair 2 is left of the desk between blackboards."}
+{"idx": 199, "mode": "heading_bev", "cls": "picture", "frame": "00156.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 2, "ok": false, "why": "Picture 1 is next to picture 2 above monitors."}
+{"idx": 211, "mode": "heading_bev", "cls": "table", "frame": "00180.jpg", "n_cand": 4, "random_p": 0.25, "pick": 4, "gt_pos": 1, "ok": false, "why": "Object 4 is the large light brown table."}
+{"idx": 213, "mode": "heading_bev", "cls": "shelf", "frame": "00144.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 2, "ok": false, "why": "Object 1 is a multi-layered rack with items on top."}
+{"idx": 217, "mode": "heading_bev", "cls": "chair", "frame": "00252.jpg", "n_cand": 7, "random_p": 0.1429, "pick": 1, "gt_pos": 4, "ok": false, "why": "Object 1 is a black chair at the table corner."}
+{"idx": 220, "mode": "heading_bev", "cls": "chair", "frame": "00036.jpg", "n_cand": 4, "random_p": 0.25, "pick": 2, "gt_pos": 4, "ok": false, "why": "Object 2 is the black chair on the table's right side."}
+{"idx": 224, "mode": "heading_bev", "cls": "table", "frame": "00024.jpg", "n_cand": 3, "random_p": 0.3333, "pick": 1, "gt_pos": 1, "ok": true, "why": "Object 1 is the central square table."}
+{"idx": 232, "mode": "heading_bev", "cls": "chair", "frame": "00192.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "Object 1 is the brown chair in the room."}
+{"idx": 234, "mode": "heading_bev", "cls": "table", "frame": "00240.jpg", "n_cand": 2, "random_p": 0.5, "pick": 1, "gt_pos": 1, "ok": true, "why": "Object 1 is the brown round table on the right."}
+{"idx": 237, "mode": "heading_bev", "cls": "chair", "frame": "00072.jpg", "n_cand": 8, "random_p": 0.125, "pick": 6, "gt_pos": 6, "ok": true, "why": "Chair 6 is at the front-left of the table near the TV."}
+{"idx": 240, "mode": "heading_bev", "cls": "chair", "frame": "00240.jpg", "n_cand": 4, "random_p": 0.25, "pick": 3, "gt_pos": 4, "ok": false, "why": "Chair 3 is near the window with blinds."}
+{"idx": 242, "mode": "heading_bev", "cls": "washing machines", "frame": "00012.jpg", "n_cand": 4, "random_p": 0.25, "pick": 1, "gt_pos": 3, "ok": false, "why": "Red box (1) covers the washing machines in the center."}
