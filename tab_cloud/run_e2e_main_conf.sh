@@ -15,6 +15,8 @@ CLOUD_DIR="${CLOUD_DIR:-/root/autodl-tmp/tab_cloud}"
 ANNO="${ANNO:-/root/anno_250_with_gt.json}"
 RES250="${RES250:-/root/autodl-tmp/results_full250/results.jsonl}"
 STAGE="${STAGE:-54}"
+TAG="${TAG:-v2}"
+MAX_CLUSTERS="${MAX_CLUSTERS:-14}"
 MODEL="${MODEL:-api:qwen3.5-35b-a3b}"
 AUTO_SHUTDOWN="${AUTO_SHUTDOWN:-1}"
 
@@ -38,10 +40,10 @@ rows = [json.loads(l) for l in open('$RES250', encoding='utf-8') if l.strip()]
 idxs = sorted(r['idx'] for r in rows if r.get('type')=='multiple' and float(r.get('iou',0))==0.0)
 print(','.join(map(str, idxs)))
 ")
-  OUT_FILE="$SAVE_DIR/results_e2e_fail54.jsonl"
+  OUT_FILE="$SAVE_DIR/results_e2e_fail54_${TAG}.jsonl"
 else
   IDX_ARG=""
-  OUT_FILE="$SAVE_DIR/results_e2e_full250.jsonl"
+  OUT_FILE="$SAVE_DIR/results_e2e_full250_${TAG}.jsonl"
 fi
 
 $PY -u "$CLOUD_DIR/e2e_harness_eval.py" \
@@ -52,10 +54,11 @@ $PY -u "$CLOUD_DIR/e2e_harness_eval.py" \
   --model "$MODEL" \
   --only_idx "$IDX_ARG" \
   --out "$OUT_FILE" \
-  --img_dir "$SAVE_DIR/imgs_${STAGE}" \
+  --img_dir "$SAVE_DIR/imgs_${STAGE}_${TAG}" \
   --k_frames 24 \
   --thresh 0.45 \
-  --tau_vc 0.55
+  --tau_vc 0.55 \
+  --max_clusters "$MAX_CLUSTERS"
 
 echo "=== E2E 汇总指标 ($OUT_FILE) ==="
 $PY - "$OUT_FILE" <<'PYEOF' | tee "$SAVE_DIR/summary_e2e_${STAGE}.txt"

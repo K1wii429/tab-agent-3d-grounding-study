@@ -226,9 +226,11 @@ def render_heading_bev(pts_aligned, cols_u8, inst, order, target_key, T_d2w, axi
     f_badge = load_font(20)
     f_lm = load_font(14)
 
-    # 标注最多 8 个主要非目标地标
+    # 标注最多 8 个主要非目标地标（开放词汇地标 <=15 个时全部保留，不被词表误过滤）
     landmarks = []
     order_set = set(order)
+    non_target_cnt = sum(1 for oid_k in inst if oid_k not in order_set)
+    allow_all_open_vocab = non_target_cnt <= 15
     for oid_k, v in inst.items():
         if oid_k in order_set:
             continue
@@ -236,7 +238,7 @@ def render_heading_bev(pts_aligned, cols_u8, inst, order, target_key, T_d2w, axi
         first_w = lbl.split()[0] if lbl else ''
         if first_w == target_key:
             continue
-        if any(kw in lbl for kw in LANDMARK_KEYWORDS):
+        if allow_all_open_vocab or any(kw in lbl for kw in LANDMARK_KEYWORDS):
             landmarks.append((len(v['pts_aligned']), lbl, v['pts_aligned']))
     landmarks.sort(key=lambda x: x[0], reverse=True)
     placed_lm = []
@@ -279,8 +281,11 @@ def render_heading_bev(pts_aligned, cols_u8, inst, order, target_key, T_d2w, axi
         if center is None:
             continue
         cx_i, cy_i, c = center
-        d2.rectangle([cx_i - 14, cy_i - 14, cx_i + 14, cy_i + 14], fill=(0, 0, 0), outline=c, width=2)
-        d2.text((cx_i - 7, cy_i - 11), str(i + 1), fill=(255, 255, 0), font=f_badge)
+        s_num = str(i + 1)
+        bw = 18 if len(s_num) >= 2 else 14
+        dx_t = 12 if len(s_num) >= 2 else 7
+        d2.rectangle([cx_i - bw, cy_i - 14, cx_i + bw, cy_i + 14], fill=(0, 0, 0), outline=c, width=2)
+        d2.text((cx_i - dx_t, cy_i - 11), s_num, fill=(255, 255, 0), font=f_badge)
 
     # 四向对齐提示条
     d2.rectangle([0, 0, size, 26], fill=(15, 15, 15))
@@ -422,26 +427,51 @@ def parse_pick(out, max_id):
     return 0, ''
 
 
-def ask_b4(client, fp_path, bev_path, spatial_table, desc, max_id, mode):
+def ask_b4(client, fp_path, bev_path, spatial_table, desc, max_id, mode, gallery_path=None):
     if mode == 'full':
-        sys_p = (
-            "You are a precise 3D visual grounding verifier given:\n"
-            "1) Image 1: First-person RGB view with candidates labeled 1..N in distinct colors.\n"
-            "2) Image 2: Heading-Up Top-Down BEV map of the room rotated so the camera faces STRAIGHT UP "
-            "(Image Left = Camera Left, Image Right = Camera Right). Numbers 1..N match Image 1.\n"
-            "3) A metric 3D Spatial Summary listing each candidate's exact camera-frame left-to-right rank, "
-            "dimensions, height above floor, and nearest 3D landmarks.\n"
-            "Combine visual appearance (Image 1), room layout (Image 2), and exact 3D metrics (Spatial Summary) "
-            "to pick the single candidate matching the description.\n"
-            "Reply with ONLY a compact JSON object (keep reason under 15 words): {\"pick\": <int>, \"reason\": \"<short>\"}"
-        )
-        content = [
-            {'type': 'text', 'text': 'Image 1 (First-Person Camera View):'},
-            {'type': 'image', 'image': fp_path},
-            {'type': 'text', 'text': 'Image 2 (Heading-Up BEV Map, Camera Faces UP):'},
-            {'type': 'image', 'image': bev_path},
-            {'type': 'text', 'text': spatial_table + f'\n\nTarget Description: "{desc}"\nReturn ONLY JSON: {{"pick": <1..{max_id}>, "reason": "<short>"}}'},
-        ]
+        if gallery_path and os.path.exists(gallery_path):
+            sys_p = (
+                "You are a precise 3D visual grounding verifier given:\n"
+                "1) Image 1: First-person RGB view with candidates labeled 1..N.\n"
+                "2) Image 2: Heading-Up Top-Down BEV map of the room rotated so the camera faces STRAIGHT UP "
+                "(Image Left = Camera Left, Image Right = Camera Right). Numbers 1..N match Image 1.\n"
+                "3) Image 3: Unmasked Close-Up Gallery showing each candidate 1..N from its clearest RGB frame "
+                "WITHOUT color overlay, so you can verify exact true color, material, shape, and nearby/attached items "
+                "(e.g., backpack, cushion, screen content) even if a candidate is occluded or outside Image 1.\n"
+                "4) A metric 3D Spatial Summary listing each candidate's exact camera-frame left-to-right rank, "
+                "dimensions, height above floor, and nearest 3D landmarks.\n"
+                "Combine true appearance (Image 3), global view (Image 1), room layout (Image 2), and 3D metrics (Spatial Summary) "
+                "to pick the single candidate matching the description.\n"
+                "Reply with ONLY a compact JSON object (keep reason under 15 words): {\"pick\": <int>, \"reason\": \"<short>\"}"
+            )
+            content = [
+                {'type': 'text', 'text': 'Image 1 (First-Person Camera View):'},
+                {'type': 'image', 'image': fp_path},
+                {'type': 'text', 'text': 'Image 2 (Heading-Up BEV Map, Camera Faces UP):'},
+                {'type': 'image', 'image': bev_path},
+                {'type': 'text', 'text': 'Image 3 (Unmasked True-Color Close-Up Gallery of Candidates 1..N):'},
+                {'type': 'image', 'image': gallery_path},
+                {'type': 'text', 'text': spatial_table + f'\n\nTarget Description: "{desc}"\nReturn ONLY JSON: {{"pick": <1..{max_id}>, "reason": "<short>"}}'},
+            ]
+        else:
+            sys_p = (
+                "You are a precise 3D visual grounding verifier given:\n"
+                "1) Image 1: First-person RGB view with candidates labeled 1..N in distinct colors.\n"
+                "2) Image 2: Heading-Up Top-Down BEV map of the room rotated so the camera faces STRAIGHT UP "
+                "(Image Left = Camera Left, Image Right = Camera Right). Numbers 1..N match Image 1.\n"
+                "3) A metric 3D Spatial Summary listing each candidate's exact camera-frame left-to-right rank, "
+                "dimensions, height above floor, and nearest 3D landmarks.\n"
+                "Combine visual appearance (Image 1), room layout (Image 2), and exact 3D metrics (Spatial Summary) "
+                "to pick the single candidate matching the description.\n"
+                "Reply with ONLY a compact JSON object (keep reason under 15 words): {\"pick\": <int>, \"reason\": \"<short>\"}"
+            )
+            content = [
+                {'type': 'text', 'text': 'Image 1 (First-Person Camera View):'},
+                {'type': 'image', 'image': fp_path},
+                {'type': 'text', 'text': 'Image 2 (Heading-Up BEV Map, Camera Faces UP):'},
+                {'type': 'image', 'image': bev_path},
+                {'type': 'text', 'text': spatial_table + f'\n\nTarget Description: "{desc}"\nReturn ONLY JSON: {{"pick": <1..{max_id}>, "reason": "<short>"}}'},
+            ]
     elif mode == 'heading_bev':
         sys_p = (
             "You are a precise 3D visual grounding verifier given TWO synchronized views:\n"
