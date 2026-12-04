@@ -1,0 +1,2002 @@
+[
+  {
+    "scene_id": "scene0645_00",
+    "object_name": "lamp",
+    "object_id": "33",
+    "description": "This lamp is on a table between the beds.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0351_00",
+    "object_name": "chair",
+    "object_id": "0",
+    "description": "It's the chair by itself, not near the desk.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0565_00",
+    "object_name": "chair",
+    "object_id": "0",
+    "description": "pick the grey chair next to the green one.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0648_00",
+    "object_name": "shelf",
+    "object_id": "23",
+    "description": "The black shelf up above the bed, with three vases on it",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0645_00",
+    "object_name": "armchair",
+    "object_id": "23",
+    "description": "The armchair that is right in the corner",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0598_00",
+    "object_name": "chair",
+    "object_id": "7",
+    "description": "two chairs back to the camera, tucked under the white desk with two monitors, select the one on the right",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0169_00",
+    "object_name": "window",
+    "object_id": "28",
+    "description": "When facing the row of grey chairs, the window that is over the chairs on the left.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0187_00",
+    "object_name": "table",
+    "object_id": "6",
+    "description": "the smallest table, its has no chairs under/next to it",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0643_00",
+    "object_name": "shelf",
+    "object_id": "38",
+    "description": "the tall shelf behind the door",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0086_00",
+    "object_name": "rail",
+    "object_id": "15",
+    "description": "the rail on the wall, under the toilet paper holder",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0591_00",
+    "object_name": "pillow",
+    "object_id": "16",
+    "description": "The pillow is yellow and standing upright on the couch, not laying down",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0307_00",
+    "object_name": "sink",
+    "object_id": "5",
+    "description": "select the sink further from the washer",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0686_00",
+    "object_name": "toilet",
+    "object_id": "23",
+    "description": "The toilet in the right stall.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0629_00",
+    "object_name": "cabinet",
+    "object_id": "22",
+    "description": "This cabinet is dark and further away from the door.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0699_00",
+    "object_name": "pillow",
+    "object_id": "25",
+    "description": "Facing the foot of the bed, the pillow on the right.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0458_00",
+    "object_name": "toilet paper",
+    "object_id": "4",
+    "description": "the toilet paper on the right-hand side of the toilet",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0353_00",
+    "object_name": "shelf",
+    "object_id": "7",
+    "description": "The shelf directly above the black couch and calendar",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0665_00",
+    "object_name": "table",
+    "object_id": "17",
+    "description": "The round table with the most objects on top of it",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0025_00",
+    "object_name": "cup",
+    "object_id": "31",
+    "description": "It is a bottle of water betweem a white keyboard and a black keyboard. It is near a bottle of cola",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0580_00",
+    "object_name": "backpack",
+    "object_id": "9",
+    "description": "The backpack on the floor next to the ipad on the bed",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0643_00",
+    "object_name": "trash can",
+    "object_id": "29",
+    "description": "The garbage can and not recycling bin",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0063_00",
+    "object_name": "chair",
+    "object_id": "5",
+    "description": "The chair is situated below the television and to the right of the microwave table.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0025_00",
+    "object_name": "couch",
+    "object_id": "4",
+    "description": "When facing the door, the couch to the right.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0629_00",
+    "object_name": "door",
+    "object_id": "0",
+    "description": "Pick the door that is slightly open, and is closer to the red an yellow painting.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0633_00",
+    "object_name": "shelf",
+    "object_id": "25",
+    "description": "The shelf you want is on the left of the armchair with the pillow. It's almost touching the chair.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0598_00",
+    "object_name": "chair",
+    "object_id": "11",
+    "description": "Chair against the wall, closest to the window",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0378_00",
+    "object_name": "office chair",
+    "object_id": "40",
+    "description": "The green chair.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0378_00",
+    "object_name": "bookshelf",
+    "object_id": "37",
+    "description": "Facing the door, the shelf to the right.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0699_00",
+    "object_name": "door",
+    "object_id": "18",
+    "description": "tiny door in the corner",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0568_00",
+    "object_name": "chair",
+    "object_id": "15",
+    "description": "The blue bentwood armchair on the left, sitting next to the black shelving unit, closest to the bookshelf.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0435_00",
+    "object_name": "shoes",
+    "object_id": "17",
+    "description": "the black shoes in front of the door",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0462_00",
+    "object_name": "box",
+    "object_id": "21",
+    "description": "Printer on left, shelving on right, you want the back option of the two boxes",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0077_00",
+    "object_name": "printer",
+    "object_id": "1",
+    "description": "The printer directly in front of the window closest to the corner of the room.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0678_00",
+    "object_name": "window",
+    "object_id": "32",
+    "description": "The window in the middle of the room next to the black floor mat",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0550_00",
+    "object_name": "toilet paper",
+    "object_id": "18",
+    "description": "toilet paper on top of the paper towel dispenser, its the one at the bottom, closest to the window",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0647_00",
+    "object_name": "table",
+    "object_id": "9",
+    "description": "This is the round table by the closed white door.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0648_00",
+    "object_name": "dresser",
+    "object_id": "27",
+    "description": "The dresser under the bed, directly bechind an ottoman.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0565_00",
+    "object_name": "door",
+    "object_id": "20",
+    "description": "the door with glass inset, on the right of the transh can",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0474_00",
+    "object_name": "backpack",
+    "object_id": "9",
+    "description": "The backpack closest to the windows.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0644_00",
+    "object_name": "keyboard",
+    "object_id": "41",
+    "description": "The keyboard that is on the little side desk on the end of the big desks and is near the shelves.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0307_00",
+    "object_name": "shelf",
+    "object_id": "24",
+    "description": "the shelf next to the door, with a chair in front of it.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0221_00",
+    "object_name": "chair",
+    "object_id": "29",
+    "description": "the brown chair is tucked under the desk with a tv",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0249_00",
+    "object_name": "window",
+    "object_id": "33",
+    "description": "The window closest to the recycling bin.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0208_00",
+    "object_name": "bookshelf",
+    "object_id": "1",
+    "description": "Find the box with the LONGEST set of bookcases, then choose the smaller one in the corner next to it on the left.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0353_00",
+    "object_name": "shoes",
+    "object_id": "33",
+    "description": "The target is the shoes. the shoes in the back right corner, completely under the desk, tucked behind the wooden desk leg, the desk with a laptop on it. The shoes are hidden in the shadows behind the black backpack",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0427_00",
+    "object_name": "chair",
+    "object_id": "4",
+    "description": "chair near the table facing the chair in the corner",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0696_00",
+    "object_name": "monitor",
+    "object_id": "4",
+    "description": "If you face the two monitors, pick the one of the left side that is closer to the window.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0251_00",
+    "object_name": "door",
+    "object_id": "14",
+    "description": "The open door by the trash cans, leading into a room with white flooring.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0648_00",
+    "object_name": "dresser",
+    "object_id": "28",
+    "description": "The dresser underneath the bed with a purple covering.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0050_00",
+    "object_name": "doors",
+    "object_id": "8",
+    "description": "The doors closest to the chair.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0462_00",
+    "object_name": "box",
+    "object_id": "21",
+    "description": "The smaller white colored box against the wall next to the green bucket",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0231_00",
+    "object_name": "trash can",
+    "object_id": "31",
+    "description": "the trash can that has some multicolored folder things on the wall above it",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0527_00",
+    "object_name": "towel",
+    "object_id": "23",
+    "description": "It is the towel on the wall that is the furthest from the sinks.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0030_00",
+    "object_name": "table",
+    "object_id": "48",
+    "description": "The table is the lighter one, with a blue rolling chair tucked under it. It's facing towards the bookshelf. on the right is a darker table with a stapler",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0207_00",
+    "object_name": "window",
+    "object_id": "12",
+    "description": "Look for the window that is closer to the olive green sofa.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0208_00",
+    "object_name": "bookshelf",
+    "object_id": "106",
+    "description": "This is the angled bookshelf far away from the corner of bookshelfs",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0187_00",
+    "object_name": "chair",
+    "object_id": "1",
+    "description": "the chair withh nothing colorful around it",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0149_00",
+    "object_name": "kitchen counter",
+    "object_id": "0",
+    "description": "The kitchen cabinets, sink, and counter plus part of the floor",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0553_00",
+    "object_name": "toilet paper",
+    "object_id": "8",
+    "description": "Toilet paper located directly below the metal holding bar and directly to the left of the toilet.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0607_00",
+    "object_name": "sink",
+    "object_id": "16",
+    "description": "the sink on the right-hand side",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0314_00",
+    "object_name": "office chair",
+    "object_id": "8",
+    "description": "Facing the shelves, choose the chair on the right closest to you.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0580_00",
+    "object_name": "pillow",
+    "object_id": "17",
+    "description": "If you are standing at the foot of the bed, choose the pillow on the left.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0633_00",
+    "object_name": "curtain",
+    "object_id": "22",
+    "description": "It's the large curtain on the window with a small white table in front of it.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0435_00",
+    "object_name": "shoes",
+    "object_id": "16",
+    "description": "These shoes are adjacent to the nearby door rather than in front of it.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0086_00",
+    "object_name": "bathroom stall",
+    "object_id": "28",
+    "description": "The smallest bathroom stall",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0231_00",
+    "object_name": "picture",
+    "object_id": "20",
+    "description": "Facing the wall with pictures, the picture on the right. pandas on the picture.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0699_00",
+    "object_name": "backpack",
+    "object_id": "27",
+    "description": "The backpack close to the bed on the floor",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0222_00",
+    "object_name": "window",
+    "object_id": "29",
+    "description": "The window on the right that has a fan in front of the middle of it",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0643_00",
+    "object_name": "desk",
+    "object_id": "0",
+    "description": "The desk that has something teal/light blue sitting on it",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0598_00",
+    "object_name": "monitor",
+    "object_id": "3",
+    "description": "If you are standing in the middle of the room facing the two monitors, you are looking for the monitor on your right.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0063_00",
+    "object_name": "chair",
+    "object_id": "7",
+    "description": "The wooden chair is tucked inside the black table. It's on the rightmost and is positioned facing the refrigerator.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0412_00",
+    "object_name": "trash can",
+    "object_id": "15",
+    "description": "the trash bin in the right corner behind the blue trash can",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0046_00",
+    "object_name": "shoes",
+    "object_id": "49",
+    "description": "The white shoes near the chair.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0607_00",
+    "object_name": "chair",
+    "object_id": "9",
+    "description": "The chair is in front of the table brown cabinet by sink",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0580_00",
+    "object_name": "door",
+    "object_id": "25",
+    "description": "Facing the doors, the door on the left.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0343_00",
+    "object_name": "cart",
+    "object_id": "8",
+    "description": "The middle rolling cart, white in color, next to the teal and tan",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0700_00",
+    "object_name": "backpack",
+    "object_id": "6",
+    "description": "the backpack on the floor",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0494_00",
+    "object_name": "chair",
+    "object_id": "11",
+    "description": "The chair against the whiteboard on the right side.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0580_00",
+    "object_name": "backpack",
+    "object_id": "16",
+    "description": "Choose the backpack in the corner closer to the window",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0343_00",
+    "object_name": "table",
+    "object_id": "15",
+    "description": "Facing the tables, the second table from the left.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0670_00",
+    "object_name": "towel",
+    "object_id": "13",
+    "description": "the towel on the left side of the oven door",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0678_00",
+    "object_name": "window",
+    "object_id": "32",
+    "description": "The correct window is taller and touches the ground.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0671_00",
+    "object_name": "backpack",
+    "object_id": "16",
+    "description": "Choose the black backpack hanging on the wall.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0207_00",
+    "object_name": "chair",
+    "object_id": "11",
+    "description": "The only office style chair in the room",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0535_00",
+    "object_name": "box",
+    "object_id": "29",
+    "description": "The correct box is in the middle.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0578_00",
+    "object_name": "window",
+    "object_id": "13",
+    "description": "The glass pane sitting directly atop the door frame. It's the highest.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0565_00",
+    "object_name": "monitor",
+    "object_id": "4",
+    "description": "the white board on the floor, with a white bracket below, on the right of the desk with a monitor",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0050_00",
+    "object_name": "door",
+    "object_id": "9",
+    "description": "The door that is directly south of the arm chair.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0435_00",
+    "object_name": "picture",
+    "object_id": "57",
+    "description": "The picture above the desk.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0697_00",
+    "object_name": "lamp",
+    "object_id": "19",
+    "description": "the lamp on the stand with two remotes",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0704_00",
+    "object_name": "cabinets",
+    "object_id": "14",
+    "description": "The cabinets above the printer",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0648_00",
+    "object_name": "backpack",
+    "object_id": "4",
+    "description": "Find the backpack that is in between the desk and the fan.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0580_00",
+    "object_name": "door",
+    "object_id": "25",
+    "description": "The door is one of the two doors, the one on the left, facing towards a bottle of water",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0552_00",
+    "object_name": "table",
+    "object_id": "11",
+    "description": "The table next to the copier.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0607_00",
+    "object_name": "sink",
+    "object_id": "16",
+    "description": "facing the sinks, choose the one on the right",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0598_00",
+    "object_name": "window",
+    "object_id": "18",
+    "description": "The smaller window near the shutters.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0697_00",
+    "object_name": "dresser",
+    "object_id": "10",
+    "description": "The taller dresser with a TV on it.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0645_00",
+    "object_name": "trash can",
+    "object_id": "29",
+    "description": "The correct trash can is NOT in the bathroom.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0553_00",
+    "object_name": "toilet paper",
+    "object_id": "10",
+    "description": "WHITE ITEM, RESTING ON TOP OF PAPER TOWEL DISPENSER, CLOSE TO THE DOOR.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0427_00",
+    "object_name": "chair",
+    "object_id": "6",
+    "description": "Chair next to the whiteboard.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0011_00",
+    "object_name": "cabinet",
+    "object_id": "20",
+    "description": "refrigerator directly on the left side of the TV",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0086_00",
+    "object_name": "rail",
+    "object_id": "16",
+    "description": "the rail directly above the toilet, under the white box",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0686_00",
+    "object_name": "bathroom stall",
+    "object_id": "2",
+    "description": "The bathroom stall with the toilet seat that is up.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0648_00",
+    "object_name": "chair",
+    "object_id": "25",
+    "description": "it is the chair closest to the exit doorway",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0643_00",
+    "object_name": "book",
+    "object_id": "27",
+    "description": "The calendar is on the right side of the monitor",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0357_00",
+    "object_name": "box",
+    "object_id": "0",
+    "description": "the larger green box underneath the smaller green box",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0663_00",
+    "object_name": "desk",
+    "object_id": "3",
+    "description": "The desk closest to the window.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0653_00",
+    "object_name": "desk",
+    "object_id": "16",
+    "description": "the desk with only a vertically placed monitor and a large white box on it. there is no backpack on the desk.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0050_00",
+    "object_name": "laptop",
+    "object_id": "28",
+    "description": "The laptop by the chair with the floral pattern",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0583_00",
+    "object_name": "door",
+    "object_id": "12",
+    "description": "The door along the wall WITH the open door (it is not the open door)",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0251_00",
+    "object_name": "chair",
+    "object_id": "6",
+    "description": "Facing the chairs, this is the one on the left.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0307_00",
+    "object_name": "sink",
+    "object_id": "4",
+    "description": "The sink closest to the washing machine.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0086_00",
+    "object_name": "rail",
+    "object_id": "16",
+    "description": "middle of the bar directly above the toilet flushing part",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0030_00",
+    "object_name": "window",
+    "object_id": "26",
+    "description": "When facing the three windows, you need to choose the one all the way to the left",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0518_00",
+    "object_name": "cabinet",
+    "object_id": "13",
+    "description": "large cabinet that is NOT above the desk",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0565_00",
+    "object_name": "door",
+    "object_id": "19",
+    "description": "It is the door located in the corner of the room next to the long table.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0474_00",
+    "object_name": "monitor",
+    "object_id": "41",
+    "description": "The monitor that is the only one on the side of the room without the man.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0608_00",
+    "object_name": "plant",
+    "object_id": "14",
+    "description": "The plant above the TV",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0591_00",
+    "object_name": "plant",
+    "object_id": "26",
+    "description": "Facing the plants, the plant on the right.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0568_00",
+    "object_name": "chair",
+    "object_id": "0",
+    "description": "When facing the play carpet, it's the chair to the left not in the corner.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0693_00",
+    "object_name": "soap dish",
+    "object_id": "18",
+    "description": "The soap dish on the left side of the sink",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0643_00",
+    "object_name": "shelf",
+    "object_id": "38",
+    "description": "The tall set of white shelves, it's behind the opened door, and on the left of the desk with a green bottle.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0665_00",
+    "object_name": "table",
+    "object_id": "19",
+    "description": "The round table leaning against the red railing",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0025_00",
+    "object_name": "couch",
+    "object_id": "4",
+    "description": "The couch with only a pillow.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0221_00",
+    "object_name": "bag",
+    "object_id": "19",
+    "description": "Looking at the beds head on, the bag nearest to the bed on the left.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0648_00",
+    "object_name": "book",
+    "object_id": "6",
+    "description": "Looking at the wooden desk with a green calculator, there two books on the shelf, select the one on the right side of the red book.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0608_00",
+    "object_name": "ottoman",
+    "object_id": "9",
+    "description": "the ottoman in front of, and closest to the sofa with two pillows",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0203_00",
+    "object_name": "window",
+    "object_id": "8",
+    "description": "window with a white frame, by the shoes",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0081_00",
+    "object_name": "couch",
+    "object_id": "8",
+    "description": "The small blue couch that is on the end.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0651_00",
+    "object_name": "chair",
+    "object_id": "8",
+    "description": "the chair closest to the kitchen",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0427_00",
+    "object_name": "chair",
+    "object_id": "4",
+    "description": "Facing the door, the bottom left chair.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0187_00",
+    "object_name": "coffee table",
+    "object_id": "9",
+    "description": "the table in front of the chair with a circular stand",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0221_00",
+    "object_name": "pillow",
+    "object_id": "41",
+    "description": "it is the pillow on the bed with a laptop, it's the back and right one.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0648_00",
+    "object_name": "shelf",
+    "object_id": "23",
+    "description": "the dark shelf above the bed with red clothes.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0357_00",
+    "object_name": "box",
+    "object_id": "1",
+    "description": "The box that is higher.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0663_00",
+    "object_name": "monitor",
+    "object_id": "10",
+    "description": "Choose the monitor on the desk with two monitors. It's the left one closest to the window",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0050_00",
+    "object_name": "door",
+    "object_id": "9",
+    "description": "if facing the doors, the one on your left",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0644_00",
+    "object_name": "whiteboard",
+    "object_id": "35",
+    "description": "When facing the wall with two white boards, so that the door is at your right, select the whiteboard on the right",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0353_00",
+    "object_name": "book",
+    "object_id": "35",
+    "description": "the white book behind the laptop. on the left is a calculator",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0351_00",
+    "object_name": "keyboard",
+    "object_id": "18",
+    "description": "the keyboard that is NOT in front of the whiteboard.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0357_00",
+    "object_name": "box",
+    "object_id": "1",
+    "description": "the box stacked on top",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0077_00",
+    "object_name": "door",
+    "object_id": "9",
+    "description": "the door directly opposite the window",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0278_00",
+    "object_name": "trash can",
+    "object_id": "4",
+    "description": "the white trash can closest to the copier.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0699_00",
+    "object_name": "pillow",
+    "object_id": "25",
+    "description": "Choose the pillow closest to the window.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0606_00",
+    "object_name": "storage bin",
+    "object_id": "30",
+    "description": "The container is located on the floor under the counter with a toaster and microwave, positioned on the right of stack of white plastic drawers.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0474_00",
+    "object_name": "window",
+    "object_id": "36",
+    "description": "the window furthest from the door.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0343_00",
+    "object_name": "shelf",
+    "object_id": "5",
+    "description": "I am shelves beside the yellow price tag.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0423_00",
+    "object_name": "armchair",
+    "object_id": "3",
+    "description": "It's the left armchair between the two closest to the table.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0648_00",
+    "object_name": "shelf",
+    "object_id": "24",
+    "description": "the shelf above the desk and chair",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0329_00",
+    "object_name": "monitor",
+    "object_id": "32",
+    "description": "the white monitor on the desk with three monitors. The monitor on the far right, with its back facing the camera",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0251_00",
+    "object_name": "door",
+    "object_id": "13",
+    "description": "the door between grey trash can and two folding tables",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0153_00",
+    "object_name": "towel",
+    "object_id": "20",
+    "description": "The towel hanging on the shower curtain rod, on the left of the shower curtain.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0300_00",
+    "object_name": "chair",
+    "object_id": "9",
+    "description": "The chair that is alone under the smaller tan table.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0169_00",
+    "object_name": "cabinet",
+    "object_id": "26",
+    "description": "The cabinet on the left end of the long row of chairs.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0699_00",
+    "object_name": "pillow",
+    "object_id": "26",
+    "description": "the pillow on the side near the kitchen table.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0030_00",
+    "object_name": "bookshelf",
+    "object_id": "18",
+    "description": "When facing the wall of bookshelves, choose the box to the  left.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0651_00",
+    "object_name": "chair",
+    "object_id": "9",
+    "description": "Facing the refrigerator, the chair to the far right.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0146_00",
+    "object_name": "rail",
+    "object_id": "3",
+    "description": "The longer rail on the left side of the toilet",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0593_00",
+    "object_name": "cabinet",
+    "object_id": "18",
+    "description": "Bottom cabinet with a printer next to the standing fan",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0426_00",
+    "object_name": "box",
+    "object_id": "26",
+    "description": "If you watching tv the box is to the right.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0653_00",
+    "object_name": "board",
+    "object_id": "11",
+    "description": "The whiteboard that has a blue note on top.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0645_00",
+    "object_name": "mirror",
+    "object_id": "72",
+    "description": "Mirror in the bathroom",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0050_00",
+    "object_name": "door",
+    "object_id": "10",
+    "description": "The correct door does not have the couch infront of it and has vertical lines on it.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0084_00",
+    "object_name": "toilet paper",
+    "object_id": "7",
+    "description": "The middle option near the paper towels",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0685_00",
+    "object_name": "box",
+    "object_id": "16",
+    "description": "box in front of another",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0643_00",
+    "object_name": "book",
+    "object_id": "27",
+    "description": "the book closest to the windows",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0077_00",
+    "object_name": "door",
+    "object_id": "20",
+    "description": "If facing the wall with the yellow page and mirror, its the door on the right.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0645_00",
+    "object_name": "picture",
+    "object_id": "57",
+    "description": "Choose the frame over the bed closest to the window.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0063_00",
+    "object_name": "microwave",
+    "object_id": "3",
+    "description": "the microwave on the light brown desk",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0149_00",
+    "object_name": "kitchen cabinets",
+    "object_id": "8",
+    "description": "The kitchen cabinet located above the oven",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0558_00",
+    "object_name": "chair",
+    "object_id": "2",
+    "description": "the chair that does NOT have a blue bag on it.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0704_00",
+    "object_name": "picture",
+    "object_id": "11",
+    "description": "the left most one among three artworks, directly above the blue shredder",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0598_00",
+    "object_name": "chair",
+    "object_id": "11",
+    "description": "when facing the table, chair on the back side on the left",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0598_00",
+    "object_name": "monitor",
+    "object_id": "3",
+    "description": "the monitor closest to the window",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0645_00",
+    "object_name": "picture",
+    "object_id": "58",
+    "description": "The artwork directly above the bed with only pillows.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0221_00",
+    "object_name": "pillow",
+    "object_id": "45",
+    "description": "the pillow is directly to the right of the lamp",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0565_00",
+    "object_name": "box",
+    "object_id": "7",
+    "description": "Facing the boxes, the rightmost one that is in front of a green chair.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0256_00",
+    "object_name": "curtain",
+    "object_id": "9",
+    "description": "the curtains are grey",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0461_00",
+    "object_name": "armchair",
+    "object_id": "2",
+    "description": "two armchairs, select the armchair on the right side, directly behind the table",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0609_00",
+    "object_name": "table",
+    "object_id": "4",
+    "description": "The square table in the middle of the room.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0435_00",
+    "object_name": "shoes",
+    "object_id": "16",
+    "description": "The shoes furthest from the front door.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0343_00",
+    "object_name": "chair",
+    "object_id": "18",
+    "description": "When pushing in this chair, it is the chair on the right.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0653_00",
+    "object_name": "desk",
+    "object_id": "14",
+    "description": "The desk close to the window, with only a power strip, a monitor, a keyboard and a mouse. on the left of another desk with a white file box",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0100_00",
+    "object_name": "cup",
+    "object_id": "18",
+    "description": "The cup in the middle",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0488_00",
+    "object_name": "kitchen cabinets",
+    "object_id": "18",
+    "description": "the cabinets above the sink",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0328_00",
+    "object_name": "sign",
+    "object_id": "28",
+    "description": "This sign is next to the sink and on the counter.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0565_00",
+    "object_name": "window",
+    "object_id": "34",
+    "description": "You want the window that is dark greyish green to the right of the window with pictures on it",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0549_00",
+    "object_name": "window",
+    "object_id": "30",
+    "description": "The window near the table, not the one near the shelves.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0648_00",
+    "object_name": "chair",
+    "object_id": "26",
+    "description": "the chair in front of the window and between the beds",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0648_00",
+    "object_name": "plant",
+    "object_id": "9",
+    "description": "choose the plant closest to the bed.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0412_00",
+    "object_name": "trash can",
+    "object_id": "14",
+    "description": "the trash can is black, it's the tallest one among four trash cans",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0050_00",
+    "object_name": "doors",
+    "object_id": "8",
+    "description": "Choose the glass doors.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0616_00",
+    "object_name": "table",
+    "object_id": "4",
+    "description": "Choose the round table that is NOT in the corner.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0011_00",
+    "object_name": "trash can",
+    "object_id": "32",
+    "description": "This trashcan is by a double door.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0353_00",
+    "object_name": "desk",
+    "object_id": "17",
+    "description": "if looking at the window from the door, the desk on the right.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0699_00",
+    "object_name": "pillow",
+    "object_id": "26",
+    "description": "Standing at the foot of the bed, looking at the head of the bed, it's the pillow on the left",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0353_00",
+    "object_name": "backpack",
+    "object_id": "32",
+    "description": "This black backpack on the ground, with blue shoes nearby.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0025_00",
+    "object_name": "cup",
+    "object_id": "31",
+    "description": "It is a bottle of water betweem a white keyboard and a black keyboard. It is near a bottle of cola",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0678_00",
+    "object_name": "window",
+    "object_id": "25",
+    "description": "When facing the long gray counter it is the window in the middle.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0251_00",
+    "object_name": "trash can",
+    "object_id": "11",
+    "description": "The trash can in the corner with the blue bag. It's the rightmost one among a row of three trash cans. The word 'cans' appear in the trash can",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0664_00",
+    "object_name": "towel",
+    "object_id": "14",
+    "description": "The white towel hanging behind the shower curtain.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0651_00",
+    "object_name": "chair",
+    "object_id": "8",
+    "description": "Choose the chair that is closest to the kitchen.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0461_00",
+    "object_name": "armchair",
+    "object_id": "2",
+    "description": "two armchairs, select the armchair on the right side, directly behind the table",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0607_00",
+    "object_name": "sink",
+    "object_id": "16",
+    "description": "the sink is to the right of the metal thing on the wall and on the right of the sink on the wall is so meting white and elongated. also to the right of the sink are plastic containers.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0222_00",
+    "object_name": "desk",
+    "object_id": "13",
+    "description": "this desk with an electric fan.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0353_00",
+    "object_name": "desk",
+    "object_id": "50",
+    "description": "The desk with a green dish, there is a red backpack under it",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0697_00",
+    "object_name": "dresser",
+    "object_id": "11",
+    "description": "From the foot of the bed choose the dresser that is to your right. it is the shorter dresser with 8 drawers.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0686_00",
+    "object_name": "toilet",
+    "object_id": "23",
+    "description": "This toilet is the one with the seat up, and is in the stall closest to the sink.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0046_00",
+    "object_name": "backpack",
+    "object_id": "50",
+    "description": "Find the backpack on the ground, next to the shoes",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0697_00",
+    "object_name": "nightstand",
+    "object_id": "6",
+    "description": "The darker brown nightstand on the right side of the bed, with two remote controls and a lamp sitting on top",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0653_00",
+    "object_name": "window",
+    "object_id": "25",
+    "description": "The window that does not have a computer facing directly away from it",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0494_00",
+    "object_name": "chair",
+    "object_id": "2",
+    "description": "Choose the chair that is closest to the trash can.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0095_00",
+    "object_name": "keyboard",
+    "object_id": "28",
+    "description": "Of the 5 monitors facing you, the keyboard that is directly in front of the center monitor",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0251_00",
+    "object_name": "trash can",
+    "object_id": "12",
+    "description": "The trashcan next to the open doorway.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0328_00",
+    "object_name": "sign",
+    "object_id": "30",
+    "description": "Find the sign that is under the cabinet, on the right of the sink. The sign is the rightmost one.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0389_00",
+    "object_name": "door",
+    "object_id": "12",
+    "description": "The door that has a painting to the left of it.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0629_00",
+    "object_name": "picture",
+    "object_id": "32",
+    "description": "The picture that is slightly behind the air matress propped on the wall",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0535_00",
+    "object_name": "chair",
+    "object_id": "26",
+    "description": "the chair between the desks in the middle of the room",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0549_00",
+    "object_name": "end table",
+    "object_id": "7",
+    "description": "round table in corner with something black on it",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0644_00",
+    "object_name": "cabinet",
+    "object_id": "8",
+    "description": "the cabinet closest to the right side of the door",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0064_00",
+    "object_name": "armchair",
+    "object_id": "7",
+    "description": "the armchair facing the door",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0652_00",
+    "object_name": "pillow",
+    "object_id": "17",
+    "description": "The only pillow that isn't on the bed",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0300_00",
+    "object_name": "table",
+    "object_id": "6",
+    "description": "It is the brown table with a bag on it.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0700_00",
+    "object_name": "backpack",
+    "object_id": "6",
+    "description": "The schoolbag is standing upright on the ground",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0207_00",
+    "object_name": "sink",
+    "object_id": "57",
+    "description": "Bathroom sink next to the toilet.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0643_00",
+    "object_name": "desk",
+    "object_id": "40",
+    "description": "Turn and face the small white fridge between the desks and it's the desk on the left beside the fridge.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0645_00",
+    "object_name": "lamp",
+    "object_id": "33",
+    "description": "lamp in between the beds",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0426_00",
+    "object_name": "monitor",
+    "object_id": "16",
+    "description": "Find the monitor that sits on the table near the window blinds.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0196_00",
+    "object_name": "table",
+    "object_id": "2",
+    "description": "It's a table. On the side near the window, the one in the middle of the row of three tables",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0458_00",
+    "object_name": "bottle",
+    "object_id": "18",
+    "description": "The bottle is the only one sitting on the bathroom counter next to the sink",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0025_00",
+    "object_name": "shelf",
+    "object_id": "11",
+    "description": "Much taller shelf of the two",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0568_00",
+    "object_name": "chair",
+    "object_id": "2",
+    "description": "the blue toddler chair that does not have a disney cars theme. it is right in front of the curtains.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0025_00",
+    "object_name": "window",
+    "object_id": "21",
+    "description": "Choose the smaller of the two windows. It is on the left if you face the windows.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0704_00",
+    "object_name": "cabinets",
+    "object_id": "14",
+    "description": "The top cabinet next to door",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0474_00",
+    "object_name": "window",
+    "object_id": "23",
+    "description": "The tall narrow window next to the exit door.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0329_00",
+    "object_name": "trash can",
+    "object_id": "14",
+    "description": "The blue trash can to the left of the grey trash can.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0011_00",
+    "object_name": "trash can",
+    "object_id": "32",
+    "description": "The trash can located next to the two doors leading out",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0203_00",
+    "object_name": "bag",
+    "object_id": "21",
+    "description": "The blue bag on top of the end table next to the couch.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0256_00",
+    "object_name": "box",
+    "object_id": "3",
+    "description": "there are three stacked white boxes, select the one on the top",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0231_00",
+    "object_name": "trash can",
+    "object_id": "31",
+    "description": "The trash can in front of piles of papers that are under a desk.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0030_00",
+    "object_name": "bookshelf",
+    "object_id": "68",
+    "description": "it is the small bookshelf located between the two larger bookshelves",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0598_00",
+    "object_name": "mouse",
+    "object_id": "16",
+    "description": "If you are facing the monitors, select the mouse that goes with the computer on the left",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0314_00",
+    "object_name": "office chair",
+    "object_id": "7",
+    "description": "Of the two chairs that are next to each other, choose the one in front of the monitor.",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0704_00",
+    "object_name": "cabinets",
+    "object_id": "15",
+    "description": "Wall mounted cabinet, the one that's not above printer",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0025_00",
+    "object_name": "window",
+    "object_id": "21",
+    "description": "Facing the windows, the window to the left.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0432_00",
+    "object_name": "sofa chair",
+    "object_id": "2",
+    "description": "It is the chair with the towel hanging behind it.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0246_00",
+    "object_name": "light",
+    "object_id": "2",
+    "description": "The light in the middle of the room on the ceiling",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "indep"
+  },
+  {
+    "scene_id": "scene0696_00",
+    "object_name": "monitor",
+    "object_id": "4",
+    "description": "When facing the monitors, it's the monitor on the left.",
+    "easy_or_hard": "easy",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0500_00",
+    "object_name": "window",
+    "object_id": "28",
+    "description": "The window in the back of the room (assuming the blackboard is the front). Directly across the room from the board",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  },
+  {
+    "scene_id": "scene0645_00",
+    "object_name": "curtain",
+    "object_id": "40",
+    "description": "the curtain on the left, behind the armchair and lamp",
+    "easy_or_hard": "hard",
+    "dep_or_indep": "dep"
+  }
+]

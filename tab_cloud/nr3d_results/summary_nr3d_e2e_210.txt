@@ -1,0 +1,9 @@
+=== NR3D E2E v2.1 Standalone Official Evaluation (n=210) ===
+3D IoU Pred  : mIoU=0.2668 | @0.25=97/210 (46.2%) | @0.5=53/210 (25.2%)
+3D IoU Oracle: mIoU=0.3721 | @0.25=138/210 (65.7%) | @0.5=74/210 (35.2%) | BE|O>=0.5=53/74 (71.6%)
+ReferIt3D Official Instance Match Acc:
+  all    (n=210): OfficialMatch=122/210 ( 58.1%) | IoU@0.25= 46.2% | IoU@0.5= 25.2%
+  easy   (n=113): OfficialMatch= 77/113 ( 68.1%) | IoU@0.25= 50.4% | IoU@0.5= 28.3%
+  hard   (n= 97): OfficialMatch= 45/ 97 ( 46.4%) | IoU@0.25= 41.2% | IoU@0.5= 21.6%
+  dep    (n= 77): OfficialMatch= 47/ 77 ( 61.0%) | IoU@0.25= 53.2% | IoU@0.5= 32.5%
+  indep  (n=133): OfficialMatch= 75/133 ( 56.4%) | IoU@0.25= 42.1% | IoU@0.5= 21.1%

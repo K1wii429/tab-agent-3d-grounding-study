@@ -18,6 +18,7 @@ import math
 import os
 import re
 import sys
+import time
 
 import numpy as np
 
@@ -487,7 +488,7 @@ def ask_b4(client, fp_path, bev_path, spatial_table, desc, max_id, mode, gallery
             {'type': 'image', 'image': bev_path},
             {'type': 'text', 'text': f'Target Description: "{desc}"\nReturn ONLY JSON: {{"pick": <1..{max_id}>, "reason": "<short>"}}'},
         ]
-    else:  # table_only
+    elif mode == 'table_only':
         sys_p = (
             "You are a precise 3D visual grounding verifier given a first-person RGB image with candidates 1..N "
             "and a metric 3D Spatial Summary (exact left-to-right rank, dimensions, height above floor, nearest landmarks).\n"
@@ -496,6 +497,16 @@ def ask_b4(client, fp_path, bev_path, spatial_table, desc, max_id, mode, gallery
         content = [
             {'type': 'image', 'image': fp_path},
             {'type': 'text', 'text': spatial_table + f'\n\nTarget Description: "{desc}"\nReturn ONLY JSON: {{"pick": <1..{max_id}>, "reason": "<short>"}}'},
+        ]
+    else:  # fp_only (B2-v2 baseline)
+        sys_p = (
+            "You are a precise 3D visual grounding verifier given a first-person RGB image with candidates labeled 1..N.\n"
+            "Pick the single candidate matching the target description.\n"
+            "Reply with ONLY a compact JSON object (keep reason under 15 words): {\"pick\": <int>, \"reason\": \"<short>\"}"
+        )
+        content = [
+            {'type': 'image', 'image': fp_path},
+            {'type': 'text', 'text': f'Target Description: "{desc}"\nReturn ONLY JSON: {{"pick": <1..{max_id}>, "reason": "<short>"}}'},
         ]
 
     msgs = [
@@ -523,137 +534,176 @@ def main():
 
     os.makedirs(IMGDIR, exist_ok=True)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    fout = open(OUT, 'w', encoding='utf-8')
+    done = set()
+    if os.path.exists(OUT):
+        with open(OUT, encoding='utf-8') as f:
+            for line in f:
+                if line.strip():
+                    done.add(int(json.loads(line)['idx']))
+    idx_list.sort(key=lambda i: (anno[i]['scene_id'], i))
+    print(f"[b4:{B4_MODE}] total={len(idx_list)}, skipped_done={len(done)}", flush=True)
+    fout = open(OUT, 'a', encoding='utf-8')
     cache = {}
     f_badge = load_font(22)
 
     for n, idx in enumerate(idx_list, 1):
-        try:
-            a = anno[idx]
-            scene, oid, desc = a['scene_id'], int(a['object_id']), a['description']
-            if scene not in cache:
-                cache.clear()
-                cache[scene] = load_scene_bundle(scene)
-            sb = cache[scene]
-            inst, info, axis = sb['inst'], sb['info'], sb['axis']
-            if oid not in inst:
-                fout.write(json.dumps({'idx': idx, 'skip': 'oid_missing'}, ensure_ascii=False) + '\n')
-                fout.flush()
-                continue
+        if idx in done:
+            continue
+        for _att in range(3):
+            try:
+                a = anno[idx]
+                scene, oid, desc = a['scene_id'], int(a['object_id']), a['description']
+                if scene not in cache:
+                    cache.clear()
+                    cache[scene] = load_scene_bundle(scene)
+                sb = cache[scene]
+                inst, info, axis = sb['inst'], sb['info'], sb['axis']
+                if oid not in inst:
+                    rec_sk = {'idx': idx, 'skip': 'oid_missing'}
+                    if 'easy_or_hard' in a:
+                        rec_sk['easy_or_hard'] = a['easy_or_hard']
+                    if 'dep_or_indep' in a:
+                        rec_sk['dep_or_indep'] = a['dep_or_indep']
+                    fout.write(json.dumps(rec_sk, ensure_ascii=False) + '\n')
+                    fout.flush()
+                    break
 
-            key = inst[oid]['label'].lower().split()[0]
-            siblings = [i for i, v in inst.items() if i != oid and v['label'].lower().split()[0] == key]
-            cand_ids = sorted([oid] + siblings[:7])
-            if len(cand_ids) < 2:
-                fout.write(json.dumps({'idx': idx, 'skip': 'single_instance'}, ensure_ascii=False) + '\n')
-                fout.flush()
-                continue
+                key = inst[oid]['label'].lower().split()[0]
+                siblings = [i for i, v in inst.items() if i != oid and v['label'].lower().split()[0] == key]
+                cand_ids = sorted([oid] + siblings[:7])
+                if len(cand_ids) < 2:
+                    rec_sk = {'idx': idx, 'skip': 'single_instance'}
+                    if 'easy_or_hard' in a:
+                        rec_sk['easy_or_hard'] = a['easy_or_hard']
+                    if 'dep_or_indep' in a:
+                        rec_sk['dep_or_indep'] = a['dep_or_indep']
+                    fout.write(json.dumps(rec_sk, ensure_ascii=False) + '\n')
+                    fout.flush()
+                    break
 
-            frames = sorted(glob.glob(os.path.join(FRAMES_ROOT, scene, '*.jpg')))
-            step = max(1, len(frames) // 24)
-            best = None
-            for f in frames[::step][:24]:
-                ext = f.replace('.jpg', '.txt')
-                if not os.path.exists(ext):
-                    continue
-                T = load_extrinsics(ext)
-                if hasattr(T, 'cpu'):
-                    T = T.cpu().numpy()
-                T = np.asarray(T, float)
-                if not np.isfinite(T).all():
-                    continue
-                projs, vis, tot = {}, 0, 0
+                frames = sorted(glob.glob(os.path.join(FRAMES_ROOT, scene, '*.jpg')))
+                step = max(1, len(frames) // 24)
+                best = None
+                for f in frames[::step][:24]:
+                    ext = f.replace('.jpg', '.txt')
+                    if not os.path.exists(ext):
+                        continue
+                    T = load_extrinsics(ext)
+                    if hasattr(T, 'cpu'):
+                        T = T.cpu().numpy()
+                    T = np.asarray(T, float)
+                    if not np.isfinite(T).all():
+                        continue
+                    projs, vis, tot = {}, 0, 0
+                    for cid in cand_ids:
+                        u, v = project_raw(inst[cid]['pts_raw'], T, info)
+                        projs[cid] = (u, v)
+                        if len(u) >= 30:
+                            vis += 1
+                        tot += min(len(u), 400)
+                    if len(projs[oid][0]) < 30:
+                        continue
+                    if best is None or (vis, tot) > (best['vis'], best['tot']):
+                        best = {'f': f, 'T': T, 'projs': projs, 'vis': vis, 'tot': tot}
+
+                if best is None or best['vis'] < 2:
+                    rec_sk = {'idx': idx, 'skip': 'gt_not_rendered'}
+                    if 'easy_or_hard' in a:
+                        rec_sk['easy_or_hard'] = a['easy_or_hard']
+                    if 'dep_or_indep' in a:
+                        rec_sk['dep_or_indep'] = a['dep_or_indep']
+                    fout.write(json.dumps(rec_sk, ensure_ascii=False) + '\n')
+                    fout.flush()
+                    break
+
+                base = Image.open(best['f']).convert('RGB')
+                over = base.copy()
+                dr = ImageDraw.Draw(over)
+                order = []
                 for cid in cand_ids:
-                    u, v = project_raw(inst[cid]['pts_raw'], T, info)
-                    projs[cid] = (u, v)
-                    if len(u) >= 30:
-                        vis += 1
-                    tot += min(len(u), 400)
-                if len(projs[oid][0]) < 30:
-                    continue
-                if best is None or (vis, tot) > (best['vis'], best['tot']):
-                    best = {'f': f, 'T': T, 'projs': projs, 'vis': vis, 'tot': tot}
+                    u, v = best['projs'][cid]
+                    if len(u) < 30:
+                        continue
+                    order.append(cid)
+                    c = COLORS[(len(order) - 1) % len(COLORS)]
+                    for du in range(-1, 2):
+                        for dv in range(-1, 2):
+                            dr.point(list(zip((u + du).astype(int), (v + dv).astype(int))), fill=c)
+                    dr.rectangle([int(u.min()), int(v.min()), int(u.max()), int(v.max())], outline=c, width=3)
 
-            if best is None or best['vis'] < 2:
-                fout.write(json.dumps({'idx': idx, 'skip': 'gt_not_rendered'}, ensure_ascii=False) + '\n')
+                if len(order) < 2 or oid not in order:
+                    rec_sk = {'idx': idx, 'skip': 'gt_not_rendered'}
+                    if 'easy_or_hard' in a:
+                        rec_sk['easy_or_hard'] = a['easy_or_hard']
+                    if 'dep_or_indep' in a:
+                        rec_sk['dep_or_indep'] = a['dep_or_indep']
+                    fout.write(json.dumps(rec_sk, ensure_ascii=False) + '\n')
+                    fout.flush()
+                    break
+
+                fp_img = Image.blend(base, over, 0.55)
+                d2 = ImageDraw.Draw(fp_img)
+                for i, cid in enumerate(order):
+                    u, v = best['projs'][cid]
+                    tx, ty = float(u.mean()), float(np.percentile(v, 5))
+                    d2.rectangle([tx - 16, ty - 16, tx + 16, ty + 16], fill=(0, 0, 0))
+                    d2.text((tx - 8, ty - 12), str(i + 1), fill=(255, 255, 0), font=f_badge)
+
+                fp_path = os.path.join(IMGDIR, f'q{idx:03d}_fp.jpg')
+                fp_img.save(fp_path, quality=92)
+
+                bev_path = None
+                if B4_MODE in ('heading_bev', 'full'):
+                    bev_img = render_heading_bev(
+                        sb['pts_aligned'], sb['cols_u8'], inst, order, key, best['T'], axis, size=800
+                    )
+                    bev_path = os.path.join(IMGDIR, f'q{idx:03d}_hbev.jpg')
+                    bev_img.save(bev_path, quality=92)
+
+                spatial_table = ''
+                if B4_MODE in ('table_only', 'full'):
+                    spatial_table = build_spatial_table(
+                        sb['pts_aligned'], inst, order, key, best['T'], axis
+                    )
+
+                pick, why = ask_b4(client, fp_path, bev_path, spatial_table, desc, len(order), B4_MODE)
+                gt_pos = order.index(oid) + 1
+                ok = (pick == gt_pos)
+                rec = {
+                    'idx': idx,
+                    'mode': B4_MODE,
+                    'cls': inst[oid]['label'],
+                    'frame': os.path.basename(best['f']),
+                    'n_cand': len(order),
+                    'random_p': round(1.0 / len(order), 4),
+                    'pick': pick,
+                    'gt_pos': gt_pos,
+                    'ok': bool(ok),
+                    'why': why,
+                }
+                if 'easy_or_hard' in a:
+                    rec['easy_or_hard'] = a['easy_or_hard']
+                if 'dep_or_indep' in a:
+                    rec['dep_or_indep'] = a['dep_or_indep']
+                fout.write(json.dumps(rec, ensure_ascii=False) + '\n')
                 fout.flush()
-                continue
-
-            base = Image.open(best['f']).convert('RGB')
-            over = base.copy()
-            dr = ImageDraw.Draw(over)
-            order = []
-            for cid in cand_ids:
-                u, v = best['projs'][cid]
-                if len(u) < 30:
-                    continue
-                order.append(cid)
-                c = COLORS[(len(order) - 1) % len(COLORS)]
-                for du in range(-1, 2):
-                    for dv in range(-1, 2):
-                        dr.point(list(zip((u + du).astype(int), (v + dv).astype(int))), fill=c)
-                dr.rectangle([int(u.min()), int(v.min()), int(u.max()), int(v.max())], outline=c, width=3)
-
-            if len(order) < 2 or oid not in order:
-                fout.write(json.dumps({'idx': idx, 'skip': 'gt_not_rendered'}, ensure_ascii=False) + '\n')
-                fout.flush()
-                continue
-
-            fp_img = Image.blend(base, over, 0.55)
-            d2 = ImageDraw.Draw(fp_img)
-            for i, cid in enumerate(order):
-                u, v = best['projs'][cid]
-                tx, ty = float(u.mean()), float(np.percentile(v, 5))
-                d2.rectangle([tx - 16, ty - 16, tx + 16, ty + 16], fill=(0, 0, 0))
-                d2.text((tx - 8, ty - 12), str(i + 1), fill=(255, 255, 0), font=f_badge)
-
-            fp_path = os.path.join(IMGDIR, f'q{idx:03d}_fp.jpg')
-            fp_img.save(fp_path, quality=92)
-
-            bev_path = None
-            if B4_MODE in ('heading_bev', 'full'):
-                bev_img = render_heading_bev(
-                    sb['pts_aligned'], sb['cols_u8'], inst, order, key, best['T'], axis, size=800
-                )
-                bev_path = os.path.join(IMGDIR, f'q{idx:03d}_hbev.jpg')
-                bev_img.save(bev_path, quality=92)
-
-            spatial_table = ''
-            if B4_MODE in ('table_only', 'full'):
-                spatial_table = build_spatial_table(
-                    sb['pts_aligned'], inst, order, key, best['T'], axis
-                )
-
-            pick, why = ask_b4(client, fp_path, bev_path, spatial_table, desc, len(order), B4_MODE)
-            gt_pos = order.index(oid) + 1
-            ok = (pick == gt_pos)
-            rec = {
-                'idx': idx,
-                'mode': B4_MODE,
-                'cls': inst[oid]['label'],
-                'frame': os.path.basename(best['f']),
-                'n_cand': len(order),
-                'random_p': round(1.0 / len(order), 4),
-                'pick': pick,
-                'gt_pos': gt_pos,
-                'ok': bool(ok),
-                'why': why,
-            }
-            fout.write(json.dumps(rec, ensure_ascii=False) + '\n')
-            fout.flush()
-            print(f"[b4:{B4_MODE}] {n}/{len(idx_list)} idx={idx} 候选={len(order)} 选={pick} GT={gt_pos} "
-                  f"{'✅' if ok else '❌'} | {why[:42]}", flush=True)
-            if n > 5:
-                for p_rm in (fp_path, bev_path):
-                    if p_rm:
-                        try:
-                            os.remove(p_rm)
-                        except Exception:
-                            pass
-        except Exception as e:
-            import traceback
-            print(f'[b4:{B4_MODE}] idx={idx} 异常: {e}', flush=True)
-            traceback.print_exc()
+                print(f"[b4:{B4_MODE}] {n}/{len(idx_list)} idx={idx} 候选={len(order)} 选={pick} GT={gt_pos} "
+                      f"{'✅' if ok else '❌'} | {why[:42]}", flush=True)
+                if n > 5:
+                    for p_rm in (fp_path, bev_path):
+                        if p_rm:
+                            try:
+                                os.remove(p_rm)
+                            except Exception:
+                                pass
+                break
+            except Exception as e:
+                import traceback
+                print(f'[b4:{B4_MODE}] idx={idx} attempt={_att+1} 异常: {e}', flush=True)
+                if _att < 2:
+                    time.sleep(5)
+                else:
+                    traceback.print_exc()
 
     fout.close()
     print(f'[b4:{B4_MODE}] DONE', flush=True)
