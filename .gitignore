@@ -28,6 +28,7 @@ tab_cloud/.run_benchmark_launch.sh.*/
 .env
 *.key
 relay_key
+tab_api_key
 *credentials*
 
 # OS / IDE

@@ -1,0 +1,54 @@
+[stage3_val] target=48 (mid=33, guard=15), skipped=0
+[stage3]  1/48 guard_ge0.5  idx=  3 ottoman      IoU:0.641->0.639 ref=1 acc=9/12 6.3s
+[stage3]  2/48 guard_ge0.5  idx=202 printer      IoU:0.828->0.661 ref=1 acc=12/12 5.4s
+[stage3]  3/48 mid_0.25_0.5 idx= 35 chair        IoU:0.461->0.669 ref=1 acc=12/12 5.5s
+[stage3]  4/48 mid_0.25_0.5 idx=181 soap dispens IoU:0.353->0.390 ref=1 acc=12/12 5.5s
+[stage3]  5/48 mid_0.25_0.5 idx=201 pillow       IoU:0.415->0.404 ref=1 acc=12/12 5.5s
+[stage3]  6/48 mid_0.25_0.5 idx=178 table        IoU:0.396->0.379 ref=1 acc=3/12 5.7s
+[stage3]  7/48 mid_0.25_0.5 idx=237 chair        IoU:0.426->0.268 ref=1 acc=12/12 5.3s
+[stage3]  8/48 mid_0.25_0.5 idx= 58 window       IoU:0.467->0.376 ref=1 acc=10/12 5.3s
+[stage3]  9/48 mid_0.25_0.5 idx=  1 trash can    IoU:0.406->0.406 ref=0 acc=11/12 6.1s
+[stage3] 10/48 guard_ge0.5  idx=108 door         IoU:0.749->0.851 ref=1 acc=11/12 6.2s
+[stage3] 11/48 mid_0.25_0.5 idx= 67 chair        IoU:0.483->0.500 ref=1 acc=12/12 5.4s
+[stage3] 12/48 mid_0.25_0.5 idx= 21 drying rack  IoU:0.357->0.397 ref=1 acc=11/12 5.6s
+[stage3] 13/48 guard_ge0.5  idx=171 whiteboard   IoU:0.508->0.642 ref=1 acc=6/6 3.6s
+[stage3] 14/48 mid_0.25_0.5 idx=215 dark cabinet IoU:0.309->0.267 ref=1 acc=8/12 5.9s
+[stage3] 15/48 mid_0.25_0.5 idx=211 table        IoU:0.417->0.577 ref=1 acc=11/12 5.3s
+[stage3] 16/48 guard_ge0.5  idx=115 trash can    IoU:0.726->0.726 ref=0 acc=1/12 3.4s
+[stage3] 17/48 mid_0.25_0.5 idx=234 table        IoU:0.261->0.264 ref=1 acc=2/12 5.7s
+[stage3] 18/48 guard_ge0.5  idx=159 desk chair   IoU:0.521->0.521 ref=0 acc=0/12 5.6s
+[stage3] 19/48 guard_ge0.5  idx=193 mattress     IoU:0.520->0.601 ref=1 acc=6/12 4.6s
+[stage3] 20/48 mid_0.25_0.5 idx=249 pillow       IoU:0.272->0.272 ref=0 acc=5/12 5.1s
+[stage3] 21/48 mid_0.25_0.5 idx= 22 chair        IoU:0.463->0.463 ref=0 acc=1/12 5.3s
+[stage3] 22/48 mid_0.25_0.5 idx= 94 sink         IoU:0.495->0.479 ref=1 acc=9/12 4.5s
+[stage3] 23/48 mid_0.25_0.5 idx=114 desk chair   IoU:0.464->0.464 ref=0 acc=0/12 2.5s
+[stage3] 24/48 mid_0.25_0.5 idx=207 computer tow IoU:0.288->0.300 ref=1 acc=3/12 5.2s
+[stage3] 25/48 guard_ge0.5  idx= 51 tv           IoU:0.587->0.661 ref=1 acc=12/12 5.4s
+[stage3] 26/48 guard_ge0.5  idx= 92 chair        IoU:0.559->0.503 ref=1 acc=3/12 5.6s
+[stage3] 27/48 mid_0.25_0.5 idx=184 door         IoU:0.475->0.506 ref=1 acc=6/12 4.8s
+[stage3] 28/48 mid_0.25_0.5 idx=124 door         IoU:0.318->0.230 ref=1 acc=12/12 5.3s
+[stage3] 29/48 mid_0.25_0.5 idx=139 table        IoU:0.435->0.353 ref=1 acc=6/12 4.8s
+[stage3] 30/48 mid_0.25_0.5 idx=144 chair        IoU:0.467->0.467 ref=0 acc=0/12 5.4s
+[stage3] 31/48 guard_ge0.5  idx= 77 trashcan     IoU:0.720->0.790 ref=1 acc=12/12 6.0s
+[stage3] 32/48 mid_0.25_0.5 idx= 36 fridge       IoU:0.479->0.479 ref=0 acc=1/12 5.4s
+[stage3] 33/48 guard_ge0.5  idx=180 chair        IoU:0.612->0.676 ref=1 acc=3/12 4.9s
+[stage3] 34/48 guard_ge0.5  idx= 39 couch        IoU:0.672->0.918 ref=1 acc=12/12 5.6s
+[stage3] 35/48 guard_ge0.5  idx=136 sofa chair   IoU:0.846->0.889 ref=1 acc=9/12 5.3s
+[stage3] 36/48 mid_0.25_0.5 idx=163 door         IoU:0.483->0.522 ref=1 acc=5/12 4.9s
+[stage3] 37/48 mid_0.25_0.5 idx=214 door         IoU:0.483->0.522 ref=1 acc=5/12 2.5s
+[stage3] 38/48 guard_ge0.5  idx=224 table        IoU:0.751->0.751 ref=0 acc=0/12 5.3s
+[stage3] 39/48 mid_0.25_0.5 idx= 55 bed          IoU:0.402->0.309 ref=1 acc=8/12 6.1s
+[stage3] 40/48 mid_0.25_0.5 idx=219 pillow       IoU:0.264->0.264 ref=0 acc=11/12 3.2s
+[stage3] 41/48 mid_0.25_0.5 idx=  5 table        IoU:0.387->0.386 ref=1 acc=12/12 5.9s
+[stage3] 42/48 mid_0.25_0.5 idx=230 sink         IoU:0.414->0.455 ref=1 acc=12/12 5.3s
+[stage3] 43/48 guard_ge0.5  idx= 14 chair        IoU:0.645->0.645 ref=0 acc=1/12 5.9s
+[stage3] 44/48 mid_0.25_0.5 idx= 46 refrigerator IoU:0.359->0.359 ref=0 acc=9/12 5.5s
+[stage3] 45/48 mid_0.25_0.5 idx= 56 window       IoU:0.444->0.414 ref=1 acc=8/12 5.3s
+[stage3] 46/48 mid_0.25_0.5 idx= 33 chair        IoU:0.489->0.476 ref=1 acc=4/12 5.6s
+[stage3] 47/48 mid_0.25_0.5 idx=204 bookshelf    IoU:0.464->0.502 ref=1 acc=4/12 3.9s
+[stage3] 48/48 mid_0.25_0.5 idx= 61 cabinet      IoU:0.267->0.118 ref=1 acc=12/12 5.8s
+
+=== Stage 3 隔离精修验证汇总 ===
+[OVERALL      n=48] mIoU: 0.4843->0.4939 | @0.5: 15->22 (+7/-0, net +7) | refined=36/48
+[mid_0.25_0.5 n=33] mIoU: 0.4050->0.4011 | @0.5: 0->7 (+7/-0, net +7) | refined=25/33
+[guard_ge0.5  n=15] mIoU: 0.6589->0.6981 | @0.5: 15->15 (+0/-0, net +0) | refined=11/15

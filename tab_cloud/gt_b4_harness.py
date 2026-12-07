@@ -157,7 +157,7 @@ def to_heading_xy(pts_xy, cam_pos_xy, right_2d, fwd_2d):
     return np.stack([hx, hy], axis=-1)
 
 
-def render_heading_bev(pts_aligned, cols_u8, inst, order, target_key, T_d2w, axis, size=800):
+def render_heading_bev(pts_aligned, cols_u8, inst, order, target_key, T_d2w, axis, size=800, badge_labels=None, highlight_ids=None):
     """相机朝上（Heading-Up）正交俯视 BEV：
     旋转整个房间使第一人称相机视线恒指正上方（12 点钟方向），彻底消除 VLM 的心智旋转负担。
     """
@@ -204,9 +204,11 @@ def render_heading_bev(pts_aligned, cols_u8, inst, order, target_key, T_d2w, axi
     over = img.copy()
     dr = ImageDraw.Draw(over)
 
+    hi_set = set(highlight_ids) if highlight_ids is not None else None
     cand_centers = []
     for i, cid in enumerate(order):
-        c = COLORS[i % len(COLORS)]
+        is_hi = (hi_set is None) or (cid in hi_set)
+        c = COLORS[i % len(COLORS)] if is_hi else (135, 135, 135)
         cpts = inst[cid]['pts_aligned']
         chxy = to_heading_xy(cpts[:, :2], cam_xy, right_2d, fwd_2d)
         cpx, cpy = hxy_to_px(chxy)
@@ -215,12 +217,17 @@ def render_heading_bev(pts_aligned, cols_u8, inst, order, target_key, T_d2w, axi
         if len(cpx) == 0:
             cand_centers.append(None)
             continue
-        for dx in (-1, 0, 1):
-            for dy in (-1, 0, 1):
-                dr.point(list(zip((cpx + dx).tolist(), (cpy + dy).tolist())), fill=c)
-        x0, y0, x1, y1 = int(cpx.min()), int(cpy.min()), int(cpx.max()), int(cpy.max())
-        dr.rectangle([x0 - 2, y0 - 2, x1 + 2, y1 + 2], outline=c, width=3)
-        cand_centers.append((int(np.mean(cpx)), int(np.mean(cpy)), c))
+        if is_hi:
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    dr.point(list(zip((cpx + dx).tolist(), (cpy + dy).tolist())), fill=c)
+            x0, y0, x1, y1 = int(cpx.min()), int(cpy.min()), int(cpx.max()), int(cpy.max())
+            dr.rectangle([x0 - 2, y0 - 2, x1 + 2, y1 + 2], outline=c, width=3)
+        else:
+            dr.point(list(zip(cpx.tolist(), cpy.tolist())), fill=c)
+            x0, y0, x1, y1 = int(cpx.min()), int(cpy.min()), int(cpx.max()), int(cpy.max())
+            dr.rectangle([x0 - 1, y0 - 1, x1 + 1, y1 + 1], outline=c, width=1)
+        cand_centers.append((int(np.mean(cpx)), int(np.mean(cpy)), c, is_hi))
 
     img = Image.blend(img, over, 0.65)
     d2 = ImageDraw.Draw(img)
@@ -277,16 +284,26 @@ def render_heading_bev(pts_aligned, cols_u8, inst, order, target_key, T_d2w, axi
     d2.rectangle([x_p - 22, y_p + 10, x_p + 24, y_p + 27], fill=(0, 60, 70))
     d2.text((x_p - 18, y_p + 11), "CAM", fill=(0, 255, 255), font=f_lm)
 
-    # 候选编号徽章
-    for i, center in enumerate(cand_centers):
-        if center is None:
-            continue
-        cx_i, cy_i, c = center
-        s_num = str(i + 1)
-        bw = 18 if len(s_num) >= 2 else 14
-        dx_t = 12 if len(s_num) >= 2 else 7
-        d2.rectangle([cx_i - bw, cy_i - 14, cx_i + bw, cy_i + 14], fill=(0, 0, 0), outline=c, width=2)
-        d2.text((cx_i - dx_t, cy_i - 11), s_num, fill=(255, 255, 0), font=f_badge)
+    # 候选编号徽章（先画非决赛淡灰参照簇，再画高亮决赛簇，确保决赛编号绝不被遮挡）
+    for draw_hi in (False, True):
+        for i, center in enumerate(cand_centers):
+            if center is None:
+                continue
+            cx_i, cy_i, c, is_hi = center
+            if bool(is_hi) != draw_hi:
+                continue
+            cid_i = order[i]
+            s_num = str(badge_labels[cid_i]) if badge_labels is not None and cid_i in badge_labels else str(i + 1)
+            if is_hi:
+                bw = 18 if len(s_num) >= 2 else 14
+                dx_t = 12 if len(s_num) >= 2 else 7
+                d2.rectangle([cx_i - bw, cy_i - 14, cx_i + bw, cy_i + 14], fill=(0, 0, 0), outline=c, width=2)
+                d2.text((cx_i - dx_t, cy_i - 11), s_num, fill=(255, 255, 0), font=f_badge)
+            else:
+                bw = 12 if len(s_num) >= 2 else 9
+                dx_t = 8 if len(s_num) >= 2 else 4
+                d2.rectangle([cx_i - bw, cy_i - 9, cx_i + bw, cy_i + 9], fill=(40, 40, 40), outline=(145, 145, 145), width=1)
+                d2.text((cx_i - dx_t, cy_i - 8), s_num, fill=(195, 195, 195), font=f_lm)
 
     # 四向对齐提示条
     d2.rectangle([0, 0, size, 26], fill=(15, 15, 15))
@@ -520,6 +537,407 @@ def ask_b4(client, fp_path, bev_path, spatial_table, desc, max_id, mode, gallery
             return pick, why
         msgs.append({'role': 'assistant', 'content': [{'type': 'text', 'text': out or ''}]})
         msgs.append({'role': 'user', 'content': [{'type': 'text', 'text': f'Output ONLY {{"pick": <integer between 1 and {max_id}>, "reason": "short"}}'}]})
+    return 0, ''
+
+
+def parse_shortlist(out, max_id, max_k=3):
+    """解析第一轮粗筛输出的 top_candidates 列表、主选 pick 与置信度。"""
+    if not out:
+        return [], 0, 'medium', ''
+    top_cands = []
+    pick = 0
+    conf = 'medium'
+    reason = ''
+    for m in reversed(list(re.finditer(r'\{[^{}]*\}', out, re.S))):
+        try:
+            d = json.loads(m.group(0))
+            if 'top_candidates' in d or 'pick' in d:
+                raw_top = d.get('top_candidates') or []
+                for x in raw_top:
+                    try:
+                        xi = int(x)
+                    except Exception:
+                        continue
+                    if 1 <= xi <= max_id and xi not in top_cands:
+                        top_cands.append(xi)
+                if 'pick' in d:
+                    try:
+                        p = int(d['pick'])
+                        if 1 <= p <= max_id:
+                            pick = p
+                    except Exception:
+                        pass
+                c_val = str(d.get('confidence', 'medium')).strip().lower()
+                if c_val in ('high', 'medium', 'low'):
+                    conf = c_val
+                reason = str(d.get('reason', ''))[:80]
+                break
+        except Exception:
+            continue
+
+    if pick == 0:
+        pick, fallback_why = parse_pick(out, max_id)
+        if not reason:
+            reason = fallback_why
+    if 1 <= pick <= max_id:
+        if pick in top_cands:
+            top_cands = [pick] + [x for x in top_cands if x != pick]
+        else:
+            top_cands = [pick] + top_cands
+    elif top_cands:
+        pick = top_cands[0]
+    return top_cands[:max_k], pick, conf, reason
+
+
+def ask_b4_shortlist(client, fp_path, bev_path, spatial_table, desc, max_id, gallery_path=None):
+    """Stage 2 Pass 1：全局初筛并给出最多 3 至 4 名决赛候选及置信度。"""
+    max_k = 4 if int(max_id) >= 6 else 3
+    multi_hint = (
+        f"Because N >= 3 candidates exist, you MUST select 2 to {max_k} plausible finalists in \"top_candidates\" and set \"confidence\": \"medium\" "
+        "so a zoomed multi-view judge can verify fine attributes, landmark adjacency, and global row/ordinal ranks.\n"
+        if int(max_id) >= 3 else
+        "Select the plausible finalist IDs in \"top_candidates\" ranked best-first.\n"
+    )
+    sys_p = (
+        "You are a precise 3D visual grounding screener given:\n"
+        "1) Image 1: First-person RGB view with candidates labeled 1..N.\n"
+        "2) Image 2: Heading-Up Top-Down BEV map rotated so the camera faces STRAIGHT UP "
+        "(Image Left = Camera Left, Image Right = Camera Right). Numbers 1..N match Image 1.\n"
+        "3) Image 3: Unmasked Close-Up Gallery showing each candidate 1..N from its clearest frame.\n"
+        "4) A metric 3D Spatial Summary listing camera-frame ranks, sizes, heights, and nearest landmarks.\n"
+        + multi_hint +
+        "Keep internal reasoning concise and decisive. "
+        "Reply ONLY JSON: {\"top_candidates\": [<int>, ...], \"pick\": <int>, \"confidence\": \"high|medium|low\", \"reason\": \"<short>\"}"
+    )
+    content = [
+        {'type': 'text', 'text': 'Image 1 (First-Person Camera View):'},
+        {'type': 'image', 'image': fp_path},
+        {'type': 'text', 'text': 'Image 2 (Heading-Up BEV Map, Camera Faces UP):'},
+        {'type': 'image', 'image': bev_path},
+    ]
+    if gallery_path and os.path.exists(gallery_path):
+        content.append({'type': 'text', 'text': 'Image 3 (Unmasked True-Color Close-Up Gallery of Candidates 1..N):'})
+        content.append({'type': 'image', 'image': gallery_path})
+    content.append({
+        'type': 'text',
+        'text': spatial_table + f'\n\nTarget Description: "{desc}"\nReturn ONLY JSON with top_candidates (1..{max_id}, max {max_k}), pick, confidence, reason.',
+    })
+    msgs = [
+        {'role': 'system', 'content': [{'type': 'text', 'text': sys_p}]},
+        {'role': 'user', 'content': content},
+    ]
+    for _ in range(2):
+        out = client.response(msgs)
+        top_cands, pick, conf, why = parse_shortlist(out, max_id, max_k=max_k)
+        if 1 <= pick <= max_id and top_cands:
+            return top_cands, pick, conf, why
+        msgs.append({'role': 'assistant', 'content': [{'type': 'text', 'text': out or ''}]})
+        msgs.append({'role': 'user', 'content': [{'type': 'text', 'text': f'Output ONLY JSON with "top_candidates" in 1..{max_id} and "pick".'}]})
+    return ([1] if max_id >= 1 else []), 0, 'low', ''
+
+
+def build_pairwise_finalist_table(pts_aligned, inst, finalist_cids, target_key, T_d2w, axis, all_order=None):
+    """构建针对决赛候选的全局排名 + 精密 3D 空间与两两差值对照表。"""
+    cam_pos, fwd_2d, right_2d = compute_heading_basis(T_d2w, axis)
+    cam_xy = cam_pos[:2]
+    z_floor = float(np.percentile(pts_aligned[:, 2], 2))
+
+    global_ranks = {}
+    n_all = len(all_order) if all_order else 0
+    if all_order and n_all > len(finalist_cids):
+        g_meta = []
+        for ocid in all_order:
+            if ocid not in inst or len(inst[ocid]['pts_aligned']) == 0:
+                continue
+            op = inst[ocid]['pts_aligned']
+            omn, omx = op.min(axis=0), op.max(axis=0)
+            octr = (omn + omx) * 0.5
+            ohxy = to_heading_xy(octr[:2][None, :], cam_xy, right_2d, fwd_2d)[0]
+            g_meta.append((int(ocid), float(ohxy[0]), float(ohxy[1])))
+        if g_meta:
+            g_lr = {x[0]: rk for rk, x in enumerate(sorted(g_meta, key=lambda t: t[1]), 1)}
+            g_rl = {x[0]: rk for rk, x in enumerate(sorted(g_meta, key=lambda t: -t[1]), 1)}
+            g_fb = {x[0]: rk for rk, x in enumerate(sorted(g_meta, key=lambda t: t[2]), 1)}
+            n_all = len(g_meta)
+            for ocid, _, _ in g_meta:
+                global_ranks[ocid] = (g_lr[ocid], g_rl[ocid], g_fb[ocid])
+
+    final_set = set(finalist_cids)
+    others = []
+    for oid_k, v in inst.items():
+        if oid_k in final_set or int(oid_k) < 100:
+            continue
+        lbl = v['label'].lower().strip()
+        if not lbl or lbl in ('wall', 'floor', 'ceiling'):
+            continue
+        p = v['pts_aligned']
+        if len(p) == 0:
+            continue
+        mn, mx = p.min(axis=0), p.max(axis=0)
+        ctr = (mn + mx) * 0.5
+        hxy = to_heading_xy(ctr[:2][None, :], cam_xy, right_2d, fwd_2d)[0]
+        others.append((lbl, ctr, mn, mx, hxy))
+
+    meta = []
+    for cid in finalist_cids:
+        p = inst[cid]['pts_aligned']
+        mn, mx = p.min(axis=0), p.max(axis=0)
+        ctr = (mn + mx) * 0.5
+        sz = mx - mn
+        hxy = to_heading_xy(ctr[:2][None, :], cam_xy, right_2d, fwd_2d)[0]
+        dist_cam = float(np.linalg.norm(ctr - cam_pos))
+        z0 = max(0.0, float(mn[2] - z_floor))
+        z1 = max(0.0, float(mx[2] - z_floor))
+
+        near = []
+        lm_dists = {}
+        for lbl, octr, omn, omx, ohxy in others:
+            gap = np.maximum(0.0, np.maximum(mn - omx, omn - mx))
+            d_surf = float(np.linalg.norm(gap))
+            d_ctr = float(np.linalg.norm(ctr - octr))
+            dx = float(hxy[0] - ohxy[0])
+            dy = float(hxy[1] - ohxy[1])
+            dz = float(ctr[2] - octr[2])
+            dirs = []
+            if abs(dx) > 0.25:
+                dirs.append("right of" if dx > 0 else "left of")
+            if abs(dy) > 0.25:
+                dirs.append("behind" if dy > 0 else "in front of")
+            if dz < -0.35 and d_surf < 0.35:
+                dirs.append("under")
+            elif dz > 0.35 and d_surf < 0.35:
+                dirs.append("above")
+            rel = "/".join(dirs) if dirs else "next to"
+            near.append((d_surf, d_ctr, lbl, rel))
+            if lbl not in lm_dists or d_surf < lm_dists[lbl]:
+                lm_dists[lbl] = d_surf
+        near.sort(key=lambda x: (x[0], x[1]))
+        top3 = [f"{rel} {lbl} ({d_s:.2f}m)" for d_s, _, lbl, rel in near[:3]]
+        meta.append({
+            'id': int(cid),
+            'ctr': ctr,
+            'hx': float(hxy[0]),
+            'hy': float(hxy[1]),
+            'dist_cam': dist_cam,
+            'sz': sz,
+            'z0': z0,
+            'z1': z1,
+            'near': top3,
+            'lm_dists': lm_dists,
+        })
+
+    lr_sorted = [m['id'] for m in sorted(meta, key=lambda x: x['hx'])]
+    fb_sorted = [m['id'] for m in sorted(meta, key=lambda x: x['hy'])]
+    lines = [
+        f"Focused 3D Finalist Comparison (Camera-Heading Frame; Finalists={finalist_cids}):",
+        f"- Left-to-Right among finalists: {lr_sorted}",
+        f"- Near-to-Far among finalists: {fb_sorted}",
+    ]
+    for m in meta:
+        s = m['sz']
+        gr = global_ranks.get(m['id'])
+        gr_txt = f"global_rank={gr[0]}/{n_all} from LEFT, {gr[1]}/{n_all} from RIGHT, {gr[2]}/{n_all} near-to-far; " if gr else ""
+        lines.append(
+            f"- Candidate #{m['id']}: {gr_txt}cam_dist={m['dist_cam']:.2f}m, pos(right={m['hx']:+.2f}m, fwd={m['hy']:+.2f}m), "
+            f"size={s[0]:.2f}x{s[1]:.2f}x{s[2]:.2f}m, height={m['z0']:.2f}-{m['z1']:.2f}m; "
+            f"nearest landmarks: {', '.join(m['near']) if m['near'] else 'none'}"
+        )
+
+    lines.append("Pairwise 3D Differences:")
+    shared_lms = sorted({lbl for m in meta for lbl in m['lm_dists']})[:6]
+    for i in range(len(meta)):
+        for j in range(i + 1, len(meta)):
+            a, b = meta[i], meta[j]
+            dx = a['hx'] - b['hx']
+            dy = a['hy'] - b['hy']
+            dz = float(a['ctr'][2] - b['ctr'][2])
+            sep = float(np.linalg.norm(a['ctr'] - b['ctr']))
+            lr_txt = f"#{a['id']} is {abs(dx):.2f}m {'right' if dx >= 0 else 'left'} of #{b['id']}"
+            fb_txt = f"{abs(dy):.2f}m {'farther' if dy >= 0 else 'closer'}"
+            ud_txt = f"{abs(dz):.2f}m {'higher' if dz >= 0 else 'lower'}"
+            lm_notes = []
+            for lbl in shared_lms:
+                da = a['lm_dists'].get(lbl, None)
+                db = b['lm_dists'].get(lbl, None)
+                if da is not None and db is not None:
+                    lm_notes.append(f"dist to {lbl}: #{a['id']}={da:.2f}m vs #{b['id']}={db:.2f}m")
+            extra = ("; " + "; ".join(lm_notes)) if lm_notes else ""
+            lines.append(f"- #{a['id']} vs #{b['id']} (sep={sep:.2f}m): {lr_txt}, {fb_txt}, {ud_txt}{extra}")
+    return "\n".join(lines)
+
+
+def ask_b4_finalists(client, wide_ctx_path, focused_bev_path, pairwise_table, desc, finalist_ids, fp_path=None, return_quality=False):
+    """Stage 2 Pass 2：纯净空间终审裁决（已剥离 match_quality 自评干扰，仅专注多目标几何与外观判别）。"""
+    ask_b4_finalists._last_match_quality = (desc, 'strong')
+    id_str = ", ".join(str(x) for x in finalist_ids)
+    has_fp = bool(fp_path and os.path.exists(fp_path))
+    img3_desc = (
+        "3) Image 3: First-person full-room RGB view with candidates labeled 1..N for global visual alignment.\n"
+        "4) Global + Pairwise 3D Comparison metrics (each finalist's global left-to-right/near-to-far rank across ALL N candidates, plus pairwise deltas and shared landmark distances).\n"
+        if has_fp else
+        "3) Global + Pairwise 3D Comparison metrics (each finalist's global left-to-right/near-to-far rank across ALL N candidates, plus pairwise deltas and shared landmark distances).\n"
+    )
+    sys_p = (
+        f"You are a high-precision 3D visual grounding judge choosing between ONLY the {len(finalist_ids)} finalist candidates [{id_str}].\n"
+        "You are given:\n"
+        "1) Image 1: 2-View Wide-Context True-Color HD crops of EACH finalist labeled #k (top row = primary angle V1, bottom row = diverse alternate angle V2), "
+        "preserving exact textures, color, attached items, and surrounding furniture/walls WITHOUT color overlay.\n"
+        "2) Image 2: Full-Context Heading-Up BEV map highlighting finalists in vivid colors while showing all other same-class candidates in muted gray for global row/ordinal context (Camera faces UP: Image Left = Camera Left, Image Right = Camera Right).\n"
+        + img3_desc +
+        f"Carefully verify every spatial relation, ordinal position (e.g., 2nd from right), landmark adjacency, and fine visual attribute in the description and choose ONE ID from [{id_str}]. "
+        "Inspect ALL finalists equally without assuming the first listed ID is best. "
+        "If two finalists are adjacent/overlapping fragments of the same single object (e.g. one bathtub, couch, or table split in two), prefer the larger, more complete 3D bounding box matching the whole object. "
+        "Keep reasoning concise and decisive.\n"
+        "Reply ONLY JSON: {\"pick\": <exact finalist integer ID>, \"reason\": \"<short>\"}"
+    )
+    content = [
+        {'type': 'text', 'text': f'Image 1 (2-View 2.2x Wide-Context True-Color HD Crops of Finalists [{id_str}]):'},
+        {'type': 'image', 'image': wide_ctx_path},
+        {'type': 'text', 'text': 'Image 2 (Full-Context Focused Heading-Up BEV Map, Vivid=Finalists, Gray=Siblings, Camera Faces UP):'},
+        {'type': 'image', 'image': focused_bev_path},
+    ]
+    if has_fp:
+        content.append({'type': 'text', 'text': 'Image 3 (First-Person Full-Room RGB View):'})
+        content.append({'type': 'image', 'image': fp_path})
+    content.append({
+        'type': 'text',
+        'text': pairwise_table + f'\n\nTarget Description: "{desc}"\nChoose ONE integer ID from [{id_str}]. Return ONLY JSON: {{"pick": <id>, "reason": "<short>"}}',
+    })
+    msgs = [
+        {'role': 'system', 'content': [{'type': 'text', 'text': sys_p}]},
+        {'role': 'user', 'content': content},
+    ]
+    max_id = max(finalist_ids) if finalist_ids else 1
+    valid_set = set(finalist_ids)
+    for _ in range(2):
+        out = client.response(msgs)
+        pick, why = parse_pick(out, max_id)
+        if pick in valid_set:
+            ask_b4_finalists._last_match_quality = (desc, 'strong')
+            return (pick, why, 'strong') if return_quality else (pick, why)
+        msgs.append({'role': 'assistant', 'content': [{'type': 'text', 'text': out or ''}]})
+        msgs.append({'role': 'user', 'content': [{'type': 'text', 'text': f'Invalid ID. Pick ONLY one integer from [{id_str}]. Output ONLY JSON: {{"pick": <id>, "reason": "<short>"}}'}]})
+    return (finalist_ids[0], 'fallback_first_finalist', 'strong') if return_quality else (finalist_ids[0], 'fallback_first_finalist')
+
+
+def ask_single_cluster_verify(client, wide_ctx_path, desc, cand_id=1):
+    """独立无偏误二元核验（关思考快速核验）：仅看胜出候选 #cand_id 的 2 视角原色广角特写，严格核对类别、颜色、关键外观与近邻地标，明显不符时返回 mismatch 触发 Pillar 2 救援。"""
+    sys_p = (
+        f"You are an independent, strict quality-control verifier inspecting ONLY the single boxed candidate #{cand_id} in this 2-view wide-context true-color crop.\n"
+        "You did NOT make this selection; be skeptical and check whether the boxed object truly matches ALL key facts in the Target Description:\n"
+        "1) Object category/type (e.g. bookshelf vs cabinet, pillow vs chair, end table vs desk, door vs wall).\n"
+        "2) Explicit color, material, or distinctive visual attributes.\n"
+        "3) Immediate surrounding context/landmarks visible in the wide crop.\n"
+        "Output \"match_quality\": \"mismatch\" if the boxed object clearly fails ANY of (1)-(3) (meaning the initial detector missed or mis-segmented the true target).\n"
+        "Output \"match_quality\": \"strong\" ONLY if the boxed object genuinely matches the description.\n"
+        "Reply ONLY JSON: {\"match_quality\": \"strong|mismatch\", \"reason\": \"<short>\"}"
+    )
+    msgs = [
+        {'role': 'system', 'content': [{'type': 'text', 'text': sys_p}]},
+        {'role': 'user', 'content': [
+            {'type': 'image', 'image': wide_ctx_path},
+            {'type': 'text', 'text': f'Target Description: "{desc}"\nDoes the boxed object #{cand_id} truly match? Return ONLY JSON: {{"match_quality": "strong|mismatch", "reason": "<short>"}}'},
+        ]},
+    ]
+    old_think = os.environ.get('TAB_THINKING')
+    old_max = os.environ.get('TAB_API_MAX_TOKENS')
+    try:
+        os.environ['TAB_THINKING'] = '0'
+        os.environ['TAB_API_MAX_TOKENS'] = '128'
+        out = client.response(msgs)
+    finally:
+        if old_think is None:
+            os.environ.pop('TAB_THINKING', None)
+        else:
+            os.environ['TAB_THINKING'] = old_think
+        if old_max is None:
+            os.environ.pop('TAB_API_MAX_TOKENS', None)
+        else:
+            os.environ['TAB_API_MAX_TOKENS'] = old_max
+    for m in reversed(list(re.finditer(r'\{[^{}]*\}', out or '', re.S))):
+        try:
+            d = json.loads(m.group(0))
+            mq = str(d.get('match_quality', 'strong')).strip().lower()
+            if mq in ('strong', 'mismatch'):
+                return mq, str(d.get('reason', ''))[:80]
+        except Exception:
+            continue
+    return 'strong', ''
+
+
+def ask_rescue_frames(client, contact_sheet_path, desc, n_tiles=16):
+    """v5.0 Pillar 2 主动视觉救援第一步：让 VLM 审阅 16 宫格全房间缩略图，选出最可能看清目标的 1..3 帧索引及更准的 2D 分割名词。"""
+    sys_p = (
+        f"You are a 3D active visual search agent inspecting a {n_tiles}-tile Room Contact Sheet labeled F1..F{n_tiles}.\n"
+        "The initial fast 3D candidate pool missed or mis-segmented the target object described below.\n"
+        f"1) Pick up to 3 tile numbers (1..{n_tiles}, best-first) where the described target object and its landmarks are MOST clearly visible.\n"
+        "2) Also suggest a clean 1-2 word open-vocabulary noun \"seg_prompt\" best suited to detect the exact target in those frames.\n"
+        "Keep reasoning concise.\n"
+        f"Reply ONLY JSON: {{\"frames\": [<int 1..{n_tiles}>, ...], \"seg_prompt\": \"<clean 1-2 word noun>\", \"reason\": \"<short>\"}}"
+    )
+    msgs = [
+        {'role': 'system', 'content': [{'type': 'text', 'text': sys_p}]},
+        {'role': 'user', 'content': [
+            {'type': 'image', 'image': contact_sheet_path},
+            {'type': 'text', 'text': f'Target Description: "{desc}"\nReturn ONLY JSON: {{"frames": [<1..{n_tiles}>, ...], "seg_prompt": "<noun>", "reason": "<short>"}}'},
+        ]},
+    ]
+    out = client.response(msgs)
+    frames, seg_p, why = [], '', ''
+    for m in reversed(list(re.finditer(r'\{[^{}]*\}', out or '', re.S))):
+        try:
+            d = json.loads(m.group(0))
+            for x in (d.get('frames') or []):
+                try:
+                    xi = int(re.sub(r'[^0-9]', '', str(x)))
+                except Exception:
+                    continue
+                if 1 <= xi <= int(n_tiles) and xi not in frames:
+                    frames.append(xi)
+            seg_p = str(d.get('seg_prompt', '') or '').strip().lower()
+            why = str(d.get('reason', ''))[:80]
+            if frames or seg_p:
+                break
+        except Exception:
+            continue
+    if not frames:
+        for num in re.findall(r'F?(\d{1,2})\b', out or ''):
+            xi = int(num)
+            if 1 <= xi <= int(n_tiles) and xi not in frames:
+                frames.append(xi)
+    return frames[:3], seg_p, why
+
+
+def ask_rescue_mask_pick(client, boxed_img_path, desc, n_boxes):
+    """v5.0 Pillar 2 主动视觉救援第二步：让 VLM 在高分辨率单帧无遮挡框选图 #1..#M 中确认哪个框精确框住目标（0=不在本帧）。"""
+    sys_p = (
+        f"You are verifying candidate bounding boxes #1..#{n_boxes} in a single full-resolution RGB view.\n"
+        "Pick the SINGLE box number that tightly matches the described target object and its spatial/attribute constraints.\n"
+        "If none of the boxes shows the target (or it is not visible in this view), return \"pick\": 0.\n"
+        f"Reply ONLY JSON: {{\"pick\": <0..{n_boxes}>, \"reason\": \"<short>\"}}"
+    )
+    msgs = [
+        {'role': 'system', 'content': [{'type': 'text', 'text': sys_p}]},
+        {'role': 'user', 'content': [
+            {'type': 'image', 'image': boxed_img_path},
+            {'type': 'text', 'text': f'Target Description: "{desc}"\nReturn ONLY JSON: {{"pick": <0..{n_boxes}>, "reason": "<short>"}}'},
+        ]},
+    ]
+    out = client.response(msgs)
+    for m in reversed(list(re.finditer(r'\{[^{}]*\}', out or '', re.S))):
+        try:
+            d = json.loads(m.group(0))
+            if 'pick' in d:
+                p = int(d['pick'])
+                if 0 <= p <= int(n_boxes):
+                    return p, str(d.get('reason', ''))[:80]
+        except Exception:
+            continue
+    m = re.search(r'"?pick"?\s*[:=]\s*(\d{1,2})', out or '', re.I)
+    if m:
+        p = int(m.group(1))
+        if 0 <= p <= int(n_boxes):
+            return p, ''
     return 0, ''
 
 

@@ -16,6 +16,7 @@
   4. 按共识率构建加权图并执行层次凝聚聚类（平均连结，防止链式误合并相邻同类物体），
      融合每个簇的 3D 点云并做 SOR + DBSCAN 去噪，输出干净的 3D 实例候选列表（含 AABB、点云、观测帧集合）。
 """
+import math
 import os
 from collections import Counter
 
@@ -205,6 +206,918 @@ def compute_view_consensus_matrix(
     return vc_mat, covis_mat
 
 
+def compute_robust_aabb(
+    pts,
+    q_low=2.0,
+    q_high=98.0,
+    min_pts_for_quantile=20,
+    tail_jump_ratio=0.30,
+):
+    """计算抗深度飞点的尾跳门控分位数紧致 3D AABB 包围盒，避免干净物体无谓缩框。"""
+    pts = np.asarray(pts, dtype=np.float64)
+    if len(pts) == 0:
+        return [0.0, 0.0, 0.0, 1e-3, 1e-3, 1e-3], pts.astype(np.float32)
+
+    mn_raw, mx_raw = pts.min(axis=0), pts.max(axis=0)
+    if (q_low > 0.0 or q_high < 100.0) and len(pts) >= int(min_pts_for_quantile):
+        q_lo_v = np.percentile(pts, q_low, axis=0)
+        q_hi_v = np.percentile(pts, q_high, axis=0)
+        if tail_jump_ratio > 0.0:
+            core_span = np.maximum(q_hi_v - q_lo_v, 0.05)
+            mn = np.where((q_lo_v - mn_raw) > float(tail_jump_ratio) * core_span, q_lo_v, mn_raw)
+            mx = np.where((mx_raw - q_hi_v) > float(tail_jump_ratio) * core_span, q_hi_v, mx_raw)
+        else:
+            mn, mx = q_lo_v, q_hi_v
+
+        for k in range(3):
+            if mx[k] <= mn[k] + 1e-4:
+                mn[k] = float(mn_raw[k])
+                mx[k] = float(mx_raw[k])
+        in_env = np.all((pts >= mn) & (pts <= mx), axis=1)
+        pts_env = pts[in_env] if int(in_env.sum()) >= 15 else pts
+    else:
+        mn, mx = mn_raw, mx_raw
+        pts_env = pts
+
+    extent = np.maximum(mx - mn, 1e-3)
+    bbox = np.concatenate([(mn + mx) * 0.5, extent]).astype(float).tolist()
+    return bbox, pts_env.astype(np.float32)
+
+
+def select_coarse_to_fine_indices(
+    total_frames,
+    coarse_indices,
+    coarse_scores,
+    k_fine=32,
+    min_window_pad_ratio=1.0,
+    bg_ratio=0.15,
+    global_backbone_ratio=0.75,
+):
+    """全局均匀骨架 + 粗扫局部高频窗口密集采样的混合两阶段视角选择，防止窄窗丢失侧面视角。"""
+    if total_frames <= 0:
+        return [], {'windows': [], 'cov_ratio': 0.0, 'n_hits': 0}
+
+    k_target = min(max(1, int(k_fine)), int(total_frames))
+    coarse_indices = [int(i) for i in (coarse_indices or [])]
+    coarse_scores = [float(s) for s in (coarse_scores or [])]
+
+    if total_frames <= k_target:
+        n_hits = int(sum(s > 0 for s in coarse_scores))
+        return list(range(total_frames)), {
+            'windows': [(0, total_frames - 1, float(sum(coarse_scores)))],
+            'cov_ratio': 1.0,
+            'n_hits': n_hits,
+        }
+
+    def _uniform_pick(pool, count):
+        if count <= 0 or not pool:
+            return []
+        if len(pool) <= count:
+            return list(pool)
+        pos_u = np.round(np.linspace(0, len(pool) - 1, count)).astype(int).tolist()
+        seen_u = set()
+        res_u = []
+        for p in pos_u:
+            val = pool[int(p)]
+            if val not in seen_u:
+                seen_u.add(val)
+                res_u.append(val)
+        for val in pool:
+            if len(res_u) >= count:
+                break
+            if val not in seen_u:
+                seen_u.add(val)
+                res_u.append(val)
+        return res_u[:count]
+
+    if len(coarse_indices) == 0 or len(coarse_scores) == 0 or max(coarse_scores) <= 0.0:
+        picked = _uniform_pick(list(range(total_frames)), k_target)
+        return sorted(picked), {'windows': [], 'cov_ratio': 0.0, 'n_hits': 0}
+
+    # 1D 归一化加权平滑，抑制单帧偶发误检/漏检抖动
+    kernel = [0.2, 0.5, 1.0, 0.5, 0.2]
+    m_c = len(coarse_scores)
+    smoothed = []
+    for i in range(m_c):
+        num = 0.0
+        den = 0.0
+        for offset, w in zip((-2, -1, 0, 1, 2), kernel):
+            j = i + offset
+            if 0 <= j < m_c:
+                num += w * coarse_scores[j]
+                den += w
+        smoothed.append(num / den if den > 0 else coarse_scores[i])
+
+    pos = [i for i, s in enumerate(coarse_scores) if s > 0.0]
+    runs = []
+    cur_start = pos[0]
+    cur_end = pos[0]
+    for p in pos[1:]:
+        if p - cur_end <= 2:  # 桥接最多 1 帧中间漏检
+            cur_end = p
+        else:
+            runs.append((cur_start, cur_end))
+            cur_start = cur_end = p
+    runs.append((cur_start, cur_end))
+
+    stride = max(1, int(round(total_frames / max(1, m_c))))
+    pad = max(1, int(round(stride * float(min_window_pad_ratio))))
+    raw_windows = []
+    for r0, r1 in runs:
+        a = max(0, int(coarse_indices[r0]) - pad)
+        b = min(total_frames - 1, int(coarse_indices[r1]) + pad)
+        w_score = float(sum(smoothed[r0:r1 + 1]))
+        raw_windows.append((a, b, w_score))
+
+    raw_windows.sort(key=lambda x: x[0])
+    windows = []
+    for a, b, sc in raw_windows:
+        if windows and a <= windows[-1][1] + 1:
+            pa, pb, psc = windows[-1]
+            windows[-1] = (pa, max(pb, b), psc + sc)
+        else:
+            windows.append((a, b, sc))
+
+    in_win = np.zeros(total_frames, dtype=bool)
+    for a, b, _ in windows:
+        in_win[a:b + 1] = True
+    win_union_len = int(in_win.sum())
+    cov_ratio = win_union_len / float(total_frames)
+
+    # 1) 固定保留全局均匀骨架帧，保证全房间大视角覆盖永不退化
+    n_global = min(total_frames, max(0, int(round(k_target * float(global_backbone_ratio)))))
+    selected_set = set(_uniform_pick(list(range(total_frames)), n_global))
+
+    # 2) 将剩余名额密集注入各粗扫高命中窗口（跳过已在全局骨架中的帧）
+    n_local_budget = k_target - len(selected_set)
+    win_avails = [
+        [idx for idx in range(a, b + 1) if idx not in selected_set]
+        for a, b, _ in windows
+    ]
+    caps = [len(av) for av in win_avails]
+    n_local = min(n_local_budget, sum(caps))
+
+    if n_local > 0:
+        n_w = len(windows)
+        quotas = [0] * n_w
+        weights = [
+            math.sqrt(max(sc, 1e-6)) * math.sqrt(max(b - a + 1, 1))
+            for (a, b, sc) in windows
+        ]
+        rem = n_local
+        for j in sorted(range(n_w), key=lambda idx: weights[idx], reverse=True):
+            if rem <= 0:
+                break
+            give = min(2, caps[j], rem)
+            quotas[j] += give
+            rem -= give
+
+        while rem > 0:
+            avail_j = [j for j in range(n_w) if quotas[j] < caps[j]]
+            if not avail_j:
+                break
+            w_sum = sum(weights[j] for j in avail_j)
+            if w_sum <= 0:
+                for j in avail_j:
+                    if rem <= 0:
+                        break
+                    quotas[j] += 1
+                    rem -= 1
+                continue
+            rems = []
+            added = 0
+            for j in avail_j:
+                exact = rem * (weights[j] / w_sum)
+                floor_add = min(caps[j] - quotas[j], int(math.floor(exact)))
+                quotas[j] += floor_add
+                added += floor_add
+                rems.append((exact - floor_add, weights[j], j))
+            rem -= added
+            if rem > 0:
+                rems.sort(key=lambda x: (x[0], x[1]), reverse=True)
+                progressed = False
+                for _, _, j in rems:
+                    if rem <= 0:
+                        break
+                    if quotas[j] < caps[j]:
+                        quotas[j] += 1
+                        rem -= 1
+                        progressed = True
+                if not progressed:
+                    break
+
+        for av, q in zip(win_avails, quotas):
+            if q > 0 and av:
+                selected_set.update(_uniform_pick(av, q))
+
+    # 3) 若窗口内未选帧不足，从全场景剩余帧均匀补齐至 k_target
+    if len(selected_set) < k_target:
+        all_rem = [idx for idx in range(total_frames) if idx not in selected_set]
+        selected_set.update(_uniform_pick(all_rem, k_target - len(selected_set)))
+
+    selected = sorted(selected_set)[:k_target]
+    return selected, {
+        'windows': windows,
+        'cov_ratio': round(cov_ratio, 4),
+        'n_hits': int(len(pos)),
+    }
+
+
+def _aabb_eff_dist(box_a, box_b):
+    """计算两个 3D AABB 之间的表面最短距与轻量中心距加权，避免细长地标中心距偏大。"""
+    a = np.asarray(box_a, dtype=np.float64)
+    b = np.asarray(box_b, dtype=np.float64)
+    amn, amx = a[:3] - a[3:] * 0.5, a[:3] + a[3:] * 0.5
+    bmn, bmx = b[:3] - b[3:] * 0.5, b[:3] + b[3:] * 0.5
+    gap = np.maximum(0.0, np.maximum(amn - bmx, bmn - amx))
+    return float(np.linalg.norm(gap)) + 0.05 * float(np.linalg.norm(a[:3] - b[:3]))
+
+
+def _rob_key(c):
+    """与 v2.1 严格一致的纯多视角稳健度排序键。"""
+    return (int(c.get('n_frames', 1)), float(c.get('mean_score', 0.0)), len(c.get('pts_aligned', [])))
+
+
+def rank_clusters_with_landmarks(
+    clusters,
+    anchor_clusters_by_cls=None,
+    max_clusters=10,
+    landmark_weight=0.55,
+    dist_sigma=1.5,
+    reserve_robust=None,
+):
+    """稳健保底 + 显式开放词汇地标挽回的均衡候选排序与截断（绝不修改原 dict）。"""
+    if not clusters:
+        return []
+
+    max_nf = max(1, max(int(c.get('n_frames', 1)) for c in clusters))
+    anchor_groups = [alist for alist in (anchor_clusters_by_cls or {}).values() if alist]
+
+    scored = []
+    for c in clusters:
+        nf = int(c.get('n_frames', 1))
+        conf = float(np.clip(c.get('mean_score', 0.5), 0.0, 1.0))
+        r_frames = math.log1p(nf) / math.log1p(max_nf)
+        mv_mult = 1.0 if nf >= 2 else 0.45
+        r_score = mv_mult * (0.60 * r_frames + 0.40 * conf)
+
+        if anchor_groups:
+            proxs = []
+            for alist in anchor_groups:
+                d_min = min(_aabb_eff_dist(c['bbox'], a['bbox']) for a in alist)
+                proxs.append(math.exp(-d_min / max(float(dist_sigma), 1e-3)))
+            l_score = float(np.mean(proxs))
+            rank_score = (1.0 - float(landmark_weight)) * r_score + float(landmark_weight) * l_score
+        else:
+            l_score = 0.0
+            rank_score = r_score
+
+        c_copy = dict(c)
+        c_copy['robust_score'] = float(r_score)
+        c_copy['landmark_score'] = float(l_score)
+        c_copy['rank_score'] = float(rank_score)
+        scored.append(c_copy)
+
+    cap = int(max_clusters) if max_clusters is not None and int(max_clusters) > 0 else len(scored)
+    if not anchor_groups:
+        scored.sort(key=_rob_key, reverse=True)
+        return scored[:cap]
+
+    if len(scored) <= cap:
+        scored.sort(
+            key=lambda x: (x['rank_score'], x['robust_score'], int(x.get('n_frames', 1)), float(x.get('mean_score', 0.0))),
+            reverse=True,
+        )
+        return scored
+
+    # 均衡分配：先按 v2.1 稳健度锁住前 r_slots 个主候选（默认一半），再用剩余名额做地标挽回
+    r_slots = max(1, cap // 2) if reserve_robust is None else min(max(0, int(reserve_robust)), max(0, cap - 1))
+    by_rob = sorted(range(len(scored)), key=lambda i: _rob_key(scored[i]), reverse=True)
+    picked_ids = by_rob[:r_slots]
+    picked_set = set(picked_ids)
+
+    lm_slots = cap - len(picked_ids)
+    if lm_slots > 0:
+        by_rank = sorted(
+            [i for i in range(len(scored)) if i not in picked_set],
+            key=lambda i: (scored[i]['rank_score'], scored[i]['robust_score'], int(scored[i].get('n_frames', 1)), float(scored[i].get('mean_score', 0.0))),
+            reverse=True,
+        )
+        picked_ids.extend(by_rank[:lm_slots])
+
+    out = [scored[i] for i in picked_ids]
+    out.sort(
+        key=lambda x: (x['rank_score'], x['robust_score'], int(x.get('n_frames', 1)), float(x.get('mean_score', 0.0))),
+        reverse=True,
+    )
+    return out[:cap]
+
+
+def rank_clusters_monotonic_augment(
+    clusters,
+    anchor_clusters_by_cls=None,
+    base_keep=10,
+    max_clusters=14,
+    landmark_weight=0.55,
+    dist_sigma=1.5,
+):
+    """单调零回退候选排序：前 base_keep 槽严格锁定 v2.1 稳健度排序（零逐出），额外槽位挂载近显式地标候选。"""
+    if not clusters:
+        return []
+
+    cap = int(max_clusters) if max_clusters is not None and int(max_clusters) > 0 else len(clusters)
+    n_base = min(cap, max(0, int(base_keep)))
+
+    max_nf = max(1, max(int(c.get('n_frames', 1)) for c in clusters))
+    anchor_groups = [alist for alist in (anchor_clusters_by_cls or {}).values() if alist]
+
+    scored = []
+    for c in clusters:
+        nf = int(c.get('n_frames', 1))
+        conf = float(np.clip(c.get('mean_score', 0.5), 0.0, 1.0))
+        r_frames = math.log1p(nf) / math.log1p(max_nf)
+        mv_mult = 1.0 if nf >= 2 else 0.45
+        r_score = mv_mult * (0.60 * r_frames + 0.40 * conf)
+
+        if anchor_groups:
+            proxs = []
+            for alist in anchor_groups:
+                d_min = min(_aabb_eff_dist(c['bbox'], a['bbox']) for a in alist)
+                proxs.append(math.exp(-d_min / max(float(dist_sigma), 1e-3)))
+            l_score = float(np.mean(proxs))
+            rank_score = (1.0 - float(landmark_weight)) * r_score + float(landmark_weight) * l_score
+        else:
+            l_score = 0.0
+            rank_score = r_score
+
+        c_copy = dict(c)
+        c_copy['robust_score'] = float(r_score)
+        c_copy['landmark_score'] = float(l_score)
+        c_copy['rank_score'] = float(rank_score)
+        scored.append(c_copy)
+
+    # 先按 v2.1 稳健度锁定前 n_base 个槽位（绝不驱逐原有主候选）
+    by_rob = sorted(range(len(scored)), key=lambda i: _rob_key(scored[i]), reverse=True)
+    picked_ids = by_rob[:n_base]
+    picked_set = set(picked_ids)
+
+    # 额外扩展槽位优先放显式地标邻近度最高的候选
+    extra_slots = cap - len(picked_ids)
+    if extra_slots > 0 and len(picked_ids) < len(scored):
+        rem_ids = [i for i in range(len(scored)) if i not in picked_set]
+        if anchor_groups:
+            rem_ids.sort(
+                key=lambda i: (scored[i]['rank_score'], scored[i]['robust_score'], _rob_key(scored[i])),
+                reverse=True,
+            )
+        else:
+            rem_ids.sort(key=lambda i: _rob_key(scored[i]), reverse=True)
+        picked_ids.extend(rem_ids[:extra_slots])
+
+    return [scored[i] for i in picked_ids[:cap]]
+
+
+def select_diverse_target_views(
+    target_bbox,
+    all_triples,
+    axis,
+    info,
+    k_views=12,
+    min_dist=0.45,
+    max_dist=5.5,
+    border_margin=0.05,
+):
+    """针对单个锁定 3D 目标，按绕物体方位角最大分散度在全场景帧中挑选无裁切多视角（侧面/背面补全）。"""
+    b = np.asarray(target_bbox, dtype=np.float64).reshape(-1)
+    if b.size != 6 or not all_triples:
+        return [], {'n_valid': 0, 'azimuth_span_deg': 0.0}
+
+    ctr = b[:3]
+    half = np.maximum(b[3:] * 0.5, 0.05)
+    signs = np.array([
+        [-1, -1, -1], [-1, -1, 1], [-1, 1, -1], [-1, 1, 1],
+        [ 1, -1, -1], [ 1, -1, 1], [ 1, 1, -1], [ 1, 1, 1],
+    ], dtype=np.float64)
+    corners = ctr[None, :] + signs * half[None, :]
+    pts_probe = np.vstack([ctr[None, :], corners])  # (9, 3)
+
+    axis = np.asarray(axis, dtype=np.float64)
+    axis_inv = np.linalg.inv(axis)
+    W_c, H_c = int(info['colorWidth']), int(info['colorHeight'])
+    fx_c, fy_c = float(info['fx_color']), float(info['fy_color'])
+    cx_c, cy_c = float(info['mx_color']), float(info['my_color'])
+    if 'colorToDepthExtrinsics' in info:
+        T_d2c = np.linalg.inv(np.asarray(info['colorToDepthExtrinsics'], dtype=np.float64).reshape(4, 4))
+    else:
+        T_d2c = np.eye(4, dtype=np.float64)
+
+    pts_raw_h = np.hstack([_unalign_points(pts_probe, axis_inv), np.ones((9, 1), dtype=np.float64)])
+
+    valid_cands = []
+    for f_i, (_, _, T_d2w) in enumerate(all_triples):
+        T_d2w = np.asarray(T_d2w, dtype=np.float64)
+        if not np.isfinite(T_d2w).all():
+            continue
+        T_w2d = np.linalg.inv(T_d2w)
+        pc = (T_d2c @ ((T_w2d @ pts_raw_h.T))).T[:, :3]
+        z_ctr = float(pc[0, 2])
+        if not (min_dist <= z_ctr <= max_dist):
+            continue
+        u_ctr = pc[0, 0] * fx_c / z_ctr + cx_c
+        v_ctr = pc[0, 1] * fy_c / z_ctr + cy_c
+        if not (border_margin * W_c <= u_ctr <= (1.0 - border_margin) * W_c and
+                border_margin * H_c <= v_ctr <= (1.0 - border_margin) * H_c):
+            continue
+
+        z_cor = pc[1:, 2]
+        ok_cor = z_cor > 0.25
+        u_cor = pc[1:, 0] * fx_c / np.where(ok_cor, z_cor, 1.0) + cx_c
+        v_cor = pc[1:, 1] * fy_c / np.where(ok_cor, z_cor, 1.0) + cy_c
+        in_cor = int((ok_cor & (u_cor >= 0) & (u_cor < W_c) & (v_cor >= 0) & (v_cor < H_c)).sum())
+        if in_cor < 4:
+            continue
+
+        T_al = axis @ T_d2w
+        cam_pos = T_al[:3, 3]
+        az = float(math.atan2(cam_pos[1] - ctr[1], cam_pos[0] - ctr[0]))
+        dist_3d = float(np.linalg.norm(cam_pos - ctr))
+        seed_score = float(in_cor) - 0.35 * abs(dist_3d - 1.8)
+        valid_cands.append({
+            'idx': f_i,
+            'az': az,
+            'seed_score': seed_score,
+        })
+
+    n_valid = len(valid_cands)
+    if n_valid == 0:
+        return [], {'n_valid': 0, 'azimuth_span_deg': 0.0}
+
+    k_target = min(max(1, int(k_views)), n_valid)
+    best_seed = max(range(n_valid), key=lambda i: valid_cands[i]['seed_score'])
+    chosen = [best_seed]
+    chosen_set = {best_seed}
+
+    while len(chosen) < k_target:
+        best_i = None
+        best_score = -1e9
+        for i in range(n_valid):
+            if i in chosen_set:
+                continue
+            az_i = valid_cands[i]['az']
+            min_ang = min(
+                abs((az_i - valid_cands[j]['az'] + math.pi) % (2.0 * math.pi) - math.pi)
+                for j in chosen
+            )
+            sc = min_ang + 0.02 * valid_cands[i]['seed_score']
+            if sc > best_score:
+                best_score = sc
+                best_i = i
+        if best_i is None:
+            break
+        chosen.append(best_i)
+        chosen_set.add(best_i)
+
+    picked_indices = sorted(valid_cands[i]['idx'] for i in chosen)
+    if len(chosen) >= 2:
+        azs = sorted(valid_cands[i]['az'] for i in chosen)
+        gaps = [azs[k + 1] - azs[k] for k in range(len(azs) - 1)]
+        gaps.append((azs[0] + 2.0 * math.pi) - azs[-1])
+        span_deg = math.degrees(2.0 * math.pi - max(gaps))
+    else:
+        span_deg = 0.0
+
+    return picked_indices, {'n_valid': n_valid, 'azimuth_span_deg': round(span_deg, 1)}
+
+
+def fuse_and_refine_target_points(
+    orig_pts,
+    orig_bbox,
+    extra_pts_list,
+    q_low=0.0,
+    q_high=100.0,
+    tail_jump_ratio=0.0,
+    min_new_views=2,
+    min_ov_orig=0.55,
+    min_vol_ratio=0.75,
+    max_vol_ratio=1.65,
+):
+    """对已选中的目标执行严格 3D 实例锁定的两遍递进多视角点云融合与几何精修（单面片视角也能补全缺侧表面，绝不漂移吞并邻居）。"""
+    orig_b = np.asarray(orig_bbox, dtype=np.float64).reshape(6)
+    orig_pts_arr = np.asarray(orig_pts, dtype=np.float32) if orig_pts is not None and len(orig_pts) > 0 else np.zeros((0, 3), dtype=np.float32)
+    orig_min = orig_b[:3] - orig_b[3:] * 0.5
+    orig_max = orig_b[:3] + orig_b[3:] * 0.5
+    orig_ext = np.maximum(orig_b[3:], 0.10)
+    orig_vol = max(float(np.prod(np.maximum(orig_b[3:], 1e-3))), 1e-4)
+    max_ext_step = np.maximum(0.45, 0.90 * orig_ext)
+
+    cands = []
+    for pm in (extra_pts_list or []):
+        if pm is None or len(pm) < 20:
+            continue
+        p = np.asarray(pm, dtype=np.float64)
+        pmn, pmx = p.min(axis=0), p.max(axis=0)
+        pbox = np.concatenate([(pmn + pmx) * 0.5, np.maximum(pmx - pmn, 1e-3)])
+        vol_r = float(np.prod(pbox[3:])) / orig_vol
+        if vol_r > 2.5:
+            continue
+        # 不允许单视角点云相对初始框向任何一侧伸出过大距离（防大背景/隔壁物体）
+        if np.any((pmn < orig_min - max_ext_step) | (pmx > orig_max + max_ext_step)):
+            # 若超出仅来自极少数噪点，改用内嵌率门控；若主体超出则直接拒绝
+            pass
+        cands.append((p, pmn, pmx, pbox))
+
+    cur_min = orig_min.copy()
+    cur_max = orig_max.copy()
+    accepted = []
+    used = [False] * len(cands)
+
+    # 两遍递进锁定：Pass 1 收纳紧贴初始框的侧面/顶面视角并延展包络；Pass 2 收纳通过侧面桥接连通的背面视角
+    for _pass in range(2):
+        added_this_pass = []
+        for idx_c, (p, pmn, pmx, pbox) in enumerate(cands):
+            if used[idx_c]:
+                continue
+            exp_min = cur_min - 0.15
+            exp_max = cur_max + 0.15
+            in_exp = np.all((p >= exp_min) & (p <= exp_max), axis=1)
+            ov_frac = float(in_exp.mean())
+            in_cnt = int(in_exp.sum())
+            gap_cur = float(np.linalg.norm(np.maximum(0.0, np.maximum(cur_min - pmx, pmn - cur_max))))
+            # 也要求大部分点在初始框合理延展半径内，绝不跨过空隙吞并邻居
+            in_bound = float(np.all((p >= orig_min - max_ext_step) & (p <= orig_max + max_ext_step), axis=1).mean())
+            aabb_iou = _bbox_iou_3d(orig_b, pbox)
+            if in_bound >= 0.70 and gap_cur <= 0.15 and (ov_frac >= 0.40 or (in_cnt >= 35 and ov_frac >= 0.25) or aabb_iou >= 0.30):
+                used[idx_c] = True
+                accepted.append(p.astype(np.float32))
+                added_this_pass.append((p, exp_min, exp_max))
+        if not added_this_pass:
+            break
+        for p, _, _ in added_this_pass:
+            lo_p = np.percentile(p, 5, axis=0)
+            hi_p = np.percentile(p, 95, axis=0)
+            cur_min = np.minimum(cur_min, np.maximum(lo_p, orig_min - max_ext_step))
+            cur_max = np.maximum(cur_max, np.minimum(hi_p, orig_max + max_ext_step))
+
+    if len(accepted) < int(min_new_views):
+        return orig_b.astype(float).tolist(), orig_pts_arr, {
+            'refined': False, 'reason': 'insufficient_views', 'n_accepted': len(accepted),
+        }
+
+    parts = [orig_pts_arr] + accepted if len(orig_pts_arr) >= 15 else accepted
+    fused = np.vstack(parts)
+    if len(fused) > 12000:
+        idx_sub = np.linspace(0, len(fused) - 1, 12000, dtype=int)
+        fused = fused[idx_sub]
+
+    pts_kept = fused
+    try:
+        import open3d as o3d
+        pcd = o3d.geometry.PointCloud()
+        pcd.points = o3d.utility.Vector3dVector(fused.astype(np.float64))
+        pcd = pcd.voxel_down_sample(voxel_size=0.02)
+        if len(pcd.points) >= 35:
+            pcd, _ = pcd.remove_statistical_outlier(nb_neighbors=20, std_ratio=1.8)
+        pts_o3d = np.asarray(pcd.points, dtype=np.float32)
+        if len(pts_o3d) >= 20:
+            labels = np.array(pcd.cluster_dbscan(eps=0.12, min_points=8, print_progress=False))
+            if labels.size > 0 and labels.max() >= 0:
+                box_mn = orig_min - 0.08
+                box_mx = orig_max + 0.08
+                keep_mask = np.zeros(len(pts_o3d), dtype=bool)
+                for lbl in range(int(labels.max()) + 1):
+                    cm = labels == lbl
+                    if not cm.any():
+                        continue
+                    cpts = pts_o3d[cm]
+                    in_orig = float(np.all((cpts >= box_mn) & (cpts <= box_mx), axis=1).mean())
+                    if in_orig >= 0.10:
+                        keep_mask |= cm
+                if keep_mask.sum() >= 15:
+                    pts_kept = pts_o3d[keep_mask]
+                else:
+                    counts = np.bincount(labels[labels >= 0])
+                    best_lbl = int(np.argmax(counts))
+                    cand_p = pts_o3d[labels == best_lbl]
+                    if len(cand_p) >= 15:
+                        pts_kept = cand_p
+            else:
+                pts_kept = pts_o3d
+        else:
+            pts_kept = pts_o3d
+    except Exception:
+        pts_kept = fused
+
+    if len(pts_kept) < 15:
+        pts_kept = fused
+
+    refined_bbox, pts_final = compute_robust_aabb(
+        pts_kept, q_low=q_low, q_high=q_high, tail_jump_ratio=tail_jump_ratio,
+    )
+    ov_orig = _bbox_iou_3d(orig_b, refined_bbox)
+    new_vol = max(float(np.prod(np.maximum(np.asarray(refined_bbox[3:], dtype=np.float64), 1e-3))), 1e-4)
+    vol_ratio_final = new_vol / orig_vol
+    if ov_orig < float(min_ov_orig) or vol_ratio_final < float(min_vol_ratio) or vol_ratio_final > float(max_vol_ratio):
+        return orig_b.astype(float).tolist(), orig_pts_arr, {
+            'refined': False,
+            'reason': 'guard_reject',
+            'n_accepted': len(accepted),
+            'ov_orig': round(ov_orig, 4),
+            'vol_ratio': round(vol_ratio_final, 3),
+        }
+
+    return refined_bbox, pts_final, {
+        'refined': True,
+        'n_accepted': len(accepted),
+        'ov_orig': round(ov_orig, 4),
+        'vol_ratio': round(vol_ratio_final, 3),
+    }
+
+
+def extract_core_seed_points(orig_pts, orig_bbox, max_pts=64):
+    """提取紧贴目标真实表面的 3D 核心种子点（[15%, 85%] 内核子集 + 中位点），供全场景无遮挡 2D 掩码锁定使用。"""
+    pts = np.asarray(orig_pts, dtype=np.float64) if orig_pts is not None and len(orig_pts) > 0 else np.zeros((0, 3), dtype=np.float64)
+    if len(pts) >= 20:
+        lo = np.percentile(pts, 15.0, axis=0)
+        hi = np.percentile(pts, 85.0, axis=0)
+        in_core = np.all((pts >= lo) & (pts <= hi), axis=1)
+        core = pts[in_core] if int(in_core.sum()) >= 8 else pts
+        if len(core) > int(max_pts):
+            idx = np.linspace(0, len(core) - 1, int(max_pts), dtype=int)
+            core = core[idx]
+        med = np.median(pts, axis=0, keepdims=True)
+        d_med = np.linalg.norm(pts - med, axis=1)
+        surf_ctr = pts[int(np.argmin(d_med)):int(np.argmin(d_med)) + 1]
+        return np.vstack([surf_ctr, core]).astype(np.float32)
+
+    b = np.asarray(orig_bbox, dtype=np.float64).reshape(6)
+    c, ext = b[:3], np.maximum(b[3:], 0.05)
+    grid = []
+    for sx in (-0.25, 0.0, 0.25):
+        for sy in (-0.25, 0.0, 0.25):
+            for sz in (-0.25, 0.0, 0.25):
+                grid.append(c + np.array([sx * ext[0], sy * ext[1], sz * ext[2]]))
+    return np.asarray(grid, dtype=np.float32)
+
+
+def reconstruct_core_locked_point_cloud(
+    orig_pts,
+    orig_bbox,
+    locked_pts_list,
+    min_views=3,
+    min_vol_ratio=0.55,
+    max_vol_ratio=15.0,
+    max_xy_ratio=3.5,
+    min_core_retention=0.70,
+    voxel_vote_size=0.04,
+    voxel_vote_frac=0.28,
+):
+    """v5.1 Pillar 1：基于 2D 核心像素锁定 + 多视角 3D 体素共识投票的高密度重建，彻底剔除偶发邻近串台与深度飞边。"""
+    orig_b = np.asarray(orig_bbox, dtype=np.float64).reshape(6)
+    orig_pts_arr = np.asarray(orig_pts, dtype=np.float32) if orig_pts is not None and len(orig_pts) > 0 else np.zeros((0, 3), dtype=np.float32)
+    orig_min = orig_b[:3] - orig_b[3:] * 0.5
+    orig_max = orig_b[:3] + orig_b[3:] * 0.5
+    orig_vol = max(float(np.prod(np.maximum(orig_b[3:], 1e-3))), 1e-4)
+
+    valid_list = [np.asarray(p, dtype=np.float32) for p in (locked_pts_list or []) if p is not None and len(p) >= 20]
+    if len(valid_list) < int(min_views):
+        return orig_b.astype(float).tolist(), orig_pts_arr, {
+            'refined': False, 'reason': 'insufficient_locked_views', 'n_accepted': len(valid_list),
+        }
+
+    # 多视角 3D 体素共识投票：仅保留至少被 max(2, 28% 视角) 共同观测到的真实表面体素，消除 1~4 帧偶发邻居合并/背景深度漂移
+    voted_list = valid_list
+    n_v = len(valid_list)
+    if float(voxel_vote_size) > 0.0 and n_v >= 4:
+        vs = float(voxel_vote_size)
+        min_vote = max(2, int(round(float(voxel_vote_frac) * n_v)))
+        vote_counts = {}
+        view_keys = []
+        for p in valid_list:
+            q = np.floor(p.astype(np.float64) / vs).astype(np.int64)
+            # 打包三维整数体素坐标为唯一 64-bit 键（偏移 2^20 避免负数冲突）
+            keys = ((q[:, 0] + 1048576) << 42) | ((q[:, 1] + 1048576) << 21) | (q[:, 2] + 1048576)
+            view_keys.append(keys)
+            for k in np.unique(keys):
+                ki = int(k)
+                vote_counts[ki] = vote_counts.get(ki, 0) + 1
+        if len(orig_pts_arr) >= 15:
+            q0 = np.floor(orig_pts_arr.astype(np.float64) / vs).astype(np.int64)
+            k0 = ((q0[:, 0] + 1048576) << 42) | ((q0[:, 1] + 1048576) << 21) | (q0[:, 2] + 1048576)
+            for k in np.unique(k0):
+                ki = int(k)
+                vote_counts[ki] = max(vote_counts.get(ki, 0), min_vote)
+        keep_keys = {k for k, c in vote_counts.items() if c >= min_vote}
+        if keep_keys:
+            filtered = []
+            for p, keys in zip(valid_list, view_keys):
+                m_keep = np.fromiter((int(k) in keep_keys for k in keys), dtype=bool, count=len(keys))
+                if int(m_keep.sum()) >= 15:
+                    filtered.append(p[m_keep])
+            if sum(len(x) for x in filtered) >= 40:
+                voted_list = filtered
+
+    parts = ([orig_pts_arr] if len(orig_pts_arr) >= 15 else []) + voted_list
+    fused = np.vstack(parts)
+    if len(fused) > 60000:
+        idx_sub = np.linspace(0, len(fused) - 1, 60000, dtype=int)
+        fused = fused[idx_sub]
+
+    pts_kept = fused
+    try:
+        import open3d as o3d
+        pcd = o3d.geometry.PointCloud()
+        pcd.points = o3d.utility.Vector3dVector(fused.astype(np.float64))
+        pcd = pcd.voxel_down_sample(voxel_size=0.015)
+        if len(pcd.points) >= 40:
+            pcd, _ = pcd.remove_statistical_outlier(nb_neighbors=30, std_ratio=1.5)
+        pts_o3d = np.asarray(pcd.points, dtype=np.float32)
+        if len(pts_o3d) >= 20:
+            labels = np.array(pcd.cluster_dbscan(eps=0.10, min_points=12, print_progress=False))
+            if labels.size > 0 and labels.max() >= 0:
+                box_mn = orig_min - 0.08
+                box_mx = orig_max + 0.08
+                best_lbl = -1
+                best_score = (-1, -1)
+                comp_info = {}
+                for lbl in range(int(labels.max()) + 1):
+                    cm = labels == lbl
+                    cnt = int(cm.sum())
+                    if cnt < 12:
+                        continue
+                    cpts = pts_o3d[cm]
+                    in_cnt = int(np.all((cpts >= box_mn) & (cpts <= box_mx), axis=1).sum())
+                    comp_info[lbl] = (cm, cpts, in_cnt, cnt)
+                    if (in_cnt, cnt) > best_score:
+                        best_score = (in_cnt, cnt)
+                        best_lbl = lbl
+
+                if best_lbl >= 0:
+                    prim_cm, prim_pts, _, _ = comp_info[best_lbl]
+                    p_mn, p_mx = prim_pts.min(axis=0), prim_pts.max(axis=0)
+                    keep_mask = prim_cm.copy()
+                    for lbl, (cm, cpts, in_cnt, cnt) in comp_info.items():
+                        if lbl == best_lbl:
+                            continue
+                        cmn, cmx = cpts.min(axis=0), cpts.max(axis=0)
+                        cctr = (cmn + cmx) * 0.5
+                        in_xy = (
+                            (cctr[0] >= p_mn[0] - 0.06) and (cctr[0] <= p_mx[0] + 0.06)
+                            and (cctr[1] >= p_mn[1] - 0.06) and (cctr[1] <= p_mx[1] + 0.06)
+                        )
+                        below_z = (cmx[2] <= p_mx[2] + 0.05) and (p_mn[2] - cmx[2] <= 0.35)
+                        if (in_xy and below_z) or (in_cnt >= 25 and (in_cnt / float(cnt)) >= 0.35):
+                            keep_mask |= cm
+                    if int(keep_mask.sum()) >= 20:
+                        pts_kept = pts_o3d[keep_mask]
+                    else:
+                        pts_kept = prim_pts
+            else:
+                pts_kept = pts_o3d
+        else:
+            pts_kept = pts_o3d
+    except Exception:
+        pts_kept = fused
+
+    if len(pts_kept) < 15:
+        pts_kept = fused
+
+    refined_bbox, pts_final = compute_robust_aabb(pts_kept, q_low=0.0, q_high=100.0, tail_jump_ratio=0.0)
+    rb = np.asarray(refined_bbox, dtype=np.float64)
+    r_mn, r_mx = rb[:3] - rb[3:] * 0.5, rb[:3] + rb[3:] * 0.5
+    if len(orig_pts_arr) >= 15:
+        core_ret = float(np.all((orig_pts_arr >= r_mn - 0.08) & (orig_pts_arr <= r_mx + 0.08), axis=1).mean())
+    else:
+        core_ret = 1.0 if _bbox_iou_3d(orig_b, rb) >= 0.30 else 0.0
+
+    new_vol = max(float(np.prod(np.maximum(rb[3:], 1e-3))), 1e-4)
+    vol_ratio_final = new_vol / orig_vol
+    orig_xy = max(float(orig_b[3] * orig_b[4]), 1e-4)
+    new_xy = max(float(rb[3] * rb[4]), 1e-4)
+    xy_ratio_final = new_xy / orig_xy
+    if (
+        core_ret < float(min_core_retention)
+        or vol_ratio_final < float(min_vol_ratio)
+        or vol_ratio_final > float(max_vol_ratio)
+        or xy_ratio_final > float(max_xy_ratio)
+    ):
+        return orig_b.astype(float).tolist(), orig_pts_arr, {
+            'refined': False,
+            'reason': 'core_guard_reject',
+            'n_accepted': len(valid_list),
+            'core_ret': round(core_ret, 4),
+            'vol_ratio': round(vol_ratio_final, 3),
+            'xy_ratio': round(xy_ratio_final, 3),
+        }
+
+    return refined_bbox, pts_final, {
+        'refined': True,
+        'n_accepted': len(valid_list),
+        'core_ret': round(core_ret, 4),
+        'vol_ratio': round(vol_ratio_final, 3),
+        'xy_ratio': round(xy_ratio_final, 3),
+    }
+
+
+_FLOOR_STANDING_MAX_DZ = {
+    'table': 0.62, 'coffee table': 0.45, 'end table': 0.50, 'dining table': 0.62, 'side table': 0.50,
+    'desk': 0.62, 'chair': 0.72, 'office chair': 0.72, 'armchair': 0.72, 'sofa chair': 0.72,
+    'stool': 0.55, 'bench': 0.48, 'bed': 0.95, 'couch': 0.85, 'sofa': 0.85,
+    'refrigerator': 1.40, 'fridge': 1.40, 'bookshelf': 1.25, 'wardrobe': 1.40,
+    'dresser': 0.75, 'nightstand': 0.50, 'ottoman': 0.42, 'trash can': 0.38,
+    'recycling bin': 0.42, 'toilet': 0.60, 'bathtub': 0.50, 'cart': 0.65, 'file cabinet': 0.65,
+}
+
+
+def ground_bbox_to_local_floor(
+    bbox,
+    target_cls,
+    pts_scene,
+    min_gap=0.14,
+    max_gap=0.72,
+    ring_radius=0.80,
+):
+    """v5.0 零 GT 局部地面物理接地：基于纯 RGB-D 场景点云中物体正下方局部邻域的真实地面高程，修正缺失桌腿/椅腿的悬空底面，绝不误伤阶梯房间。"""
+    b = np.asarray(bbox, dtype=np.float64).reshape(6).copy()
+    if pts_scene is None or len(pts_scene) < 200:
+        return b.tolist(), {'grounded': False, 'reason': 'no_scene'}
+
+    tc = str(target_cls or '').strip().lower()
+    head = tc.split()[-1] if tc else ''
+    max_shallow_dz = _FLOOR_STANDING_MAX_DZ.get(tc, _FLOOR_STANDING_MAX_DZ.get(head, None))
+    if max_shallow_dz is None:
+        return b.tolist(), {'grounded': False, 'reason': 'non_floor_class'}
+
+    x0, x1 = b[0] - b[3] * 0.5, b[0] + b[3] * 0.5
+    y0, y1 = b[1] - b[4] * 0.5, b[1] + b[4] * 0.5
+    z0, z1 = b[2] - b[5] * 0.5, b[2] + b[5] * 0.5
+    dz = z1 - z0
+    if dz >= float(max_shallow_dz):
+        return b.tolist(), {'grounded': False, 'reason': 'already_tall_enough'}
+
+    sc = np.asarray(pts_scene, dtype=np.float64)
+    in_ring = (
+        (sc[:, 0] >= x0 - ring_radius) & (sc[:, 0] <= x1 + ring_radius)
+        & (sc[:, 1] >= y0 - ring_radius) & (sc[:, 1] <= y1 + ring_radius)
+        & (sc[:, 2] <= z0 + 0.05)
+    )
+    local_z = sc[in_ring, 2]
+    if len(local_z) < 40:
+        return b.tolist(), {'grounded': False, 'reason': 'sparse_local_floor'}
+
+    z_floor_local = float(np.percentile(local_z, 2.0))
+    support_cnt = int(np.sum(np.abs(local_z - z_floor_local) <= 0.05))
+    if support_cnt < 40:
+        return b.tolist(), {'grounded': False, 'reason': 'weak_floor_support'}
+
+    gap = z0 - z_floor_local
+    top_above_floor = z1 - z_floor_local
+    if gap < float(min_gap) or gap > float(max_gap) or top_above_floor < 0.48:
+        return b.tolist(), {
+            'grounded': False,
+            'reason': 'gap_out_of_range',
+            'gap': round(gap, 3),
+            'z_floor_local': round(z_floor_local, 3),
+        }
+
+    solid_shelf = (
+        (sc[:, 0] >= x0) & (sc[:, 0] <= x1)
+        & (sc[:, 1] >= y0) & (sc[:, 1] <= y1)
+        & (sc[:, 2] >= z0 - 0.08) & (sc[:, 2] <= z0 + 0.02)
+    )
+    if int(solid_shelf.sum()) >= 120 and gap >= 0.22:
+        return b.tolist(), {
+            'grounded': False,
+            'reason': 'elevated_platform_detected',
+            'gap': round(gap, 3),
+            'z_floor_local': round(z_floor_local, 3),
+        }
+
+    new_z0 = z_floor_local
+    b[2] = 0.5 * (new_z0 + z1)
+    b[5] = max(1e-3, z1 - new_z0)
+    return b.tolist(), {
+        'grounded': True,
+        'z_floor_local': round(z_floor_local, 3),
+        'old_z0': round(z0, 3),
+        'gap': round(gap, 3),
+    }
+
+
+def _bbox_iou_3d(b1, b2):
+    g = np.asarray(b1, dtype=np.float64)
+    p = np.asarray(b2, dtype=np.float64)
+    gmin, gmax = g[:3] - g[3:] * 0.5, g[:3] + g[3:] * 0.5
+    pmin, pmax = p[:3] - p[3:] * 0.5, p[:3] + p[3:] * 0.5
+    inter = np.maximum(0.0, np.minimum(gmax, pmax) - np.maximum(gmin, pmin))
+    vi = float(inter.prod())
+    if vi <= 0.0:
+        return 0.0
+    vg = float(np.maximum(g[3:], 1e-6).prod())
+    vp = float(np.maximum(p[3:], 1e-6).prod())
+    den = vg + vp - vi
+    return vi / den if den > 0.0 else 0.0
+
+
 def cluster_masks_view_consensus(
     mask_nodes,
     frames_meta,
@@ -215,6 +1128,10 @@ def cluster_masks_view_consensus(
     contain_thresh=0.45,
     max_center_gap=0.45,
     min_cluster_frames=1,
+    bbox_q_low=0.0,
+    bbox_q_high=100.0,
+    bbox_tail_jump=0.0,
+    dedup_iou=0.0,
 ):
     """迭代平均连结视角共识聚类（Average-Linkage Agglomerative Clustering）：
     比单连结并查集更严格，要求两簇跨帧对的平均共识率 >= tau_vc 且不违反同帧互斥冲突，
@@ -289,12 +1206,13 @@ def cluster_masks_view_consensus(
         all_pts = np.vstack([np.asarray(mask_nodes[i]['pts'], dtype=np.float32) for i in c_nodes])
         if len(all_pts) < 20:
             continue
-        # 5%-95% 鲁棒包络剔除深度飞点，避免单个噪点把 3D 框拉胖
+        # 分位数紧致包络进一步剔除深度飞点，避免单个噪点把 3D 框拉胖
         pts_clean = _clean_instance_points(all_pts)
         if len(pts_clean) < 15:
             pts_clean = all_pts
-        mn, mx = pts_clean.min(axis=0), pts_clean.max(axis=0)
-        bbox = np.concatenate([(mn + mx) * 0.5, mx - mn]).astype(float).tolist()
+        bbox, pts_clean = compute_robust_aabb(
+            pts_clean, q_low=bbox_q_low, q_high=bbox_q_high, tail_jump_ratio=bbox_tail_jump,
+        )
         mean_score = float(np.mean([mask_nodes[i].get('score', 0.5) for i in c_nodes]))
         out.append({
             'node_ids': c_nodes,
@@ -304,6 +1222,47 @@ def cluster_masks_view_consensus(
             'mean_score': mean_score,
             'n_frames': len(f_ids),
         })
+
+    # 同帧互斥约束下的 3D 空间极高重叠碎片去重合并（默认 dedup_iou=0.0 保持与 v2.1 严格一致）
+    if float(dedup_iou) > 0.0:
+        while len(out) > 1:
+            best_merge = None
+            best_iou = float(dedup_iou) - 1e-6
+            n_out = len(out)
+            for a in range(n_out):
+                fa = set(out[a]['frame_ids'])
+                for b in range(a + 1, n_out):
+                    if not fa.isdisjoint(out[b]['frame_ids']):
+                        continue
+                    ov = _bbox_iou_3d(out[a]['bbox'], out[b]['bbox'])
+                    if ov > best_iou:
+                        best_iou = ov
+                        best_merge = (a, b)
+            if best_merge is None:
+                break
+            a, b = best_merge
+            merged_nodes = out[a]['node_ids'] + out[b]['node_ids']
+            merged_fids = sorted(set(out[a]['frame_ids']) | set(out[b]['frame_ids']))
+            merged_pts_raw = np.vstack([
+                np.asarray(out[a]['pts_aligned'], dtype=np.float32),
+                np.asarray(out[b]['pts_aligned'], dtype=np.float32),
+            ])
+            pts_clean = _clean_instance_points(merged_pts_raw)
+            if len(pts_clean) < 15:
+                pts_clean = merged_pts_raw
+            bbox, pts_clean = compute_robust_aabb(
+                pts_clean, q_low=bbox_q_low, q_high=bbox_q_high, tail_jump_ratio=bbox_tail_jump,
+            )
+            mean_score = float(np.mean([mask_nodes[i].get('score', 0.5) for i in merged_nodes]))
+            out[a] = {
+                'node_ids': merged_nodes,
+                'frame_ids': merged_fids,
+                'pts_aligned': pts_clean,
+                'bbox': bbox,
+                'mean_score': mean_score,
+                'n_frames': len(merged_fids),
+            }
+            del out[b]
 
     out.sort(key=lambda x: (x['n_frames'], x['mean_score'], len(x['pts_aligned'])), reverse=True)
     return out

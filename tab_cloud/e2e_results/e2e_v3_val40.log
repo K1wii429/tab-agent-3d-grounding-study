@@ -1,0 +1,131 @@
+================ E2E v3.0 START (STAGE=val40 MODEL=api:qwen3.5-35b-a3b) 2026-12-05 00:05:28 ================
+[e2e] 目标=40 条，已完成跳过=0 条
+Loading weights:   0%|          | 0/1468 [00:00<?, ?it/s]Loading weights:  21%|██▏       | 312/1468 [00:00<00:00, 3098.12it/s]Loading weights:  42%|████▏     | 622/1468 [00:00<00:01, 690.17it/s] Loading weights:  53%|█████▎    | 776/1468 [00:01<00:01, 501.16it/s]Loading weights:  60%|█████▉    | 874/1468 [00:01<00:01, 408.90it/s]Loading weights:  64%|██████▍   | 943/1468 [00:01<00:01, 401.54it/s]Loading weights:  68%|██████▊   | 1001/1468 [00:02<00:01, 369.73it/s]Loading weights:  71%|███████▏  | 1048/1468 [00:02<00:01, 341.48it/s]Loading weights:  74%|███████▍  | 1088/1468 [00:02<00:01, 343.28it/s]Loading weights:  77%|███████▋  | 1127/1468 [00:02<00:01, 297.25it/s]Loading weights:  79%|███████▉  | 1163/1468 [00:02<00:01, 275.58it/s]Loading weights:  82%|████████▏ | 1198/1468 [00:02<00:00, 284.20it/s]Loading weights:  84%|████████▎ | 1228/1468 [00:03<00:00, 280.31it/s]Loading weights:  86%|████████▌ | 1257/1468 [00:03<00:00, 270.38it/s]Loading weights:  88%|████████▊ | 1285/1468 [00:03<00:00, 232.84it/s]Loading weights:  90%|████████▉ | 1314/1468 [00:03<00:00, 245.01it/s]Loading weights:  92%|█████████▏| 1348/1468 [00:03<00:00, 223.02it/s]Loading weights:  94%|█████████▍| 1381/1468 [00:03<00:00, 246.60it/s]Loading weights:  96%|█████████▋| 1414/1468 [00:03<00:00, 255.56it/s]Loading weights:  99%|█████████▉| 1460/1468 [00:03<00:00, 305.74it/s]Loading weights: 100%|██████████| 1468/1468 [00:03<00:00, 375.13it/s]
+[Client] API mode -> https://tokendance.space/gateway/v1 / model: qwen3.5-35b-a3b
+[usage] call=1 in=217 out=14 | TOTAL in=217 out=14
+[usage] call=2 in=3235 out=10425 | TOTAL in=3452 out=10439
+[e2e] 1/40 idx= 70 cls=table        簇=10/13 选=1 IoU=0.000 (神谕=0.319/raw=0.319) w=1 90.9s
+[usage] call=3 in=213 out=19 | TOTAL in=3665 out=10458
+[usage] call=4 in=2228 out=1130 | TOTAL in=5893 out=11588
+[e2e] 2/40 idx=  3 cls=ottoman      簇=4/4 选=1 IoU=0.464 (神谕=0.464/raw=0.464) w=6 39.2s
+[usage] call=5 in=187 out=14 | TOTAL in=6080 out=11602
+[usage] call=6 in=3173 out=5733 | TOTAL in=9253 out=17335
+[e2e] 3/40 idx=125 cls=black chair  簇=10/28 选=1 IoU=0.000 (神谕=0.000/raw=0.214) w=1 66.0s
+[usage] call=7 in=184 out=13 | TOTAL in=9437 out=17348
+[usage] call=8 in=3179 out=2260 | TOTAL in=12616 out=19608
+[e2e] 4/40 idx=  0 cls=chair        簇=10/58 选=10 IoU=0.000 (神谕=0.623/raw=0.679) w=1 54.8s
+[usage] call=9 in=187 out=13 | TOTAL in=12803 out=19621
+[usage] call=10 in=2047 out=719 | TOTAL in=14850 out=20340
+[e2e] 5/40 idx=101 cls=armchair     簇=3/3 选=1 IoU=0.111 (神谕=0.111/raw=0.111) w=4 36.1s
+[usage] call=11 in=200 out=17 | TOTAL in=15050 out=20357
+[usage] call=12 in=1889 out=1544 | TOTAL in=16939 out=21901
+[e2e] 6/40 idx=  2 cls=night stand  簇=2/2 选=2 IoU=0.008 (神谕=0.112/raw=0.112) w=2 39.2s
+[usage] call=13 in=194 out=15 | TOTAL in=17133 out=21916
+[usage] call=14 in=2378 out=12272 | TOTAL in=19511 out=34188
+[e2e] 7/40 idx= 87 cls=closet doors 簇=5/5 选=2 IoU=0.058 (神谕=0.058/raw=0.058) w=7 95.4s
+[usage] call=15 in=187 out=15 | TOTAL in=19698 out=34203
+[e2e] 8/40 idx= 57 cls=hairdryer    簇=0/0 选=0 IoU=0.000 (神谕=0.000/raw=0.000) w=0 26.5s
+[usage] call=16 in=196 out=12 | TOTAL in=19894 out=34215
+[usage] call=17 in=3326 out=9604 | TOTAL in=23220 out=43819
+[e2e] 9/40 idx=127 cls=chair        簇=10/47 选=3 IoU=0.000 (神谕=0.000/raw=0.173) w=2 90.6s
+[usage] call=18 in=191 out=17 | TOTAL in=23411 out=43836
+[usage] call=19 in=2895 out=3319 | TOTAL in=26306 out=47155
+[e2e] 10/40 idx=188 cls=door         簇=8/8 选=5 IoU=0.352 (神谕=0.352/raw=0.352) w=7 49.7s
+[usage] call=20 in=197 out=16 | TOTAL in=26503 out=47171
+[usage] call=21 in=1839 out=910 | TOTAL in=28342 out=48081
+[e2e] 11/40 idx=160 cls=couch        簇=2/2 选=1 IoU=0.377 (神谕=0.377/raw=0.377) w=4 33.2s
+[usage] call=22 in=183 out=13 | TOTAL in=28525 out=48094
+[usage] call=23 in=3173 out=10033 | TOTAL in=31698 out=58127
+[e2e] 12/40 idx=208 cls=shelf        簇=10/25 选=1 IoU=0.010 (神谕=0.020/raw=0.020) w=4 83.5s
+[usage] call=24 in=199 out=16 | TOTAL in=31897 out=58143
+[usage] call=25 in=3077 out=4329 | TOTAL in=34974 out=62472
+[e2e] 13/40 idx=118 cls=cabinet      簇=10/20 选=8 IoU=0.018 (神谕=0.368/raw=0.368) w=5 52.3s
+[usage] call=26 in=187 out=17 | TOTAL in=35161 out=62489
+[usage] call=27 in=3058 out=931 | TOTAL in=38219 out=63420
+[e2e] 14/40 idx=215 cls=rectangular dark cabinet 簇=10/17 选=1 IoU=0.674 (神谕=0.674/raw=0.674) w=4 33.2s
+[usage] call=28 in=193 out=14 | TOTAL in=38412 out=63434
+[usage] call=29 in=2880 out=918 | TOTAL in=41292 out=64352
+[e2e] 15/40 idx=164 cls=office chair 簇=10/14 选=2 IoU=0.529 (神谕=0.529/raw=0.529) w=1 36.8s
+[usage] call=30 in=201 out=13 | TOTAL in=41493 out=64365
+[e2e] 16/40 idx=203 cls=trash can    簇=1/1 选=1 IoU=0.564 (神谕=0.564/raw=0.564) w=1 29.1s
+[usage] call=31 in=202 out=13 | TOTAL in=41695 out=64378
+[e2e] 17/40 idx=183 cls=chair        簇=1/1 选=1 IoU=0.693 (神谕=0.693/raw=0.693) w=2 31.2s
+[usage] call=32 in=190 out=13 | TOTAL in=41885 out=64391
+[usage] call=33 in=2496 out=728 | TOTAL in=44381 out=65119
+[e2e] 18/40 idx= 22 cls=black chair  簇=5/5 选=1 IoU=0.280 (神谕=0.280/raw=0.280) w=3 37.3s
+[usage] call=34 in=187 out=12 | TOTAL in=44568 out=65131
+[usage] call=35 in=3313 out=2744 | TOTAL in=47881 out=67875
+[e2e] 19/40 idx= 93 cls=chair        簇=10/70 选=1 IoU=0.000 (神谕=0.000/raw=0.345) w=2 61.0s
+[usage] call=36 in=197 out=15 | TOTAL in=48078 out=67890
+[usage] call=37 in=3206 out=886 | TOTAL in=51284 out=68776
+[e2e] 20/40 idx=225 cls=wooden chair 簇=10/74 选=5 IoU=0.400 (神谕=0.400/raw=0.400) w=2 45.6s
+[usage] call=38 in=191 out=17 | TOTAL in=51475 out=68793
+[e2e] 21/40 idx= 30 cls=toilet       簇=1/1 选=1 IoU=0.368 (神谕=0.368/raw=0.368) w=2 29.4s
+[usage] call=39 in=185 out=14 | TOTAL in=51660 out=68807
+[usage] call=40 in=2008 out=11519 | TOTAL in=53668 out=80326
+[e2e] 22/40 idx=184 cls=paper box    簇=3/3 选=1 IoU=0.000 (神谕=0.000/raw=0.000) w=1 89.0s
+[usage] call=41 in=185 out=17 | TOTAL in=53853 out=80343
+[usage] call=42 in=1847 out=480 | TOTAL in=55700 out=80823
+[e2e] 23/40 idx=139 cls=cylindrical table 簇=2/2 选=1 IoU=0.549 (神谕=0.549/raw=0.549) w=6 30.1s
+[usage] call=43 in=182 out=15 | TOTAL in=55882 out=80838
+[usage] call=44 in=2147 out=530 | TOTAL in=58029 out=81368
+[e2e] 24/40 idx= 36 cls=fridge       簇=4/4 选=2 IoU=0.158 (神谕=0.430/raw=0.430) w=3 30.6s
+[usage] call=45 in=185 out=13 | TOTAL in=58214 out=81381
+[usage] call=46 in=3049 out=2835 | TOTAL in=61263 out=84216
+[e2e] 25/40 idx=163 cls=door         簇=10/13 选=1 IoU=0.541 (神谕=0.541/raw=0.541) w=4 41.1s
+[usage] call=47 in=210 out=15 | TOTAL in=61473 out=84231
+[usage] call=48 in=3175 out=17771 | TOTAL in=64648 out=102002
+[e2e] 26/40 idx= 74 cls=rolling office chair 簇=10/34 选=6 IoU=0.000 (神谕=0.071/raw=0.071) w=1 131.7s
+[usage] call=49 in=190 out=15 | TOTAL in=64838 out=102017
+[usage] call=50 in=3156 out=5478 | TOTAL in=67994 out=107495
+[e2e] 27/40 idx=158 cls=gray padded chair 簇=10/29 选=1 IoU=0.000 (神谕=0.000/raw=0.623) w=1 59.0s
+[usage] call=51 in=198 out=19 | TOTAL in=68192 out=107514
+[usage] call=52 in=2243 out=6642 | TOTAL in=70435 out=114156
+[e2e] 28/40 idx= 69 cls=black cabinet 簇=4/4 选=1 IoU=0.270 (神谕=0.495/raw=0.495) w=6 66.6s
+[usage] call=53 in=195 out=13 | TOTAL in=70630 out=114169
+[usage] call=54 in=3304 out=4376 | TOTAL in=73934 out=118545
+[e2e] 29/40 idx= 17 cls=monitor      簇=10/41 选=8 IoU=0.000 (神谕=0.532/raw=0.532) w=4 61.4s
+[usage] call=55 in=213 out=20 | TOTAL in=74147 out=118565
+[usage] call=56 in=1895 out=470 | TOTAL in=76042 out=119035
+[e2e] 30/40 idx=128 cls=oscillating fan 簇=2/2 选=1 IoU=0.729 (神谕=0.729/raw=0.729) w=7 34.6s
+[usage] call=57 in=195 out=18 | TOTAL in=76237 out=119053
+[usage] call=58 in=1854 out=3472 | TOTAL in=78091 out=122525
+[e2e] 31/40 idx= 68 cls=yellow office chair 簇=2/2 选=2 IoU=0.636 (神谕=0.636/raw=0.636) w=3 53.0s
+[usage] call=59 in=187 out=13 | TOTAL in=78278 out=122538
+[usage] call=60 in=2005 out=2839 | TOTAL in=80283 out=125377
+[e2e] 32/40 idx= 27 cls=lamp         簇=3/3 选=2 IoU=0.000 (神谕=0.000/raw=0.000) w=3 49.1s
+[usage] call=61 in=185 out=13 | TOTAL in=80468 out=125390
+[usage] call=62 in=1847 out=531 | TOTAL in=82315 out=125921
+[e2e] 33/40 idx=230 cls=sink         簇=2/2 选=1 IoU=0.332 (神谕=0.332/raw=0.332) w=4 30.0s
+[usage] call=63 in=182 out=12 | TOTAL in=82497 out=125933
+[usage] call=64 in=2853 out=7603 | TOTAL in=85350 out=133536
+[e2e] 34/40 idx= 56 cls=window       簇=8/8 选=1 IoU=0.205 (神谕=0.205/raw=0.205) w=5 78.2s
+[usage] call=65 in=193 out=13 | TOTAL in=85543 out=133549
+[usage] call=66 in=1888 out=449 | TOTAL in=87431 out=133998
+[e2e] 35/40 idx= 42 cls=cart         簇=2/2 选=1 IoU=0.363 (神谕=0.363/raw=0.363) w=2 36.0s
+[usage] call=67 in=185 out=13 | TOTAL in=87616 out=134011
+[usage] call=68 in=3273 out=15313 | TOTAL in=90889 out=149324
+[e2e] 36/40 idx=131 cls=cabinet      簇=10/12 选=5 IoU=0.208 (神谕=0.210/raw=0.210) w=7 126.2s
+[usage] call=69 in=189 out=13 | TOTAL in=91078 out=149337
+[usage] call=70 in=3167 out=7406 | TOTAL in=94245 out=156743
+[e2e] 37/40 idx=242 cls=washing machines 簇=10/56 选=1 IoU=0.000 (神谕=0.000/raw=0.096) w=2 82.0s
+[usage] call=71 in=185 out=14 | TOTAL in=94430 out=156757
+[usage] call=72 in=2002 out=637 | TOTAL in=96432 out=157394
+[e2e] 38/40 idx=204 cls=bookshelf    簇=3/3 选=1 IoU=0.331 (神谕=0.331/raw=0.331) w=4 30.5s
+[usage] call=73 in=192 out=16 | TOTAL in=96624 out=157410
+[usage] call=74 in=3197 out=1841 | TOTAL in=99821 out=159251
+[e2e] 39/40 idx= 12 cls=storage bin  簇=10/17 选=4 IoU=0.099 (神谕=0.099/raw=0.099) w=6 41.1s
+[usage] call=75 in=186 out=14 | TOTAL in=100007 out=159265
+[usage] call=76 in=1999 out=1642 | TOTAL in=102006 out=160907
+[e2e] 40/40 idx=109 cls=radiator     簇=3/3 选=1 IoU=0.393 (神谕=0.393/raw=0.393) w=5 36.9s
+[e2e] DONE
+=== E2E v3.0 汇总指标 (/root/autodl-tmp/e2e_results/results_e2e_val40_v3.jsonl) ===
+样本数=40 | 平均耗时=54.2s
+端到端预测    : mIoU=0.2430 | @0.25=47.5% (19/40) | @0.5=20.0% (8/40)
+排序后神谕    : mIoU=0.3057 | @0.25=60.0% (24/40) | @0.5=25.0% (10/40)
+截断前原始神谕: mIoU=0.3433 | @0.25=65.0% (26/40) | @0.5=27.5% (11/40)
+后端条件准确率(Oracle>=0.5): 8/10 (80.0%)
+  [unique   n= 19] pred@0.5=31.6% | oracle@0.5=31.6%
+  [multiple n= 21] pred@0.5=9.5% | oracle@0.5=19.0%
+配对对比 v2.1 (n=40): Oracle@0.5 8->10 (+5.0pt) | Pred@0.5 8->8 (+0.0pt, +4/-4)
+================ E2E v3.0 DONE 2026-12-05 00:41:50 ================
