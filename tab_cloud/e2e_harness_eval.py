@@ -1217,6 +1217,7 @@ def run_single_query_e2e(
     use_two_pass=True, use_target_refine=True, refine_views=12, refine_thresh=0.45,
     refine_max_orig_frames=4, use_core_complete=True, core_views=32,
     core_max_orig_frames=5, use_floor_grounding=False, use_active_rescue=True,
+    use_verifier_rescue=False,
 ):
     from agent.tools.diag_candidates import _load_info
     from agent.tools.sub_tools import load_extrinsics
@@ -1674,8 +1675,8 @@ def run_single_query_e2e(
 
         chosen_idx = (pick - 1) if 1 <= pick <= len(clusters) else 0
 
-    # v5.2 独立无偏误二元核验：小候选池（<=4 簇，含单簇）或 Pass 1 低置信时，仅看胜出候选 #pick 原色特写核对图文一致性
-    if use_active_rescue and (not oracle_only) and client is not None and (len(clusters) <= 4 or pass1_conf == 'low'):
+    # v5.2 独立无偏误二元核验（默认关闭，仅当显式开启 use_verifier_rescue 时启用；默认主动救援仅在 0 簇时触发，零误杀风险）
+    if use_active_rescue and use_verifier_rescue and (not oracle_only) and client is not None and (len(clusters) <= 4 or pass1_conf == 'low'):
         os.makedirs(out_img_dir, exist_ok=True)
         v_wctx = os.path.join(out_img_dir, f'e2e_q{idx:03d}_verify.jpg')
         render_finalist_wide_context(
@@ -1833,6 +1834,7 @@ def main():
     ap.add_argument('--core_max_orig_frames', type=int, default=5)
     ap.add_argument('--no_floor_ground', action='store_true')
     ap.add_argument('--no_active_rescue', action='store_true')
+    ap.add_argument('--enable_verifier_rescue', action='store_true')
     ap.add_argument('--no_landmark_rank', action='store_true')
     ap.add_argument('--no_gallery', action='store_true')
     args = ap.parse_args()
@@ -1906,6 +1908,7 @@ def main():
                     core_max_orig_frames=args.core_max_orig_frames,
                     use_floor_grounding=(not args.no_floor_ground),
                     use_active_rescue=(not args.no_active_rescue),
+                    use_verifier_rescue=args.enable_verifier_rescue,
                 )
                 rec['type'] = a.get('type', 'unknown')
                 fout.write(json.dumps(rec, ensure_ascii=False) + '\n')
