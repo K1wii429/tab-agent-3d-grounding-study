@@ -17,6 +17,7 @@
 """
 import argparse
 import glob
+import hashlib
 import json
 import math
 import os
@@ -46,6 +47,7 @@ from agent.tools.view_consensus import (  # noqa: E402
     rank_clusters_with_landmarks,
     reconstruct_core_locked_point_cloud,
     select_coarse_to_fine_indices,
+    select_complementary_expansion_frames,
     select_diverse_target_views,
 )
 from gt_b4_harness import (  # noqa: E402
@@ -63,20 +65,39 @@ from gt_b4_harness import (  # noqa: E402
 )
 
 
+def is_valid_bbox(b):
+    """校验 3D AABB 是否为 6 个有限实数、严格正尺寸且体积有限。"""
+    if b is None:
+        return False
+    try:
+        arr = np.asarray(b, dtype=np.float64).reshape(-1)
+    except Exception:
+        return False
+    if arr.size != 6 or not bool(np.isfinite(arr).all()):
+        return False
+    if not bool(np.all(arr[3:] > 0.0)):
+        return False
+    vol = float(np.prod(arr[3:]))
+    return math.isfinite(vol) and vol > 0.0
+
+
 def iou_3d(g, p):
-    g = np.asarray(g, dtype=float).reshape(-1)
-    p = np.asarray(p, dtype=float).reshape(-1)
-    if g.size != 6 or p.size != 6:
+    if not (is_valid_bbox(g) and is_valid_bbox(p)):
         return 0.0
+    g = np.asarray(g, dtype=np.float64).reshape(6)
+    p = np.asarray(p, dtype=np.float64).reshape(6)
     gmin, gmax = g[:3] - g[3:] / 2.0, g[:3] + g[3:] / 2.0
     pmin, pmax = p[:3] - p[3:] / 2.0, p[:3] + p[3:] / 2.0
     inter = np.maximum(0.0, np.minimum(gmax, pmax) - np.maximum(gmin, pmin))
     vi = float(inter.prod())
-    if vi <= 0:
+    if not math.isfinite(vi) or vi <= 0.0:
         return 0.0
     vg, vp = float(g[3:].prod()), float(p[3:].prod())
     den = vg + vp - vi
-    return vi / den if den > 0 else 0.0
+    if not math.isfinite(den) or den <= 0.0:
+        return 0.0
+    val = vi / den
+    return val if math.isfinite(val) else 0.0
 
 
 _BAD_ANCHORS = {
@@ -902,6 +923,7 @@ def render_room_contact_sheet(all_triples, out_path, n_tiles=16, img_cache=None)
 def run_active_visual_rescue(
     proc, model, client, desc, target_cls, all_triples, info, axis, pts_scene,
     out_img_dir, idx, sc_data=None, k_views=32, use_floor_grounding=False,
+    use_core_complete=True,
 ):
     """v5.0 Pillar 2：当快速前端漏检或后端判定 mismatch 时，由 VLM 主动翻阅 16 宫格搜帧 + 框选单目标 + Pillar 1 核心全场景补全救援。"""
     from agent.tools.diag_candidates import _mask_to_np
@@ -925,7 +947,13 @@ def run_active_visual_rescue(
 
     f_tag = load_font(22)
     for att_i, fn in enumerate(frame_nums[:2]):
-        base_f = tile_indices[int(fn) - 1]
+        try:
+            fn_i = int(fn)
+        except Exception:
+            continue
+        if fn_i < 1 or fn_i > len(tile_indices):
+            continue
+        base_f = tile_indices[fn_i - 1]
         cand_offsets = [0, -2, 2]
         picked_m = None
         picked_fp = None
@@ -1007,6 +1035,19 @@ def run_active_visual_rescue(
             if len(seed_pts) < 15:
                 seed_pts = seed_raw
             seed_bbox, seed_pts = compute_robust_aabb(seed_pts, q_low=0.0, q_high=100.0, tail_jump_ratio=0.0)
+            if not use_core_complete:
+                return seed_bbox, seed_pts, {
+                    'triggered': True,
+                    'succeeded': True,
+                    'seg_prompt': seg_cls,
+                    'tile_picked': int(fn),
+                    'frame_idx': int(picked_frame_idx),
+                    'views_used': 0,
+                    'n_accepted': 0,
+                    'core_refined': False,
+                    'floor_grounded': False,
+                    'reason': why_cs,
+                }
             seed_cluster = {'bbox': seed_bbox, 'pts_aligned': seed_pts, 'n_frames': 1}
             rescued_bbox, rescued_pts, c_meta = complete_target_bbox_core_projection(
                 proc, model, seed_cluster, seg_cls, all_triples, info, axis,
@@ -1035,6 +1076,7 @@ def scan_class_clusters(
     cls_name, thresh=0.45, tau_vc=0.55, min_covis=2, max_clusters=8,
     sc_data=None, bbox_q_low=0.0, bbox_q_high=100.0, bbox_tail_jump=0.0,
     erode_mask_px=0, apply_mv_filter=True, dedup_iou=0.0,
+    vc_linkage='average', vc_strict_depth=False, preserve_single_frame=False,
 ):
     """对给定类别名扫描指定帧列表，执行 SAM3 分割 + 抗飞点反投影 + 视角共识 3D 实例聚类（支持帧集合级缓存）。"""
     from agent.tools.diag_candidates import _mask_to_np
@@ -1053,6 +1095,9 @@ def scan_class_clusters(
         int(erode_mask_px),
         bool(apply_mv_filter),
         round(float(dedup_iou), 3),
+        str(vc_linkage),
+        bool(vc_strict_depth),
+        bool(preserve_single_frame),
     )
     if sc_data is not None and cache_key in sc_data['cls_cache']:
         cached_pool, frames_meta = sc_data['cls_cache'][cache_key]
@@ -1150,12 +1195,25 @@ def scan_class_clusters(
         bbox_q_high=bbox_q_high,
         bbox_tail_jump=bbox_tail_jump,
         dedup_iou=dedup_iou,
+        linkage=vc_linkage,
+        two_sided_depth=vc_strict_depth,
+        distinct_pixels=vc_strict_depth,
     )
-    # 候选较多时优先保留多视角稳健实例（与 v2.1 严格一致，过滤单帧碎片噪声）
+    for c_item in clusters:
+        c_item['seg_prompt'] = cls_name
+    # 候选较多时优先保留多视角稳健实例（preserve_single_frame=True 时降权保留最多 4 个高分单帧备选，不破坏多视角序）
     if apply_mv_filter and len(clusters) > 6:
         multi_view = [c for c in clusters if int(c.get('n_frames', 1)) >= 2]
         if len(multi_view) >= 4:
-            clusters = multi_view
+            if preserve_single_frame:
+                single_view = sorted(
+                    [c for c in clusters if int(c.get('n_frames', 1)) < 2],
+                    key=lambda c: (c.get('mean_score', 0.0), len(c.get('pts_aligned', []))),
+                    reverse=True,
+                )
+                clusters = multi_view + single_view[:4]
+            else:
+                clusters = multi_view
     if sc_data is not None:
         sc_data['cls_cache'][cache_key] = (clusters, frames_meta)
     out_clusters = list(clusters[:max_clusters]) if (max_clusters is not None and int(max_clusters) > 0) else list(clusters)
@@ -1217,7 +1275,8 @@ def run_single_query_e2e(
     use_two_pass=True, use_target_refine=True, refine_views=12, refine_thresh=0.45,
     refine_max_orig_frames=4, use_core_complete=True, core_views=32,
     core_max_orig_frames=5, use_floor_grounding=False, use_active_rescue=True,
-    use_verifier_rescue=False,
+    use_verifier_rescue=False, vc_linkage='average', vc_strict_depth=False,
+    preserve_single_frame=False, expand_extra_frames=0, expand_alias=False,
 ):
     from agent.tools.diag_candidates import _load_info
     from agent.tools.sub_tools import load_extrinsics
@@ -1303,7 +1362,8 @@ def run_single_query_e2e(
             k_fine=int(k_frames),
             sc_data=sc_data,
         )
-        fine_triples = [all_triples[i] for i in fine_indices]
+        fine_idx = list(fine_indices)
+        fine_triples = [all_triples[i] for i in fine_idx]
     else:
         jpgs_all = sc_data['jpgs']
         base_k = min(24, int(k_frames))
@@ -1323,7 +1383,8 @@ def run_single_query_e2e(
                 fine_idx = sorted(base_set)
             fine_triples = [all_triples[i] for i in fine_idx]
         else:
-            fine_triples = [all_triples[i] for i in base_idx]
+            fine_idx = list(base_idx)
+            fine_triples = [all_triples[i] for i in fine_idx]
         coarse_meta = {'windows': [], 'cov_ratio': 1.0, 'n_hits': 0}
 
     # 3) Stage 1 视角共识 3D 实例聚类（含斜杠双名词合并与弱召回备选词兜底）
@@ -1332,6 +1393,8 @@ def run_single_query_e2e(
         target_cls, thresh=thresh, tau_vc=tau_vc, min_covis=2, max_clusters=None,
         sc_data=sc_data, bbox_q_low=bbox_q_low, bbox_q_high=bbox_q_high,
         bbox_tail_jump=bbox_tail_jump, erode_mask_px=erode_mask_px, apply_mv_filter=True,
+        vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
+        preserve_single_frame=preserve_single_frame,
     )
     # 若阈值 0.45 没切出，自动降阈值 0.30 兜底
     if not raw_clusters:
@@ -1340,6 +1403,8 @@ def run_single_query_e2e(
             target_cls, thresh=0.30, tau_vc=0.45, min_covis=1, max_clusters=None,
             sc_data=sc_data, bbox_q_low=bbox_q_low, bbox_q_high=bbox_q_high,
             bbox_tail_jump=bbox_tail_jump, erode_mask_px=erode_mask_px, apply_mv_filter=True,
+            vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
+            preserve_single_frame=preserve_single_frame,
         )
 
     # 显式斜杠双名词（如 counter/desk）：并集补充另一名词候选并用 3D IoU >= 0.50 去重
@@ -1350,6 +1415,8 @@ def run_single_query_e2e(
             slash_cls, thresh=max(0.35, float(thresh) - 0.05), tau_vc=tau_vc, min_covis=1, max_clusters=None,
             sc_data=sc_data, bbox_q_low=bbox_q_low, bbox_q_high=bbox_q_high,
             bbox_tail_jump=bbox_tail_jump, erode_mask_px=erode_mask_px, apply_mv_filter=True,
+            vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
+            preserve_single_frame=preserve_single_frame,
         )
         for sc_c in sl_clusters:
             if not any(iou_3d(sc_c['bbox'], ec['bbox']) >= 0.50 for ec in raw_clusters):
@@ -1364,6 +1431,8 @@ def run_single_query_e2e(
             fb_cls, thresh=max(0.35, float(thresh) - 0.05), tau_vc=0.50, min_covis=1, max_clusters=None,
             sc_data=sc_data, bbox_q_low=bbox_q_low, bbox_q_high=bbox_q_high,
             bbox_tail_jump=bbox_tail_jump, erode_mask_px=erode_mask_px, apply_mv_filter=True,
+            vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
+            preserve_single_frame=preserve_single_frame,
         )
         if alt_clusters and (
             not raw_clusters
@@ -1390,10 +1459,49 @@ def run_single_query_e2e(
                 target_cls, thresh=max(0.30, float(thresh) - 0.10), tau_vc=0.45, min_covis=1, max_clusters=None,
                 sc_data=sc_data, bbox_q_low=bbox_q_low, bbox_q_high=bbox_q_high,
                 bbox_tail_jump=bbox_tail_jump, erode_mask_px=erode_mask_px, apply_mv_filter=True,
+                vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
+                preserve_single_frame=preserve_single_frame,
             )
             if fb_clusters:
                 raw_clusters, frames_meta = fb_clusters, fb_frames
                 fine_triples, coarse_meta = fb_triples, fb_meta
+                fine_idx = list(fb_idx)
+
+    # M2：冻结 24 帧母池后，按相机位姿互补性追加盲区视角（以及可选别名）只追加新假设，绝不替换/碎裂母池候选
+    n_m2_added = 0
+    if int(expand_extra_frames) > 0 and len(all_triples) > len(fine_triples):
+        extra_idx = select_complementary_expansion_frames(
+            all_triples, fine_idx, axis, k_extra=int(expand_extra_frames),
+        )
+        if extra_idx:
+            extra_triples = [all_triples[i] for i in extra_idx]
+            m2_clusters, m2_frames = scan_class_clusters(
+                proc, model, [t[0] for t in extra_triples], extra_triples, info, axis,
+                target_cls, thresh=max(0.35, float(thresh) - 0.05), tau_vc=tau_vc, min_covis=1, max_clusters=None,
+                sc_data=sc_data, bbox_q_low=bbox_q_low, bbox_q_high=bbox_q_high,
+                bbox_tail_jump=bbox_tail_jump, erode_mask_px=erode_mask_px, apply_mv_filter=False,
+                vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
+                preserve_single_frame=True,
+            )
+            if expand_alias and fb_cls and fb_cls != target_cls:
+                alias_triples = extra_triples[:min(6, len(extra_triples))]
+                al_clusters, _ = scan_class_clusters(
+                    proc, model, [t[0] for t in alias_triples], alias_triples, info, axis,
+                    fb_cls, thresh=max(0.35, float(thresh) - 0.05), tau_vc=tau_vc, min_covis=1, max_clusters=None,
+                    sc_data=sc_data, bbox_q_low=bbox_q_low, bbox_q_high=bbox_q_high,
+                    bbox_tail_jump=bbox_tail_jump, erode_mask_px=erode_mask_px, apply_mv_filter=False,
+                    vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
+                    preserve_single_frame=True,
+                )
+                m2_clusters.extend(al_clusters)
+            for mc in m2_clusters:
+                if not any(iou_3d(mc['bbox'], bc['bbox']) >= 0.35 for bc in raw_clusters):
+                    raw_clusters.append(mc)
+                    n_m2_added += 1
+            if not frames_meta and m2_frames:
+                frames_meta = m2_frames
+
+    has_gt = (gt_bbox is not None) and is_valid_bbox(gt_bbox)
 
     if not raw_clusters:
         if use_active_rescue and (not oracle_only) and client is not None:
@@ -1401,16 +1509,21 @@ def run_single_query_e2e(
                 proc, model, client, desc, target_cls, all_triples, info, axis,
                 sc_data['pts_scene'], out_img_dir, idx, sc_data=sc_data,
                 k_views=core_views, use_floor_grounding=use_floor_grounding,
+                use_core_complete=use_core_complete,
             )
             if r_meta.get('succeeded') and r_box is not None:
-                p_iou_r = float(iou_3d(gt_bbox, r_box))
+                p_iou_r = float(iou_3d(gt_bbox, r_box)) if has_gt else None
                 return {
                     'idx': idx, 'scene_id': scene, 'target_cls': target_cls,
+                    'status': 'ok',
                     'anchors': anchor_classes, 'explicit_anchors': explicit_anchors,
-                    'n_raw_clusters': 0, 'n_clusters': 0, 'pick': 1,
-                    'raw_oracle_iou': 0.0, 'oracle_iou': 0.0,
-                    'pred_iou_pre_refine': 0.0, 'pred_iou_core_only': round(p_iou_r, 4),
-                    'pred_iou': round(p_iou_r, 4), 'pred_bbox': r_box,
+                    'n_raw_clusters': 0, 'n_clusters': 0, 'n_m2_added': n_m2_added, 'pick': 1,
+                    'raw_oracle_iou': 0.0 if has_gt else None, 'oracle_iou': 0.0 if has_gt else None,
+                    'pred_iou_pre_refine': 0.0 if has_gt else None,
+                    'pred_iou_core_only': (round(p_iou_r, 4) if r_meta.get('core_refined') else 0.0) if has_gt else None,
+                    'pred_iou': round(p_iou_r, 4) if has_gt else None,
+                    'pred_iou_raw': p_iou_r,
+                    'pred_bbox': r_box,
                     'elapsed_s': round(time.time() - t0, 1),
                     'n_coarse_hits': int(coarse_meta.get('n_hits', 0)),
                     'n_fine_frames': len(fine_triples),
@@ -1428,10 +1541,13 @@ def run_single_query_e2e(
                 }
         return {
             'idx': idx, 'scene_id': scene, 'target_cls': target_cls,
+            'status': 'no_clusters',
             'anchors': anchor_classes, 'explicit_anchors': explicit_anchors,
-            'n_raw_clusters': 0, 'n_clusters': 0,
-            'raw_oracle_iou': 0.0, 'oracle_iou': 0.0, 'pred_iou': 0.0,
-            'pred_iou_pre_refine': 0.0, 'pred_iou_core_only': 0.0, 'pred_bbox': None, 'elapsed_s': round(time.time() - t0, 1),
+            'n_raw_clusters': 0, 'n_clusters': 0, 'n_m2_added': n_m2_added,
+            'raw_oracle_iou': 0.0 if has_gt else None, 'oracle_iou': 0.0 if has_gt else None,
+            'pred_iou': 0.0 if has_gt else None, 'pred_iou_raw': 0.0 if has_gt else None,
+            'pred_iou_pre_refine': 0.0 if has_gt else None, 'pred_iou_core_only': 0.0 if has_gt else None,
+            'pred_bbox': None, 'elapsed_s': round(time.time() - t0, 1),
             'n_coarse_hits': int(coarse_meta.get('n_hits', 0)),
             'n_fine_frames': len(fine_triples),
             'n_windows': len(coarse_meta.get('windows', [])),
@@ -1444,7 +1560,7 @@ def run_single_query_e2e(
         }
 
     n_raw_clusters = len(raw_clusters)
-    raw_oracle_iou = float(max(iou_3d(gt_bbox, c['bbox']) for c in raw_clusters))
+    raw_oracle_iou = float(max(iou_3d(gt_bbox, c['bbox']) for c in raw_clusters)) if has_gt else None
 
     # 4) 在截断前扫描全场景参照地标（无 GT，同场景按类别缓存）
     anchor_clusters_by_cls = {}
@@ -1478,19 +1594,21 @@ def run_single_query_e2e(
     else:
         clusters = list(raw_clusters[:max_clusters]) if (max_clusters is not None and int(max_clusters) > 0) else list(raw_clusters)
 
-    cluster_ious = [iou_3d(gt_bbox, c['bbox']) for c in clusters]
-    oracle_iou = float(max(cluster_ious))
+    cluster_ious = [iou_3d(gt_bbox, c['bbox']) for c in clusters] if has_gt else [0.0 for _ in clusters]
+    oracle_iou = float(max(cluster_ious)) if has_gt else None
 
     if oracle_only:
         best_idx = int(np.argmax(cluster_ious))
         return {
             'idx': idx, 'scene_id': scene, 'target_cls': target_cls,
+            'status': 'oracle_only',
             'anchors': anchor_classes, 'explicit_anchors': explicit_anchors,
-            'n_raw_clusters': n_raw_clusters, 'n_clusters': len(clusters), 'pick': 0,
-            'raw_oracle_iou': round(raw_oracle_iou, 4),
-            'oracle_iou': round(oracle_iou, 4),
-            'pred_iou': 0.0, 'pred_iou_pre_refine': 0.0, 'pred_bbox': None,
-            'best_oracle_bbox': clusters[best_idx]['bbox'],
+            'n_raw_clusters': n_raw_clusters, 'n_clusters': len(clusters), 'n_m2_added': n_m2_added, 'pick': 0,
+            'raw_oracle_iou': round(raw_oracle_iou, 4) if has_gt else None,
+            'oracle_iou': round(oracle_iou, 4) if has_gt else None,
+            'pred_iou': 0.0 if has_gt else None, 'pred_iou_raw': 0.0 if has_gt else None,
+            'pred_iou_pre_refine': 0.0 if has_gt else None, 'pred_bbox': None,
+            'best_oracle_bbox': clusters[best_idx]['bbox'] if has_gt else None,
             'n_coarse_hits': int(coarse_meta.get('n_hits', 0)),
             'n_fine_frames': len(fine_triples),
             'n_windows': len(coarse_meta.get('windows', [])),
@@ -1583,13 +1701,13 @@ def run_single_query_e2e(
             )
             fbv_img = render_heading_bev(
                 sc_data['pts_scene'], sc_data['cols_scene'],
-                inst_dict, order, target_cls.split()[0], best_frame['T'], axis, size=800,
-                badge_labels={cid: str(cid) for cid in order}, highlight_ids=[1, 2],
+                inst_dict, order, target_cls, best_frame['T'], axis, size=800,
+                badge_labels={cid: str(cid) for cid in order}, highlight_ids=[1, 2], info=info,
             )
             fbv_img.save(fbv_path, quality=92)
             pw_tbl = build_pairwise_finalist_table(
-                sc_data['pts_scene'], inst_dict, [1, 2], target_cls.split()[0], best_frame['T'], axis,
-                all_order=order,
+                sc_data['pts_scene'], inst_dict, [1, 2], target_cls, best_frame['T'], axis,
+                all_order=order, info=info,
             )
             pick, why = ask_b4_finalists(client, wctx_path, fbv_path, pw_tbl, desc, [1, 2], fp_path=fp_path)
             lmq = getattr(ask_b4_finalists, '_last_match_quality', None)
@@ -1598,7 +1716,7 @@ def run_single_query_e2e(
         else:
             bev_img = render_heading_bev(
                 sc_data['pts_scene'], sc_data['cols_scene'],
-                inst_dict, order, target_cls.split()[0], best_frame['T'], axis, size=800,
+                inst_dict, order, target_cls, best_frame['T'], axis, size=800, info=info,
             )
             bev_img.save(bev_path, quality=92)
 
@@ -1608,7 +1726,7 @@ def run_single_query_e2e(
                 gal_path = None
 
             spatial_table = build_spatial_table(
-                sc_data['pts_scene'], inst_dict, order, target_cls.split()[0], best_frame['T'], axis,
+                sc_data['pts_scene'], inst_dict, order, target_cls, best_frame['T'], axis, info=info,
             )
 
             if use_two_pass:
@@ -1617,6 +1735,15 @@ def run_single_query_e2e(
                 )
                 pass1_pick = p1_pick
                 pass1_conf = p1_conf
+                top_k_clean = []
+                for fid in (top_k or []):
+                    try:
+                        fi = int(fid)
+                    except Exception:
+                        continue
+                    if 1 <= fi <= len(clusters) and fi not in top_k_clean:
+                        top_k_clean.append(fi)
+                top_k = top_k_clean
                 if len(top_k) < 2 and len(clusters) >= 2:
                     p_anchor = p1_pick if 1 <= p1_pick <= len(clusters) else 1
                     p_ctr = np.asarray(clusters[p_anchor - 1]['bbox'][:3], dtype=np.float64)
@@ -1638,17 +1765,17 @@ def run_single_query_e2e(
                 )
                 fbv_img = render_heading_bev(
                     sc_data['pts_scene'], sc_data['cols_scene'],
-                    inst_dict, order, target_cls.split()[0], best_frame['T'], axis, size=800,
-                    badge_labels={fid: str(fid) for fid in order}, highlight_ids=judge_ids,
+                    inst_dict, order, target_cls, best_frame['T'], axis, size=800,
+                    badge_labels={fid: str(fid) for fid in order}, highlight_ids=judge_ids, info=info,
                 )
                 fbv_img.save(fbv_path, quality=92)
                 pw_tbl = build_pairwise_finalist_table(
-                    sc_data['pts_scene'], inst_dict, judge_ids, target_cls.split()[0], best_frame['T'], axis,
-                    all_order=order,
+                    sc_data['pts_scene'], inst_dict, judge_ids, target_cls, best_frame['T'], axis,
+                    all_order=order, info=info,
                 )
                 pick, why = ask_b4_finalists(client, wctx_path, fbv_path, pw_tbl, desc, judge_ids, fp_path=fp_path)
                 pass2_pick = pick
-                # v5.2 分歧 1v1 加赛：当 Pass 1 与 Pass 2 结论不一致时，仅拉出两者做 2 倍画幅高清 1v1 终裁（命中样本仅 15% 触发，错选样本 54.5% 触发）
+                # v5.2 分歧 1v1 加赛：当 Pass 1 与 Pass 2 结论不一致时，仅拉出两者做 2 倍画幅高清 1v1 终裁
                 if 1 <= pass1_pick <= len(clusters) and 1 <= pick <= len(clusters) and pick != pass1_pick:
                     tiebreak_used = True
                     tb_ids = sorted([pass1_pick, pick])
@@ -1661,19 +1788,51 @@ def run_single_query_e2e(
                     )
                     tb_bev_img = render_heading_bev(
                         sc_data['pts_scene'], sc_data['cols_scene'],
-                        inst_dict, order, target_cls.split()[0], best_frame['T'], axis, size=800,
-                        badge_labels={fid: str(fid) for fid in order}, highlight_ids=tb_ids,
+                        inst_dict, order, target_cls, best_frame['T'], axis, size=800,
+                        badge_labels={fid: str(fid) for fid in order}, highlight_ids=tb_ids, info=info,
                     )
                     tb_bev_img.save(tb_fbv, quality=92)
                     tb_pw = build_pairwise_finalist_table(
-                        sc_data['pts_scene'], inst_dict, tb_ids, target_cls.split()[0], best_frame['T'], axis,
-                        all_order=order,
+                        sc_data['pts_scene'], inst_dict, tb_ids, target_cls, best_frame['T'], axis,
+                        all_order=order, info=info,
                     )
                     pick, why = ask_b4_finalists(client, tb_wctx, tb_fbv, tb_pw, desc, tb_ids, fp_path=fp_path)
             else:
                 pick, why = ask_b4(client, fp_path, bev_path, spatial_table, desc, len(order), mode='full', gallery_path=gal_path)
 
-        chosen_idx = (pick - 1) if 1 <= pick <= len(clusters) else 0
+        try:
+            pick_int = int(pick)
+        except Exception:
+            pick_int = -1
+        if not (1 <= pick_int <= len(clusters)):
+            return {
+                'idx': idx, 'scene_id': scene, 'target_cls': target_cls,
+                'status': 'invalid_prediction', 'error': 'invalid_id',
+                'anchors': anchor_classes, 'explicit_anchors': explicit_anchors,
+                'n_raw_clusters': n_raw_clusters, 'n_clusters': len(clusters), 'n_m2_added': n_m2_added,
+                'pick': pick_int,
+                'raw_oracle_iou': round(raw_oracle_iou, 4) if has_gt else None,
+                'oracle_iou': round(oracle_iou, 4) if has_gt else None,
+                'pred_iou_pre_refine': 0.0 if has_gt else None,
+                'pred_iou_core_only': 0.0 if has_gt else None,
+                'pred_iou': 0.0 if has_gt else None,
+                'pred_iou_raw': 0.0 if has_gt else None,
+                'pred_bbox': None,
+                'n_coarse_hits': int(coarse_meta.get('n_hits', 0)),
+                'n_fine_frames': len(fine_triples),
+                'n_windows': len(coarse_meta.get('windows', [])),
+                'cov_ratio': float(coarse_meta.get('cov_ratio', 0.0)),
+                'two_pass_used': two_pass_used, 'tiebreak_used': tiebreak_used,
+                'finalists': finalists, 'pass1_pick': pass1_pick, 'pass2_pick': pass2_pick,
+                'pass1_conf': pass1_conf, 'win_n_frames': 0, 'match_quality': match_quality,
+                'rescue_triggered': False, 'rescue_succeeded': False, 'rescue_prompt': '',
+                'refine_applied': False, 'core_refined': False, 'floor_grounded': False,
+                'refine_views_used': 0, 'refine_accepted': 0,
+                'why': f"invalid_id({pick}): {why}",
+                'elapsed_s': round(time.time() - t0, 1),
+            }
+        pick = pick_int
+        chosen_idx = pick - 1
 
     # v5.2 独立无偏误二元核验（默认关闭，仅当显式开启 use_verifier_rescue 时启用；默认主动救援仅在 0 簇时触发，零误杀风险）
     if use_active_rescue and use_verifier_rescue and (not oracle_only) and client is not None and (len(clusters) <= 4 or pass1_conf == 'low'):
@@ -1689,9 +1848,10 @@ def run_single_query_e2e(
             why = f"verify_mismatch({why_v}) | {why}"
 
     win_cluster = clusters[chosen_idx]
+    win_cls = str(win_cluster.get('seg_prompt') or target_cls)
     win_n_frames = int(win_cluster.get('n_frames', 1))
     pre_refine_bbox = win_cluster['bbox']
-    pred_iou_pre_refine = float(cluster_ious[chosen_idx])
+    pred_iou_pre_refine = float(cluster_ious[chosen_idx]) if has_gt else None
 
     # 8) Stage 3 v5.2：稀疏观测簇（n_frames <= core_max_orig_frames）触发全场景 3D 核心反投影多视角体素共识补全
     refine_applied = False
@@ -1704,7 +1864,7 @@ def run_single_query_e2e(
         if use_core_complete:
             if win_n_frames <= int(core_max_orig_frames):
                 pred_bbox, _, ref_meta = complete_target_bbox_core_projection(
-                    proc, model, win_cluster, target_cls, all_triples, info, axis,
+                    proc, model, win_cluster, win_cls, all_triples, info, axis,
                     pts_scene=sc_data['pts_scene'], sc_data=sc_data, k_views=core_views,
                     thresh=refine_thresh, use_floor_grounding=use_floor_grounding,
                 )
@@ -1714,19 +1874,19 @@ def run_single_query_e2e(
                 refine_views_used = int(ref_meta.get('views_used', 0))
                 refine_accepted = int(ref_meta.get('n_accepted', 0))
                 core_box = ref_meta.get('core_bbox', pre_refine_bbox)
-                pred_iou_core_only = float(iou_3d(gt_bbox, core_box))
+                pred_iou_core_only = float(iou_3d(gt_bbox, core_box)) if has_gt else None
             else:
                 pred_bbox = pre_refine_bbox
         elif int(win_cluster.get('n_frames', 1)) <= int(refine_max_orig_frames):
             pred_bbox, _, ref_meta = refine_target_bbox_multiview(
-                proc, model, win_cluster, target_cls, all_triples, info, axis,
+                proc, model, win_cluster, win_cls, all_triples, info, axis,
                 sc_data=sc_data, k_views=refine_views, thresh_refine=refine_thresh,
                 q_low=0.0, q_high=100.0, tail_jump_ratio=0.0,
             )
             refine_applied = bool(ref_meta.get('refined', False))
             refine_views_used = int(ref_meta.get('views_used', 0))
             refine_accepted = int(ref_meta.get('n_accepted', 0))
-            pred_iou_core_only = float(iou_3d(gt_bbox, pred_bbox))
+            pred_iou_core_only = float(iou_3d(gt_bbox, pred_bbox)) if has_gt else None
         else:
             pred_bbox = pre_refine_bbox
     else:
@@ -1742,6 +1902,7 @@ def run_single_query_e2e(
             proc, model, client, desc, target_cls, all_triples, info, axis,
             sc_data['pts_scene'], out_img_dir, idx, sc_data=sc_data,
             k_views=core_views, use_floor_grounding=use_floor_grounding,
+            use_core_complete=use_core_complete,
         )
         rescue_prompt = str(r_meta.get('seg_prompt', ''))
         if r_meta.get('succeeded') and r_box is not None:
@@ -1754,22 +1915,26 @@ def run_single_query_e2e(
             refine_applied = refine_applied or core_refined or floor_grounded
             why = f"active_rescue({rescue_prompt}): {why}"
 
-    pred_iou = float(iou_3d(gt_bbox, pred_bbox))
+    pred_iou_raw = float(iou_3d(gt_bbox, pred_bbox)) if has_gt else None
+    pred_iou = round(pred_iou_raw, 4) if has_gt else None
 
     return {
         'idx': idx,
         'scene_id': scene,
         'target_cls': target_cls,
+        'status': 'ok',
         'anchors': anchor_classes,
         'explicit_anchors': explicit_anchors,
         'n_raw_clusters': n_raw_clusters,
         'n_clusters': len(clusters),
+        'n_m2_added': n_m2_added,
         'pick': pick,
-        'raw_oracle_iou': round(raw_oracle_iou, 4),
-        'oracle_iou': round(oracle_iou, 4),
-        'pred_iou_pre_refine': round(pred_iou_pre_refine, 4),
-        'pred_iou_core_only': round(pred_iou_core_only, 4),
-        'pred_iou': round(pred_iou, 4),
+        'raw_oracle_iou': round(raw_oracle_iou, 4) if has_gt else None,
+        'oracle_iou': round(oracle_iou, 4) if has_gt else None,
+        'pred_iou_pre_refine': round(pred_iou_pre_refine, 4) if has_gt else None,
+        'pred_iou_core_only': round(pred_iou_core_only, 4) if has_gt else None,
+        'pred_iou': pred_iou,
+        'pred_iou_raw': pred_iou_raw,
         'pred_bbox': pred_bbox,
         'n_coarse_hits': int(coarse_meta.get('n_hits', 0)),
         'n_fine_frames': len(fine_triples),
@@ -1837,52 +2002,129 @@ def main():
     ap.add_argument('--enable_verifier_rescue', action='store_true')
     ap.add_argument('--no_landmark_rank', action='store_true')
     ap.add_argument('--no_gallery', action='store_true')
+    ap.add_argument('--vc_linkage', default='average', choices=['average', 'complete'])
+    ap.add_argument('--vc_strict_depth', action='store_true')
+    ap.add_argument('--preserve_single_frame', action='store_true')
+    ap.add_argument('--expand_extra_frames', type=int, default=0)
+    ap.add_argument('--expand_alias', action='store_true')
+    ap.add_argument('--allow_legacy_resume', action='store_true')
     args = ap.parse_args()
 
-    import torch
-    from transformers import Sam3Processor, Sam3Model
-    from agent.client import Client
-
     anno_list = json.load(open(args.anno, encoding='utf-8'))
+    raw_idx_list = [int(a['idx']) for a in anno_list]
+    if len(set(raw_idx_list)) != len(raw_idx_list):
+        raise ValueError("标注文件中存在重复 idx，拒绝启动评测")
+    all_idx_set = set(raw_idx_list)
     if args.only_idx:
         keep = {int(x) for x in args.only_idx.replace(' ', '').split(',') if x}
+        unknown_ids = sorted(keep - all_idx_set)
+        if unknown_ids:
+            raise ValueError(f"--only_idx 包含标注中不存在的 ID: {unknown_ids[:10]}")
         anno_list = [a for a in anno_list if int(a['idx']) in keep]
     # 按场景分组排序，最大化同场景点云/反投影/SAM3 类别聚类缓存命中率
     anno_list.sort(key=lambda a: (a['scene_id'], int(a['idx'])))
 
     parsed_map = {}
-    if args.cached_parse and os.path.exists(args.cached_parse):
+    if args.cached_parse:
+        if not os.path.exists(args.cached_parse):
+            raise FileNotFoundError(f"--cached_parse 文件不存在: {args.cached_parse}")
         with open(args.cached_parse, encoding='utf-8') as f:
             for line in f:
                 if line.strip():
                     rec_c = json.loads(line)
                     parsed_map[int(rec_c['idx'])] = rec_c
-        print(f"[e2e] 已加载缓存 Query 解析={len(parsed_map)} 条", flush=True)
+        planned_ids = [int(a['idx']) for a in anno_list]
+        missing_cache = [i for i in planned_ids if i not in parsed_map]
+        if missing_cache:
+            raise ValueError(f"--cached_parse 缺少 {len(missing_cache)} 条计划样本: {missing_cache[:10]}")
+        for a in anno_list:
+            rec_c = parsed_map[int(a['idx'])]
+            if 'description_sha256' in rec_c:
+                exp_sha = hashlib.sha256(str(a['description']).encode('utf-8')).hexdigest()
+                if rec_c['description_sha256'] != exp_sha:
+                    raise ValueError(f"--cached_parse idx={a['idx']} description_sha256 不匹配")
+        print(f"[e2e] 已加载并校验缓存 Query 解析={len(parsed_map)} 条", flush=True)
 
-    # 断点续跑
+    planned_sig = [
+        [int(a['idx']), hashlib.sha256(str(a['description']).encode('utf-8')).hexdigest()]
+        for a in anno_list
+    ]
+    cfg_sig = {
+        'model': args.model, 'k_frames': args.k_frames, 'thresh': args.thresh, 'tau_vc': args.tau_vc,
+        'max_clusters': args.max_clusters, 'base_keep': args.base_keep, 'no_gallery': args.no_gallery,
+        'coarse_frames': args.coarse_frames, 'fallback_coarse_frames': args.fallback_coarse_frames,
+        'bbox_q_low': args.bbox_q_low, 'bbox_q_high': args.bbox_q_high, 'bbox_tail_jump': args.bbox_tail_jump,
+        'erode_mask_px': args.erode_mask_px, 'no_landmark_rank': args.no_landmark_rank,
+        'landmark_weight': args.landmark_weight, 'anchor_frames': args.anchor_frames,
+        'oracle_only': args.oracle_only, 'no_two_pass': args.no_two_pass,
+        'no_target_refine': args.no_target_refine, 'refine_views': args.refine_views,
+        'refine_thresh': args.refine_thresh, 'refine_max_orig_frames': args.refine_max_orig_frames,
+        'no_core_complete': args.no_core_complete, 'core_views': args.core_views,
+        'core_max_orig_frames': args.core_max_orig_frames, 'no_floor_ground': args.no_floor_ground,
+        'no_active_rescue': args.no_active_rescue, 'enable_verifier_rescue': args.enable_verifier_rescue,
+        'vc_linkage': args.vc_linkage, 'vc_strict_depth': args.vc_strict_depth,
+        'preserve_single_frame': args.preserve_single_frame,
+        'expand_extra_frames': args.expand_extra_frames, 'expand_alias': args.expand_alias,
+    }
+    run_id = hashlib.sha256(
+        json.dumps({'planned': planned_sig, 'cfg': cfg_sig}, sort_keys=True).encode('utf-8')
+    ).hexdigest()[:16]
+
+    # 严格 Run Manifest 隔离与断点续跑校验
     done = set()
-    os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    manifest_path = args.out + '.manifest.json'
+    if os.path.exists(manifest_path):
+        mf = json.load(open(manifest_path, encoding='utf-8'))
+        if mf.get('run_id') != run_id and not args.allow_legacy_resume:
+            raise RuntimeError(
+                f"输出 manifest run_id 不一致 ({mf.get('run_id')} vs {run_id})，拒绝混写；如确需接续旧跑法请加 --allow_legacy_resume"
+            )
+    elif os.path.exists(args.out) and os.path.getsize(args.out) > 0 and not args.allow_legacy_resume:
+        raise RuntimeError(f"输出文件 {args.out} 已存在但缺少 manifest，拒绝静默追加；请更换路径或加 --allow_legacy_resume")
+
+    if not os.path.exists(manifest_path):
+        with open(manifest_path, 'w', encoding='utf-8') as fmf:
+            json.dump({'run_id': run_id, 'planned_ids': [int(a['idx']) for a in anno_list], 'cfg': cfg_sig}, fmf, ensure_ascii=False, indent=2)
+
     if os.path.exists(args.out):
         with open(args.out, encoding='utf-8') as f:
-            for line in f:
-                if line.strip():
-                    done.add(int(json.loads(line)['idx']))
-    print(f"[e2e] 目标={len(anno_list)} 条，已完成跳过={len(done)} 条", flush=True)
+            for l_no, line in enumerate(f, 1):
+                if not line.strip():
+                    continue
+                try:
+                    rec_old = json.loads(line)
+                except json.JSONDecodeError as e:
+                    print(f"[warn] 忽略 {args.out} 第 {l_no} 行残行: {e}", flush=True)
+                    continue
+                if not args.allow_legacy_resume and rec_old.get('run_id') != run_id:
+                    raise RuntimeError(f"{args.out} 第 {l_no} 行 run_id={rec_old.get('run_id')} 与当前 {run_id} 不一致")
+                done.add(int(rec_old['idx']))
+    print(f"[e2e] run_id={run_id} 目标={len(anno_list)} 条，已完成跳过={len(done)} 条", flush=True)
+
+    import torch
+    from transformers import Sam3Processor, Sam3Model
+    from agent.client import Client
 
     proc = Sam3Processor.from_pretrained(args.sam_path)
     model = Sam3Model.from_pretrained(args.sam_path, dtype=torch.float16).to('cuda:0').eval()
-    client = None if (args.oracle_only and parsed_map) else Client(args.model)
+    client = None if (args.oracle_only and args.cached_parse) else Client(args.model)
 
     scene_cache = {}
+    status_counts = {}
+    written_ids = set(done)
     fout = open(args.out, 'a', encoding='utf-8')
     for n, a in enumerate(anno_list, 1):
         idx = int(a['idx'])
         if idx in done:
             continue
+        t_q0 = time.time()
+        rec = None
+        last_err = None
         for _attempt in range(3):
             try:
                 rec = run_single_query_e2e(
-                    idx, a['scene_id'], a['description'], a['gt_bbox'],
+                    idx, a['scene_id'], a['description'], a.get('gt_bbox'),
                     proc, model, client,
                     args.scene_dir, args.frames_dir, args.img_dir,
                     scene_cache, k_frames=args.k_frames, thresh=args.thresh, tau_vc=args.tau_vc,
@@ -1909,38 +2151,66 @@ def main():
                     use_floor_grounding=(not args.no_floor_ground),
                     use_active_rescue=(not args.no_active_rescue),
                     use_verifier_rescue=args.enable_verifier_rescue,
+                    vc_linkage=args.vc_linkage,
+                    vc_strict_depth=args.vc_strict_depth,
+                    preserve_single_frame=args.preserve_single_frame,
+                    expand_extra_frames=args.expand_extra_frames,
+                    expand_alias=args.expand_alias,
                 )
-                rec['type'] = a.get('type', 'unknown')
-                fout.write(json.dumps(rec, ensure_ascii=False) + '\n')
-                fout.flush()
-                print(
-                    f"[e2e] {n}/{len(anno_list)} idx={idx:3d} cls={rec['target_cls']:12s} "
-                    f"簇={rec['n_clusters']}/{rec.get('n_raw_clusters', rec['n_clusters'])} "
-                    f"选={rec.get('pick',0)} p2={int(bool(rec.get('two_pass_used')))} "
-                    f"IoU={rec['pred_iou']:.3f}(pre={rec.get('pred_iou_pre_refine', rec['pred_iou']):.3f}, "
-                    f"ref={int(bool(rec.get('refine_applied')))}) "
-                    f"(神谕={rec['oracle_iou']:.3f}/raw={rec.get('raw_oracle_iou', rec['oracle_iou']):.3f}) "
-                    f"{rec['elapsed_s']}s",
-                    flush=True,
-                )
-                if n > 12:
-                    for suf in ('_fp.jpg', '_hbev.jpg', '_gal.jpg', '_wctx.jpg', '_fbv.jpg', '_cs.jpg', '_rbox0.jpg', '_rbox1.jpg'):
-                        p_rm = os.path.join(args.img_dir, f'e2e_q{idx:03d}{suf}')
-                        if os.path.exists(p_rm):
-                            try:
-                                os.remove(p_rm)
-                            except Exception:
-                                pass
                 break
             except Exception as e:
                 import traceback
+                last_err = e
                 print(f"[e2e] idx={idx} 第{_attempt+1}次异常: {e}", flush=True)
                 if _attempt < 2:
                     time.sleep(5)
                 else:
                     traceback.print_exc()
 
+        if rec is None:
+            rec = {
+                'idx': idx,
+                'scene_id': a['scene_id'],
+                'status': 'runtime_error',
+                'pred_bbox': None,
+                'pred_iou': 0.0,
+                'pred_iou_raw': 0.0,
+                'attempts': 3,
+                'error': str(last_err)[:240],
+                'elapsed_s': round(time.time() - t_q0, 1),
+            }
+
+        rec['run_id'] = run_id
+        rec['type'] = a.get('type', 'unknown')
+        st = rec.get('status', 'ok')
+        status_counts[st] = status_counts.get(st, 0) + 1
+        written_ids.add(idx)
+        fout.write(json.dumps(rec, ensure_ascii=False, allow_nan=False) + '\n')
+        fout.flush()
+
+        p_show = rec.get('pred_iou') or 0.0
+        pre_show = rec.get('pred_iou_pre_refine') or 0.0
+        or_show = rec.get('oracle_iou') or 0.0
+        raw_show = rec.get('raw_oracle_iou') or 0.0
+        print(
+            f"[e2e] {n}/{len(anno_list)} idx={idx:3d} st={st} cls={str(rec.get('target_cls','')):12s} "
+            f"簇={rec.get('n_clusters',0)}/{rec.get('n_raw_clusters', rec.get('n_clusters',0))} "
+            f"选={rec.get('pick',0)} p2={int(bool(rec.get('two_pass_used')))} "
+            f"IoU={p_show:.3f}(pre={pre_show:.3f}, ref={int(bool(rec.get('refine_applied')))}) "
+            f"(神谕={or_show:.3f}/raw={raw_show:.3f}) {rec.get('elapsed_s',0)}s",
+            flush=True,
+        )
+        if n > 12:
+            for suf in ('_fp.jpg', '_hbev.jpg', '_gal.jpg', '_wctx.jpg', '_fbv.jpg', '_tb_wctx.jpg', '_tb_fbv.jpg', '_verify.jpg', '_cs.jpg', '_rbox0.jpg', '_rbox1.jpg'):
+                p_rm = os.path.join(args.img_dir, f'e2e_q{idx:03d}{suf}')
+                if os.path.exists(p_rm):
+                    try:
+                        os.remove(p_rm)
+                    except Exception:
+                        pass
+
     fout.close()
+    print(f"[e2e] RECONCILE planned={len(anno_list)} present={len(written_ids)} new_status={status_counts}", flush=True)
     print("[e2e] DONE", flush=True)
 
 

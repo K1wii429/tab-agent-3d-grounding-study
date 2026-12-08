@@ -979,7 +979,8 @@ def test_v5_active_visual_rescue_mock():
                 {}, k_frames=16, base_keep=10, max_clusters=14,
                 coarse_frames=0, fallback_coarse_frames=0,
                 use_two_pass=True, use_target_refine=True,
-                use_core_complete=True, core_views=12, use_floor_grounding=False, use_active_rescue=True,
+                use_core_complete=True, core_views=12, use_floor_grounding=False,
+                use_active_rescue=True, use_verifier_rescue=True,
             )
             assert rec['rescue_triggered'] is True and rec['rescue_succeeded'] is True, f"主动救援未成功触发: {rec}"
             assert rec['rescue_prompt'] == 'pillow', f"救援名词异常: {rec}"
@@ -995,6 +996,212 @@ def test_v5_active_visual_rescue_mock():
             sub_tools.segment_mask_batch = orig_seg_b
 
 
+def test_p0_p1_protocol_and_bev_counterexamples():
+    """Test 12：验证 BBox 边界精度/NaN 拦截、Heading-Up 外参/俯仰/空点云/全词地标过滤以及无 GT 解耦推理。"""
+    import tempfile
+    from PIL import Image
+    import agent.tools.sub_tools as sub_tools
+    import e2e_harness_eval as e2e
+    from gt_b4_harness import compute_heading_basis, render_heading_bev, build_spatial_table
+
+    # 1) BBox 合法性与精确 IoU 阈值区分
+    assert e2e.iou_3d([0, 0, 0, float('nan'), 1, 1], [0, 0, 0, 1, 1, 1]) == 0.0
+    assert e2e.iou_3d([0, 0, 0, 1, 0, 1], [0, 0, 0, 1, 1, 1]) == 0.0
+    assert e2e.iou_3d([0, 0, 0, 1, -0.5, 1], [0, 0, 0, 1, 1, 1]) == 0.0
+    assert e2e.iou_3d([0, 0, 0, 1, float('inf'), 1], [0, 0, 0, 1, 1, 1]) == 0.0
+    box_lo = [0, 0, 0, 0.49996, 1.0, 1.0]
+    box_hi = [0, 0, 0, 0.50000, 1.0, 1.0]
+    gt_u = [0, 0, 0, 1.0, 1.0, 1.0]
+    assert e2e.iou_3d(gt_u, box_lo) < 0.5 and e2e.iou_3d(gt_u, box_hi) >= 0.5
+
+    # 2) compute_heading_basis: yaw 0/90/180、非单位 T_c2d 外参、近竖直俯拍兜底
+    axis = np.eye(4, dtype=np.float64)
+    T_y0 = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 1.5], [0, 0, 0, 1]], dtype=np.float64)
+    _, f0, r0 = compute_heading_basis(T_y0, axis)
+    assert np.allclose(f0, [0.0, 1.0], atol=1e-5) and np.allclose(r0, [1.0, 0.0], atol=1e-5)
+
+    T_y90 = np.array([[0, 0, 1, 0], [-1, 0, 0, 0], [0, -1, 0, 1.5], [0, 0, 0, 1]], dtype=np.float64)
+    _, f90, r90 = compute_heading_basis(T_y90, axis)
+    assert np.allclose(f90, [1.0, 0.0], atol=1e-5) and np.allclose(r90, [0.0, -1.0], atol=1e-5)
+
+    T_c2d_rot90 = np.array([[0, 0, 1, 0], [0, 1, 0, 0], [-1, 0, 0, 0], [0, 0, 0, 1]], dtype=np.float64)
+    _, fc, _ = compute_heading_basis(T_y0, axis, info={'colorToDepthExtrinsics': T_c2d_rot90.reshape(-1).tolist()})
+    assert np.allclose(fc, [1.0, 0.0], atol=1e-5), f"T_c2d 对齐未生效: {fc}"
+
+    T_vert = np.array([[1, 0, 0, 0], [0, -1, 0, 0], [0, 0, -1, 2.0], [0, 0, 0, 1]], dtype=np.float64)
+    _, fv, rv = compute_heading_basis(T_vert, axis)
+    assert np.allclose(fv, [0.0, 1.0], atol=1e-5) and np.allclose(rv, [1.0, 0.0], atol=1e-5)
+
+    # 3) 空点云防护与 coffee table 不过滤 coffee maker 地标
+    inst_demo = {
+        1: {'label': 'coffee table', 'pts_aligned': np.array([[0.0, 1.0, 0.3], [0.4, 1.2, 0.6]], dtype=np.float32)},
+        100: {'label': 'coffee maker', 'pts_aligned': np.array([[0.1, 1.1, 0.7], [0.2, 1.2, 0.9]], dtype=np.float32)},
+    }
+    im_empty = render_heading_bev(np.zeros((0, 3), dtype=np.float32), np.zeros((0, 3), dtype=np.uint8), inst_demo, [1], 'coffee table', T_y0, axis, size=256)
+    assert im_empty.size == (256, 256)
+    tbl = build_spatial_table(np.zeros((0, 3), dtype=np.float32), inst_demo, [1], 'coffee table', T_y0, axis)
+    assert 'coffee maker' in tbl, f"完整类别匹配失败，误删 coffee maker: {tbl}"
+
+    # 4) gt_bbox=None 无 GT 严格解耦推理
+    H, W = 480, 640
+    rng = np.random.default_rng(120)
+    chair_pts = np.column_stack([rng.uniform(-0.25, 0.25, 180), rng.uniform(0.3, 0.8, 180), rng.uniform(0.1, 0.7, 180)])
+    with tempfile.TemporaryDirectory() as tmp:
+        scene = 'scene9991_00'
+        s_dir = os.path.join(tmp, 'scannet-dataset', scene)
+        f_dir = os.path.join(tmp, 'scannet-frames', scene)
+        out_dir = os.path.join(tmp, 'imgs')
+        os.makedirs(s_dir, exist_ok=True)
+        os.makedirs(f_dir, exist_ok=True)
+        with open(os.path.join(s_dir, f'{scene}.txt'), 'w', encoding='utf-8') as f:
+            f.write("axisAlignment = " + " ".join(str(x) for x in axis.reshape(-1)) + "\n")
+            f.write("colorHeight = 480\ncolorWidth = 640\ndepthHeight = 480\ndepthWidth = 640\n")
+            f.write("fx_color = 500\nfy_color = 500\nmx_color = 320\nmy_color = 240\n")
+            f.write("fx_depth = 500\nfy_depth = 500\nmx_depth = 320\nmy_depth = 240\n")
+        frame_masks = {}
+        for fi in range(8):
+            T = _make_camera_pose([-0.6 + 1.2 * fi / 7.0, -1.5, 1.0], [0.0, 0.55, 0.4])
+            stem = f'{fi:05d}'
+            np.savetxt(os.path.join(f_dir, f'{stem}.txt'), T, fmt='%.6f')
+            Image.new('RGB', (W, H), (120, 120, 120)).save(os.path.join(f_dir, f'{stem}.jpg'))
+            dep = np.full((H, W), 4000, dtype=np.uint16)
+            ph = np.hstack([chair_pts, np.ones((len(chair_pts), 1))])
+            pd = (np.linalg.inv(T) @ ph.T).T[:, :3]
+            uc = np.round(pd[:, 0] * 500.0 / pd[:, 2] + 320.0).astype(int)
+            vc = np.round(pd[:, 1] * 500.0 / pd[:, 2] + 240.0).astype(int)
+            m = np.zeros((H, W), dtype=bool)
+            for px, py, pz in zip(uc, vc, pd[:, 2]):
+                if 2 <= px < W - 2 and 2 <= py < H - 2:
+                    m[py - 2:py + 3, px - 2:px + 3] = True
+                    dep[py - 2:py + 3, px - 2:px + 3] = int(round(pz * 1000.0))
+            Image.fromarray(dep).save(os.path.join(f_dir, f'{stem}.png'))
+            frame_masks[stem] = m
+
+        class _NoGtClient:
+            def response(self, msgs):
+                stxt = str(msgs[0]['content'][0]['text'])
+                if 'Extract the main target' in stxt:
+                    return '{"target_class": "chair", "alt_target_class": "", "anchors": []}'
+                return '{"pick": 1, "reason": "single"}'
+
+        orig_open, orig_conv, orig_res = Image.open, Image.Image.convert, Image.Image.resize
+        orig_seg, orig_seg_b = sub_tools.segment_mask, sub_tools.segment_mask_batch
+        id2stem = {}
+
+        def _open(fp, *a, **k):
+            im = orig_open(fp, *a, **k)
+            st = os.path.splitext(os.path.basename(str(fp)))[0]
+            im._ms = st; id2stem[id(im)] = st
+            return im
+
+        def _conv(self, *a, **k):
+            o = orig_conv(self, *a, **k)
+            st = getattr(self, '_ms', None) or id2stem.get(id(self))
+            if st: o._ms = st; id2stem[id(o)] = st
+            return o
+
+        def _res(self, *a, **k):
+            o = orig_res(self, *a, **k)
+            st = getattr(self, '_ms', None) or id2stem.get(id(self))
+            if st: o._ms = st; id2stem[id(o)] = st
+            return o
+
+        def _seg(proc, model, raw_image, prompt, threshold=0.5):
+            st = getattr(raw_image, '_ms', None) or id2stem.get(id(raw_image))
+            if 'chair' in prompt and st in frame_masks:
+                arr = frame_masks[st][None, ...].astype(np.float32)
+                return arr, {'masks': arr, 'scores': np.array([0.9], dtype=np.float32)}
+            return None, {'masks': np.zeros((0, H, W), dtype=np.float32), 'scores': np.zeros((0,), dtype=np.float32)}
+
+        try:
+            Image.open, Image.Image.convert, Image.Image.resize = _open, _conv, _res
+            sub_tools.segment_mask = _seg
+            sub_tools.segment_mask_batch = lambda p, m, ims, prs, th: ([_seg(p, m, im, prs[0], th)[0] for im in ims], [_seg(p, m, im, prs[0], th)[1] for im in ims])
+            rec = e2e.run_single_query_e2e(
+                0, scene, 'the chair', None,
+                None, None, _NoGtClient(),
+                os.path.join(tmp, 'scannet-dataset'), os.path.join(tmp, 'scannet-frames'), out_dir,
+                {}, k_frames=8, coarse_frames=0, fallback_coarse_frames=0,
+                use_target_refine=False, use_active_rescue=False,
+            )
+            assert rec['status'] == 'ok' and e2e.is_valid_bbox(rec['pred_bbox'])
+            assert rec['pred_iou'] is None and rec['oracle_iou'] is None and rec['pred_iou_raw'] is None
+        finally:
+            Image.open, Image.Image.convert, Image.Image.resize = orig_open, orig_conv, orig_res
+            sub_tools.segment_mask, sub_tools.segment_mask_batch = orig_seg, orig_seg_b
+
+    print("[Test 12] PASS: P0/P1 边界精度/外参/俯仰/全词地标/无GT推理反例全部通过")
+
+
+def test_m1_strict_vc_and_m2_frozen_expansion():
+    """Test 13：验证 M1 双侧深度表面一致性、防链式桥接 complete-link，以及 M2 互补视角帧选择。"""
+    from agent.tools.view_consensus import (
+        project_aligned_to_frame,
+        cluster_masks_view_consensus,
+        select_complementary_expansion_frames,
+    )
+
+    info = {
+        'fx_color': 500.0, 'fy_color': 500.0, 'mx_color': 320.0, 'my_color': 240.0,
+        'fx_depth': 500.0, 'fy_depth': 500.0, 'mx_depth': 320.0, 'my_depth': 240.0,
+        'colorWidth': 640, 'colorHeight': 480,
+    }
+    axis = np.eye(4, dtype=np.float64)
+    T_id = np.eye(4, dtype=np.float64)
+
+    # M1a: 双侧深度拒绝 0.8m 飘浮误检投到 2.3m 墙体，且拒绝缺深度 0.0m；仅接受 |z - 2.3| <= 0.15
+    pts_test = np.array([[0.0, 0.0, 0.8], [0.0, 0.0, 2.3]], dtype=np.float32)
+    dep_wall = np.full((480, 640), 2.3, dtype=np.float32)
+    _, _, vis_old = project_aligned_to_frame(pts_test, T_id, axis, info, depth_m=dep_wall, z_tol=0.15, two_sided_depth=False)
+    _, _, vis_new = project_aligned_to_frame(pts_test, T_id, axis, info, depth_m=dep_wall, z_tol=0.15, two_sided_depth=True)
+    assert vis_old.tolist() == [True, True] and vis_new.tolist() == [False, True], f"双侧深度一致性失败: {vis_new}"
+    dep_miss = np.zeros((480, 640), dtype=np.float32)
+    _, _, vis_miss = project_aligned_to_frame(pts_test, T_id, axis, info, depth_m=dep_miss, z_tol=0.15, two_sided_depth=True)
+    assert vis_miss.tolist() == [False, False], "缺失深度未在严格模式下拒绝"
+
+    # M1b: A-B、B-C 共视一致，但 A 与 C 间距 > 0.45m (gap > 0.45m -> cv=0)；average 会链式合并成 1 簇，complete 必须严守 >=2 簇
+    def _mk_cam(pos_y):
+        T = np.eye(4, dtype=np.float64)
+        T[1, 3] = pos_y
+        return T
+
+    rng = np.random.default_rng(77)
+    pts_A = np.column_stack([rng.uniform(-0.75, -0.55, 80), rng.uniform(-0.1, 0.1, 80), rng.uniform(2.0, 2.2, 80)])
+    pts_B = np.column_stack([rng.uniform(-0.20, 0.20, 80), rng.uniform(-0.1, 0.1, 80), rng.uniform(2.0, 2.2, 80)])
+    pts_C = np.column_stack([rng.uniform(0.55, 0.75, 80), rng.uniform(-0.1, 0.1, 80), rng.uniform(2.0, 2.2, 80)])
+
+    frames_meta = []
+    for fi in range(6):
+        lmap = np.full((480, 640), -1, dtype=np.int32)
+        dep_f = np.full((480, 640), 2.1, dtype=np.float32)
+        T_f = _mk_cam(0.0)
+        # 所有 6 帧都用大前景掩码覆盖整个 [-0.8..0.8] 区域，使 A-B 与 B-C 在非本帧均有 100% VC
+        lmap[180:300, 120:520] = 0
+        frames_meta.append({'T_d2w': T_f, 'label_map': lmap, 'depth_m': dep_f})
+
+    mask_nodes = [
+        {'frame_idx': 0, 'local_id': 0, 'pts': pts_A, 'score': 0.9},
+        {'frame_idx': 1, 'local_id': 0, 'pts': pts_B, 'score': 0.9},
+        {'frame_idx': 2, 'local_id': 0, 'pts': pts_C, 'score': 0.9},
+    ]
+    cl_avg = cluster_masks_view_consensus(mask_nodes, frames_meta, axis, info, tau_vc=0.55, min_covis=2, linkage='average')
+    cl_cmp = cluster_masks_view_consensus(mask_nodes, frames_meta, axis, info, tau_vc=0.55, min_covis=2, linkage='complete')
+    assert len(cl_avg) == 1, f"对照组 average 应链式合成 1 簇: {len(cl_avg)}"
+    assert len(cl_cmp) >= 2, f"M1 complete-link 未阻止 A-B-C 链式桥接: {len(cl_cmp)}"
+
+    # M2: 互补视角筛选应跳过近重复位姿，优先挑出盲区反面视角
+    triples = []
+    # f0: base 已选 (-2, 0), fwd=(1,0)
+    # f1: 近重复 (-2.01, 0.01), fwd=(1,0) -> 应跳过
+    # f2: 中等移动 (0, 2), fwd=(0,-1)
+    # f3: 最远互补盲区 (2, 0), fwd=(-1,0) -> 应排最前入选
+    for pos, tgt in (([-2, 0, 1], [0, 0, 1]), ([-2.01, 0.01, 1], [0, 0, 1]), ([0, 2, 1], [0, 0, 1]), ([2, 0, 1], [0, 0, 1])):
+        triples.append(('x.jpg', 'x.png', _make_camera_pose(pos, tgt)))
+    extra = select_complementary_expansion_frames(triples, [0], axis, k_extra=2, min_pos_gap=0.15, max_cos_dup=0.96)
+    assert extra == [2, 3], f"M2 互补视角挑选错误 (含近重复帧 1): {extra}"
+    print("[Test 13] PASS: M1 双侧深度/防链式 complete-link + M2 互补视角帧选择全部通过")
+
+
 if __name__ == '__main__':
     test_cross_view_non_overlapping_and_sibling_separation()
     test_real_rgbd_fusion_bev()
@@ -1007,4 +1214,6 @@ if __name__ == '__main__':
     test_e2e_v4_two_pass_and_refine_mock()
     test_v5_core_projection_and_local_floor_grounding()
     test_v5_active_visual_rescue_mock()
+    test_p0_p1_protocol_and_bev_counterexamples()
+    test_m1_strict_vc_and_m2_frozen_expansion()
     print("ALL_VIEW_CONSENSUS_TESTS_PASSED")

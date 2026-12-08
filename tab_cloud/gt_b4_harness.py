@@ -129,22 +129,35 @@ def project_raw(pts_raw, T_d2w, info):
     return u[ok], v[ok]
 
 
-def compute_heading_basis(T_d2w, axis):
-    """计算水平面相机朝向基向量：
-    - cam_pos_xy: 相机在对齐世界系中的 XY 位置
+def compute_heading_basis(T_d2w, axis, info=None):
+    """计算水平面相机朝向基向量（支持 colorToDepthExtrinsics 彩色相机齐次对齐与近竖直俯仰角兜底）：
+    - cam_pos: 相机在对齐世界系中的 3D 位置
     - fwd_2d: 相机水平前向单位向量（映射为 Heading-Up BEV 的正上方 +Y）
-    - right_2d: 相机水平右向单位向量（映射为 Heading-Up BEV 的正右方 +X）
+    - right_2d: 相机水平右向单位向量（映射为 Heading-Up BEV 的正右方 +X，严格右手系 r = fwd x z_up）
     """
-    T_aligned = axis @ np.asarray(T_d2w, dtype=np.float64)
+    T_pose = np.asarray(T_d2w, dtype=np.float64)
+    if isinstance(info, dict) and 'colorToDepthExtrinsics' in info:
+        try:
+            T_c2d = np.asarray(info['colorToDepthExtrinsics'], dtype=np.float64).reshape(4, 4)
+            if np.isfinite(T_c2d).all():
+                T_pose = T_pose @ T_c2d
+        except Exception:
+            pass
+    T_aligned = np.asarray(axis, dtype=np.float64) @ T_pose
     cam_pos = T_aligned[:3, 3]
     fwd = T_aligned[:3, 2].copy()
     fwd_xy = fwd[:2]
     norm = float(np.linalg.norm(fwd_xy))
     if norm < 1e-5:
-        fwd_2d = np.array([0.0, 1.0], dtype=np.float64)
+        up_xy = -T_aligned[:2, 1]
+        up_norm = float(np.linalg.norm(up_xy))
+        if up_norm >= 1e-5:
+            fwd_2d = up_xy / up_norm
+        else:
+            fwd_2d = np.array([0.0, 1.0], dtype=np.float64)
     else:
         fwd_2d = fwd_xy / norm
-    # 右手系俯视：若 fwd_2d=(fx, fy) 指向屏幕上方，则屏幕右方为 (fy, -fx)
+    # 右手系俯视：若 fwd_2d=(fx, fy) 指向屏幕上方，则屏幕右方为 fwd x z_up = (fy, -fx)
     right_2d = np.array([fwd_2d[1], -fwd_2d[0]], dtype=np.float64)
     return cam_pos, fwd_2d, right_2d
 
@@ -157,27 +170,41 @@ def to_heading_xy(pts_xy, cam_pos_xy, right_2d, fwd_2d):
     return np.stack([hx, hy], axis=-1)
 
 
-def render_heading_bev(pts_aligned, cols_u8, inst, order, target_key, T_d2w, axis, size=800, badge_labels=None, highlight_ids=None):
+def render_heading_bev(pts_aligned, cols_u8, inst, order, target_key, T_d2w, axis, size=800, badge_labels=None, highlight_ids=None, info=None):
     """相机朝上（Heading-Up）正交俯视 BEV：
     旋转整个房间使第一人称相机视线恒指正上方（12 点钟方向），彻底消除 VLM 的心智旋转负担。
     """
-    cam_pos, fwd_2d, right_2d = compute_heading_basis(T_d2w, axis)
+    cam_pos, fwd_2d, right_2d = compute_heading_basis(T_d2w, axis, info=info)
     cam_xy = cam_pos[:2]
 
-    z_floor = float(np.percentile(pts_aligned[:, 2], 2))
-    z_ceil = z_floor + 2.15
-    keep = pts_aligned[:, 2] <= z_ceil
-    pts = pts_aligned[keep]
-    cols = cols_u8[keep]
-    if len(pts) < 100:
-        pts, cols = pts_aligned, cols_u8
-    if len(pts) > 250000:
-        idx_sub = np.linspace(0, len(pts) - 1, 250000, dtype=int)
-        pts, cols = pts[idx_sub], cols[idx_sub]
-
-    hxy = to_heading_xy(pts[:, :2], cam_xy, right_2d, fwd_2d)
-    xmin, ymin = float(np.percentile(hxy[:, 0], 0.5)), float(np.percentile(hxy[:, 1], 0.5))
-    xmax, ymax = float(np.percentile(hxy[:, 0], 99.5)), float(np.percentile(hxy[:, 1], 99.5))
+    pts_arr = np.asarray(pts_aligned, dtype=np.float32) if pts_aligned is not None and len(pts_aligned) > 0 else np.zeros((0, 3), dtype=np.float32)
+    cols_arr = np.asarray(cols_u8, dtype=np.uint8) if cols_u8 is not None and len(cols_u8) > 0 else np.zeros((0, 3), dtype=np.uint8)
+    if len(pts_arr) > 0:
+        z_floor = float(np.percentile(pts_arr[:, 2], 2))
+        z_ceil = z_floor + 2.15
+        keep = pts_arr[:, 2] <= z_ceil
+        pts = pts_arr[keep]
+        cols = cols_arr[keep] if len(cols_arr) == len(pts_arr) else np.full((len(pts), 3), 180, dtype=np.uint8)
+        if len(pts) < 100:
+            pts = pts_arr
+            cols = cols_arr if len(cols_arr) == len(pts_arr) else np.full((len(pts), 3), 180, dtype=np.uint8)
+        if len(pts) > 250000:
+            idx_sub = np.linspace(0, len(pts) - 1, 250000, dtype=int)
+            pts, cols = pts[idx_sub], cols[idx_sub]
+        hxy = to_heading_xy(pts[:, :2], cam_xy, right_2d, fwd_2d)
+        xmin, ymin = float(np.percentile(hxy[:, 0], 0.5)), float(np.percentile(hxy[:, 1], 0.5))
+        xmax, ymax = float(np.percentile(hxy[:, 0], 99.5)), float(np.percentile(hxy[:, 1], 99.5))
+    else:
+        pts = np.zeros((0, 3), dtype=np.float32)
+        cols = np.zeros((0, 3), dtype=np.uint8)
+        hxy = np.zeros((0, 2), dtype=np.float64)
+        cand_xy = [inst[cid]['pts_aligned'][:, :2] for cid in order if cid in inst and len(inst[cid]['pts_aligned']) > 0]
+        if cand_xy:
+            ch = to_heading_xy(np.vstack(cand_xy), cam_xy, right_2d, fwd_2d)
+            xmin, ymin = float(ch[:, 0].min()), float(ch[:, 1].min())
+            xmax, ymax = float(ch[:, 0].max()), float(ch[:, 1].max())
+        else:
+            xmin, xmax, ymin, ymax = -2.0, 2.0, -2.0, 2.0
     pad = 0.40
     xmin -= pad; xmax += pad; ymin -= pad; ymax += pad
     span = max(xmax - xmin, ymax - ymin, 1.0)
@@ -191,14 +218,15 @@ def render_heading_bev(pts_aligned, cols_u8, inst, order, target_key, T_d2w, axi
         return px, py
 
     canvas = np.full((size, size, 3), 24, dtype=np.uint8)
-    z_ord = np.argsort(pts[:, 2])
-    hxy_s, cols_s = hxy[z_ord], cols[z_ord]
-    px, py = hxy_to_px(hxy_s)
-    m = (px >= 1) & (px < size - 1) & (py >= 1) & (py < size - 1)
-    px, py, cols_s = px[m], py[m], cols_s[m]
-    for dx in (0, 1):
-        for dy in (0, 1):
-            canvas[py + dy, px + dx] = cols_s
+    if len(pts) > 0:
+        z_ord = np.argsort(pts[:, 2])
+        hxy_s, cols_s = hxy[z_ord], cols[z_ord]
+        px, py = hxy_to_px(hxy_s)
+        m = (px >= 1) & (px < size - 1) & (py >= 1) & (py < size - 1)
+        px, py, cols_s = px[m], py[m], cols_s[m]
+        for dx in (0, 1):
+            for dy in (0, 1):
+                canvas[py + dy, px + dx] = cols_s
 
     img = Image.fromarray(canvas, mode='RGB')
     over = img.copy()
@@ -239,12 +267,12 @@ def render_heading_bev(pts_aligned, cols_u8, inst, order, target_key, T_d2w, axi
     order_set = set(order)
     non_target_cnt = sum(1 for oid_k in inst if oid_k not in order_set)
     allow_all_open_vocab = non_target_cnt <= 15
+    target_key_norm = str(target_key or '').lower().strip()
     for oid_k, v in inst.items():
         if oid_k in order_set:
             continue
         lbl = v['label'].lower().strip()
-        first_w = lbl.split()[0] if lbl else ''
-        if first_w == target_key:
+        if target_key_norm and lbl == target_key_norm:
             continue
         if allow_all_open_vocab or any(kw in lbl for kw in LANDMARK_KEYWORDS):
             landmarks.append((len(v['pts_aligned']), lbl, v['pts_aligned']))
@@ -312,16 +340,16 @@ def render_heading_bev(pts_aligned, cols_u8, inst, order, target_key, T_d2w, axi
     return img
 
 
-def build_spatial_table(pts_aligned, inst, order, target_key, T_d2w, axis):
+def build_spatial_table(pts_aligned, inst, order, target_key, T_d2w, axis, info=None):
     """构建无 GT 泄露的显式 3D 空间与地标关系表：
     每个候选 1..N 包含：
       - 相机朝上系左右排序（1=最左 .. N=最右）与距相机水平距离
       - 三维包围盒尺寸 (W x D x H) 与离地高度 (z_min..z_max)
       - 最近的 3 个非目标物体/地标及 3D 中心距离和相机系相对方位
     """
-    cam_pos, fwd_2d, right_2d = compute_heading_basis(T_d2w, axis)
+    cam_pos, fwd_2d, right_2d = compute_heading_basis(T_d2w, axis, info=info)
     cam_xy = cam_pos[:2]
-    z_floor = float(np.percentile(pts_aligned[:, 2], 2))
+    z_floor = float(np.percentile(pts_aligned[:, 2], 2)) if pts_aligned is not None and len(pts_aligned) > 0 else 0.0
 
     # 预计算所有非目标物体摘要
     order_set = set(order)
@@ -636,11 +664,11 @@ def ask_b4_shortlist(client, fp_path, bev_path, spatial_table, desc, max_id, gal
     return ([1] if max_id >= 1 else []), 0, 'low', ''
 
 
-def build_pairwise_finalist_table(pts_aligned, inst, finalist_cids, target_key, T_d2w, axis, all_order=None):
+def build_pairwise_finalist_table(pts_aligned, inst, finalist_cids, target_key, T_d2w, axis, all_order=None, info=None):
     """构建针对决赛候选的全局排名 + 精密 3D 空间与两两差值对照表。"""
-    cam_pos, fwd_2d, right_2d = compute_heading_basis(T_d2w, axis)
+    cam_pos, fwd_2d, right_2d = compute_heading_basis(T_d2w, axis, info=info)
     cam_xy = cam_pos[:2]
-    z_floor = float(np.percentile(pts_aligned[:, 2], 2))
+    z_floor = float(np.percentile(pts_aligned[:, 2], 2)) if pts_aligned is not None and len(pts_aligned) > 0 else 0.0
 
     global_ranks = {}
     n_all = len(all_order) if all_order else 0

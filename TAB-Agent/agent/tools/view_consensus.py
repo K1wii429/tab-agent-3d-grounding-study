@@ -34,15 +34,16 @@ def _unalign_points(pts_aligned, axis_inv):
     return (axis_inv @ pts_h.T).T[:, :3]
 
 
-def project_aligned_to_frame(pts_aligned, T_d2w, axis_inv, info, depth_m=None, z_tol=0.15):
+def project_aligned_to_frame(pts_aligned, T_d2w, axis_inv, info, depth_m=None, z_tol=0.15, two_sided_depth=False):
     """将对齐世界系 3D 点投影到指定帧的彩色图像素坐标，并可选用深度图过滤被遮挡点。
 
+    当 two_sided_depth=True 时执行严格双侧深度表面一致性检查（必须有有效 depth_m 且 |z_d - d_obs| <= z_tol）。
     返回:
       u_int, v_int, visible_mask (bool array of len(pts_aligned))
     """
     n = len(pts_aligned)
-    if n == 0:
-        return np.empty(0, int), np.empty(0, int), np.zeros(0, dtype=bool)
+    if n == 0 or (two_sided_depth and depth_m is None):
+        return np.empty(0, int), np.empty(0, int), np.zeros(n, dtype=bool)
 
     pts_raw = _unalign_points(pts_aligned, axis_inv)
     T_w2d = np.linalg.inv(np.asarray(T_d2w, dtype=np.float64))
@@ -68,7 +69,7 @@ def project_aligned_to_frame(pts_aligned, T_d2w, axis_inv, info, depth_m=None, z
     v = np.round(pc[:, 1] * fy_c / z_safe + cy_c).astype(int)
     ok &= (u >= 0) & (u < W_c) & (v >= 0) & (v < H_c)
 
-    # 深度遮挡检查（使用深度相机坐标系 pd 与 depth_m）
+    # 深度遮挡与表面一致性检查（使用深度相机坐标系 pd 与 depth_m）
     if depth_m is not None and ok.any():
         H_d, W_d = depth_m.shape[:2]
         fx_d, fy_d = float(info['fx_depth']), float(info['fy_depth'])
@@ -81,10 +82,15 @@ def project_aligned_to_frame(pts_aligned, T_d2w, axis_inv, info, depth_m=None, z
         vis_d = np.zeros(n, dtype=bool)
         if in_d.any():
             d_obs = depth_m[vd[in_d], ud[in_d]]
-            # 若深度图该像素有效（>0.1m），则投影点深度不得显著落后于观测深度（否则被前景遮挡）
-            unoccluded = (d_obs <= 0.05) | ((z_d[in_d] - d_obs) <= z_tol)
+            if two_sided_depth:
+                unoccluded = (d_obs > 0.05) & (np.abs(z_d[in_d] - d_obs) <= z_tol)
+            else:
+                # 旧默认：单侧遮挡检查，缺失深度时不过滤
+                unoccluded = (d_obs <= 0.05) | ((z_d[in_d] - d_obs) <= z_tol)
             vis_d[in_d] = unoccluded
         ok &= vis_d
+    elif two_sided_depth:
+        return np.empty(0, int), np.empty(0, int), np.zeros(n, dtype=bool)
 
     return u[ok], v[ok], ok
 
@@ -110,6 +116,9 @@ def compute_view_consensus_matrix(
     contain_thresh=0.45,
     max_center_gap=0.45,
     z_tol=0.18,
+    two_sided_depth=False,
+    distinct_pixels=False,
+    min_vis_px=6,
 ):
     """计算全部 2D 掩码节点两两之间的视角共识率矩阵。
 
@@ -125,6 +134,8 @@ def compute_view_consensus_matrix(
         - 'depth_m': 可选 (Hd, Wd) float32 深度图（米）
       contain_thresh: 某节点投影到帧 f 的可见点中，至少该比例落入同一局部掩码，才视为“该帧观测到该节点归属该掩码”
       max_center_gap: 3D AABB 最小表面间距上限（米），超过该间距的两个掩码直接不连边，防止跨房间误合并
+      two_sided_depth: 是否开启双侧深度表面一致性检查（M1）
+      distinct_pixels: 是否对投影像素去重按独立像素计票并使用 ceil 阈值（M1）
 
     返回:
       vc_mat: (M, M) float32 视角共识率矩阵 [0, 1]
@@ -136,6 +147,7 @@ def compute_view_consensus_matrix(
         return np.zeros((0, 0), dtype=np.float32), np.zeros((0, 0), dtype=np.int32)
 
     axis_inv = np.linalg.inv(np.asarray(axis, dtype=np.float64))
+    W_c = int(info.get('colorWidth', 640))
 
     # 预计算每个节点的 3D AABB 与采样点
     mins = np.zeros((M, 3), dtype=np.float64)
@@ -163,14 +175,28 @@ def compute_view_consensus_matrix(
                 obs_label[i, f_idx] = mask_nodes[i]['local_id']
                 continue
             pts = sample_pts[i]
-            u, v, vis = project_aligned_to_frame(pts, T_d2w, axis_inv, info, depth_m=depth_m, z_tol=z_tol)
-            if len(u) < max(6, int(0.15 * len(pts))):
-                continue
-            vals = lmap[v, u]
+            u, v, vis = project_aligned_to_frame(
+                pts, T_d2w, axis_inv, info, depth_m=depth_m, z_tol=z_tol, two_sided_depth=two_sided_depth,
+            )
+            if distinct_pixels:
+                if len(u) == 0:
+                    continue
+                pix_keys = v * W_c + u
+                _, uniq_idx = np.unique(pix_keys, return_index=True)
+                u_u, v_u = u[uniq_idx], v[uniq_idx]
+                if len(u_u) < max(int(min_vis_px), 8):
+                    continue
+                vals = lmap[v_u, u_u]
+                req = math.ceil(float(contain_thresh) * len(vals))
+            else:
+                if len(u) < max(int(min_vis_px), int(0.15 * len(pts))):
+                    continue
+                vals = lmap[v, u]
+                req = int(contain_thresh * len(vals))
             fg = vals[vals >= 0]
-            if len(fg) >= int(contain_thresh * len(vals)):
+            if len(fg) >= req:
                 top_lbl, top_cnt = Counter(fg.tolist()).most_common(1)[0]
-                if top_cnt >= int(contain_thresh * len(vals)):
+                if top_cnt >= req:
                     obs_label[i, f_idx] = top_lbl
                 else:
                     obs_label[i, f_idx] = -1
@@ -907,14 +933,20 @@ def reconstruct_core_locked_point_cloud(
                 ki = int(k)
                 vote_counts[ki] = max(vote_counts.get(ki, 0), min_vote)
         keep_keys = {k for k, c in vote_counts.items() if c >= min_vote}
-        if keep_keys:
-            filtered = []
-            for p, keys in zip(valid_list, view_keys):
-                m_keep = np.fromiter((int(k) in keep_keys for k in keys), dtype=bool, count=len(keys))
-                if int(m_keep.sum()) >= 15:
-                    filtered.append(p[m_keep])
-            if sum(len(x) for x in filtered) >= 40:
-                voted_list = filtered
+        if not keep_keys:
+            return orig_b.astype(float).tolist(), orig_pts_arr, {
+                'refined': False, 'reason': 'voxel_vote_insufficient', 'n_accepted': len(valid_list),
+            }
+        filtered = []
+        for p, keys in zip(valid_list, view_keys):
+            m_keep = np.fromiter((int(k) in keep_keys for k in keys), dtype=bool, count=len(keys))
+            if int(m_keep.sum()) >= 15:
+                filtered.append(p[m_keep])
+        if len(filtered) < int(min_views) or sum(len(x) for x in filtered) < 40:
+            return orig_b.astype(float).tolist(), orig_pts_arr, {
+                'refined': False, 'reason': 'voxel_vote_insufficient', 'n_accepted': len(valid_list),
+            }
+        voted_list = filtered
 
     parts = ([orig_pts_arr] if len(orig_pts_arr) >= 15 else []) + voted_list
     fused = np.vstack(parts)
@@ -1132,19 +1164,13 @@ def cluster_masks_view_consensus(
     bbox_q_high=100.0,
     bbox_tail_jump=0.0,
     dedup_iou=0.0,
+    linkage='average',
+    two_sided_depth=False,
+    distinct_pixels=False,
 ):
-    """迭代平均连结视角共识聚类（Average-Linkage Agglomerative Clustering）：
-    比单连结并查集更严格，要求两簇跨帧对的平均共识率 >= tau_vc 且不违反同帧互斥冲突，
-    彻底避免把紧挨着的两把椅子通过噪声桥接粘成一个大簇。
-
-    返回:
-      clusters: list of dict, 按支持帧数与置信度降序排列，每项含:
-        - 'node_ids': list[int]
-        - 'frame_ids': list[int]
-        - 'pts_aligned': np.ndarray (K, 3) 融合去噪后的 3D 实例点云
-        - 'bbox': list[float] [cx, cy, cz, dx, dy, dz]
-        - 'mean_score': float
-        - 'n_frames': int
+    """迭代平均连结 / 全连结视角共识聚类（Average-Linkage / Complete-Linkage Agglomerative Clustering）：
+    - linkage='average': 原默认，要求跨簇有共视边且均值 >= tau_vc，最大共视 >= min_covis；
+    - linkage='complete' (M1): 严格全连结证书，要求跨簇每一对节点都满足 covis >= min_covis 且 vc >= tau_vc，彻底防链式桥接误并。
     """
     M = len(mask_nodes)
     if M == 0:
@@ -1154,11 +1180,14 @@ def cluster_masks_view_consensus(
         mask_nodes, frames_meta, axis, info,
         contain_thresh=contain_thresh,
         max_center_gap=max_center_gap,
+        two_sided_depth=two_sided_depth,
+        distinct_pixels=distinct_pixels,
     )
 
     # 初始化每个节点为一个簇
     clusters = [[i] for i in range(M)]
     cluster_frames = [{mask_nodes[i]['frame_idx']} for i in range(M)]
+    use_complete = (str(linkage).lower() == 'complete')
 
     while len(clusters) > 1:
         best_pair = None
@@ -1173,20 +1202,38 @@ def cluster_masks_view_consensus(
                 if not fa.isdisjoint(cluster_frames[b]):
                     continue
                 nb = clusters[b]
-                sims = []
-                max_cv = 0
-                for i in na:
-                    for j in nb:
-                        cv = int(covis_mat[i, j])
-                        if cv > 0:
-                            sims.append(float(vc_mat[i, j]))
-                            if cv > max_cv:
-                                max_cv = cv
-                if not sims or max_cv < min_covis:
-                    continue
-                avg_sim = float(np.mean(sims))
-                if avg_sim > best_sim:
-                    best_sim = avg_sim
+                if use_complete:
+                    valid_complete = True
+                    min_sim = 1.0
+                    for i in na:
+                        for j in nb:
+                            cv = int(covis_mat[i, j])
+                            sc = float(vc_mat[i, j])
+                            if cv < int(min_covis) or sc < float(tau_vc):
+                                valid_complete = False
+                                break
+                            if sc < min_sim:
+                                min_sim = sc
+                        if not valid_complete:
+                            break
+                    if not valid_complete:
+                        continue
+                    score_sim = float(min_sim)
+                else:
+                    sims = []
+                    max_cv = 0
+                    for i in na:
+                        for j in nb:
+                            cv = int(covis_mat[i, j])
+                            if cv > 0:
+                                sims.append(float(vc_mat[i, j]))
+                                if cv > max_cv:
+                                    max_cv = cv
+                    if not sims or max_cv < min_covis:
+                        continue
+                    score_sim = float(np.mean(sims))
+                if score_sim > best_sim:
+                    best_sim = score_sim
                     best_pair = (a, b)
 
         if best_pair is None:
@@ -1367,3 +1414,68 @@ def fuse_rgbd_scene_cloud(frames_rgb_depth_ext, info, axis, max_points=180000, d
         sub = np.linspace(0, len(pts_cat) - 1, max_points, dtype=int)
         pts_cat, cols_cat = pts_cat[sub], cols_cat[sub]
     return pts_cat, cols_cat
+
+
+def select_complementary_expansion_frames(
+    all_triples,
+    base_indices,
+    axis,
+    k_extra=12,
+    min_pos_gap=0.15,
+    max_cos_dup=0.96,
+):
+    """M2：在冻结母池视角之外，按 3D 相机位置与水平视线朝向贪心挑选最互补的新视角帧，避开近重复位姿。"""
+    total = len(all_triples)
+    if total == 0 or int(k_extra) <= 0:
+        return []
+
+    ax = np.asarray(axis, dtype=np.float64)
+    poses = []
+    for _, _, T_d2w in all_triples:
+        T_al = ax @ np.asarray(T_d2w, dtype=np.float64)
+        pos = T_al[:3, 3]
+        fwd_xy = T_al[:2, 2]
+        fn = float(np.linalg.norm(fwd_xy))
+        fwd = (fwd_xy / fn) if fn >= 1e-5 else np.array([0.0, 1.0], dtype=np.float64)
+        poses.append((pos, fwd))
+
+    selected = {int(i) for i in (base_indices or []) if 0 <= int(i) < total}
+    candidates = [i for i in range(total) if i not in selected]
+    if not candidates:
+        return []
+
+    added = []
+    for _ in range(min(int(k_extra), len(candidates))):
+        best_idx = None
+        best_score = -1.0
+        for ci in candidates:
+            if ci in selected:
+                continue
+            p_c, f_c = poses[ci]
+            if not selected:
+                score = 1.0
+            else:
+                is_dup = False
+                min_nov = float('inf')
+                for si in selected:
+                    p_s, f_s = poses[si]
+                    d_pos = float(np.linalg.norm(p_c - p_s))
+                    cos_h = float(np.clip(np.dot(f_c, f_s), -1.0, 1.0))
+                    if d_pos < float(min_pos_gap) and cos_h > float(max_cos_dup):
+                        is_dup = True
+                        break
+                    nov = d_pos + 0.8 * (1.0 - cos_h)
+                    if nov < min_nov:
+                        min_nov = nov
+                if is_dup:
+                    continue
+                score = min_nov
+            if score > best_score:
+                best_score = score
+                best_idx = ci
+        if best_idx is None:
+            break
+        selected.add(best_idx)
+        added.append(best_idx)
+
+    return sorted(added)
