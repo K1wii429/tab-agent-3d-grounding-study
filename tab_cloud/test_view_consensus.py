@@ -1045,6 +1045,7 @@ def test_p0_p1_protocol_and_bev_counterexamples():
     inst_demo = {
         1: {'label': 'coffee table', 'pts_aligned': np.array([[0.0, 1.0, 0.3], [0.4, 1.2, 0.6]], dtype=np.float32)},
         100: {'label': 'coffee maker', 'pts_aligned': np.array([[0.1, 1.1, 0.7], [0.2, 1.2, 0.9]], dtype=np.float32)},
+        101: {'label': 'door', 'pts_aligned': np.array([[50.0, 50.0, 0.5], [51.0, 51.0, 1.5]], dtype=np.float32)},
     }
     im_empty = render_heading_bev(np.zeros((0, 3), dtype=np.float32), np.zeros((0, 3), dtype=np.uint8), inst_demo, [1], 'coffee table', T_y0, axis, size=256)
     assert im_empty.size == (256, 256)

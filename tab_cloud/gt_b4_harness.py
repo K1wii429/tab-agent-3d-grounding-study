@@ -293,9 +293,12 @@ def render_heading_bev(pts_aligned, cols_u8, inst, order, target_key, T_d2w, axi
         lx0, ly0, lx1, ly1 = int(lpx.min()), int(lpy.min()), int(lpx.max()), int(lpy.max())
         lm_draw_items.append((lbl, cx_l, cy_l, lx0, ly0, lx1, ly1))
     for _, _, _, lx0, ly0, lx1, ly1 in lm_draw_items:
-        d2.rectangle([max(0, lx0), max(0, ly0), min(size - 1, lx1), min(size - 1, ly1)], outline=(160, 210, 220), width=1)
+        rx0, ry0 = max(0, lx0), max(0, ly0)
+        rx1, ry1 = min(size - 1, lx1), min(size - 1, ly1)
+        if rx1 > rx0 and ry1 > ry0:
+            d2.rectangle([rx0, ry0, rx1, ry1], outline=(160, 210, 220), width=1)
     for lbl, cx_l, cy_l, _, _, _, _ in lm_draw_items:
-        tw = len(lbl) * 8 + 8
+        tw = max(8, len(lbl) * 8 + 8)
         d2.rectangle([cx_l - tw // 2, cy_l - 9, cx_l + tw // 2, cy_l + 9], fill=(20, 20, 20))
         d2.text((cx_l - tw // 2 + 4, cy_l - 8), lbl, fill=(220, 220, 220), font=f_lm)
 
