@@ -896,6 +896,7 @@ def reconstruct_core_locked_point_cloud(
     min_core_retention=0.70,
     voxel_vote_size=0.04,
     voxel_vote_frac=0.28,
+    preserve_orig_bbox=False,
 ):
     """v5.1 Pillar 1：基于 2D 核心像素锁定 + 多视角 3D 体素共识投票的高密度重建，彻底剔除偶发邻近串台与深度飞边。"""
     orig_b = np.asarray(orig_bbox, dtype=np.float64).reshape(6)
@@ -1012,6 +1013,8 @@ def reconstruct_core_locked_point_cloud(
 
     if len(pts_kept) < 15:
         pts_kept = fused
+    elif preserve_orig_bbox and len(orig_pts_arr) >= 15:
+        pts_kept = np.vstack([pts_kept, orig_pts_arr])
 
     refined_bbox, pts_final = compute_robust_aabb(pts_kept, q_low=0.0, q_high=100.0, tail_jump_ratio=0.0)
     rb = np.asarray(refined_bbox, dtype=np.float64)
@@ -1026,6 +1029,15 @@ def reconstruct_core_locked_point_cloud(
     orig_xy = max(float(orig_b[3] * orig_b[4]), 1e-4)
     new_xy = max(float(rb[3] * rb[4]), 1e-4)
     xy_ratio_final = new_xy / orig_xy
+    if float(min_vol_ratio) >= 0.85 and bool(np.any(rb[3:] < 0.85 * np.maximum(orig_b[3:], 1e-3))):
+        return orig_b.astype(float).tolist(), orig_pts_arr, {
+            'refined': False,
+            'reason': 'axis_shrink_reject',
+            'n_accepted': len(valid_list),
+            'core_ret': round(core_ret, 4),
+            'vol_ratio': round(vol_ratio_final, 3),
+            'xy_ratio': round(xy_ratio_final, 3),
+        }
     if (
         core_ret < float(min_core_retention)
         or vol_ratio_final < float(min_vol_ratio)
@@ -1167,6 +1179,7 @@ def cluster_masks_view_consensus(
     linkage='average',
     two_sided_depth=False,
     distinct_pixels=False,
+    clean_mode='strict',
 ):
     """迭代平均连结 / 全连结视角共识聚类（Average-Linkage / Complete-Linkage Agglomerative Clustering）：
     - linkage='average': 原默认，要求跨簇有共视边且均值 >= tau_vc，最大共视 >= min_covis；
@@ -1254,7 +1267,7 @@ def cluster_masks_view_consensus(
         if len(all_pts) < 20:
             continue
         # 分位数紧致包络进一步剔除深度飞点，避免单个噪点把 3D 框拉胖
-        pts_clean = _clean_instance_points(all_pts)
+        pts_clean = _clean_instance_points(all_pts, clean_mode=clean_mode)
         if len(pts_clean) < 15:
             pts_clean = all_pts
         bbox, pts_clean = compute_robust_aabb(
@@ -1294,7 +1307,7 @@ def cluster_masks_view_consensus(
                 np.asarray(out[a]['pts_aligned'], dtype=np.float32),
                 np.asarray(out[b]['pts_aligned'], dtype=np.float32),
             ])
-            pts_clean = _clean_instance_points(merged_pts_raw)
+            pts_clean = _clean_instance_points(merged_pts_raw, clean_mode=clean_mode)
             if len(pts_clean) < 15:
                 pts_clean = merged_pts_raw
             bbox, pts_clean = compute_robust_aabb(
@@ -1315,26 +1328,51 @@ def cluster_masks_view_consensus(
     return out
 
 
-def _clean_instance_points(pts, max_pts=6000):
+def _clean_instance_points(pts, max_pts=6000, clean_mode='strict'):
     """对融合后的实例 3D 点云做体素下采样 + 统计/分位去噪（优先 Open3D SOR+DBSCAN，兜底分位裁剪）。"""
     if len(pts) > max_pts:
         idx = np.linspace(0, len(pts) - 1, max_pts, dtype=int)
         pts = pts[idx]
+    mode = str(clean_mode or 'strict').lower()
     try:
         import open3d as o3d
         pcd = o3d.geometry.PointCloud()
         pcd.points = o3d.utility.Vector3dVector(pts.astype(np.float64))
         pcd = pcd.voxel_down_sample(voxel_size=0.02)
+        std_r = 2.2 if mode == 'gentle' else 1.5
         if len(pcd.points) >= 35:
-            pcd, _ = pcd.remove_statistical_outlier(nb_neighbors=20, std_ratio=1.5)
+            pcd, _ = pcd.remove_statistical_outlier(nb_neighbors=20, std_ratio=std_r)
         if len(pcd.points) >= 20:
-            labels = np.array(pcd.cluster_dbscan(eps=0.10, min_points=10, print_progress=False))
+            eps_v = 0.15 if mode == 'gentle' else 0.10
+            min_p = 6 if mode == 'gentle' else 10
+            labels = np.array(pcd.cluster_dbscan(eps=eps_v, min_points=min_p, print_progress=False))
             if labels.size > 0 and labels.max() >= 0:
                 counts = np.bincount(labels[labels >= 0])
                 best_lbl = int(np.argmax(counts))
-                pts_out = np.asarray(pcd.points, dtype=np.float32)[labels == best_lbl]
-                if len(pts_out) >= 15:
-                    return pts_out
+                pts_all = np.asarray(pcd.points, dtype=np.float32)
+                if mode == 'gentle':
+                    main_mask = (labels == best_lbl)
+                    pts_main = pts_all[main_mask]
+                    main_cnt = int(counts[best_lbl])
+                    mn0, mx0 = pts_main.min(axis=0), pts_main.max(axis=0)
+                    keep_mask = main_mask.copy()
+                    min_sec = max(10, int(0.08 * main_cnt))
+                    for lbl in range(len(counts)):
+                        if lbl == best_lbl or int(counts[lbl]) < min_sec:
+                            continue
+                        cm = (labels == lbl)
+                        pts_c = pts_all[cm]
+                        mn_c, mx_c = pts_c.min(axis=0), pts_c.max(axis=0)
+                        gap = np.maximum(0.0, np.maximum(mn0 - mx_c, mn_c - mx0))
+                        if float(np.linalg.norm(gap)) <= 0.25:
+                            keep_mask |= cm
+                    pts_out = pts_all[keep_mask]
+                    if len(pts_out) >= 15:
+                        return pts_out
+                else:
+                    pts_out = pts_all[labels == best_lbl]
+                    if len(pts_out) >= 15:
+                        return pts_out
         return np.asarray(pcd.points, dtype=np.float32)
     except Exception:
         lo = np.percentile(pts, 2, axis=0)

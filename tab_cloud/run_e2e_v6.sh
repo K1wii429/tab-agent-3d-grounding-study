@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PY="${TAB_PY:-/root/autodl-tmp/tabenv/bin/python}"
+CLOUD_DIR="${CLOUD_DIR:-/root/autodl-tmp/tab_cloud}"
+ANNO="${ANNO:-/root/anno_250_with_gt.json}"
+MODEL="${MODEL:-api:qwen3.5-35b-a3b}"
+AUTO_SHUTDOWN="${AUTO_SHUTDOWN:-1}"
+ONLY_IDX="${ONLY_IDX:-}"
+
+SAVE_DIR="/root/autodl-tmp/e2e_results"
+OUT_FILE="${OUT_FILE:-${SAVE_DIR}/results_e2e_full250_v60.jsonl}"
+IMG_DIR="${IMG_DIR:-${SAVE_DIR}/imgs_v60}"
+
+export TAB_DIR="${TAB_DIR:-/root/autodl-tmp/tab-agent}"
+export DASHSCOPE_API_KEY="$(tr -d '\r\n ' < /root/relay_key)"
+export DASHSCOPE_BASE_URL="${DASHSCOPE_BASE_URL:-https://tokendance.space/gateway/v1}"
+export TAB_THINKING=1
+export TAB_IMG_MAX_SIDE=800
+export TAB_API_MAX_TOKENS=4096
+export TAB_GEN_TEMPERATURE=0
+export PYTHONUNBUFFERED=1
+
+mkdir -p "$SAVE_DIR" "$IMG_DIR"
+
+if [ "$AUTO_SHUTDOWN" = "1" ]; then
+  trap 'rc=$?; echo "[v6] EXIT(rc=$rc) $(date "+%F %T") - 300s to auto-shutdown"; sleep 300; shutdown -h now' EXIT
+fi
+
+echo "================ E2E v6.0 START (MODEL=$MODEL AUTO_SHUTDOWN=$AUTO_SHUTDOWN) $(date '+%F %T') ================"
+
+"$PY" -u "$CLOUD_DIR/e2e_harness_eval.py"   --anno "$ANNO"   --scene_dir "/root/autodl-tmp/scannet-dataset"   --frames_dir "/root/autodl-tmp/scannet-frames"   --sam_path "/root/autodl-tmp/models/sam3"   --model "$MODEL"   --only_idx "$ONLY_IDX"   --out "$OUT_FILE"   --img_dir "$IMG_DIR"   --k_frames 24   --expand_extra_frames 12   --preserve_single_frame   --thresh 0.45   --tau_vc 0.55   --base_keep 10   --max_clusters 14   --coarse_frames 0   --fallback_coarse_frames 64   --bbox_q_low 0.0   --bbox_q_high 100.0   --bbox_tail_jump 0.0   --erode_mask_px 0   --landmark_weight 0.75   --anchor_frames 16   --no_target_refine   --no_core_complete   --no_floor_ground
+
+if [ -z "$ONLY_IDX" ]; then
+  echo "=== E2E v6.0 审计汇总 ($OUT_FILE) ==="
+  "$PY" "$CLOUD_DIR/offline_eval_audit.py" --anno "$ANNO" --out "${SAVE_DIR}/summary_e2e_v60.txt"
+fi
+
+echo "E2E_V60_DONE"

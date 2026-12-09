@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.join(ROOT, 'TAB-Agent'))
 sys.path.insert(0, os.path.join(ROOT, 'tab_cloud'))
 
 from agent.tools.view_consensus import (  # noqa: E402
+    _clean_instance_points,
     build_frame_label_map,
     cluster_masks_view_consensus,
     compute_robust_aabb,
@@ -25,7 +26,15 @@ from agent.tools.view_consensus import (  # noqa: E402
     select_diverse_target_views,
 )
 from gt_b4_harness import render_heading_bev  # noqa: E402
-from e2e_harness_eval import iou_3d  # noqa: E402
+from e2e_harness_eval import (  # noqa: E402
+    _derive_fallback_target_cls,
+    _normalize_target_cls,
+    iou_3d,
+    parse_query_targets,
+    render_candidate_gallery,
+    render_finalist_wide_context,
+    select_monotonic_with_m2,
+)
 
 
 def _make_camera_pose(pos, target):
@@ -1202,6 +1211,285 @@ def test_m1_strict_vc_and_m2_frozen_expansion():
     print("[Test 13] PASS: M1 双侧深度/防链式 complete-link + M2 互补视角帧选择全部通过")
 
 
+def test_14_gentle_clean_and_leg_preservation():
+    """验证 clean_mode='gentle' 在剔除远距噪点团的同时完整保留椅腿/底座，'strict' 保持原向后兼容行为。"""
+    rng = np.random.default_rng(101)
+    # 1. 主体座面+靠背 (~600 pts): x,y in [-0.25, 0.25], z in [0.45, 0.90]
+    seat = np.column_stack([
+        rng.uniform(-0.25, 0.25, 600),
+        rng.uniform(-0.25, 0.25, 600),
+        rng.uniform(0.45, 0.90, 600),
+    ])
+    # 2. 椅腿/底座 (~120 pts): x,y in [-0.20, 0.20], z in [0.02, 0.28] (与座面 z 相差 0.17m，strict 单个连通域 eps=0.10 会丢弃)
+    legs = np.column_stack([
+        rng.uniform(-0.20, 0.20, 120),
+        rng.uniform(-0.20, 0.20, 120),
+        rng.uniform(0.02, 0.28, 120),
+    ])
+    # 3. 远距背景漂浮噪点 (~60 pts): x in [0.95, 1.15] (距主体 x=0.25 达 0.70m > 0.25m)
+    noise = np.column_stack([
+        rng.uniform(0.95, 1.15, 60),
+        rng.uniform(-0.10, 0.10, 60),
+        rng.uniform(0.45, 0.65, 60),
+    ])
+    pts = np.vstack([seat, legs, noise]).astype(np.float32)
+
+    pts_strict = _clean_instance_points(pts, clean_mode='strict')
+    pts_gentle = _clean_instance_points(pts, clean_mode='gentle')
+
+    strict_z_min = float(pts_strict[:, 2].min())
+    strict_x_max = float(pts_strict[:, 0].max())
+    gentle_z_min = float(pts_gentle[:, 2].min())
+    gentle_x_max = float(pts_gentle[:, 0].max())
+
+    assert strict_z_min > 0.35 and strict_x_max < 0.80, f"strict 模式应仅留主体: z_min={strict_z_min}, x_max={strict_x_max}"
+    assert gentle_z_min < 0.10, f"gentle 模式应保留椅腿底座: z_min={gentle_z_min}"
+    assert gentle_x_max < 0.80, f"gentle 模式必须剔除远距噪点: x_max={gentle_x_max}"
+    print(f"[Test 14] PASS: strict(z_min={strict_z_min:.2f}) vs gentle(z_min={gentle_z_min:.2f}, x_max={gentle_x_max:.2f}) 保腿去噪通过")
+
+
+def test_15_monotonic_m2_slot_protection():
+    """验证 select_monotonic_with_m2 在母池已满时严格零挤占，在母池未满时仅用空槽按地标优先填充 M2 新簇。"""
+    def _mk(cid, nf, sc, x):
+        return {
+            'id': cid,
+            'n_frames': nf,
+            'mean_score': sc,
+            'bbox': [float(x), 0.0, 0.5, 0.4, 0.4, 0.6],
+            'pts_aligned': np.zeros((30, 3), dtype=np.float32),
+        }
+
+    anchors = {'window': [_mk('anc', 5, 0.9, 100.0)]}
+    # Case A: 母池已满 18 个候选 (max_clusters=14)，即使 M2 紧邻地标 x=100.0 也不得挤占任何基础槽位
+    base_full = [_mk(f'b{i}', 6 if i < 10 else 2, 0.8 - 0.01 * i, float(i)) for i in range(18)]
+    m2_full = [_mk(f'm{i}', 1, 0.99, 100.0 + 0.1 * i) for i in range(10)]
+
+    expected_a = rank_clusters_monotonic_augment(
+        base_full, anchor_clusters_by_cls=anchors, base_keep=10, max_clusters=14, landmark_weight=0.75, dist_sigma=1.5,
+    )
+    actual_a = select_monotonic_with_m2(
+        base_full, m2_full, anchor_clusters_by_cls=anchors, use_landmark_rank=True,
+        base_keep=10, max_clusters=14, landmark_weight=0.75, dist_sigma=1.5,
+    )
+    assert [c['id'] for c in actual_a] == [c['id'] for c in expected_a], "母池已满时 M2 仍发生了槽位挤占"
+
+    # Case B: 母池仅 6 个候选 (max_clusters=14)，前 6 槽严格保留母池，后 8 槽按地标近邻从 M2 中挑出前 8 个
+    base_small = [_mk(f's{i}', 4, 0.7 - 0.02 * i, float(i)) for i in range(6)]
+    # 前 4 个靠近 x=100.0，后 8 个较远
+    m2_small = [_mk(f'ms{i}', 1, 0.6, 100.0 + i * 0.2) for i in range(12)]
+    actual_b = select_monotonic_with_m2(
+        base_small, m2_small, anchor_clusters_by_cls=anchors, use_landmark_rank=True,
+        base_keep=10, max_clusters=14, landmark_weight=0.75, dist_sigma=1.5,
+    )
+    ids_b = [c['id'] for c in actual_b]
+    assert len(ids_b) == 14, f"应填满 14 槽: {len(ids_b)}"
+    assert ids_b[:6] == [f's{i}' for i in range(6)], f"前 6 槽母池顺序受损: {ids_b[:6]}"
+    assert all(x.startswith('ms') for x in ids_b[6:]), f"后 8 槽应来自 M2: {ids_b[6:]}"
+    assert set(ids_b[6:]) == {f'ms{i}' for i in range(8)}, f"应优先挑选近地标 M2 簇: {ids_b[6:]}"
+    print("[Test 15] PASS: M2 空闲槽位严格零回退保护通过 (饱和0挤占 + 未饱和优先补8槽)")
+
+
+def test_16_gated_capped_m2_selection():
+    """验证 M2 门控过滤与数量封顶：过滤低分单帧簇、多视角 M2 优先于单帧、严格封顶 m2_max_add 且零挤压母池。"""
+    def _mk(cid, nf, sc, x):
+        return {
+            'id': cid,
+            'n_frames': nf,
+            'mean_score': sc,
+            'bbox': [float(x), 0.0, 0.5, 0.4, 0.4, 0.6],
+            'pts_aligned': np.zeros((30, 3), dtype=np.float32),
+        }
+
+    base = [_mk(f'b{i}', 4, 0.8 - 0.02 * i, float(i)) for i in range(4)]
+    m2_novel = [
+        _mk('m_sv_low', 1, 0.42, 100.0),   # 低于 0.50 应过滤
+        _mk('m_sv_high1', 1, 0.88, 20.0),
+        _mk('m_sv_high2', 1, 0.72, 21.0),
+        _mk('m_mv_low', 2, 0.44, 30.0),    # n_frames>=2 即使分略低也应优先保留
+        _mk('m_mv_best', 3, 0.80, 100.0),  # 最优多视角 M2
+    ]
+    anchors = {'window': [_mk('anc', 5, 0.9, 100.0)]}
+
+    out = select_monotonic_with_m2(
+        base, m2_novel, anchor_clusters_by_cls=anchors, use_landmark_rank=True,
+        base_keep=10, max_clusters=14, landmark_weight=0.75, dist_sigma=1.5,
+        m2_max_add=3, m2_min_score=0.50,
+    )
+    ids = [c['id'] for c in out]
+    assert len(ids) == 7, f"期望 4 base + 3 capped M2 = 7，实际: {ids}"
+    assert ids[:4] == [f'b{i}' for i in range(4)], f"母池顺序被破坏: {ids[:4]}"
+    m2_picked = ids[4:]
+    assert 'm_sv_low' not in m2_picked, f"低分单帧 M2 应被过滤: {m2_picked}"
+    assert set(m2_picked[:2]) == {'m_mv_best', 'm_mv_low'}, f"多视角 M2 应优先于单帧 M2: {m2_picked}"
+    assert m2_picked[2] == 'm_sv_high1', f"第 3 个槽应选最高分单帧 M2: {m2_picked}"
+    print(f"[Test 16] PASS: M2 门控过滤与封顶通过 (picked={m2_picked})")
+
+
+def test_17_core_complete_anti_shrink_guard():
+    """验证 reconstruct_core_locked_point_cloud 在 min_vol_ratio=0.90, max_vol_ratio=2.5 下拒绝缩轴与吞邻，接受合理补全。"""
+    rng = np.random.default_rng(2026)
+    # 1) 缩轴拒绝：原始有完整高度 z=[0.0, 0.80]，新锁定视角只含顶部 z=[0.45, 0.78]
+    orig_bbox_shrink = [0.0, 0.0, 0.40, 0.50, 0.50, 0.80]
+    orig_pts_sparse = np.column_stack([
+        rng.uniform(-0.22, 0.22, 10),
+        rng.uniform(-0.22, 0.22, 10),
+        np.linspace(0.02, 0.78, 10),
+    ]).astype(np.float32)
+    locked_shrink = [
+        np.column_stack([
+            rng.uniform(-0.24, 0.24, 150),
+            rng.uniform(-0.24, 0.24, 150),
+            rng.uniform(0.45, 0.78, 150),
+        ]).astype(np.float32)
+        for _ in range(4)
+    ]
+    _, _, meta_shrink = reconstruct_core_locked_point_cloud(
+        orig_pts_sparse, orig_bbox_shrink, locked_shrink,
+        min_views=3, min_vol_ratio=0.90, max_vol_ratio=2.5, min_core_retention=0.80,
+    )
+    assert not meta_shrink['refined'] and meta_shrink['reason'] in ('axis_shrink_reject', 'core_guard_reject'), (
+        f"薄轴缩框应被拒绝: {meta_shrink}"
+    )
+
+    # 2) 吞邻膨胀拒绝：新锁定点云向邻居横向延伸导致体积 > 2.5x
+    orig_bbox = [0.0, 0.0, 0.40, 0.30, 0.50, 0.80]
+    orig_pts = np.column_stack([
+        rng.uniform(-0.14, 0.14, 160),
+        rng.uniform(-0.24, 0.24, 160),
+        rng.uniform(0.02, 0.78, 160),
+    ]).astype(np.float32)
+    # 构造致密网格+轻微抖动，确保体素共识与 DBSCAN 将整个膨胀区保留为单个连通簇
+    gx, gy, gz = np.meshgrid(
+        np.linspace(-0.14, 1.05, 22),
+        np.linspace(-0.24, 0.24, 10),
+        np.linspace(0.02, 0.78, 12),
+        indexing='ij',
+    )
+    bloat_base = np.column_stack([gx.ravel(), gy.ravel(), gz.ravel()]).astype(np.float32)
+    locked_bloat = [
+        (bloat_base + rng.normal(0.0, 0.004, size=bloat_base.shape)).astype(np.float32)
+        for _ in range(4)
+    ]
+    _, _, meta_bloat = reconstruct_core_locked_point_cloud(
+        orig_pts, orig_bbox, locked_bloat,
+        min_views=3, min_vol_ratio=0.90, max_vol_ratio=2.5, min_core_retention=0.80,
+    )
+    assert not meta_bloat['refined'] and meta_bloat['reason'] == 'core_guard_reject', (
+        f"邻居吞并膨胀应被拒绝: {meta_bloat}"
+    )
+
+    # 3) 合法多视角补全通过：仅延展缺失 X 宽度至 0.50m (vol_ratio ~ 1.67 <= 2.5)
+    gx2, gy2, gz2 = np.meshgrid(
+        np.linspace(-0.24, 0.24, 10),
+        np.linspace(-0.24, 0.24, 10),
+        np.linspace(0.02, 0.78, 12),
+        indexing='ij',
+    )
+    ok_base = np.column_stack([gx2.ravel(), gy2.ravel(), gz2.ravel()]).astype(np.float32)
+    locked_ok = [
+        (ok_base + rng.normal(0.0, 0.004, size=ok_base.shape)).astype(np.float32)
+        for _ in range(4)
+    ]
+    ref_box, _, meta_ok = reconstruct_core_locked_point_cloud(
+        orig_pts, orig_bbox, locked_ok,
+        min_views=3, min_vol_ratio=0.90, max_vol_ratio=2.5, min_core_retention=0.80,
+    )
+    assert meta_ok['refined'] and ref_box[3] >= 0.44, f"合法补全应通过: {meta_ok}, {ref_box}"
+    print(f"[Test 17] PASS: Stage-3 抗缩轴({meta_shrink['reason']}) + 抗吞邻 + 合法补全({ref_box[3]:.2f}m)通过")
+
+
+def test_18_finalist_wide_context_grid_layout():
+    """验证 render_finalist_wide_context 对 n=2 保持 760x610，对 n=3/4 改为双列逐行网格 760x900 与 760x1190。"""
+    import tempfile
+    from PIL import Image
+
+    info = {
+        'fx_color': 500.0, 'fy_color': 500.0, 'mx_color': 320.0, 'my_color': 240.0,
+        'fx_depth': 500.0, 'fy_depth': 500.0, 'mx_depth': 320.0, 'my_depth': 240.0,
+        'colorWidth': 640, 'colorHeight': 480,
+    }
+    axis_inv = np.eye(4, dtype=np.float64)
+    clusters = [
+        {'pts_aligned': np.zeros((10, 3), dtype=np.float32), 'bbox': [float(i), 0.0, 0.5, 0.5, 0.5, 0.8]}
+        for i in range(4)
+    ]
+    with tempfile.TemporaryDirectory() as tmp:
+        img_p = os.path.join(tmp, 'f0.jpg')
+        Image.new('RGB', (640, 480), (100, 120, 140)).save(img_p)
+        triples = [(img_p, os.path.join(tmp, 'missing.png'), np.eye(4, dtype=np.float64))]
+        for k, exp_size in ((2, (760, 610)), (3, (760, 900)), (4, (760, 1190))):
+            out_p = os.path.join(tmp, f'wctx_{k}.jpg')
+            render_finalist_wide_context(clusters, list(range(k)), triples, axis_inv, info, {}, out_p)
+            with Image.open(out_p) as im:
+                assert im.size == exp_size, f"n={k} 尺寸错误: {im.size} vs {exp_size}"
+    print("[Test 18] PASS: render_finalist_wide_context 网格尺寸 n=2(760x610), n=3(760x900), n=4(760x1190) 正确")
+
+
+def test_19_query_normalization_and_bad_targets():
+    """验证复数名词归一化、复合冷柜同义回退及泛指占位词拦截。"""
+    assert _normalize_target_cls('windows') == 'window'
+    assert _normalize_target_cls('closet doors') == 'closet door'
+    assert _normalize_target_cls('white wooden chairs') == 'chair'
+    assert _derive_fallback_target_cls('fridge freezer', '') == 'fridge'
+    assert _derive_fallback_target_cls('sink basin', '') == 'sink'
+
+    class _BadTargetClient:
+        def __init__(self, payload):
+            self.payload = payload
+
+        def response(self, msgs):
+            return self.payload
+
+    tc_item, anc_item = parse_query_targets(_BadTargetClient('{"target_class": "item", "anchors": ["end table"]}'), 'the item on the end table')
+    assert tc_item == 'object', f"应拦截占位词 'item': got {tc_item}"
+    tc_thing, _ = parse_query_targets(_BadTargetClient('{"target_class": "thing", "anchors": ["desk"]}'), 'the thing on desk')
+    assert tc_thing == 'object', f"应拦截占位词 'thing': got {tc_thing}"
+    print("[Test 19] PASS: 复数归一化、fridge freezer 同义词与 item/thing 占位词拦截通过")
+
+
+def test_20_m2_gallery_frame_visibility():
+    """验证合并 m2_frames 进入 gallery_frames_meta 后，M2 独占视角簇能在画廊中渲染出非空真实图像块。"""
+    import tempfile
+    from PIL import Image
+
+    info = {
+        'fx_color': 500.0, 'fy_color': 500.0, 'mx_color': 320.0, 'my_color': 240.0,
+        'fx_depth': 500.0, 'fy_depth': 500.0, 'mx_depth': 320.0, 'my_depth': 240.0,
+        'colorWidth': 640, 'colorHeight': 480,
+    }
+    axis_inv = np.eye(4, dtype=np.float64)
+    rng = np.random.default_rng(7)
+    pts_base = np.column_stack([rng.uniform(-0.2, 0.2, 40), rng.uniform(-0.2, 0.2, 40), rng.uniform(0.2, 0.8, 40)]).astype(np.float32)
+    pts_m2 = np.column_stack([rng.uniform(4.8, 5.2, 40), rng.uniform(4.8, 5.2, 40), rng.uniform(0.2, 0.8, 40)]).astype(np.float32)
+
+    T_base = _make_camera_pose([0.0, -2.5, 0.8], [0.0, 0.0, 0.5])
+    T_m2 = _make_camera_pose([5.0, 2.5, 0.8], [5.0, 5.0, 0.5])
+
+    with tempfile.TemporaryDirectory() as tmp:
+        p_base = os.path.join(tmp, 'base.jpg')
+        p_m2 = os.path.join(tmp, 'm2.jpg')
+        Image.new('RGB', (640, 480), (120, 160, 200)).save(p_base)
+        Image.new('RGB', (640, 480), (210, 140, 90)).save(p_m2)
+        base_meta = [{'rgb_path': p_base, 'T_d2w': T_base, 'depth_m': None}]
+        m2_meta = [{'rgb_path': p_m2, 'T_d2w': T_m2, 'depth_m': None}]
+        clusters = [
+            {'pts_aligned': pts_base, 'bbox': [0.0, 0.0, 0.5, 0.4, 0.4, 0.6]},
+            {'pts_aligned': pts_m2, 'bbox': [5.0, 5.0, 0.5, 0.4, 0.4, 0.6]},
+        ]
+
+        gal_no_m2 = os.path.join(tmp, 'gal_no_m2.jpg')
+        gal_with_m2 = os.path.join(tmp, 'gal_with_m2.jpg')
+        render_candidate_gallery(clusters, base_meta, axis_inv, info, {}, gal_no_m2)
+        render_candidate_gallery(clusters, base_meta + m2_meta, axis_inv, info, {}, gal_with_m2)
+
+        # 检查第 2 个格子 (x in [210, 390], y in [58, 195]) 内部中心区域是否从纯背景变成真实裁剪图
+        arr_no = np.asarray(Image.open(gal_no_m2))[65:185, 220:380]
+        arr_yes = np.asarray(Image.open(gal_with_m2))[65:185, 220:380]
+        assert int(arr_no.max()) <= 30, f"仅 base_meta 时第 2 格内部应为空白底色: max={arr_no.max()}"
+        assert float(arr_yes.mean()) > 80.0, f"合并 m2_frames 后第 2 格应渲染出 M2 目标实景图: mean={arr_yes.mean():.1f}"
+    print("[Test 20] PASS: M2 扩展帧并入 gallery_frames_meta 后可正确投影并渲染画廊特写")
+
+
 if __name__ == '__main__':
     test_cross_view_non_overlapping_and_sibling_separation()
     test_real_rgbd_fusion_bev()
@@ -1216,4 +1504,11 @@ if __name__ == '__main__':
     test_v5_active_visual_rescue_mock()
     test_p0_p1_protocol_and_bev_counterexamples()
     test_m1_strict_vc_and_m2_frozen_expansion()
+    test_14_gentle_clean_and_leg_preservation()
+    test_15_monotonic_m2_slot_protection()
+    test_16_gated_capped_m2_selection()
+    test_17_core_complete_anti_shrink_guard()
+    test_18_finalist_wide_context_grid_layout()
+    test_19_query_normalization_and_bad_targets()
+    test_20_m2_gallery_frame_visibility()
     print("ALL_VIEW_CONSENSUS_TESTS_PASSED")

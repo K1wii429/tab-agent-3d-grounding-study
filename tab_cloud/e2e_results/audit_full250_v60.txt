@@ -1,0 +1,48 @@
+=== Offline Full-Precision CPU Replay Audit (n=250, scenes=115) ===
+Manifest: d:\HuaweiMoveData\Users\K1wii\Desktop\work for antigravity\TAB-3D-Grounding-Project\tab_cloud\anno_250_with_gt.json
+
+[TAB-Official] rows=250/250 (paper_iou from released scanref_results.json)
+               @0.5=113/250 (45.20%) | @0.25=178/250 (71.20%) | mIoU=0.4213 | unique=52/92 (56.52%) | multiple=61/158 (38.61%)
+[TAB-Base] rows=250/250 dup=0 miss=0 extra=0 scene_err=0 inv_box=1 flip50=0 flip25=0
+           @0.5=103/250 (41.20%) | @0.25=163/250 (65.20%) | mIoU=0.3977 | unique=53/92 (57.6%) | multiple=50/158 (31.6%) | speed=563.1s/q
+[E2E-v2.1] rows=250/250 dup=0 miss=0 extra=0 scene_err=0 inv_box=0 flip50=0 flip25=0
+           @0.5=83/250 (33.20%) | @0.25=116/250 (46.40%) | mIoU=0.2904 | unique=44/92 (47.8%) | multiple=39/158 (24.7%) | speed=34.4s/q
+[E2E-v4.3] rows=250/250 dup=0 miss=0 extra=0 scene_err=0 inv_box=0 flip50=0 flip25=0
+           @0.5=97/250 (38.80%) | @0.25=135/250 (54.00%) | mIoU=0.3357 | unique=48/92 (52.2%) | multiple=49/158 (31.0%) | speed=52.7s/q
+[E2E-v5.2] rows=250/250 dup=0 miss=0 extra=0 scene_err=0 inv_box=0 flip50=0 flip25=0
+           @0.5=98/250 (39.20%) | @0.25=140/250 (56.00%) | mIoU=0.3433 | unique=45/92 (48.9%) | multiple=53/158 (33.5%) | speed=64.2s/q
+[E2E-v6.0] rows=250/250 dup=0 miss=0 extra=0 scene_err=0 inv_box=0 flip50=0 flip25=0
+           @0.5=95/250 (38.00%) | @0.25=131/250 (52.40%) | mIoU=0.3203 | unique=46/92 (50.0%) | multiple=49/158 (31.0%) | speed=75.1s/q
+
+=== Paired Comparisons (Exact float64 @0.5 + Scene-Clustered Bootstrap 95% CI, B=10000) ===
+E2E-v6.0 vs TAB-Official: diff=-7.20pp (+24/-42, 11=71, 00=113), McNemar exact p=0.0356 | scene-boot Acc@0.5 CI=[-13.43, -1.19]pp | mIoU diff=-0.1010 CI=[-0.1369, -0.0672]
+E2E-v5.2 vs TAB-Official: diff=-6.00pp (+24/-39, 11=74, 00=113), McNemar exact p=0.0769 | scene-boot Acc@0.5 CI=[-12.74, +0.46]pp | mIoU diff=-0.0780 CI=[-0.1166, -0.0403]
+TAB-Base vs TAB-Official: diff=-4.00pp (+15/-25, 11=88, 00=122), McNemar exact p=0.1539 | scene-boot Acc@0.5 CI=[-8.89, +1.23]pp | mIoU diff=-0.0237 CI=[-0.0500, +0.0039]
+E2E-v6.0 vs E2E-v5.2: diff=-1.20pp (+17/-20, 11=78, 00=135), McNemar exact p=0.7428 | scene-boot Acc@0.5 CI=[-6.02, +3.50]pp | mIoU diff=-0.0230 CI=[-0.0538, +0.0062]
+E2E-v6.0 vs E2E-v2.1: diff=+4.80pp (+24/-12, 11=71, 00=143), McNemar exact p=0.0652 | scene-boot Acc@0.5 CI=[-0.40, +9.74]pp | mIoU diff=+0.0300 CI=[-0.0059, +0.0634]
+E2E-v6.0 vs E2E-v4.3: diff=-0.80pp (+20/-22, 11=75, 00=133), McNemar exact p=0.8776 | scene-boot Acc@0.5 CI=[-6.28, +4.49]pp | mIoU diff=-0.0154 CI=[-0.0454, +0.0146]
+E2E-v6.0 vs TAB-Base: diff=-3.20pp (+31/-39, 11=64, 00=116), McNemar exact p=0.4030 | scene-boot Acc@0.5 CI=[-9.52, +3.03]pp | mIoU diff=-0.0774 CI=[-0.1160, -0.0404]
+E2E-v5.2 vs E2E-v2.1: diff=+6.00pp (+21/-6, 11=77, 00=146), McNemar exact p=0.0059 | scene-boot Acc@0.5 CI=[+1.28, +10.37]pp | mIoU diff=+0.0529 CI=[+0.0286, +0.0784]
+E2E-v5.2 vs E2E-v4.3: diff=+0.40pp (+17/-16, 11=81, 00=136), McNemar exact p=1.0000 | scene-boot Acc@0.5 CI=[-4.55, +5.22]pp | mIoU diff=+0.0076 CI=[-0.0155, +0.0309]
+E2E-v5.2 vs TAB-Base: diff=-2.00pp (+26/-31, 11=72, 00=121), McNemar exact p=0.5966 | scene-boot Acc@0.5 CI=[-8.15, +3.97]pp | mIoU diff=-0.0544 CI=[-0.0905, -0.0193]
+E2E-v4.3 vs E2E-v2.1: diff=+5.60pp (+26/-12, 11=71, 00=141), McNemar exact p=0.0336 | scene-boot Acc@0.5 CI=[+0.80, +10.50]pp | mIoU diff=+0.0453 CI=[+0.0177, +0.0730]
+E2E-v4.3 vs TAB-Base: diff=-2.40pp (+35/-41, 11=62, 00=112), McNemar exact p=0.5666 | scene-boot Acc@0.5 CI=[-10.09, +5.15]pp | mIoU diff=-0.0620 CI=[-0.1007, -0.0240]
+
+=== E2E-v5.2 Stage Error Breakdown (Split by unique n=92 / multiple n=158) ===
+  [unique   n= 92] {'hit': 45, 'be_or_ref_miss': 1, 'truncated': 0, 'raw_mid': 23, 'raw_low': 23, 'zero_cluster': 0}
+  [multiple n=158] {'hit': 53, 'be_or_ref_miss': 33, 'truncated': 6, 'raw_mid': 33, 'raw_low': 32, 'zero_cluster': 1}
+
+=== UNIQUE misses in E2E-v5.2 where TAB-Base >= 0.50 ===
+  idx= 23 cls=refrigerator   gt=cabinet        nc= 4/ 4 raw=0.185 or=0.185 v52=0.185 tab=0.526 | there is a rectangular silver refrigerator. it is at the side of the r
+  idx= 32 cls=pillow         gt=sofa           nc= 8/ 8 raw=0.065 or=0.065 v52=0.064 tab=0.743 | this is a pillow. its pink in color and is on top of the pattered sofa
+  idx= 52 cls=curtain        gt=shelf          nc= 5/ 5 raw=0.095 or=0.095 v52=0.000 tab=0.556 | the large hanging curtain. the curtain is next to the little shelf.
+  idx= 56 cls=window         gt=window         nc= 6/ 6 raw=0.444 or=0.444 v52=0.444 tab=0.643 | this window is bright. it is facing inward.
+  idx= 65 cls=bookshelf      gt=chair          nc= 2/ 2 raw=0.000 or=0.000 v52=0.000 tab=0.553 | the white book shelf is in the back corner of the room. there is no do
+  idx=109 cls=radiator       gt=chair          nc= 4/ 4 raw=0.363 or=0.363 v52=0.000 tab=0.526 | there is a rectangular radiator. it is next to a white chair.
+  idx=155 cls=end table      gt=table          nc= 5/ 5 raw=0.000 or=0.000 v52=0.000 tab=0.541 | this is a tan end table. it is in between to couches.
+  idx=174 cls=cabinet        gt=cabinet        nc=14/17 raw=0.040 or=0.040 v52=0.040 tab=0.588 | the cabinet is in the middle of the room. the cabinet is a white prism
+  idx=185 cls=desk           gt=chair          nc= 2/ 2 raw=0.334 or=0.334 v52=0.334 tab=0.587 | there is a black desk with a clear rectangular glass. the desk is loca
+  idx=209 cls=bookshelf      gt=shelf          nc=11/11 raw=0.088 or=0.088 v52=0.035 tab=0.658 | the bookshelf has a white board leaning on it. the bookshelf has 3 lay
+  idx=215 cls=cabinet        gt=cabinet        nc=14/14 raw=0.280 or=0.280 v52=0.300 tab=0.892 | there is a rectangular dark cabinet. it is next to a white cabinet.
+  idx=236 cls=pillow         gt=pillow         nc= 3/ 3 raw=0.736 or=0.736 v52=0.222 tab=0.763 | this is a small square gray pillow. it is located on a black couch.
+  idx=238 cls=keyboard       gt=monitor        nc= 6/ 6 raw=0.395 or=0.395 v52=0.000 tab=0.515 | this is a black keyboard. it is in front of a monitor.

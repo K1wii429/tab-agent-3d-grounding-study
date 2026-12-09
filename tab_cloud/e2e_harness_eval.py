@@ -139,9 +139,38 @@ _BROAD_FALLBACK_MAP = {
     'sofa chair': 'chair',
     'folding chair': 'chair',
     'desk chair': 'chair',
+    'fridge freezer': 'fridge',
+    'mini fridge': 'fridge',
+    'sink basin': 'sink',
+    'kitchen refrigerator': 'refrigerator',
     'toilet flush panel': 'flush panel',
     'flush panel': 'panel',
 }
+
+
+_PLURAL_SINGULAR_MAP = {
+    'windows': 'window',
+    'chairs': 'chair',
+    'tables': 'table',
+    'doors': 'door',
+    'pillows': 'pillow',
+    'cabinets': 'cabinet',
+    'shelves': 'shelf',
+    'monitors': 'monitor',
+    'pictures': 'picture',
+    'desks': 'desk',
+    'curtains': 'curtain',
+    'towels': 'towel',
+    'couches': 'couch',
+    'sofas': 'sofa',
+    'bookshelves': 'bookshelf',
+    'bins': 'bin',
+    'trash cans': 'trash can',
+    'closet doors': 'closet door',
+}
+
+
+_GENERIC_BAD_TARGETS = {'object', 'item', 'thing', 'stuff', 'one', 'piece'}
 
 
 _STRIP_MODIFIER_HEADS = {
@@ -155,16 +184,19 @@ def _normalize_target_cls(raw_cls, strip_modifiers=True):
     s = re.sub(r'\s+', ' ', str(raw_cls or '').strip().lower()).strip('.,;:!?')
     if not s:
         return 'object'
+    s = _PLURAL_SINGULAR_MAP.get(s, s)
     if s in _COMPOUND_NORMALIZE:
-        return _COMPOUND_NORMALIZE[s]
+        return _PLURAL_SINGULAR_MAP.get(_COMPOUND_NORMALIZE[s], _COMPOUND_NORMALIZE[s])
     words = s.split()
     if strip_modifiers and len(words) >= 2:
         filtered = [w for w in words if w not in _MODIFIER_WORDS]
         if filtered:
             s2 = _COMPOUND_NORMALIZE.get(' '.join(filtered), ' '.join(filtered))
+            s2 = _PLURAL_SINGULAR_MAP.get(s2, s2)
             if s2 in _STRIP_MODIFIER_HEADS or filtered[-1] in _STRIP_MODIFIER_HEADS:
                 s = s2
-    return _COMPOUND_NORMALIZE.get(s, s)
+    s = _COMPOUND_NORMALIZE.get(s, s)
+    return _PLURAL_SINGULAR_MAP.get(s, s)
 
 
 def _extract_slash_partner(description, target_cls):
@@ -233,6 +265,7 @@ def parse_query_targets(client, description, return_explicit=False):
         "- \"the monitor is opposite the desk with two monitors, and is next to the white shelf/cabinet. there is a black chair at the same desk.\" -> {\"target_class\": \"monitor\", \"alt_target_class\": \"\", \"anchors\": [\"desk\", \"cabinet\", \"chair\"]}\n"
         "- \"the office chair tucked under the desk. it is facing towards the opened door.\" -> {\"target_class\": \"office chair\", \"alt_target_class\": \"chair\", \"anchors\": [\"desk\", \"door\"]}\n"
         "NEVER output generic structural words like 'room', 'wall', 'floor', 'corner', 'side', 'middle' or duplicates in anchors. "
+        "NEVER output generic placeholders like 'item', 'thing', or 'object'; always extract the actual furniture/object noun. "
         "Return ONLY JSON: {\"target_class\": \"<short noun>\", \"alt_target_class\": \"<optional noun or empty>\", \"anchors\": [\"<noun1>\", \"<noun2>\", \"<noun3>\"]}"
     )
     msgs = [
@@ -260,20 +293,20 @@ def parse_query_targets(client, description, return_explicit=False):
             tc = _normalize_target_cls(d.get('target_class', ''), strip_modifiers=True)
             alt_raw = str(d.get('alt_target_class', '') or '').strip().lower()
             alt_tc = _normalize_target_cls(alt_raw, strip_modifiers=True) if alt_raw else ''
-            if alt_tc in ('', 'object', tc) or alt_tc in _BAD_ANCHORS:
+            if alt_tc in _GENERIC_BAD_TARGETS or alt_tc in ('', tc) or alt_tc in _BAD_ANCHORS:
                 alt_tc = ''
             raw_anc = [_normalize_target_cls(x, strip_modifiers=False) for x in (d.get('anchors') or []) if str(x).strip()]
             clean_anc = []
             seen_anc = set()
             for x in raw_anc:
-                if x and x not in _BAD_ANCHORS and x != tc and x != 'object' and x not in seen_anc:
+                if x and x not in _BAD_ANCHORS and x != tc and x not in _GENERIC_BAD_TARGETS and x not in seen_anc:
                     seen_anc.add(x)
                     clean_anc.append(x)
                     if len(clean_anc) >= 3:
                         break
             explicit_anc = _extract_explicit_anchors(description, clean_anc, tc)
             anc = list(clean_anc) if clean_anc else [x for x in ('table', 'door') if x != tc][:2]
-            if tc and tc != 'object':
+            if tc and tc not in _GENERIC_BAD_TARGETS:
                 parse_query_targets._last_alt = (description, alt_tc)
                 return (tc, anc, explicit_anc) if return_explicit else (tc, anc)
         except Exception:
@@ -485,14 +518,19 @@ def render_finalist_wide_context(
     H_i = int(info.get('colorHeight', 480))
     cell_w, cell_h = 380, 290
     top_h = 30
-    canvas = Image.new('RGB', (n * cell_w, 2 * cell_h + top_h), (18, 18, 18))
+    use_row_grid = (n >= 3)
+    if use_row_grid:
+        canvas = Image.new('RGB', (2 * cell_w, n * cell_h + top_h), (18, 18, 18))
+    else:
+        canvas = Image.new('RGB', (n * cell_w, 2 * cell_h + top_h), (18, 18, 18))
     d_top = ImageDraw.Draw(canvas)
     f_hdr = load_font(15)
     f_tag = load_font(20)
     ids_label = ", ".join(f"#{i + 1}" for i in finalist_0based)
+    layout_tag = "Left=V1 Right=V2" if use_row_grid else "Top=V1 Bottom=V2"
     d_top.text(
         (10, 6),
-        f"2-View Wide-Context HD Crops (Finalists {ids_label}, Top=V1 Bottom=V2, Unmasked RGB + 2.2x Context)",
+        f"2-View Wide-Context HD Crops (Finalists {ids_label}, {layout_tag}, Unmasked RGB + 2.2x Context)",
         fill=(235, 235, 235),
         font=f_hdr,
     )
@@ -577,16 +615,21 @@ def render_finalist_wide_context(
             if v2 is None:
                 v2 = cands_v[1]
 
-        ox = slot_i * cell_w
+        if use_row_grid:
+            ox1, oy1 = 0, top_h + slot_i * cell_h
+            ox2, oy2 = cell_w, top_h + slot_i * cell_h
+        else:
+            ox1, oy1 = slot_i * cell_w, top_h
+            ox2, oy2 = slot_i * cell_w, top_h + cell_h
         border_col = COLORS[idx_c % len(COLORS)]
         if v1 is not None:
-            _draw_view_crop(v1[3], v1[4], border_col, f"#{idx_c + 1} V1", ox, top_h)
+            _draw_view_crop(v1[3], v1[4], border_col, f"#{idx_c + 1} V1", ox1, oy1)
         else:
-            _draw_view_crop(None, None, border_col, f"#{idx_c + 1} V1", ox, top_h)
+            _draw_view_crop(None, None, border_col, f"#{idx_c + 1} V1", ox1, oy1)
         if v2 is not None:
-            _draw_view_crop(v2[3], v2[4], border_col, f"#{idx_c + 1} V2", ox, top_h + cell_h)
+            _draw_view_crop(v2[3], v2[4], border_col, f"#{idx_c + 1} V2", ox2, oy2)
         else:
-            _draw_view_crop(v1[3] if v1 else None, v1[4] if v1 else None, border_col, f"#{idx_c + 1} V2", ox, top_h + cell_h)
+            _draw_view_crop(v1[3] if v1 else None, v1[4] if v1 else None, border_col, f"#{idx_c + 1} V2", ox2, oy2)
 
     canvas.save(out_path, quality=92)
     return out_path
@@ -671,7 +714,7 @@ def refine_target_bbox_multiview(
 def complete_target_bbox_core_projection(
     proc, model, win_cluster, target_cls, all_triples, info, axis,
     pts_scene=None, sc_data=None, k_views=32, scan_cap=90, thresh=0.45,
-    use_floor_grounding=False, min_accept_ratio=0.42, max_vol_ratio=3.5,
+    use_floor_grounding=False, min_accept_ratio=0.42, min_vol_ratio=0.55, max_vol_ratio=3.5,
 ):
     """v5.0 Pillar 1：将选中目标真实表面的 3D 核心点反投影回全场景无遮挡帧，做 2D 核心像素锁定与高密度重建，并辅以局部 RGB-D 地面物理接地。"""
     from agent.tools.diag_candidates import _mask_to_np
@@ -845,7 +888,10 @@ def complete_target_bbox_core_projection(
         else:
             core_bbox, core_pts_out, core_meta = reconstruct_core_locked_point_cloud(
                 orig_pts, orig_bbox, locked_pts_list,
-                min_views=3, max_vol_ratio=float(max_vol_ratio),
+                min_views=3,
+                min_vol_ratio=float(min_vol_ratio),
+                max_vol_ratio=float(max_vol_ratio),
+                min_core_retention=(0.80 if float(min_vol_ratio) >= 0.85 else 0.70),
             )
 
     core_refined = bool(core_meta.get('refined', False))
@@ -1077,6 +1123,7 @@ def scan_class_clusters(
     sc_data=None, bbox_q_low=0.0, bbox_q_high=100.0, bbox_tail_jump=0.0,
     erode_mask_px=0, apply_mv_filter=True, dedup_iou=0.0,
     vc_linkage='average', vc_strict_depth=False, preserve_single_frame=False,
+    clean_mode='strict',
 ):
     """对给定类别名扫描指定帧列表，执行 SAM3 分割 + 抗飞点反投影 + 视角共识 3D 实例聚类（支持帧集合级缓存）。"""
     from agent.tools.diag_candidates import _mask_to_np
@@ -1098,6 +1145,7 @@ def scan_class_clusters(
         str(vc_linkage),
         bool(vc_strict_depth),
         bool(preserve_single_frame),
+        str(clean_mode),
     )
     if sc_data is not None and cache_key in sc_data['cls_cache']:
         cached_pool, frames_meta = sc_data['cls_cache'][cache_key]
@@ -1198,6 +1246,7 @@ def scan_class_clusters(
         linkage=vc_linkage,
         two_sided_depth=vc_strict_depth,
         distinct_pixels=vc_strict_depth,
+        clean_mode=clean_mode,
     )
     for c_item in clusters:
         c_item['seg_prompt'] = cls_name
@@ -1261,6 +1310,71 @@ def _safe_frame_points(rgb_p, dep_p, T_d2w, info, axis, depth_scale=1000.0):
     return pts_al, uc[ok], vc[ok], H_c, W_c
 
 
+def select_monotonic_with_m2(
+    base_clusters,
+    m2_novel_clusters,
+    anchor_clusters_by_cls=None,
+    use_landmark_rank=True,
+    base_keep=10,
+    max_clusters=14,
+    landmark_weight=0.75,
+    dist_sigma=1.5,
+    m2_max_add=0,
+    m2_min_score=0.0,
+):
+    """严格单调零回退 M2 扩展排序：先锁定 base_clusters 前 max_clusters 槽位，仅用剩余空槽按多视角与地标优先级填充 M2 新簇。"""
+    cap = int(max_clusters) if (max_clusters is not None and int(max_clusters) > 0) else 0
+    if use_landmark_rank:
+        base_ranked = rank_clusters_monotonic_augment(
+            base_clusters,
+            anchor_clusters_by_cls=anchor_clusters_by_cls,
+            base_keep=base_keep,
+            max_clusters=max_clusters,
+            landmark_weight=landmark_weight,
+            dist_sigma=dist_sigma,
+        )
+    else:
+        base_ranked = list(base_clusters[:cap]) if cap > 0 else list(base_clusters)
+
+    if m2_novel_clusters:
+        m2_pool = list(m2_novel_clusters)
+        if float(m2_min_score) > 0.0:
+            m2_pool = [
+                c for c in m2_pool
+                if int(c.get('n_frames', 1)) >= 2 or float(c.get('mean_score', 0.0)) >= float(m2_min_score)
+            ]
+        rem_slots = (cap - len(base_ranked)) if cap > 0 else len(m2_pool)
+        if int(m2_max_add) > 0:
+            eff_slots = min(rem_slots, int(m2_max_add))
+        else:
+            eff_slots = rem_slots
+        if eff_slots > 0 and m2_pool:
+            m2_mv = [c for c in m2_pool if int(c.get('n_frames', 1)) >= 2]
+            m2_sv = [c for c in m2_pool if int(c.get('n_frames', 1)) < 2]
+
+            def _rank_m2_tier(tier):
+                if not tier:
+                    return []
+                if use_landmark_rank:
+                    return rank_clusters_monotonic_augment(
+                        tier,
+                        anchor_clusters_by_cls=anchor_clusters_by_cls,
+                        base_keep=0,
+                        max_clusters=len(tier),
+                        landmark_weight=landmark_weight,
+                        dist_sigma=dist_sigma,
+                    )
+                return sorted(
+                    tier,
+                    key=lambda c: (int(c.get('n_frames', 1)), float(c.get('mean_score', 0.0)), len(c.get('pts_aligned', []))),
+                    reverse=True,
+                )
+
+            m2_ordered = _rank_m2_tier(m2_mv) + _rank_m2_tier(m2_sv)
+            base_ranked.extend(m2_ordered[:eff_slots])
+    return base_ranked
+
+
 def run_single_query_e2e(
     idx, scene, desc, gt_bbox,
     proc, model, client,
@@ -1277,6 +1391,9 @@ def run_single_query_e2e(
     core_max_orig_frames=5, use_floor_grounding=False, use_active_rescue=True,
     use_verifier_rescue=False, vc_linkage='average', vc_strict_depth=False,
     preserve_single_frame=False, expand_extra_frames=0, expand_alias=False,
+    joint_expand_frames=0, clean_mode='strict', dedup_iou=0.0,
+    m2_trigger_max_base=0, m2_max_add=0, m2_min_score=0.0,
+    core_min_vol_ratio=0.55, core_max_vol_ratio=3.5,
 ):
     from agent.tools.diag_candidates import _load_info
     from agent.tools.sub_tools import load_extrinsics
@@ -1387,14 +1504,22 @@ def run_single_query_e2e(
             fine_triples = [all_triples[i] for i in fine_idx]
         coarse_meta = {'windows': [], 'cov_ratio': 1.0, 'n_hits': 0}
 
+    if int(joint_expand_frames) > 0 and len(all_triples) > len(fine_idx):
+        j_extra = select_complementary_expansion_frames(
+            all_triples, fine_idx, axis, k_extra=int(joint_expand_frames),
+        )
+        if j_extra:
+            fine_idx = sorted(set(fine_idx) | set(j_extra))
+            fine_triples = [all_triples[i] for i in fine_idx]
+
     # 3) Stage 1 视角共识 3D 实例聚类（含斜杠双名词合并与弱召回备选词兜底）
     raw_clusters, frames_meta = scan_class_clusters(
         proc, model, [t[0] for t in fine_triples], fine_triples, info, axis,
         target_cls, thresh=thresh, tau_vc=tau_vc, min_covis=2, max_clusters=None,
         sc_data=sc_data, bbox_q_low=bbox_q_low, bbox_q_high=bbox_q_high,
         bbox_tail_jump=bbox_tail_jump, erode_mask_px=erode_mask_px, apply_mv_filter=True,
-        vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
-        preserve_single_frame=preserve_single_frame,
+        dedup_iou=dedup_iou, vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
+        preserve_single_frame=preserve_single_frame, clean_mode=clean_mode,
     )
     # 若阈值 0.45 没切出，自动降阈值 0.30 兜底
     if not raw_clusters:
@@ -1403,8 +1528,8 @@ def run_single_query_e2e(
             target_cls, thresh=0.30, tau_vc=0.45, min_covis=1, max_clusters=None,
             sc_data=sc_data, bbox_q_low=bbox_q_low, bbox_q_high=bbox_q_high,
             bbox_tail_jump=bbox_tail_jump, erode_mask_px=erode_mask_px, apply_mv_filter=True,
-            vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
-            preserve_single_frame=preserve_single_frame,
+            dedup_iou=dedup_iou, vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
+            preserve_single_frame=preserve_single_frame, clean_mode=clean_mode,
         )
 
     # 显式斜杠双名词（如 counter/desk）：并集补充另一名词候选并用 3D IoU >= 0.50 去重
@@ -1415,8 +1540,8 @@ def run_single_query_e2e(
             slash_cls, thresh=max(0.35, float(thresh) - 0.05), tau_vc=tau_vc, min_covis=1, max_clusters=None,
             sc_data=sc_data, bbox_q_low=bbox_q_low, bbox_q_high=bbox_q_high,
             bbox_tail_jump=bbox_tail_jump, erode_mask_px=erode_mask_px, apply_mv_filter=True,
-            vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
-            preserve_single_frame=preserve_single_frame,
+            dedup_iou=dedup_iou, vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
+            preserve_single_frame=preserve_single_frame, clean_mode=clean_mode,
         )
         for sc_c in sl_clusters:
             if not any(iou_3d(sc_c['bbox'], ec['bbox']) >= 0.50 for ec in raw_clusters):
@@ -1431,8 +1556,8 @@ def run_single_query_e2e(
             fb_cls, thresh=max(0.35, float(thresh) - 0.05), tau_vc=0.50, min_covis=1, max_clusters=None,
             sc_data=sc_data, bbox_q_low=bbox_q_low, bbox_q_high=bbox_q_high,
             bbox_tail_jump=bbox_tail_jump, erode_mask_px=erode_mask_px, apply_mv_filter=True,
-            vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
-            preserve_single_frame=preserve_single_frame,
+            dedup_iou=dedup_iou, vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
+            preserve_single_frame=preserve_single_frame, clean_mode=clean_mode,
         )
         if alt_clusters and (
             not raw_clusters
@@ -1459,17 +1584,25 @@ def run_single_query_e2e(
                 target_cls, thresh=max(0.30, float(thresh) - 0.10), tau_vc=0.45, min_covis=1, max_clusters=None,
                 sc_data=sc_data, bbox_q_low=bbox_q_low, bbox_q_high=bbox_q_high,
                 bbox_tail_jump=bbox_tail_jump, erode_mask_px=erode_mask_px, apply_mv_filter=True,
-                vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
-                preserve_single_frame=preserve_single_frame,
+                dedup_iou=dedup_iou, vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
+                preserve_single_frame=preserve_single_frame, clean_mode=clean_mode,
             )
             if fb_clusters:
                 raw_clusters, frames_meta = fb_clusters, fb_frames
                 fine_triples, coarse_meta = fb_triples, fb_meta
                 fine_idx = list(fb_idx)
 
-    # M2：冻结 24 帧母池后，按相机位姿互补性追加盲区视角（以及可选别名）只追加新假设，绝不替换/碎裂母池候选
+    # M2：仅当冻结 24 帧母池未填满指定触发阈值/空位时，按位姿互补性追加盲区视角（严格零挤占、零回退）
+    base_clusters = list(raw_clusters)
+    cap_clusters = int(max_clusters) if (max_clusters is not None and int(max_clusters) > 0) else 0
+    m2_novel_clusters = []
+    m2_frames = []
     n_m2_added = 0
-    if int(expand_extra_frames) > 0 and len(all_triples) > len(fine_triples):
+    if int(m2_trigger_max_base) > 0:
+        m2_gate_ok = len(base_clusters) <= int(m2_trigger_max_base)
+    else:
+        m2_gate_ok = (cap_clusters == 0 or len(base_clusters) < cap_clusters)
+    if int(expand_extra_frames) > 0 and len(all_triples) > len(fine_triples) and m2_gate_ok:
         extra_idx = select_complementary_expansion_frames(
             all_triples, fine_idx, axis, k_extra=int(expand_extra_frames),
         )
@@ -1480,8 +1613,8 @@ def run_single_query_e2e(
                 target_cls, thresh=max(0.35, float(thresh) - 0.05), tau_vc=tau_vc, min_covis=1, max_clusters=None,
                 sc_data=sc_data, bbox_q_low=bbox_q_low, bbox_q_high=bbox_q_high,
                 bbox_tail_jump=bbox_tail_jump, erode_mask_px=erode_mask_px, apply_mv_filter=False,
-                vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
-                preserve_single_frame=True,
+                dedup_iou=dedup_iou, vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
+                preserve_single_frame=True, clean_mode=clean_mode,
             )
             if expand_alias and fb_cls and fb_cls != target_cls:
                 alias_triples = extra_triples[:min(6, len(extra_triples))]
@@ -1490,13 +1623,14 @@ def run_single_query_e2e(
                     fb_cls, thresh=max(0.35, float(thresh) - 0.05), tau_vc=tau_vc, min_covis=1, max_clusters=None,
                     sc_data=sc_data, bbox_q_low=bbox_q_low, bbox_q_high=bbox_q_high,
                     bbox_tail_jump=bbox_tail_jump, erode_mask_px=erode_mask_px, apply_mv_filter=False,
-                    vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
-                    preserve_single_frame=True,
+                    dedup_iou=dedup_iou, vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
+                    preserve_single_frame=True, clean_mode=clean_mode,
                 )
                 m2_clusters.extend(al_clusters)
             for mc in m2_clusters:
                 if not any(iou_3d(mc['bbox'], bc['bbox']) >= 0.35 for bc in raw_clusters):
                     raw_clusters.append(mc)
+                    m2_novel_clusters.append(mc)
                     n_m2_added += 1
             if not frames_meta and m2_frames:
                 frames_meta = m2_frames
@@ -1576,23 +1710,33 @@ def run_single_query_e2e(
         )
         anchor_clusters_by_cls[acls] = aclusters
 
-    # 5) Stage 1 单调零回退扩展：前 10 槽严格锁定稳健主候选，第 11..14 槽补充近显式地标候选
-    if use_landmark_rank:
-        explicit_anchor_map = {
-            a: anchor_clusters_by_cls[a]
-            for a in explicit_anchors
-            if anchor_clusters_by_cls.get(a)
-        }
-        clusters = rank_clusters_monotonic_augment(
-            raw_clusters,
-            anchor_clusters_by_cls=explicit_anchor_map,
-            base_keep=base_keep,
-            max_clusters=max_clusters,
-            landmark_weight=landmark_weight,
-            dist_sigma=1.5,
-        )
-    else:
-        clusters = list(raw_clusters[:max_clusters]) if (max_clusters is not None and int(max_clusters) > 0) else list(raw_clusters)
+    # 5) Stage 1 单调零回退扩展：先锁定 base_clusters 排序结果（零挤占），仅用空余槽位填充 M2 新簇
+    explicit_anchor_map = {
+        a: anchor_clusters_by_cls[a]
+        for a in explicit_anchors
+        if anchor_clusters_by_cls.get(a)
+    } if use_landmark_rank else None
+    clusters = select_monotonic_with_m2(
+        base_clusters,
+        m2_novel_clusters,
+        anchor_clusters_by_cls=explicit_anchor_map,
+        use_landmark_rank=use_landmark_rank,
+        base_keep=base_keep,
+        max_clusters=max_clusters,
+        landmark_weight=landmark_weight,
+        dist_sigma=1.5,
+        m2_max_add=m2_max_add,
+        m2_min_score=m2_min_score,
+    )
+    n_base_kept = min(len(base_clusters), cap_clusters) if cap_clusters > 0 else len(base_clusters)
+    n_m2_kept = max(0, len(clusters) - n_base_kept)
+    gallery_frames_meta = list(frames_meta)
+    if m2_novel_clusters and m2_frames:
+        seen_rgb = {fm['rgb_path'] for fm in gallery_frames_meta}
+        for fm in m2_frames:
+            if fm['rgb_path'] not in seen_rgb:
+                gallery_frames_meta.append(fm)
+                seen_rgb.add(fm['rgb_path'])
 
     cluster_ious = [iou_3d(gt_bbox, c['bbox']) for c in clusters] if has_gt else [0.0 for _ in clusters]
     oracle_iou = float(max(cluster_ious)) if has_gt else None
@@ -1642,9 +1786,9 @@ def run_single_query_e2e(
                 inst_dict[next_id] = {'label': acls, 'pts_aligned': ac['pts_aligned']}
                 next_id += 1
 
-        # 6) 挑选最佳共视第一人称帧并渲染全局三视图
+        # 6) 挑选最佳共视第一人称帧并渲染全局三视图（包含 M2 扩展帧）
         best_frame = None
-        for fm in frames_meta:
+        for fm in gallery_frames_meta:
             T_d2w = fm['T_d2w']
             dep_m = fm['depth_m']
             projs, vis_cnt, tot_pts = {}, 0, 0
@@ -1721,7 +1865,7 @@ def run_single_query_e2e(
             bev_img.save(bev_path, quality=92)
 
             if use_gallery:
-                render_candidate_gallery(clusters, frames_meta, axis_inv, info, sc_data['img_cache'], gal_path)
+                render_candidate_gallery(clusters, gallery_frames_meta, axis_inv, info, sc_data['img_cache'], gal_path)
             else:
                 gal_path = None
 
@@ -1867,6 +2011,7 @@ def run_single_query_e2e(
                     proc, model, win_cluster, win_cls, all_triples, info, axis,
                     pts_scene=sc_data['pts_scene'], sc_data=sc_data, k_views=core_views,
                     thresh=refine_thresh, use_floor_grounding=use_floor_grounding,
+                    min_vol_ratio=core_min_vol_ratio, max_vol_ratio=core_max_vol_ratio,
                 )
                 core_refined = bool(ref_meta.get('core_refined', False))
                 floor_grounded = bool(ref_meta.get('floor_grounded', False))
@@ -1928,6 +2073,7 @@ def run_single_query_e2e(
         'n_raw_clusters': n_raw_clusters,
         'n_clusters': len(clusters),
         'n_m2_added': n_m2_added,
+        'n_m2_kept': n_m2_kept,
         'pick': pick,
         'raw_oracle_iou': round(raw_oracle_iou, 4) if has_gt else None,
         'oracle_iou': round(oracle_iou, 4) if has_gt else None,
@@ -2007,6 +2153,14 @@ def main():
     ap.add_argument('--preserve_single_frame', action='store_true')
     ap.add_argument('--expand_extra_frames', type=int, default=0)
     ap.add_argument('--expand_alias', action='store_true')
+    ap.add_argument('--joint_expand_frames', type=int, default=0)
+    ap.add_argument('--clean_mode', default='strict', choices=['strict', 'gentle'])
+    ap.add_argument('--dedup_iou', type=float, default=0.0)
+    ap.add_argument('--m2_trigger_max_base', type=int, default=0)
+    ap.add_argument('--m2_max_add', type=int, default=0)
+    ap.add_argument('--m2_min_score', type=float, default=0.0)
+    ap.add_argument('--core_min_vol_ratio', type=float, default=0.55)
+    ap.add_argument('--core_max_vol_ratio', type=float, default=3.5)
     ap.add_argument('--allow_legacy_resume', action='store_true')
     args = ap.parse_args()
 
@@ -2065,6 +2219,10 @@ def main():
         'vc_linkage': args.vc_linkage, 'vc_strict_depth': args.vc_strict_depth,
         'preserve_single_frame': args.preserve_single_frame,
         'expand_extra_frames': args.expand_extra_frames, 'expand_alias': args.expand_alias,
+        'joint_expand_frames': args.joint_expand_frames, 'clean_mode': args.clean_mode, 'dedup_iou': args.dedup_iou,
+        'm2_trigger_max_base': args.m2_trigger_max_base, 'm2_max_add': args.m2_max_add,
+        'm2_min_score': args.m2_min_score, 'core_min_vol_ratio': args.core_min_vol_ratio,
+        'core_max_vol_ratio': args.core_max_vol_ratio,
     }
     run_id = hashlib.sha256(
         json.dumps({'planned': planned_sig, 'cfg': cfg_sig}, sort_keys=True).encode('utf-8')
@@ -2156,6 +2314,14 @@ def main():
                     preserve_single_frame=args.preserve_single_frame,
                     expand_extra_frames=args.expand_extra_frames,
                     expand_alias=args.expand_alias,
+                    joint_expand_frames=args.joint_expand_frames,
+                    clean_mode=args.clean_mode,
+                    dedup_iou=args.dedup_iou,
+                    m2_trigger_max_base=args.m2_trigger_max_base,
+                    m2_max_add=args.m2_max_add,
+                    m2_min_score=args.m2_min_score,
+                    core_min_vol_ratio=args.core_min_vol_ratio,
+                    core_max_vol_ratio=args.core_max_vol_ratio,
                 )
                 break
             except Exception as e:

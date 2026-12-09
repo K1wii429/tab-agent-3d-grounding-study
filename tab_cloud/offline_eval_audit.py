@@ -166,6 +166,8 @@ def main():
         ('E2E-v2.1', os.path.join(base_dir, 'e2e_results', 'results_e2e_full250_v21.jsonl'), 'pred_iou', 'pred_bbox'),
         ('E2E-v4.3', os.path.join(base_dir, 'e2e_results', 'results_e2e_full250_v43.jsonl'), 'pred_iou', 'pred_bbox'),
         ('E2E-v5.2', os.path.join(base_dir, 'e2e_results', 'results_e2e_full250_v52.jsonl'), 'pred_iou', 'pred_bbox'),
+        ('E2E-v6.0', os.path.join(base_dir, 'e2e_results', 'results_e2e_full250_v60.jsonl'), 'pred_iou', 'pred_bbox'),
+        ('E2E-v6.1', os.path.join(base_dir, 'e2e_results', 'results_e2e_full250_v61.jsonl'), 'pred_iou', 'pred_bbox'),
     ]
 
     lines = []
@@ -177,6 +179,38 @@ def main():
     emit(f"Manifest: {args.anno}\n")
 
     audited = {}
+    if all('paper_iou' in a for a in anno_list):
+        off_ious = [float(a['paper_iou']) for a in anno_list]
+        audited['TAB-Official'] = {
+            'path': 'anno:paper_iou',
+            'n_planned': n,
+            'n_rows': n,
+            'dup_ids': [],
+            'missing_ids': [],
+            'extra_ids': [],
+            'scene_mismatch': [],
+            'invalid_boxes': [],
+            'flips_50': [],
+            'flips_25': [],
+            'ious': off_ious,
+            'logged_ious': off_ious,
+            'by_idx': {int(a['idx']): a for a in anno_list},
+            'mean_s': None,
+        }
+        oh5 = sum(x >= 0.5 for x in off_ious)
+        oh25 = sum(x >= 0.25 for x in off_ious)
+        omiou = float(np.mean(off_ious))
+        ou_ious = [off_ious[i] for i, a in enumerate(anno_list) if a.get('type') == 'unique']
+        om_ious = [off_ious[i] for i, a in enumerate(anno_list) if a.get('type') == 'multiple']
+        ouh5 = sum(x >= 0.5 for x in ou_ious)
+        omh5 = sum(x >= 0.5 for x in om_ious)
+        emit(f"[TAB-Official] rows={n}/{n} (paper_iou from released scanref_results.json)")
+        emit(
+            f"               @0.5={oh5}/{n} ({oh5/n*100:.2f}%) | @0.25={oh25}/{n} ({oh25/n*100:.2f}%) | "
+            f"mIoU={omiou:.4f} | unique={ouh5}/{len(ou_ious)} ({ouh5/len(ou_ious)*100:.2f}%) | "
+            f"multiple={omh5}/{len(om_ious)} ({omh5/len(om_ious)*100:.2f}%)"
+        )
+
     for name, path, lkey, bkey in runs_spec:
         if not os.path.exists(path):
             emit(f"[MISSING FILE] {name}: {path}")
@@ -207,6 +241,17 @@ def main():
 
     emit("\n=== Paired Comparisons (Exact float64 @0.5 + Scene-Clustered Bootstrap 95% CI, B=10000) ===")
     pairs = [
+        ('E2E-v6.1', 'TAB-Official'),
+        ('E2E-v6.1', 'TAB-Base'),
+        ('E2E-v6.1', 'E2E-v5.2'),
+        ('E2E-v6.1', 'E2E-v6.0'),
+        ('E2E-v6.0', 'TAB-Official'),
+        ('E2E-v5.2', 'TAB-Official'),
+        ('TAB-Base', 'TAB-Official'),
+        ('E2E-v6.0', 'E2E-v5.2'),
+        ('E2E-v6.0', 'E2E-v2.1'),
+        ('E2E-v6.0', 'E2E-v4.3'),
+        ('E2E-v6.0', 'TAB-Base'),
         ('E2E-v5.2', 'E2E-v2.1'),
         ('E2E-v5.2', 'E2E-v4.3'),
         ('E2E-v5.2', 'TAB-Base'),

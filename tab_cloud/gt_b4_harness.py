@@ -278,6 +278,7 @@ def render_heading_bev(pts_aligned, cols_u8, inst, order, target_key, T_d2w, axi
             landmarks.append((len(v['pts_aligned']), lbl, v['pts_aligned']))
     landmarks.sort(key=lambda x: x[0], reverse=True)
     placed_lm = []
+    lm_draw_items = []
     for _, lbl, lpts in landmarks:
         if len(placed_lm) >= 8:
             break
@@ -289,6 +290,11 @@ def render_heading_bev(pts_aligned, cols_u8, inst, order, target_key, T_d2w, axi
         if any(abs(cx_l - ox_) < 52 and abs(cy_l - oy_) < 20 for ox_, oy_ in placed_lm):
             continue
         placed_lm.append((cx_l, cy_l))
+        lx0, ly0, lx1, ly1 = int(lpx.min()), int(lpy.min()), int(lpx.max()), int(lpy.max())
+        lm_draw_items.append((lbl, cx_l, cy_l, lx0, ly0, lx1, ly1))
+    for _, _, _, lx0, ly0, lx1, ly1 in lm_draw_items:
+        d2.rectangle([max(0, lx0), max(0, ly0), min(size - 1, lx1), min(size - 1, ly1)], outline=(160, 210, 220), width=1)
+    for lbl, cx_l, cy_l, _, _, _, _ in lm_draw_items:
         tw = len(lbl) * 8 + 8
         d2.rectangle([cx_l - tw // 2, cy_l - 9, cx_l + tw // 2, cy_l + 9], fill=(20, 20, 20))
         d2.text((cx_l - tw // 2 + 4, cy_l - 8), lbl, fill=(220, 220, 220), font=f_lm)
@@ -808,7 +814,7 @@ def ask_b4_finalists(client, wide_ctx_path, focused_bev_path, pairwise_table, de
     sys_p = (
         f"You are a high-precision 3D visual grounding judge choosing between ONLY the {len(finalist_ids)} finalist candidates [{id_str}].\n"
         "You are given:\n"
-        "1) Image 1: 2-View Wide-Context True-Color HD crops of EACH finalist labeled #k (top row = primary angle V1, bottom row = diverse alternate angle V2), "
+        "1) Image 1: 2-View Wide-Context True-Color HD crops showing each finalist #k in 2 diverse angles labeled #k V1 and #k V2, "
         "preserving exact textures, color, attached items, and surrounding furniture/walls WITHOUT color overlay.\n"
         "2) Image 2: Full-Context Heading-Up BEV map highlighting finalists in vivid colors while showing all other same-class candidates in muted gray for global row/ordinal context (Camera faces UP: Image Left = Camera Left, Image Right = Camera Right).\n"
         + img3_desc +
