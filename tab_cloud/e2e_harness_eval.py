@@ -53,6 +53,7 @@ from agent.tools.view_consensus import (  # noqa: E402
 from gt_b4_harness import (  # noqa: E402
     COLORS,
     load_font,
+    compute_heading_basis,
     render_heading_bev,
     build_spatial_table,
     build_pairwise_finalist_table,
@@ -173,6 +174,15 @@ _PLURAL_SINGULAR_MAP = {
 _GENERIC_BAD_TARGETS = {'object', 'item', 'thing', 'stuff', 'one', 'piece'}
 
 
+_STRICT_SUBTYPE_UNION_MAP = {
+    'end table': 'table',
+    'nightstand': 'table',
+    'coffee table': 'table',
+    'side table': 'table',
+    'bookshelf': 'shelf',
+}
+
+
 _STRIP_MODIFIER_HEADS = {
     'chair', 'chairs', 'table', 'tables', 'desk', 'desks', 'pillow', 'pillows',
     'door', 'doors', 'window', 'windows', 'bed', 'beds', 'couch', 'sofa',
@@ -274,43 +284,59 @@ def parse_query_targets(client, description, return_explicit=False):
     ]
     old_think = os.environ.get('TAB_THINKING')
     old_max = os.environ.get('TAB_API_MAX_TOKENS')
-    try:
-        os.environ['TAB_THINKING'] = '0'
-        os.environ['TAB_API_MAX_TOKENS'] = '256'
-        out = client.response(msgs)
-    finally:
-        if old_think is None:
-            os.environ.pop('TAB_THINKING', None)
-        else:
-            os.environ['TAB_THINKING'] = old_think
-        if old_max is None:
-            os.environ.pop('TAB_API_MAX_TOKENS', None)
-        else:
-            os.environ['TAB_API_MAX_TOKENS'] = old_max
-    for m in reversed(list(re.finditer(r'\{[^{}]*\}', out or '', re.S))):
+    for _attempt in range(2):
         try:
-            d = json.loads(m.group(0))
-            tc = _normalize_target_cls(d.get('target_class', ''), strip_modifiers=True)
-            alt_raw = str(d.get('alt_target_class', '') or '').strip().lower()
-            alt_tc = _normalize_target_cls(alt_raw, strip_modifiers=True) if alt_raw else ''
-            if alt_tc in _GENERIC_BAD_TARGETS or alt_tc in ('', tc) or alt_tc in _BAD_ANCHORS:
-                alt_tc = ''
-            raw_anc = [_normalize_target_cls(x, strip_modifiers=False) for x in (d.get('anchors') or []) if str(x).strip()]
-            clean_anc = []
-            seen_anc = set()
-            for x in raw_anc:
-                if x and x not in _BAD_ANCHORS and x != tc and x not in _GENERIC_BAD_TARGETS and x not in seen_anc:
-                    seen_anc.add(x)
-                    clean_anc.append(x)
-                    if len(clean_anc) >= 3:
-                        break
-            explicit_anc = _extract_explicit_anchors(description, clean_anc, tc)
-            anc = list(clean_anc) if clean_anc else [x for x in ('table', 'door') if x != tc][:2]
-            if tc and tc not in _GENERIC_BAD_TARGETS:
-                parse_query_targets._last_alt = (description, alt_tc)
-                return (tc, anc, explicit_anc) if return_explicit else (tc, anc)
-        except Exception:
-            continue
+            os.environ['TAB_THINKING'] = '0'
+            os.environ['TAB_API_MAX_TOKENS'] = '256'
+            out = client.response(msgs)
+        finally:
+            if old_think is None:
+                os.environ.pop('TAB_THINKING', None)
+            else:
+                os.environ['TAB_THINKING'] = old_think
+            if old_max is None:
+                os.environ.pop('TAB_API_MAX_TOKENS', None)
+            else:
+                os.environ['TAB_API_MAX_TOKENS'] = old_max
+
+        saw_generic = False
+        for m in reversed(list(re.finditer(r'\{[^{}]*\}', out or '', re.S))):
+            try:
+                d = json.loads(m.group(0))
+                tc = _normalize_target_cls(d.get('target_class', ''), strip_modifiers=True)
+                alt_raw = str(d.get('alt_target_class', '') or '').strip().lower()
+                alt_tc = _normalize_target_cls(alt_raw, strip_modifiers=True) if alt_raw else ''
+                if alt_tc in _GENERIC_BAD_TARGETS or alt_tc in ('', tc) or alt_tc in _BAD_ANCHORS:
+                    alt_tc = ''
+                raw_anc = [_normalize_target_cls(x, strip_modifiers=False) for x in (d.get('anchors') or []) if str(x).strip()]
+                clean_anc = []
+                seen_anc = set()
+                for x in raw_anc:
+                    if x and x not in _BAD_ANCHORS and x != tc and x not in _GENERIC_BAD_TARGETS and x not in seen_anc:
+                        seen_anc.add(x)
+                        clean_anc.append(x)
+                        if len(clean_anc) >= 3:
+                            break
+                explicit_anc = _extract_explicit_anchors(description, clean_anc, tc)
+                anc = list(clean_anc) if clean_anc else [x for x in ('table', 'door') if x != tc][:2]
+                if tc and tc not in _GENERIC_BAD_TARGETS:
+                    parse_query_targets._last_alt = (description, alt_tc)
+                    return (tc, anc, explicit_anc) if return_explicit else (tc, anc)
+                if tc in _GENERIC_BAD_TARGETS:
+                    saw_generic = True
+            except Exception:
+                continue
+
+        if _attempt == 0:
+            msgs.append({'role': 'assistant', 'content': [{'type': 'text', 'text': out or ''}]})
+            retry_note = (
+                "Do NOT return generic words like 'item', 'thing', or 'object'. "
+                "Extract the exact concrete furniture/object noun being described (e.g. 'end table', 'chair', 'shelf'). "
+                "Return ONLY JSON: {\"target_class\": \"<short noun>\", \"alt_target_class\": \"<optional noun or empty>\", \"anchors\": [\"<noun1>\", \"<noun2>\", \"<noun3>\"]}"
+                if saw_generic else
+                "Return ONLY valid JSON: {\"target_class\": \"<short noun>\", \"alt_target_class\": \"<optional noun or empty>\", \"anchors\": [\"<noun1>\", \"<noun2>\", \"<noun3>\"]}"
+            )
+            msgs.append({'role': 'user', 'content': [{'type': 'text', 'text': retry_note}]})
     # 简单兜底
     return ('object', ['table', 'door'], []) if return_explicit else ('object', ['table', 'door'])
 
@@ -715,6 +741,7 @@ def complete_target_bbox_core_projection(
     proc, model, win_cluster, target_cls, all_triples, info, axis,
     pts_scene=None, sc_data=None, k_views=32, scan_cap=90, thresh=0.45,
     use_floor_grounding=False, min_accept_ratio=0.42, min_vol_ratio=0.55, max_vol_ratio=3.5,
+    preserve_orig_bbox=False, max_xy_ratio=3.5,
 ):
     """v5.0 Pillar 1：将选中目标真实表面的 3D 核心点反投影回全场景无遮挡帧，做 2D 核心像素锁定与高密度重建，并辅以局部 RGB-D 地面物理接地。"""
     from agent.tools.diag_candidates import _mask_to_np
@@ -891,7 +918,9 @@ def complete_target_bbox_core_projection(
                 min_views=3,
                 min_vol_ratio=float(min_vol_ratio),
                 max_vol_ratio=float(max_vol_ratio),
+                max_xy_ratio=float(max_xy_ratio),
                 min_core_retention=(0.80 if float(min_vol_ratio) >= 0.85 else 0.70),
+                preserve_orig_bbox=bool(preserve_orig_bbox),
             )
 
     core_refined = bool(core_meta.get('refined', False))
@@ -1375,6 +1404,89 @@ def select_monotonic_with_m2(
     return base_ranked
 
 
+def select_complementary_view_frame(
+    gallery_frames_meta, inst_dict, order, best_frame, axis_inv, info, axis,
+    min_angle_deg=25.0, max_angle_deg=95.0,
+):
+    """Select a diverse same-half-space (<=115 deg) viewpoint with high candidate visibility."""
+    if not gallery_frames_meta or best_frame is None:
+        return None
+    cam_pos_a, fwd_a, _ = compute_heading_basis(best_frame['T'], axis, info=info)
+    best_vis = max(1, int(best_frame.get('vis', 1)))
+    cands = []
+    for fm in gallery_frames_meta:
+        if fm['rgb_path'] == best_frame['rgb_path']:
+            continue
+        T_d2w = fm['T_d2w']
+        dep_m = fm.get('depth_m')
+        projs, vis_cnt, tot_pts = {}, 0, 0
+        for cid in order:
+            u, v, _ = project_aligned_to_frame(inst_dict[cid]['pts_aligned'], T_d2w, axis_inv, info, depth_m=dep_m)
+            projs[cid] = (u, v)
+            if len(u) >= 20:
+                vis_cnt += 1
+            tot_pts += min(len(u), 300)
+        cam_pos_b, fwd_b, _ = compute_heading_basis(T_d2w, axis, info=info)
+        dot_f = float(np.clip(np.dot(fwd_a, fwd_b), -1.0, 1.0))
+        ang_deg = float(math.degrees(math.acos(dot_f)))
+        cam_shift = float(np.linalg.norm(cam_pos_b[:2] - cam_pos_a[:2]))
+        cands.append({
+            'rgb_path': fm['rgb_path'],
+            'T': T_d2w,
+            'projs': projs,
+            'vis': vis_cnt,
+            'tot': tot_pts,
+            'angle_deg': ang_deg,
+            'cam_shift': cam_shift,
+        })
+    pri = [
+        c for c in cands
+        if min_angle_deg <= c['angle_deg'] <= max_angle_deg and c['vis'] >= max(2, int(0.6 * best_vis))
+    ]
+    if pri:
+        return max(pri, key=lambda c: (c['vis'], -abs(c['angle_deg'] - 55.0), c['tot']))
+    fb1 = [
+        c for c in cands
+        if 15.0 <= c['angle_deg'] <= 115.0 and c['vis'] >= max(2, int(0.5 * best_vis))
+    ]
+    if fb1:
+        return max(fb1, key=lambda c: (c['vis'], c['cam_shift'], c['tot']))
+    fb2 = [
+        c for c in cands
+        if c['angle_deg'] <= 115.0 and c['cam_shift'] >= 0.35 and c['vis'] >= 2
+    ]
+    if fb2:
+        return max(fb2, key=lambda c: (c['vis'], c['cam_shift'], c['tot']))
+    return None
+
+
+def _render_fp_overlay_image(frame_dict, order, out_path, f_badge):
+    """Render first-person RGB view with candidate point overlays, boxes, and #1..#N badges."""
+    base = Image.open(frame_dict['rgb_path']).convert('RGB')
+    over = base.copy()
+    dr = ImageDraw.Draw(over)
+    for i, cid in enumerate(order):
+        u, v = frame_dict['projs'][cid]
+        if len(u) < 20:
+            continue
+        c = COLORS[i % len(COLORS)]
+        for du in range(-1, 2):
+            for dv in range(-1, 2):
+                dr.point(list(zip((u + du).tolist(), (v + dv).tolist())), fill=c)
+        dr.rectangle([int(u.min()), int(v.min()), int(u.max()), int(v.max())], outline=c, width=3)
+    fp_img = Image.blend(base, over, 0.55)
+    d2 = ImageDraw.Draw(fp_img)
+    for i, cid in enumerate(order):
+        u, v = frame_dict['projs'][cid]
+        if len(u) < 20:
+            continue
+        tx, ty = float(u.mean()), float(np.percentile(v, 5))
+        d2.rectangle([tx - 16, ty - 16, tx + 16, ty + 16], fill=(0, 0, 0))
+        d2.text((tx - 8, ty - 12), str(i + 1), fill=(255, 255, 0), font=f_badge)
+    fp_img.save(out_path, quality=92)
+    return fp_img
+
+
 def run_single_query_e2e(
     idx, scene, desc, gt_bbox,
     proc, model, client,
@@ -1393,7 +1505,11 @@ def run_single_query_e2e(
     preserve_single_frame=False, expand_extra_frames=0, expand_alias=False,
     joint_expand_frames=0, clean_mode='strict', dedup_iou=0.0,
     m2_trigger_max_base=0, m2_max_add=0, m2_min_score=0.0,
-    core_min_vol_ratio=0.55, core_max_vol_ratio=3.5,
+    m2_require_no_multiview=False, direct_finalist_max_n=2, no_tiebreak=False,
+    subtype_broad_union=False, core_min_vol_ratio=0.55, core_max_vol_ratio=3.5,
+    core_preserve_orig=False, core_max_xy_ratio=3.5,
+    shortlist_max_k=3, shortlist_pad_min=2,
+    dual_view_verify=False, dual_view_min_clusters=5,
 ):
     from agent.tools.diag_candidates import _load_info
     from agent.tools.sub_tools import load_extrinsics
@@ -1566,6 +1682,30 @@ def run_single_query_e2e(
         ):
             raw_clusters, frames_meta = alt_clusters, alt_frames
 
+    # 严格复合子类别并集补齐（如 end table -> table, bookshelf -> shelf）：当原始簇<=5时并入高稳健多视角上位簇
+    if subtype_broad_union and target_cls in _STRICT_SUBTYPE_UNION_MAP and len(raw_clusters) <= 5:
+        broad_cls = _STRICT_SUBTYPE_UNION_MAP[target_cls]
+        broad_clusters, broad_frames = scan_class_clusters(
+            proc, model, [t[0] for t in fine_triples], fine_triples, info, axis,
+            broad_cls, thresh=max(0.40, float(thresh) - 0.05), tau_vc=tau_vc, min_covis=2, max_clusters=None,
+            sc_data=sc_data, bbox_q_low=bbox_q_low, bbox_q_high=bbox_q_high,
+            bbox_tail_jump=bbox_tail_jump, erode_mask_px=erode_mask_px, apply_mv_filter=True,
+            dedup_iou=dedup_iou, vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
+            preserve_single_frame=False, clean_mode=clean_mode,
+        )
+        novel_broad = [
+            bc for bc in broad_clusters
+            if int(bc.get('n_frames', 1)) >= 2
+            and not any(iou_3d(bc['bbox'], ec['bbox']) >= 0.45 for ec in raw_clusters)
+        ]
+        novel_broad.sort(
+            key=lambda c: (int(c.get('n_frames', 1)), float(c.get('mean_score', 0.0)), len(c.get('pts_aligned', []))),
+            reverse=True,
+        )
+        raw_clusters.extend(novel_broad[:4])
+        if not frames_meta and broad_frames:
+            frames_meta = broad_frames
+
     # 条件式粗到细兜底补扫：仅当 24 帧完全零命中时触发，绝不扰动原有非空查询
     if int(fallback_coarse_frames) > 0 and int(coarse_frames) == 0 and (not raw_clusters) and len(all_triples) > int(k_frames):
         fb_idx, fb_meta = coarse_scan_class_frames(
@@ -1602,6 +1742,9 @@ def run_single_query_e2e(
         m2_gate_ok = len(base_clusters) <= int(m2_trigger_max_base)
     else:
         m2_gate_ok = (cap_clusters == 0 or len(base_clusters) < cap_clusters)
+    if m2_require_no_multiview:
+        has_mv_base = any(int(c.get('n_frames', 1)) >= 2 for c in base_clusters)
+        m2_gate_ok = m2_gate_ok and (not has_mv_base)
     if int(expand_extra_frames) > 0 and len(all_triples) > len(fine_triples) and m2_gate_ok:
         extra_idx = select_complementary_expansion_frames(
             all_triples, fine_idx, axis, k_extra=int(expand_extra_frames),
@@ -1767,11 +1910,18 @@ def run_single_query_e2e(
     pass2_pick = 0
     pass1_conf = 'none'
     match_quality = 'strong'
+    single_view_pick = 0
+    dual_view_triggered = False
+    dual_view_disagreed = False
+    view_b_pick = 0
+    view_b_finalists = []
+    view_b_angle_deg = None
 
     # 仅 1 个候选实例时直接选 #1，随后由统一独立二元核验把关
     if len(clusters) == 1:
         pick = 1
         chosen_idx = 0
+        single_view_pick = 1
         why = 'single_cluster'
     else:
         inst_dict = {}
@@ -1808,52 +1958,35 @@ def run_single_query_e2e(
 
         # 始终渲染第一人称全图，供 Pass 1 与 Pass 2 联合核对全局视角
         f_badge = load_font(22)
-        base = Image.open(best_frame['rgb_path']).convert('RGB')
-        over = base.copy()
-        dr = ImageDraw.Draw(over)
-        for i, cid in enumerate(order):
-            u, v = best_frame['projs'][cid]
-            if len(u) < 20:
-                continue
-            c = COLORS[i % len(COLORS)]
-            for du in range(-1, 2):
-                for dv in range(-1, 2):
-                    dr.point(list(zip((u + du).tolist(), (v + dv).tolist())), fill=c)
-            dr.rectangle([int(u.min()), int(v.min()), int(u.max()), int(v.max())], outline=c, width=3)
-        fp_img = Image.blend(base, over, 0.55)
-        d2 = ImageDraw.Draw(fp_img)
-        for i, cid in enumerate(order):
-            u, v = best_frame['projs'][cid]
-            if len(u) < 20:
-                continue
-            tx, ty = float(u.mean()), float(np.percentile(v, 5))
-            d2.rectangle([tx - 16, ty - 16, tx + 16, ty + 16], fill=(0, 0, 0))
-            d2.text((tx - 8, ty - 12), str(i + 1), fill=(255, 255, 0), font=f_badge)
-        fp_img.save(fp_path, quality=92)
+        _render_fp_overlay_image(best_frame, order, fp_path, f_badge)
 
-        # 7) Stage 2 后端推理：N>=3 强制两轮聚焦高清终审，彻底杜绝 Pass 1 自信误判早退
-        if use_two_pass and len(clusters) == 2:
+        # 7) Stage 2 后端推理：小候选集直接全进高清终审；大候选集可配额入围，并支持多实例跨视角自适应复核
+        if use_two_pass and 2 <= len(clusters) <= int(direct_finalist_max_n):
             two_pass_used = True
-            finalists = [1, 2]
+            direct_ids = list(order)
+            direct_0based = [fid - 1 for fid in direct_ids]
+            finalists = list(direct_ids)
             pass1_pick = 1
-            pass1_conf = 'pair_direct'
+            pass1_conf = f'direct_{len(direct_ids)}'
             wctx_path = os.path.join(out_img_dir, f'e2e_q{idx:03d}_wctx.jpg')
             fbv_path = os.path.join(out_img_dir, f'e2e_q{idx:03d}_fbv.jpg')
             render_finalist_wide_context(
-                clusters, [0, 1], all_triples, axis_inv, info, sc_data['img_cache'],
+                clusters, direct_0based, all_triples, axis_inv, info, sc_data['img_cache'],
                 wctx_path, dep_cache=sc_data['dep_cache'],
             )
             fbv_img = render_heading_bev(
                 sc_data['pts_scene'], sc_data['cols_scene'],
                 inst_dict, order, target_cls, best_frame['T'], axis, size=800,
-                badge_labels={cid: str(cid) for cid in order}, highlight_ids=[1, 2], info=info,
+                badge_labels={cid: str(cid) for cid in order}, highlight_ids=direct_ids, info=info,
             )
             fbv_img.save(fbv_path, quality=92)
             pw_tbl = build_pairwise_finalist_table(
-                sc_data['pts_scene'], inst_dict, [1, 2], target_cls, best_frame['T'], axis,
+                sc_data['pts_scene'], inst_dict, direct_ids, target_cls, best_frame['T'], axis,
                 all_order=order, info=info,
             )
-            pick, why = ask_b4_finalists(client, wctx_path, fbv_path, pw_tbl, desc, [1, 2], fp_path=fp_path)
+            pick, why = ask_b4_finalists(client, wctx_path, fbv_path, pw_tbl, desc, direct_ids, fp_path=fp_path)
+            pass2_pick = pick
+            single_view_pick = int(pick) if (isinstance(pick, (int, np.integer)) and 1 <= int(pick) <= len(clusters)) else 0
             lmq = getattr(ask_b4_finalists, '_last_match_quality', None)
             if isinstance(lmq, tuple) and len(lmq) == 2 and lmq[0] == desc:
                 match_quality = lmq[1]
@@ -1875,7 +2008,8 @@ def run_single_query_e2e(
 
             if use_two_pass:
                 top_k, p1_pick, p1_conf, p1_why = ask_b4_shortlist(
-                    client, fp_path, bev_path, spatial_table, desc, len(order), gallery_path=gal_path,
+                    client, fp_path, bev_path, spatial_table, desc, len(order),
+                    gallery_path=gal_path, max_k=shortlist_max_k,
                 )
                 pass1_pick = p1_pick
                 pass1_conf = p1_conf
@@ -1888,15 +2022,26 @@ def run_single_query_e2e(
                     if 1 <= fi <= len(clusters) and fi not in top_k_clean:
                         top_k_clean.append(fi)
                 top_k = top_k_clean
-                if len(top_k) < 2 and len(clusters) >= 2:
-                    p_anchor = p1_pick if 1 <= p1_pick <= len(clusters) else 1
+                max_fin = min(max(1, int(shortlist_max_k)), len(clusters))
+                target_fin = min(max(1, int(shortlist_pad_min)), max_fin)
+                if len(top_k) < target_fin:
+                    p_anchor = top_k[0] if top_k else (p1_pick if 1 <= p1_pick <= len(clusters) else 1)
+                    if p_anchor not in top_k:
+                        top_k.append(p_anchor)
                     p_ctr = np.asarray(clusters[p_anchor - 1]['bbox'][:3], dtype=np.float64)
-                    sib = min(
-                        (oid for oid in order if oid != p_anchor),
-                        key=lambda oid: float(np.linalg.norm(np.asarray(clusters[oid - 1]['bbox'][:3], dtype=np.float64) - p_ctr)),
+                    rem_ids = [oid for oid in order if oid not in top_k]
+                    rem_ids.sort(
+                        key=lambda oid: (
+                            float(clusters[oid - 1].get('landmark_score', 0.0)) if explicit_anchors else 0.0,
+                            -float(np.linalg.norm(np.asarray(clusters[oid - 1]['bbox'][:3], dtype=np.float64) - p_ctr)),
+                            int(clusters[oid - 1].get('n_frames', 1)),
+                        ),
+                        reverse=True,
                     )
-                    top_k = [p_anchor, sib]
-                max_fin = 4 if len(clusters) >= 6 else 3
+                    for oid in rem_ids:
+                        if len(top_k) >= target_fin:
+                            break
+                        top_k.append(oid)
                 finalists = list(top_k[:max_fin])
                 judge_ids = sorted(finalists)
                 two_pass_used = True
@@ -1919,8 +2064,8 @@ def run_single_query_e2e(
                 )
                 pick, why = ask_b4_finalists(client, wctx_path, fbv_path, pw_tbl, desc, judge_ids, fp_path=fp_path)
                 pass2_pick = pick
-                # v5.2 分歧 1v1 加赛：当 Pass 1 与 Pass 2 结论不一致时，仅拉出两者做 2 倍画幅高清 1v1 终裁
-                if 1 <= pass1_pick <= len(clusters) and 1 <= pick <= len(clusters) and pick != pass1_pick:
+                # v5.2 分歧 1v1 加赛（no_tiebreak=True 时跳过，信任 Pass 2 高清终裁）
+                if (not no_tiebreak) and 1 <= pass1_pick <= len(clusters) and 1 <= pick <= len(clusters) and pick != pass1_pick:
                     tiebreak_used = True
                     tb_ids = sorted([pass1_pick, pick])
                     tb_0based = [fid - 1 for fid in tb_ids]
@@ -1941,8 +2086,73 @@ def run_single_query_e2e(
                         all_order=order, info=info,
                     )
                     pick, why = ask_b4_finalists(client, tb_wctx, tb_fbv, tb_pw, desc, tb_ids, fp_path=fp_path)
+                single_view_pick = int(pick) if (isinstance(pick, (int, np.integer)) and 1 <= int(pick) <= len(clusters)) else 0
+
+                # 多实例自适应跨视角独立复核（高置信且与初筛一致时快速跳过，仅在分歧时触发 1v1 高清对决）
+                if dual_view_verify and len(clusters) >= int(dual_view_min_clusters):
+                    if not (pass1_conf == 'high' and pass1_pick == single_view_pick and 1 <= single_view_pick <= len(clusters)):
+                        alt_frame = select_complementary_view_frame(
+                            gallery_frames_meta, inst_dict, order, best_frame, axis_inv, info, axis,
+                        )
+                        if alt_frame is not None:
+                            dual_view_triggered = True
+                            view_b_angle_deg = round(float(alt_frame.get('angle_deg', 0.0)), 1)
+                            fp_b_path = os.path.join(out_img_dir, f'e2e_q{idx:03d}_fp_vb.jpg')
+                            bev_b_path = os.path.join(out_img_dir, f'e2e_q{idx:03d}_hbev_vb.jpg')
+                            _render_fp_overlay_image(alt_frame, order, fp_b_path, f_badge)
+                            bev_b_img = render_heading_bev(
+                                sc_data['pts_scene'], sc_data['cols_scene'],
+                                inst_dict, order, target_cls, alt_frame['T'], axis, size=800, info=info,
+                            )
+                            bev_b_img.save(bev_b_path, quality=92)
+                            spatial_table_b = build_spatial_table(
+                                sc_data['pts_scene'], inst_dict, order, target_cls, alt_frame['T'], axis, info=info,
+                            )
+                            top_k_b, p1_b, conf_b, why_b = ask_b4_shortlist(
+                                client, fp_b_path, bev_b_path, spatial_table_b, desc, len(order),
+                                gallery_path=gal_path, max_k=shortlist_max_k,
+                            )
+                            vb_clean = []
+                            for fid in (top_k_b or []):
+                                try:
+                                    fi = int(fid)
+                                except Exception:
+                                    continue
+                                if 1 <= fi <= len(clusters) and fi not in vb_clean:
+                                    vb_clean.append(fi)
+                            view_b_finalists = vb_clean
+                            try:
+                                p1_bi = int(p1_b)
+                            except Exception:
+                                p1_bi = 0
+                            view_b_pick = p1_bi if 1 <= p1_bi <= len(clusters) else 0
+                            if 1 <= view_b_pick <= len(clusters) and 1 <= single_view_pick <= len(clusters) and view_b_pick != single_view_pick:
+                                dual_view_disagreed = True
+                                h2h_ids = sorted([single_view_pick, view_b_pick])
+                                h2h_0based = [fid - 1 for fid in h2h_ids]
+                                h2h_wctx = os.path.join(out_img_dir, f'e2e_q{idx:03d}_dv_wctx.jpg')
+                                h2h_fbv = os.path.join(out_img_dir, f'e2e_q{idx:03d}_dv_fbv.jpg')
+                                render_finalist_wide_context(
+                                    clusters, h2h_0based, all_triples, axis_inv, info, sc_data['img_cache'],
+                                    h2h_wctx, dep_cache=sc_data['dep_cache'],
+                                )
+                                h2h_bev_img = render_heading_bev(
+                                    sc_data['pts_scene'], sc_data['cols_scene'],
+                                    inst_dict, order, target_cls, best_frame['T'], axis, size=800,
+                                    badge_labels={fid: str(fid) for fid in order}, highlight_ids=h2h_ids, info=info,
+                                )
+                                h2h_bev_img.save(h2h_fbv, quality=92)
+                                h2h_pw = build_pairwise_finalist_table(
+                                    sc_data['pts_scene'], inst_dict, h2h_ids, target_cls, best_frame['T'], axis,
+                                    all_order=order, info=info,
+                                )
+                                dv_pick, dv_why = ask_b4_finalists(client, h2h_wctx, h2h_fbv, h2h_pw, desc, h2h_ids, fp_path=fp_path)
+                                if dv_pick in set(h2h_ids):
+                                    why = f"[dv:{single_view_pick}v{view_b_pick}->{dv_pick}] {dv_why}"
+                                    pick = int(dv_pick)
             else:
                 pick, why = ask_b4(client, fp_path, bev_path, spatial_table, desc, len(order), mode='full', gallery_path=gal_path)
+                single_view_pick = int(pick) if (isinstance(pick, (int, np.integer)) and 1 <= int(pick) <= len(clusters)) else 0
 
         try:
             pick_int = int(pick)
@@ -2012,6 +2222,7 @@ def run_single_query_e2e(
                     pts_scene=sc_data['pts_scene'], sc_data=sc_data, k_views=core_views,
                     thresh=refine_thresh, use_floor_grounding=use_floor_grounding,
                     min_vol_ratio=core_min_vol_ratio, max_vol_ratio=core_max_vol_ratio,
+                    preserve_orig_bbox=core_preserve_orig, max_xy_ratio=core_max_xy_ratio,
                 )
                 core_refined = bool(ref_meta.get('core_refined', False))
                 floor_grounded = bool(ref_meta.get('floor_grounded', False))
@@ -2062,6 +2273,19 @@ def run_single_query_e2e(
 
     pred_iou_raw = float(iou_3d(gt_bbox, pred_bbox)) if has_gt else None
     pred_iou = round(pred_iou_raw, 4) if has_gt else None
+    oracle_in_finalists = (
+        bool(any(cluster_ious[fid - 1] >= 0.5 for fid in finalists)) if (has_gt and finalists)
+        else (bool(oracle_iou >= 0.5) if (has_gt and len(clusters) == 1) else None)
+    )
+    pred_iou_single_view = (
+        round(float(cluster_ious[single_view_pick - 1]), 4)
+        if (has_gt and 1 <= single_view_pick <= len(clusters)) else None
+    )
+    union_fin_ids = list(dict.fromkeys(list(finalists) + list(view_b_finalists)))
+    oracle_in_union_finalists = (
+        bool(any(cluster_ious[fid - 1] >= 0.5 for fid in union_fin_ids))
+        if (has_gt and union_fin_ids) else oracle_in_finalists
+    )
 
     return {
         'idx': idx,
@@ -2075,8 +2299,17 @@ def run_single_query_e2e(
         'n_m2_added': n_m2_added,
         'n_m2_kept': n_m2_kept,
         'pick': pick,
+        'single_view_pick': single_view_pick,
+        'pred_iou_single_view': pred_iou_single_view,
+        'dual_view_triggered': dual_view_triggered,
+        'dual_view_disagreed': dual_view_disagreed,
+        'view_b_pick': view_b_pick,
+        'view_b_finalists': view_b_finalists,
+        'view_b_angle_deg': view_b_angle_deg,
         'raw_oracle_iou': round(raw_oracle_iou, 4) if has_gt else None,
         'oracle_iou': round(oracle_iou, 4) if has_gt else None,
+        'oracle_in_finalists': oracle_in_finalists,
+        'oracle_in_union_finalists': oracle_in_union_finalists,
         'pred_iou_pre_refine': round(pred_iou_pre_refine, 4) if has_gt else None,
         'pred_iou_core_only': round(pred_iou_core_only, 4) if has_gt else None,
         'pred_iou': pred_iou,
@@ -2159,8 +2392,18 @@ def main():
     ap.add_argument('--m2_trigger_max_base', type=int, default=0)
     ap.add_argument('--m2_max_add', type=int, default=0)
     ap.add_argument('--m2_min_score', type=float, default=0.0)
+    ap.add_argument('--m2_require_no_multiview', action='store_true')
+    ap.add_argument('--direct_finalist_max_n', type=int, default=2)
+    ap.add_argument('--no_tiebreak', action='store_true')
+    ap.add_argument('--subtype_broad_union', action='store_true')
     ap.add_argument('--core_min_vol_ratio', type=float, default=0.55)
     ap.add_argument('--core_max_vol_ratio', type=float, default=3.5)
+    ap.add_argument('--core_preserve_orig', action='store_true')
+    ap.add_argument('--core_max_xy_ratio', type=float, default=3.5)
+    ap.add_argument('--shortlist_max_k', type=int, default=3)
+    ap.add_argument('--shortlist_pad_min', type=int, default=2)
+    ap.add_argument('--dual_view_verify', action='store_true')
+    ap.add_argument('--dual_view_min_clusters', type=int, default=5)
     ap.add_argument('--allow_legacy_resume', action='store_true')
     args = ap.parse_args()
 
@@ -2221,8 +2464,13 @@ def main():
         'expand_extra_frames': args.expand_extra_frames, 'expand_alias': args.expand_alias,
         'joint_expand_frames': args.joint_expand_frames, 'clean_mode': args.clean_mode, 'dedup_iou': args.dedup_iou,
         'm2_trigger_max_base': args.m2_trigger_max_base, 'm2_max_add': args.m2_max_add,
-        'm2_min_score': args.m2_min_score, 'core_min_vol_ratio': args.core_min_vol_ratio,
-        'core_max_vol_ratio': args.core_max_vol_ratio,
+        'm2_min_score': args.m2_min_score, 'm2_require_no_multiview': args.m2_require_no_multiview,
+        'direct_finalist_max_n': args.direct_finalist_max_n, 'no_tiebreak': args.no_tiebreak,
+        'subtype_broad_union': args.subtype_broad_union, 'core_min_vol_ratio': args.core_min_vol_ratio,
+        'core_max_vol_ratio': args.core_max_vol_ratio, 'core_preserve_orig': args.core_preserve_orig,
+        'core_max_xy_ratio': args.core_max_xy_ratio,
+        'shortlist_max_k': args.shortlist_max_k, 'shortlist_pad_min': args.shortlist_pad_min,
+        'dual_view_verify': args.dual_view_verify, 'dual_view_min_clusters': args.dual_view_min_clusters,
     }
     run_id = hashlib.sha256(
         json.dumps({'planned': planned_sig, 'cfg': cfg_sig}, sort_keys=True).encode('utf-8')
@@ -2320,8 +2568,18 @@ def main():
                     m2_trigger_max_base=args.m2_trigger_max_base,
                     m2_max_add=args.m2_max_add,
                     m2_min_score=args.m2_min_score,
+                    m2_require_no_multiview=args.m2_require_no_multiview,
+                    direct_finalist_max_n=args.direct_finalist_max_n,
+                    no_tiebreak=args.no_tiebreak,
+                    subtype_broad_union=args.subtype_broad_union,
                     core_min_vol_ratio=args.core_min_vol_ratio,
                     core_max_vol_ratio=args.core_max_vol_ratio,
+                    core_preserve_orig=args.core_preserve_orig,
+                    core_max_xy_ratio=args.core_max_xy_ratio,
+                    shortlist_max_k=args.shortlist_max_k,
+                    shortlist_pad_min=args.shortlist_pad_min,
+                    dual_view_verify=args.dual_view_verify,
+                    dual_view_min_clusters=args.dual_view_min_clusters,
                 )
                 break
             except Exception as e:
@@ -2367,7 +2625,7 @@ def main():
             flush=True,
         )
         if n > 12:
-            for suf in ('_fp.jpg', '_hbev.jpg', '_gal.jpg', '_wctx.jpg', '_fbv.jpg', '_tb_wctx.jpg', '_tb_fbv.jpg', '_verify.jpg', '_cs.jpg', '_rbox0.jpg', '_rbox1.jpg'):
+            for suf in ('_fp.jpg', '_hbev.jpg', '_gal.jpg', '_wctx.jpg', '_fbv.jpg', '_tb_wctx.jpg', '_tb_fbv.jpg', '_fp_vb.jpg', '_hbev_vb.jpg', '_dv_wctx.jpg', '_dv_fbv.jpg', '_verify.jpg', '_cs.jpg', '_rbox0.jpg', '_rbox1.jpg'):
                 p_rm = os.path.join(args.img_dir, f'e2e_q{idx:03d}{suf}')
                 if os.path.exists(p_rm):
                     try:

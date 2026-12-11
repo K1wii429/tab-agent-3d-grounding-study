@@ -1491,6 +1491,495 @@ def test_20_m2_gallery_frame_visibility():
     print("[Test 20] PASS: M2 扩展帧并入 gallery_frames_meta 后可正确投影并渲染画廊特写")
 
 
+def _build_tiny_mock_scene_cache(tmp_dir, n_frames=36):
+    from PIL import Image
+    scene = 'scene9999_00'
+    fdir = os.path.join(tmp_dir, 'frames', scene)
+    os.makedirs(fdir, exist_ok=True)
+    T = np.eye(4, dtype=np.float64)
+    triples = []
+    for k in range(n_frames):
+        ang = 2.0 * np.pi * k / float(max(1, n_frames))
+        Tk = _make_camera_pose([2.0 * np.cos(ang), 2.0 * np.sin(ang), 1.0], [0.0, 0.0, 0.5])
+        rp = os.path.join(fdir, f'{k:05d}.jpg')
+        dp = os.path.join(fdir, f'{k:05d}.png')
+        Image.new('RGB', (160, 120), (120, 120, 120)).save(rp)
+        triples.append((rp, dp, Tk))
+    pts_sc = np.array([[0.0, 0.0, 0.0], [1.0, 1.0, 0.0], [10.0, 0.0, 0.0]], dtype=np.float32)
+    cols_sc = np.full((3, 3), 180, dtype=np.uint8)
+    info = {
+        'fx_color': 500.0, 'fy_color': 500.0, 'mx_color': 80.0, 'my_color': 60.0,
+        'fx_depth': 500.0, 'fy_depth': 500.0, 'mx_depth': 80.0, 'my_depth': 60.0,
+        'colorWidth': 160, 'colorHeight': 120,
+    }
+    return scene, {
+        scene: {
+            'info': info,
+            'axis': np.eye(4, dtype=np.float64),
+            'jpgs': [t[0] for t in triples],
+            'all_triples': triples,
+            'anchor_triples': triples[:4],
+            'pts_scene': pts_sc,
+            'cols_scene': cols_sc,
+            'fp_cache': {},
+            'dep_cache': {},
+            'img_cache': {},
+            'cls_cache': {},
+            'coarse_cache': {},
+        }
+    }
+
+
+def test_21_parse_query_generic_retry():
+    """验证 parse_query_targets 遇到 item/thing 占位词时自动追问重试一次并成功提取真实家具名词。"""
+    class _RetryClient:
+        def __init__(self):
+            self.calls = 0
+
+        def response(self, msgs):
+            self.calls += 1
+            if self.calls == 1:
+                return '{"target_class": "item", "alt_target_class": "", "anchors": ["couch"]}'
+            return '{"target_class": "end table", "alt_target_class": "table", "anchors": ["couch"]}'
+
+    cli = _RetryClient()
+    tc, anc, exp = parse_query_targets(cli, 'the item is an end table between the two couches', return_explicit=True)
+    assert cli.calls == 2, f"期望追问重试 1 次共 2 次调用，实际: {cli.calls}"
+    assert tc == 'end table', f"重试后应提取真实类名 'end table'，实际: {tc}"
+    assert exp == ['couch']
+    print("[Test 21] PASS: parse_query_targets 占位词追问重试机制通过 (calls=2, tc='end table')")
+
+
+def test_22_zero_multiview_m2_gate():
+    """验证 m2_require_no_multiview=True 在母池已含多视角簇时跳过 M2，仅在零/单帧稀疏母池时触发 M2。"""
+    import tempfile
+    import e2e_harness_eval as e2e
+
+    def _mk(nf, x):
+        pts = np.column_stack([np.linspace(x - 0.2, x + 0.2, 24), np.zeros(24), np.full(24, 0.4)]).astype(np.float32)
+        return {'bbox': [float(x), 0.0, 0.4, 0.5, 0.5, 0.8], 'pts_aligned': pts, 'n_frames': nf, 'mean_score': 0.85, 'frame_ids': list(range(nf))}
+
+    with tempfile.TemporaryDirectory() as tmp:
+        scene, sc_cache = _build_tiny_mock_scene_cache(tmp)
+        scan_log = []
+        orig_scan = e2e.scan_class_clusters
+        orig_pqt = e2e.parse_query_targets
+
+        def _run_case(base_nf):
+            scan_log.clear()
+
+            def mock_scan(proc, model, fpaths, triples, info, axis, cls_name, **kw):
+                scan_log.append((len(fpaths), cls_name))
+                if len(fpaths) == 24:
+                    return [_mk(base_nf, 0.0)], [{'rgb_path': fpaths[0], 'T_d2w': np.eye(4), 'depth_m': None}]
+                if len(fpaths) == 12:
+                    return [_mk(1, 3.0)], [{'rgb_path': fpaths[0], 'T_d2w': np.eye(4), 'depth_m': None}]
+                return [], []
+
+            e2e.scan_class_clusters = mock_scan
+            e2e.parse_query_targets = lambda client, desc, return_explicit=False: (('chair', ['table'], []) if return_explicit else ('chair', ['table']))
+            return e2e.run_single_query_e2e(
+                0, scene, 'the chair', [0.0, 0.0, 0.4, 0.5, 0.5, 0.8],
+                None, None, None, tmp, tmp, os.path.join(tmp, 'out'),
+                sc_cache, k_frames=24, expand_extra_frames=12, fallback_coarse_frames=0,
+                m2_trigger_max_base=5, m2_require_no_multiview=True,
+                oracle_only=True, use_two_pass=False, use_target_refine=False, use_active_rescue=False,
+            )
+
+        try:
+            r_mv = _run_case(base_nf=3)
+            assert not any(cnt == 12 for cnt, _ in scan_log), f"存在多视角簇时应跳过 M2: {scan_log}"
+            assert r_mv['n_m2_added'] == 0
+            r_sv = _run_case(base_nf=1)
+            assert any(cnt == 12 for cnt, _ in scan_log), f"仅单帧稀疏簇时应触发 M2: {scan_log}"
+            assert r_sv['n_m2_added'] == 1
+        finally:
+            e2e.scan_class_clusters = orig_scan
+            e2e.parse_query_targets = orig_pqt
+    print("[Test 22] PASS: Zero-MultiView M2 门控生效 (mv_nf=3 跳过, sv_nf=1 触发)")
+
+
+def test_23_direct_finalist_max4_and_no_tiebreak():
+    """验证 direct_finalist_max_n=4 令 3 簇跳过初筛直接进 Pass 2，且 no_tiebreak=True 在 p1!=p2 时禁止重复加赛。"""
+    import tempfile
+    from PIL import Image
+    import e2e_harness_eval as e2e
+
+    def _mk(x):
+        pts = np.column_stack([np.linspace(x - 0.2, x + 0.2, 30), np.zeros(30), np.full(30, 0.4)]).astype(np.float32)
+        return {'bbox': [float(x), 0.0, 0.4, 0.5, 0.5, 0.8], 'pts_aligned': pts, 'n_frames': 4, 'mean_score': 0.9, 'frame_ids': [0, 1, 2, 3]}
+
+    with tempfile.TemporaryDirectory() as tmp:
+        scene, sc_cache = _build_tiny_mock_scene_cache(tmp)
+        origs = (
+            e2e.scan_class_clusters, e2e.parse_query_targets, e2e.project_aligned_to_frame,
+            e2e.render_heading_bev, e2e.render_finalist_wide_context, e2e.render_candidate_gallery,
+            e2e.build_spatial_table, e2e.build_pairwise_finalist_table,
+            e2e.ask_b4_shortlist, e2e.ask_b4_finalists,
+        )
+        counters = {'shortlist': 0, 'finalists': 0}
+
+        def _mock_scan_gen(n_c):
+            def mock_scan(proc, model, fpaths, triples, info, axis, cls_name, **kw):
+                if len(fpaths) == 24:
+                    return [_mk(float(i * 2)) for i in range(n_c)], [{'rgb_path': fpaths[0], 'T_d2w': np.eye(4), 'depth_m': None}]
+                return [], []
+            return mock_scan
+
+        try:
+            e2e.parse_query_targets = lambda c, d, return_explicit=False: (('chair', ['table'], []) if return_explicit else ('chair', ['table']))
+            e2e.project_aligned_to_frame = lambda pts, T, ax, info, depth_m=None, **k: (np.full(25, 80, int), np.full(25, 60, int), np.ones(len(pts), dtype=bool))
+            e2e.render_heading_bev = lambda *a, **k: Image.new('RGB', (100, 100), (0, 0, 0))
+            e2e.render_finalist_wide_context = lambda *a, **k: None
+            e2e.render_candidate_gallery = lambda *a, **k: None
+            e2e.build_spatial_table = lambda *a, **k: "tbl"
+            e2e.build_pairwise_finalist_table = lambda *a, **k: "pwtbl"
+            e2e.ask_b4_shortlist = lambda *a, **k: (counters.__setitem__('shortlist', counters['shortlist'] + 1) or ([1, 2, 3, 4], 2, 'medium', 's'))
+            e2e.ask_b4_finalists = lambda *a, **k: (counters.__setitem__('finalists', counters['finalists'] + 1) or (4, 'f4'))
+
+            # Case A: n=3 with direct_finalist_max_n=4 -> shortlist=0, finalists=1, finalists==[1,2,3]
+            e2e.scan_class_clusters = _mock_scan_gen(3)
+            r3 = e2e.run_single_query_e2e(
+                0, scene, 'the chair', [0.0, 0.0, 0.4, 0.5, 0.5, 0.8],
+                None, None, None, tmp, tmp, os.path.join(tmp, 'out'),
+                sc_cache, fallback_coarse_frames=0, direct_finalist_max_n=4, no_tiebreak=True,
+                use_two_pass=True, use_target_refine=False, use_active_rescue=False,
+            )
+            assert counters['shortlist'] == 0 and counters['finalists'] == 1, f"n=3 应直通 Pass 2: {counters}"
+            assert r3['finalists'] == [1, 2, 3] and r3['pass1_conf'] == 'direct_3'
+
+            # Case B: n=5 with pass1=2 != pass2=4 and no_tiebreak=True -> tiebreak_used=False, pick==4, finalists_calls stays 1
+            counters['shortlist'] = counters['finalists'] = 0
+            e2e.scan_class_clusters = _mock_scan_gen(5)
+            r5 = e2e.run_single_query_e2e(
+                1, scene, 'the chair', [6.0, 0.0, 0.4, 0.5, 0.5, 0.8],
+                None, None, None, tmp, tmp, os.path.join(tmp, 'out'),
+                sc_cache, fallback_coarse_frames=0, direct_finalist_max_n=4, no_tiebreak=True,
+                shortlist_max_k=4,
+                use_two_pass=True, use_target_refine=False, use_active_rescue=False,
+            )
+            assert counters['shortlist'] == 1 and counters['finalists'] == 1, f"no_tiebreak=True 时 Pass 2 只调用 1 次: {counters}"
+            assert r5['tiebreak_used'] is False and r5['pick'] == 4 and r5['oracle_in_finalists'] is True
+        finally:
+            (e2e.scan_class_clusters, e2e.parse_query_targets, e2e.project_aligned_to_frame,
+             e2e.render_heading_bev, e2e.render_finalist_wide_context, e2e.render_candidate_gallery,
+             e2e.build_spatial_table, e2e.build_pairwise_finalist_table,
+             e2e.ask_b4_shortlist, e2e.ask_b4_finalists) = origs
+    print("[Test 23] PASS: direct_finalist_max_n=4 直通 Pass 2 与 no_tiebreak=True 防复读验证通过")
+
+
+def test_24_shortlist_deterministic_padding():
+    """验证 n=8 初筛只返回 [2, 5] 时，确定性补齐满 4 席并优先纳入紧邻显式地标的候选 #8，且正确记录 oracle_in_finalists。"""
+    import tempfile
+    from PIL import Image
+    import e2e_harness_eval as e2e
+
+    def _mk(x, nf=4):
+        pts = np.column_stack([np.linspace(x - 0.2, x + 0.2, 30), np.zeros(30), np.full(30, 0.4)]).astype(np.float32)
+        return {'bbox': [float(x), 0.0, 0.4, 0.5, 0.5, 0.8], 'pts_aligned': pts, 'n_frames': nf, 'mean_score': 0.9, 'frame_ids': list(range(nf))}
+
+    with tempfile.TemporaryDirectory() as tmp:
+        scene, sc_cache = _build_tiny_mock_scene_cache(tmp)
+        origs = (
+            e2e.scan_class_clusters, e2e.parse_query_targets, e2e.project_aligned_to_frame,
+            e2e.render_heading_bev, e2e.render_finalist_wide_context, e2e.render_candidate_gallery,
+            e2e.build_spatial_table, e2e.build_pairwise_finalist_table,
+            e2e.ask_b4_shortlist, e2e.ask_b4_finalists,
+        )
+
+        def mock_scan(proc, model, fpaths, triples, info, axis, cls_name, **kw):
+            if cls_name == 'table':
+                return [_mk(50.0, nf=6)], []
+            # 候选 1..7 远离地标 (x=0..12)，候选 8 紧邻地标 'table' (x=50.0)
+            cands = [_mk(float(i * 2), nf=8 - i // 2) for i in range(7)] + [_mk(50.2, nf=4)]
+            return cands, [{'rgb_path': fpaths[0], 'T_d2w': np.eye(4), 'depth_m': None}]
+
+        try:
+            e2e.scan_class_clusters = mock_scan
+            e2e.parse_query_targets = lambda c, d, return_explicit=False: (('chair', ['table'], ['table']) if return_explicit else ('chair', ['table']))
+            e2e.project_aligned_to_frame = lambda pts, T, ax, info, depth_m=None, **k: (np.full(25, 80, int), np.full(25, 60, int), np.ones(len(pts), dtype=bool))
+            e2e.render_heading_bev = lambda *a, **k: Image.new('RGB', (100, 100), (0, 0, 0))
+            e2e.render_finalist_wide_context = lambda *a, **k: None
+            e2e.render_candidate_gallery = lambda *a, **k: None
+            e2e.build_spatial_table = lambda *a, **k: "tbl"
+            e2e.build_pairwise_finalist_table = lambda *a, **k: "pwtbl"
+            e2e.ask_b4_shortlist = lambda *a, **k: ([2, 5], 2, 'medium', 'only_two')
+            e2e.ask_b4_finalists = lambda *a, **k: (8, 'pick_landmark_padded')
+
+            rec = e2e.run_single_query_e2e(
+                0, scene, 'the chair next to the table', [50.2, 0.0, 0.4, 0.5, 0.5, 0.8],
+                None, None, None, tmp, tmp, os.path.join(tmp, 'out'),
+                sc_cache, fallback_coarse_frames=0, direct_finalist_max_n=4, no_tiebreak=True,
+                shortlist_max_k=4, shortlist_pad_min=4,
+                use_two_pass=True, use_target_refine=False, use_active_rescue=False,
+            )
+            assert len(rec['finalists']) == 4 and len(set(rec['finalists'])) == 4, f"应补满 4 个去重候选: {rec['finalists']}"
+            assert rec['finalists'][:2] == [2, 5] and 8 in rec['finalists'], f"第 8 号近地标候选应被确定性补进前 4 席: {rec['finalists']}"
+            assert rec['oracle_in_finalists'] is True and rec['pred_iou'] >= 0.8, f"oracle_in_finalists 记录或终选异常: {rec}"
+        finally:
+            (e2e.scan_class_clusters, e2e.parse_query_targets, e2e.project_aligned_to_frame,
+             e2e.render_heading_bev, e2e.render_finalist_wide_context, e2e.render_candidate_gallery,
+             e2e.build_spatial_table, e2e.build_pairwise_finalist_table,
+             e2e.ask_b4_shortlist, e2e.ask_b4_finalists) = origs
+    print("[Test 24] PASS: 确定性 4 席补全优先捞回近地标候选且准确审计 oracle_in_finalists")
+
+
+def test_25_core_preserve_orig_and_xy_guard():
+    """验证 preserve_orig_bbox=True 锁定原始边界防缩框，且 max_xy_ratio=2.2 拦截横向吞邻扩张（即使体积<=2.5）。"""
+    rng = np.random.default_rng(62)
+    orig_bbox = [0.0, 0.0, 0.41, 0.30, 0.30, 0.78]
+    gx_o, gy_o, gz_o = np.meshgrid(
+        np.linspace(-0.15, 0.15, 6), np.linspace(-0.15, 0.15, 6), np.linspace(0.02, 0.80, 10), indexing='ij',
+    )
+    orig_pts = np.column_stack([gx_o.ravel(), gy_o.ravel(), gz_o.ravel()]).astype(np.float32)
+
+    # Case A: locked 视角只看到右侧 [-0.05..0.15]，若 preserve_orig_bbox=True 应锁住左侧 -0.15 绝不缩框
+    gx_a, gy_a, gz_a = np.meshgrid(
+        np.linspace(-0.05, 0.15, 8), np.linspace(-0.15, 0.15, 8), np.linspace(0.02, 0.80, 10), indexing='ij',
+    )
+    a_base = np.column_stack([gx_a.ravel(), gy_a.ravel(), gz_a.ravel()]).astype(np.float32)
+    locked_a = [(a_base + rng.normal(0.0, 0.002, size=a_base.shape)).astype(np.float32) for _ in range(4)]
+    box_a, _, meta_a = reconstruct_core_locked_point_cloud(
+        orig_pts, orig_bbox, locked_a,
+        min_views=3, min_vol_ratio=0.92, max_vol_ratio=2.5, max_xy_ratio=2.2,
+        min_core_retention=0.80, preserve_orig_bbox=True,
+    )
+    assert meta_a['refined'] and box_a[3] >= 0.29, f"preserve_orig_bbox=True 应保住原 X 宽 >=0.29m: {box_a}, {meta_a}"
+
+    # Case B: locked 向旁边扩展到 x in [-0.15, 0.56] (XY 比约 2.37 > 2.2，即使 vol_ratio < 2.5 也必须拦截)
+    gx_b, gy_b, gz_b = np.meshgrid(
+        np.linspace(-0.15, 0.56, 16), np.linspace(-0.15, 0.15, 8), np.linspace(0.02, 0.80, 10), indexing='ij',
+    )
+    b_base = np.column_stack([gx_b.ravel(), gy_b.ravel(), gz_b.ravel()]).astype(np.float32)
+    locked_b = [(b_base + rng.normal(0.0, 0.002, size=b_base.shape)).astype(np.float32) for _ in range(4)]
+    _, _, meta_b = reconstruct_core_locked_point_cloud(
+        orig_pts, orig_bbox, locked_b,
+        min_views=3, min_vol_ratio=0.92, max_vol_ratio=2.5, max_xy_ratio=2.2,
+        min_core_retention=0.80, preserve_orig_bbox=True,
+    )
+    assert not meta_b['refined'] and meta_b['reason'] == 'core_guard_reject', f"XY 比 > 2.2 应触发防吞邻拦截: {meta_b}"
+    print(f"[Test 25] PASS: preserve_orig_bbox 保框 ({box_a[3]:.2f}m) + max_xy_ratio=2.2 防吞邻拦截 (xy={meta_b['xy_ratio']}) 通过")
+
+
+def test_26_complementary_view_frame_selection():
+    """验证 select_complementary_view_frame 选择同半空间 25~95° 最佳互补视角，拒绝 175° 对面反转视角。"""
+    import tempfile
+    from PIL import Image
+    import e2e_harness_eval as e2e
+
+    axis = np.eye(4, dtype=np.float64)
+    axis_inv = np.eye(4, dtype=np.float64)
+    info = {
+        'fx_color': 500.0, 'fy_color': 500.0, 'mx_color': 80.0, 'my_color': 60.0,
+        'fx_depth': 500.0, 'fy_depth': 500.0, 'mx_depth': 80.0, 'my_depth': 60.0,
+        'colorWidth': 160, 'colorHeight': 120,
+    }
+    inst_dict = {
+        i: {'label': 'chair', 'pts_aligned': np.zeros((25, 3), dtype=np.float32)}
+        for i in range(1, 5)
+    }
+    order = [1, 2, 3, 4]
+    orig_proj = e2e.project_aligned_to_frame
+    try:
+        e2e.project_aligned_to_frame = lambda pts, T, ax, inf, depth_m=None, **k: (
+            np.full(25, 80, int), np.full(25, 60, int), np.ones(len(pts), dtype=bool)
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            p_a = os.path.join(tmp, 'a.jpg')
+            p_near = os.path.join(tmp, 'near.jpg')
+            p_good = os.path.join(tmp, 'good.jpg')
+            p_opp = os.path.join(tmp, 'opp.jpg')
+            for p in (p_a, p_near, p_good, p_opp):
+                Image.new('RGB', (160, 120), (100, 100, 100)).save(p)
+
+            T_a = _make_camera_pose([0.0, -3.0, 1.2], [0.0, 0.0, 0.5])
+            a5 = np.radians(5.0)
+            T_near = _make_camera_pose([3.0 * np.sin(a5), -3.0 * np.cos(a5), 1.2], [0.0, 0.0, 0.5])
+            a55 = np.radians(55.0)
+            T_good = _make_camera_pose([3.0 * np.sin(a55), -3.0 * np.cos(a55), 1.2], [0.0, 0.0, 0.5])
+            a175 = np.radians(175.0)
+            T_opp = _make_camera_pose([3.0 * np.sin(a175), -3.0 * np.cos(a175), 1.2], [0.0, 0.0, 0.5])
+
+            best_frame = {'rgb_path': p_a, 'T': T_a, 'vis': 4, 'tot': 100}
+            meta = [
+                {'rgb_path': p_a, 'T_d2w': T_a, 'depth_m': None},
+                {'rgb_path': p_near, 'T_d2w': T_near, 'depth_m': None},
+                {'rgb_path': p_good, 'T_d2w': T_good, 'depth_m': None},
+                {'rgb_path': p_opp, 'T_d2w': T_opp, 'depth_m': None},
+            ]
+            alt = e2e.select_complementary_view_frame(meta, inst_dict, order, best_frame, axis_inv, info, axis)
+            assert alt is not None and alt['rgb_path'] == p_good, f"应选中 55° 同半空间互补帧，实际: {alt}"
+            assert 45.0 <= alt['angle_deg'] <= 65.0
+            only_opp = e2e.select_complementary_view_frame(
+                [{'rgb_path': p_a, 'T_d2w': T_a, 'depth_m': None}, {'rgb_path': p_opp, 'T_d2w': T_opp, 'depth_m': None}],
+                inst_dict, order, best_frame, axis_inv, info, axis,
+            )
+            assert only_opp is None, f"仅剩 175° 对面帧时必须拒绝，防止左右反转: {only_opp}"
+    finally:
+        e2e.project_aligned_to_frame = orig_proj
+    print("[Test 26] PASS: select_complementary_view_frame 同半空间 55° 优选与 175° 防反转通过")
+
+
+def test_27_dual_view_verify_agreement_and_rescue():
+    """验证 dual_view_verify 在 high-conf 快退、双视角一致确认、及分歧 1v1 救援时均按契约工作。"""
+    import tempfile
+    from PIL import Image
+    import e2e_harness_eval as e2e
+
+    def _mk(x):
+        pts = np.column_stack([np.linspace(x - 0.2, x + 0.2, 30), np.zeros(30), np.full(30, 0.4)]).astype(np.float32)
+        return {'bbox': [float(x), 0.0, 0.4, 0.5, 0.5, 0.8], 'pts_aligned': pts, 'n_frames': 4, 'mean_score': 0.9, 'frame_ids': [0, 1, 2, 3]}
+
+    T_a = _make_camera_pose([0.0, -3.0, 1.2], [0.0, 0.0, 0.5])
+    a55 = np.radians(55.0)
+    T_b = _make_camera_pose([3.0 * np.sin(a55), -3.0 * np.cos(a55), 1.2], [0.0, 0.0, 0.5])
+
+    with tempfile.TemporaryDirectory() as tmp:
+        scene, sc_cache = _build_tiny_mock_scene_cache(tmp)
+        origs = (
+            e2e.scan_class_clusters, e2e.parse_query_targets, e2e.project_aligned_to_frame,
+            e2e.render_heading_bev, e2e.render_finalist_wide_context, e2e.render_candidate_gallery,
+            e2e.build_spatial_table, e2e.build_pairwise_finalist_table,
+            e2e.ask_b4_shortlist, e2e.ask_b4_finalists,
+        )
+        counters = {'shortlist': 0, 'finalists': 0}
+
+        def mock_scan(proc, model, fpaths, triples, info, axis, cls_name, **kw):
+            if len(fpaths) == 24:
+                return [_mk(float(i * 2)) for i in range(6)], [
+                    {'rgb_path': fpaths[0], 'T_d2w': T_a, 'depth_m': None},
+                    {'rgb_path': fpaths[1], 'T_d2w': T_b, 'depth_m': None},
+                ]
+            return [], []
+
+        try:
+            e2e.scan_class_clusters = mock_scan
+            e2e.parse_query_targets = lambda c, d, return_explicit=False: (('chair', ['table'], []) if return_explicit else ('chair', ['table']))
+            e2e.project_aligned_to_frame = lambda pts, T, ax, info, depth_m=None, **k: (np.full(25, 80, int), np.full(25, 60, int), np.ones(len(pts), dtype=bool))
+            e2e.render_heading_bev = lambda *a, **k: Image.new('RGB', (100, 100), (0, 0, 0))
+            e2e.render_finalist_wide_context = lambda *a, **k: None
+            e2e.render_candidate_gallery = lambda *a, **k: None
+            e2e.build_spatial_table = lambda *a, **k: "tbl"
+            e2e.build_pairwise_finalist_table = lambda *a, **k: "pwtbl"
+
+            # Case A: high confidence & pass1 == pass2 -> skip View B
+            counters['shortlist'] = counters['finalists'] = 0
+            e2e.ask_b4_shortlist = lambda *a, **k: (counters.__setitem__('shortlist', counters['shortlist'] + 1) or ([1, 2], 1, 'high', 'sure'))
+            e2e.ask_b4_finalists = lambda *a, **k: (counters.__setitem__('finalists', counters['finalists'] + 1) or (1, 'ok1'))
+            ra = e2e.run_single_query_e2e(
+                0, scene, 'the chair', [10.0, 0.0, 0.4, 0.5, 0.5, 0.8],
+                None, None, None, tmp, tmp, os.path.join(tmp, 'out'),
+                sc_cache, fallback_coarse_frames=0, direct_finalist_max_n=4, no_tiebreak=True,
+                shortlist_max_k=3, shortlist_pad_min=2, dual_view_verify=True, dual_view_min_clusters=5,
+                use_two_pass=True, use_target_refine=False, use_active_rescue=False,
+            )
+            assert ra['dual_view_triggered'] is False and counters == {'shortlist': 1, 'finalists': 1}, f"Case A 失败: {ra}, {counters}"
+
+            # Case B: medium confidence & View B agrees -> no extra 1v1
+            counters['shortlist'] = counters['finalists'] = 0
+
+            def sl_agree(client, fp_p, *a, **k):
+                counters['shortlist'] += 1
+                return ([1, 3], 1, 'medium', 'agree')
+
+            e2e.ask_b4_shortlist = sl_agree
+            e2e.ask_b4_finalists = lambda *a, **k: (counters.__setitem__('finalists', counters['finalists'] + 1) or (1, 'ok1'))
+            rb = e2e.run_single_query_e2e(
+                1, scene, 'the chair', [10.0, 0.0, 0.4, 0.5, 0.5, 0.8],
+                None, None, None, tmp, tmp, os.path.join(tmp, 'out'),
+                sc_cache, fallback_coarse_frames=0, direct_finalist_max_n=4, no_tiebreak=True,
+                shortlist_max_k=3, shortlist_pad_min=2, dual_view_verify=True, dual_view_min_clusters=5,
+                use_two_pass=True, use_target_refine=False, use_active_rescue=False,
+            )
+            assert rb['dual_view_triggered'] is True and rb['dual_view_disagreed'] is False
+            assert counters == {'shortlist': 2, 'finalists': 1}, f"Case B 失败: {counters}"
+
+            # Case C: View A misses #6, View B nominates #6, H2H rescues #6
+            counters['shortlist'] = counters['finalists'] = 0
+
+            def sl_rescue(client, fp_p, *a, **k):
+                counters['shortlist'] += 1
+                if '_fp_vb' in fp_p:
+                    return ([6, 1], 6, 'medium', 'view_b_sees_6')
+                return ([1, 2], 1, 'medium', 'view_a_miss')
+
+            def fin_rescue(client, wctx, fbv, pw, desc, fids, fp_path=None):
+                counters['finalists'] += 1
+                if set(fids) == {1, 6}:
+                    return 6, 'rescued_6'
+                return 1, 'wrong_1'
+
+            e2e.ask_b4_shortlist = sl_rescue
+            e2e.ask_b4_finalists = fin_rescue
+            rc = e2e.run_single_query_e2e(
+                2, scene, 'the chair', [10.0, 0.0, 0.4, 0.5, 0.5, 0.8],
+                None, None, None, tmp, tmp, os.path.join(tmp, 'out'),
+                sc_cache, fallback_coarse_frames=0, direct_finalist_max_n=4, no_tiebreak=True,
+                shortlist_max_k=3, shortlist_pad_min=2, dual_view_verify=True, dual_view_min_clusters=5,
+                use_two_pass=True, use_target_refine=False, use_active_rescue=False,
+            )
+            assert rc['dual_view_triggered'] is True and rc['dual_view_disagreed'] is True
+            assert rc['single_view_pick'] == 1 and rc['pick'] == 6 and rc['view_b_pick'] == 6
+            assert rc['pred_iou_single_view'] == 0.0 and rc['pred_iou'] >= 0.8
+            assert rc['oracle_in_finalists'] is False and rc['oracle_in_union_finalists'] is True
+            assert counters == {'shortlist': 2, 'finalists': 2}, f"Case C 失败: {counters}"
+        finally:
+            (e2e.scan_class_clusters, e2e.parse_query_targets, e2e.project_aligned_to_frame,
+             e2e.render_heading_bev, e2e.render_finalist_wide_context, e2e.render_candidate_gallery,
+             e2e.build_spatial_table, e2e.build_pairwise_finalist_table,
+             e2e.ask_b4_shortlist, e2e.ask_b4_finalists) = origs
+    print("[Test 27] PASS: 自适应双视角复核 (high-conf快退 / 一致确认 / 分歧1v1救援) 全部通过")
+
+
+def test_28_natural_shortlist_max_k3_no_forced_4():
+    """验证 shortlist_max_k=3, shortlist_pad_min=2 在 nc=8 且初筛只给 [2, 5] 时保留自然 2 席，不强行塞满 4 席。"""
+    import tempfile
+    from PIL import Image
+    import e2e_harness_eval as e2e
+
+    def _mk(x):
+        pts = np.column_stack([np.linspace(x - 0.2, x + 0.2, 30), np.zeros(30), np.full(30, 0.4)]).astype(np.float32)
+        return {'bbox': [float(x), 0.0, 0.4, 0.5, 0.5, 0.8], 'pts_aligned': pts, 'n_frames': 4, 'mean_score': 0.9, 'frame_ids': [0, 1, 2, 3]}
+
+    with tempfile.TemporaryDirectory() as tmp:
+        scene, sc_cache = _build_tiny_mock_scene_cache(tmp)
+        origs = (
+            e2e.scan_class_clusters, e2e.parse_query_targets, e2e.project_aligned_to_frame,
+            e2e.render_heading_bev, e2e.render_finalist_wide_context, e2e.render_candidate_gallery,
+            e2e.build_spatial_table, e2e.build_pairwise_finalist_table,
+            e2e.ask_b4_shortlist, e2e.ask_b4_finalists,
+        )
+        try:
+            e2e.scan_class_clusters = lambda proc, model, fpaths, *a, **k: (
+                ([_mk(float(i * 2)) for i in range(8)], [{'rgb_path': fpaths[0], 'T_d2w': np.eye(4), 'depth_m': None}])
+                if len(fpaths) == 24 else ([], [])
+            )
+            e2e.parse_query_targets = lambda c, d, return_explicit=False: (('chair', ['table'], []) if return_explicit else ('chair', ['table']))
+            e2e.project_aligned_to_frame = lambda pts, T, ax, info, depth_m=None, **k: (np.full(25, 80, int), np.full(25, 60, int), np.ones(len(pts), dtype=bool))
+            e2e.render_heading_bev = lambda *a, **k: Image.new('RGB', (100, 100), (0, 0, 0))
+            e2e.render_finalist_wide_context = lambda *a, **k: None
+            e2e.render_candidate_gallery = lambda *a, **k: None
+            e2e.build_spatial_table = lambda *a, **k: "tbl"
+            e2e.build_pairwise_finalist_table = lambda *a, **k: "pwtbl"
+            e2e.ask_b4_shortlist = lambda *a, **k: ([2, 5], 2, 'medium', 'natural_two')
+            e2e.ask_b4_finalists = lambda *a, **k: (5, 'pick5')
+
+            rec = e2e.run_single_query_e2e(
+                0, scene, 'the chair', [8.0, 0.0, 0.4, 0.5, 0.5, 0.8],
+                None, None, None, tmp, tmp, os.path.join(tmp, 'out'),
+                sc_cache, fallback_coarse_frames=0, direct_finalist_max_n=4, no_tiebreak=True,
+                shortlist_max_k=3, shortlist_pad_min=2,
+                use_two_pass=True, use_target_refine=False, use_active_rescue=False,
+            )
+            assert rec['finalists'] == [2, 5], f"不应强行塞满 4 席: {rec['finalists']}"
+        finally:
+            (e2e.scan_class_clusters, e2e.parse_query_targets, e2e.project_aligned_to_frame,
+             e2e.render_heading_bev, e2e.render_finalist_wide_context, e2e.render_candidate_gallery,
+             e2e.build_spatial_table, e2e.build_pairwise_finalist_table,
+             e2e.ask_b4_shortlist, e2e.ask_b4_finalists) = origs
+    print("[Test 28] PASS: 自然 shortlist_max_k=3, pad_min=2 保留 [2, 5] 零强行凑席通过")
+
+
 if __name__ == '__main__':
     test_cross_view_non_overlapping_and_sibling_separation()
     test_real_rgbd_fusion_bev()
@@ -1512,4 +2001,12 @@ if __name__ == '__main__':
     test_18_finalist_wide_context_grid_layout()
     test_19_query_normalization_and_bad_targets()
     test_20_m2_gallery_frame_visibility()
+    test_21_parse_query_generic_retry()
+    test_22_zero_multiview_m2_gate()
+    test_23_direct_finalist_max4_and_no_tiebreak()
+    test_24_shortlist_deterministic_padding()
+    test_25_core_preserve_orig_and_xy_guard()
+    test_26_complementary_view_frame_selection()
+    test_27_dual_view_verify_agreement_and_rescue()
+    test_28_natural_shortlist_max_k3_no_forced_4()
     print("ALL_VIEW_CONSENSUS_TESTS_PASSED")

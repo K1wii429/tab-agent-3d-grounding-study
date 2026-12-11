@@ -1,6 +1,8 @@
 === Offline Full-Precision CPU Replay Audit (n=250, scenes=115) ===
-Manifest: D:\HuaweiMoveData\Users\K1wii\Desktop\work for antigravity\TAB-3D-Grounding-Project\tab_cloud\anno_250_with_gt.json
+Manifest: d:\HuaweiMoveData\Users\K1wii\Desktop\work for antigravity\TAB-3D-Grounding-Project\tab_cloud\anno_250_with_gt.json
 
+[TAB-Official] rows=250/250 (paper_iou from released scanref_results.json)
+               @0.5=113/250 (45.20%) | @0.25=178/250 (71.20%) | mIoU=0.4213 | unique=52/92 (56.52%) | multiple=61/158 (38.61%)
 [TAB-Base] rows=250/250 dup=0 miss=0 extra=0 scene_err=0 inv_box=1 flip50=0 flip25=0
            @0.5=103/250 (41.20%) | @0.25=163/250 (65.20%) | mIoU=0.3977 | unique=53/92 (57.6%) | multiple=50/158 (31.6%) | speed=563.1s/q
 [E2E-v2.1] rows=250/250 dup=0 miss=0 extra=0 scene_err=0 inv_box=0 flip50=0 flip25=0
@@ -9,8 +11,36 @@ Manifest: D:\HuaweiMoveData\Users\K1wii\Desktop\work for antigravity\TAB-3D-Grou
            @0.5=97/250 (38.80%) | @0.25=135/250 (54.00%) | mIoU=0.3357 | unique=48/92 (52.2%) | multiple=49/158 (31.0%) | speed=52.7s/q
 [E2E-v5.2] rows=250/250 dup=0 miss=0 extra=0 scene_err=0 inv_box=0 flip50=0 flip25=0
            @0.5=98/250 (39.20%) | @0.25=140/250 (56.00%) | mIoU=0.3433 | unique=45/92 (48.9%) | multiple=53/158 (33.5%) | speed=64.2s/q
+[E2E-v6.0] rows=250/250 dup=0 miss=0 extra=0 scene_err=0 inv_box=0 flip50=0 flip25=0
+           @0.5=95/250 (38.00%) | @0.25=131/250 (52.40%) | mIoU=0.3203 | unique=46/92 (50.0%) | multiple=49/158 (31.0%) | speed=75.1s/q
+[E2E-v6.1] rows=250/250 dup=0 miss=0 extra=0 scene_err=0 inv_box=0 flip50=0 flip25=0
+           @0.5=100/250 (40.00%) | @0.25=136/250 (54.40%) | mIoU=0.3297 | unique=47/92 (51.1%) | multiple=53/158 (33.5%) | speed=66.5s/q
+[E2E-v6.2] rows=250/250 dup=0 miss=0 extra=0 scene_err=0 inv_box=0 flip50=0 flip25=0
+           @0.5=93/250 (37.20%) | @0.25=137/250 (54.80%) | mIoU=0.3288 | unique=45/92 (48.9%) | multiple=48/158 (30.4%) | speed=67.4s/q
+[E2E-v6.3] rows=250/250 dup=0 miss=0 extra=0 scene_err=0 inv_box=0 flip50=0 flip25=0
+           @0.5=106/250 (42.40%) | @0.25=145/250 (58.00%) | mIoU=0.3547 | unique=47/92 (51.1%) | multiple=59/158 (37.3%) | speed=88.0s/q
 
 === Paired Comparisons (Exact float64 @0.5 + Scene-Clustered Bootstrap 95% CI, B=10000) ===
+E2E-v6.3 vs TAB-Official: diff=-2.80pp (+30/-37, 11=76, 00=107), McNemar exact p=0.4638 | scene-boot Acc@0.5 CI=[-9.69, +3.81]pp | mIoU diff=-0.0666 CI=[-0.1028, -0.0316]
+E2E-v6.3 vs TAB-Base: diff=+1.20pp (+34/-31, 11=72, 00=113), McNemar exact p=0.8043 | scene-boot Acc@0.5 CI=[-5.91, +8.16]pp | mIoU diff=-0.0430 CI=[-0.0825, -0.0054]
+E2E-v6.3 vs E2E-v6.1: diff=+2.40pp (+13/-7, 11=93, 00=137), McNemar exact p=0.2632 | scene-boot Acc@0.5 CI=[-1.22, +6.00]pp | mIoU diff=+0.0250 CI=[+0.0031, +0.0479]
+E2E-v6.3 vs E2E-v6.2: diff=+5.20pp (+16/-3, 11=90, 00=141), McNemar exact p=0.0044 | scene-boot Acc@0.5 CI=[+1.71, +8.79]pp | mIoU diff=+0.0259 CI=[+0.0005, +0.0516]
+E2E-v6.3 vs E2E-v5.2: diff=+3.20pp (+16/-8, 11=90, 00=136), McNemar exact p=0.1516 | scene-boot Acc@0.5 CI=[-0.89, +7.55]pp | mIoU diff=+0.0114 CI=[-0.0132, +0.0352]
+E2E-v6.2 vs TAB-Official: diff=-8.00pp (+25/-45, 11=68, 00=112), McNemar exact p=0.0225 | scene-boot Acc@0.5 CI=[-15.13, -0.90]pp | mIoU diff=-0.0926 CI=[-0.1301, -0.0560]
+E2E-v6.2 vs TAB-Base: diff=-4.00pp (+29/-39, 11=64, 00=118), McNemar exact p=0.2750 | scene-boot Acc@0.5 CI=[-11.25, +3.05]pp | mIoU diff=-0.0689 CI=[-0.1103, -0.0290]
+E2E-v6.2 vs E2E-v6.1: diff=-2.80pp (+9/-16, 11=84, 00=141), McNemar exact p=0.2295 | scene-boot Acc@0.5 CI=[-6.67, +1.13]pp | mIoU diff=-0.0010 CI=[-0.0253, +0.0241]
+E2E-v6.2 vs E2E-v5.2: diff=-2.00pp (+11/-16, 11=82, 00=141), McNemar exact p=0.4421 | scene-boot Acc@0.5 CI=[-6.36, +2.27]pp | mIoU diff=-0.0145 CI=[-0.0422, +0.0125]
+E2E-v6.1 vs TAB-Official: diff=-5.20pp (+28/-41, 11=72, 00=109), McNemar exact p=0.1480 | scene-boot Acc@0.5 CI=[-11.58, +0.86]pp | mIoU diff=-0.0916 CI=[-0.1283, -0.0566]
+E2E-v6.1 vs TAB-Base: diff=-1.20pp (+30/-33, 11=70, 00=117), McNemar exact p=0.8013 | scene-boot Acc@0.5 CI=[-7.66, +5.12]pp | mIoU diff=-0.0680 CI=[-0.1025, -0.0349]
+E2E-v6.1 vs E2E-v5.2: diff=+0.80pp (+16/-14, 11=84, 00=136), McNemar exact p=0.8555 | scene-boot Acc@0.5 CI=[-3.67, +5.33]pp | mIoU diff=-0.0136 CI=[-0.0382, +0.0101]
+E2E-v6.1 vs E2E-v6.0: diff=+2.00pp (+15/-10, 11=85, 00=140), McNemar exact p=0.4244 | scene-boot Acc@0.5 CI=[-1.72, +5.77]pp | mIoU diff=+0.0094 CI=[-0.0161, +0.0349]
+E2E-v6.0 vs TAB-Official: diff=-7.20pp (+24/-42, 11=71, 00=113), McNemar exact p=0.0356 | scene-boot Acc@0.5 CI=[-13.43, -1.19]pp | mIoU diff=-0.1010 CI=[-0.1369, -0.0672]
+E2E-v5.2 vs TAB-Official: diff=-6.00pp (+24/-39, 11=74, 00=113), McNemar exact p=0.0769 | scene-boot Acc@0.5 CI=[-12.74, +0.46]pp | mIoU diff=-0.0780 CI=[-0.1166, -0.0403]
+TAB-Base vs TAB-Official: diff=-4.00pp (+15/-25, 11=88, 00=122), McNemar exact p=0.1539 | scene-boot Acc@0.5 CI=[-8.89, +1.23]pp | mIoU diff=-0.0237 CI=[-0.0500, +0.0039]
+E2E-v6.0 vs E2E-v5.2: diff=-1.20pp (+17/-20, 11=78, 00=135), McNemar exact p=0.7428 | scene-boot Acc@0.5 CI=[-6.02, +3.50]pp | mIoU diff=-0.0230 CI=[-0.0538, +0.0062]
+E2E-v6.0 vs E2E-v2.1: diff=+4.80pp (+24/-12, 11=71, 00=143), McNemar exact p=0.0652 | scene-boot Acc@0.5 CI=[-0.40, +9.74]pp | mIoU diff=+0.0300 CI=[-0.0059, +0.0634]
+E2E-v6.0 vs E2E-v4.3: diff=-0.80pp (+20/-22, 11=75, 00=133), McNemar exact p=0.8776 | scene-boot Acc@0.5 CI=[-6.28, +4.49]pp | mIoU diff=-0.0154 CI=[-0.0454, +0.0146]
+E2E-v6.0 vs TAB-Base: diff=-3.20pp (+31/-39, 11=64, 00=116), McNemar exact p=0.4030 | scene-boot Acc@0.5 CI=[-9.52, +3.03]pp | mIoU diff=-0.0774 CI=[-0.1160, -0.0404]
 E2E-v5.2 vs E2E-v2.1: diff=+6.00pp (+21/-6, 11=77, 00=146), McNemar exact p=0.0059 | scene-boot Acc@0.5 CI=[+1.28, +10.37]pp | mIoU diff=+0.0529 CI=[+0.0286, +0.0784]
 E2E-v5.2 vs E2E-v4.3: diff=+0.40pp (+17/-16, 11=81, 00=136), McNemar exact p=1.0000 | scene-boot Acc@0.5 CI=[-4.55, +5.22]pp | mIoU diff=+0.0076 CI=[-0.0155, +0.0309]
 E2E-v5.2 vs TAB-Base: diff=-2.00pp (+26/-31, 11=72, 00=121), McNemar exact p=0.5966 | scene-boot Acc@0.5 CI=[-8.15, +3.97]pp | mIoU diff=-0.0544 CI=[-0.0905, -0.0193]

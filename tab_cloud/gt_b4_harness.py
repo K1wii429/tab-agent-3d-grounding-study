@@ -626,15 +626,23 @@ def parse_shortlist(out, max_id, max_k=3):
     return top_cands[:max_k], pick, conf, reason
 
 
-def ask_b4_shortlist(client, fp_path, bev_path, spatial_table, desc, max_id, gallery_path=None):
-    """Stage 2 Pass 1：全局初筛并给出最多 3 至 4 名决赛候选及置信度。"""
-    max_k = 4 if int(max_id) >= 6 else 3
-    multi_hint = (
-        f"Because N >= 3 candidates exist, you MUST select 2 to {max_k} plausible finalists in \"top_candidates\" and set \"confidence\": \"medium\" "
-        "so a zoomed multi-view judge can verify fine attributes, landmark adjacency, and global row/ordinal ranks.\n"
-        if int(max_id) >= 3 else
-        "Select the plausible finalist IDs in \"top_candidates\" ranked best-first.\n"
-    )
+def ask_b4_shortlist(client, fp_path, bev_path, spatial_table, desc, max_id, gallery_path=None, max_k=3):
+    """Stage 2 Pass 1：全局初筛并给出最多 max_k 名决赛候选及置信度。"""
+    eff_k = min(int(max_id), max(1, int(max_k)))
+    if int(max_id) >= 5 and eff_k >= 4:
+        multi_hint = (
+            f"Because N >= 5 candidates exist, you MUST output ALL {eff_k} distinct most plausible finalist IDs in \"top_candidates\" "
+            "(never stop at just 2 IDs) and set \"confidence\": \"medium\". Include candidates near mentioned landmarks and both ends/sides when spatial wording is subtle, "
+            "so the zoomed 2-view judge can verify fine attributes, landmark adjacency, and global ordinal ranks.\n"
+        )
+    elif int(max_id) >= 3:
+        multi_hint = (
+            f"Because N >= 3 candidates exist, select 2 to {eff_k} most plausible finalists in \"top_candidates\" ranked best-first. "
+            "Set \"confidence\": \"high\" ONLY if one candidate is unmistakably unique with zero ambiguity; otherwise set \"confidence\": \"medium\" "
+            "so a zoomed multi-view judge can verify fine attributes, landmark adjacency, and global row/ordinal ranks.\n"
+        )
+    else:
+        multi_hint = "Select the plausible finalist IDs in \"top_candidates\" ranked best-first.\n"
     sys_p = (
         "You are a precise 3D visual grounding screener given:\n"
         "1) Image 1: First-person RGB view with candidates labeled 1..N.\n"
@@ -657,7 +665,7 @@ def ask_b4_shortlist(client, fp_path, bev_path, spatial_table, desc, max_id, gal
         content.append({'type': 'image', 'image': gallery_path})
     content.append({
         'type': 'text',
-        'text': spatial_table + f'\n\nTarget Description: "{desc}"\nReturn ONLY JSON with top_candidates (1..{max_id}, max {max_k}), pick, confidence, reason.',
+        'text': spatial_table + f'\n\nTarget Description: "{desc}"\nReturn ONLY JSON with top_candidates (1..{max_id}, max {eff_k}), pick, confidence, reason.',
     })
     msgs = [
         {'role': 'system', 'content': [{'type': 'text', 'text': sys_p}]},
@@ -665,7 +673,7 @@ def ask_b4_shortlist(client, fp_path, bev_path, spatial_table, desc, max_id, gal
     ]
     for _ in range(2):
         out = client.response(msgs)
-        top_cands, pick, conf, why = parse_shortlist(out, max_id, max_k=max_k)
+        top_cands, pick, conf, why = parse_shortlist(out, max_id, max_k=eff_k)
         if 1 <= pick <= max_id and top_cands:
             return top_cands, pick, conf, why
         msgs.append({'role': 'assistant', 'content': [{'type': 'text', 'text': out or ''}]})

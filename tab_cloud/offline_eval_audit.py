@@ -153,6 +153,7 @@ def main():
     base_dir = os.path.dirname(os.path.abspath(__file__))
     ap = argparse.ArgumentParser()
     ap.add_argument('--anno', default=os.path.join(base_dir, 'anno_250_with_gt.json'))
+    ap.add_argument('--results_dir', default='')
     ap.add_argument('--out', default=os.path.join(base_dir, 'e2e_results', 'audit_full250_cpu_replay.txt'))
     args = ap.parse_args()
 
@@ -160,14 +161,17 @@ def main():
     anno_list.sort(key=lambda a: int(a['idx']))
     n = len(anno_list)
     n_scenes = len({a['scene_id'] for a in anno_list})
+    e2e_dir = args.results_dir if args.results_dir else os.path.join(base_dir, 'e2e_results')
 
     runs_spec = [
         ('TAB-Base', os.path.join(base_dir, 'results_full250', 'results.jsonl'), 'iou', 'pred_bbox'),
-        ('E2E-v2.1', os.path.join(base_dir, 'e2e_results', 'results_e2e_full250_v21.jsonl'), 'pred_iou', 'pred_bbox'),
-        ('E2E-v4.3', os.path.join(base_dir, 'e2e_results', 'results_e2e_full250_v43.jsonl'), 'pred_iou', 'pred_bbox'),
-        ('E2E-v5.2', os.path.join(base_dir, 'e2e_results', 'results_e2e_full250_v52.jsonl'), 'pred_iou', 'pred_bbox'),
-        ('E2E-v6.0', os.path.join(base_dir, 'e2e_results', 'results_e2e_full250_v60.jsonl'), 'pred_iou', 'pred_bbox'),
-        ('E2E-v6.1', os.path.join(base_dir, 'e2e_results', 'results_e2e_full250_v61.jsonl'), 'pred_iou', 'pred_bbox'),
+        ('E2E-v2.1', os.path.join(e2e_dir, 'results_e2e_full250_v21.jsonl'), 'pred_iou', 'pred_bbox'),
+        ('E2E-v4.3', os.path.join(e2e_dir, 'results_e2e_full250_v43.jsonl'), 'pred_iou', 'pred_bbox'),
+        ('E2E-v5.2', os.path.join(e2e_dir, 'results_e2e_full250_v52.jsonl'), 'pred_iou', 'pred_bbox'),
+        ('E2E-v6.0', os.path.join(e2e_dir, 'results_e2e_full250_v60.jsonl'), 'pred_iou', 'pred_bbox'),
+        ('E2E-v6.1', os.path.join(e2e_dir, 'results_e2e_full250_v61.jsonl'), 'pred_iou', 'pred_bbox'),
+        ('E2E-v6.2', os.path.join(e2e_dir, 'results_e2e_full250_v62.jsonl'), 'pred_iou', 'pred_bbox'),
+        ('E2E-v6.3', os.path.join(e2e_dir, 'results_e2e_full250_v63.jsonl'), 'pred_iou', 'pred_bbox'),
     ]
 
     lines = []
@@ -241,6 +245,15 @@ def main():
 
     emit("\n=== Paired Comparisons (Exact float64 @0.5 + Scene-Clustered Bootstrap 95% CI, B=10000) ===")
     pairs = [
+        ('E2E-v6.3', 'TAB-Official'),
+        ('E2E-v6.3', 'TAB-Base'),
+        ('E2E-v6.3', 'E2E-v6.1'),
+        ('E2E-v6.3', 'E2E-v6.2'),
+        ('E2E-v6.3', 'E2E-v5.2'),
+        ('E2E-v6.2', 'TAB-Official'),
+        ('E2E-v6.2', 'TAB-Base'),
+        ('E2E-v6.2', 'E2E-v6.1'),
+        ('E2E-v6.2', 'E2E-v5.2'),
         ('E2E-v6.1', 'TAB-Official'),
         ('E2E-v6.1', 'TAB-Base'),
         ('E2E-v6.1', 'E2E-v5.2'),
