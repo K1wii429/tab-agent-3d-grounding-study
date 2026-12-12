@@ -180,37 +180,40 @@ def main():
             continue
 
         meta, npz = load_pool_item(args.pool_dir, idx)
-        if meta.get('scene_id') != scene_id:
-            raise RuntimeError(f'Pool scene mismatch idx={idx}: {meta.get("scene_id")} vs {scene_id}')
-        clusters_meta = meta.get('clusters_meta', [])
-        n_clusters = len(clusters_meta)
+        try:
+            if meta.get('scene_id') != scene_id:
+                raise RuntimeError(f'Pool scene mismatch idx={idx}: {meta.get("scene_id")} vs {scene_id}')
+            clusters_meta = meta.get('clusters_meta', [])
+            n_clusters = len(clusters_meta)
 
-        if n_clusters == 0:
-            for arm in pending_arms:
-                rec = {
-                    'idx': idx, 'scene_id': scene_id, 'arm': arm, 'run_id': arm_state[arm]['run_id'],
-                    'status': 'no_clusters', 'n_clusters': 0, 'pick': 0, 'pred_bbox': None, 'why': '', 'elapsed_s': 0.0,
-                }
-                arm_state[arm]['fout'].write(json.dumps(rec, ensure_ascii=False, allow_nan=False) + '\n')
-                arm_state[arm]['fout'].flush()
-            continue
+            if n_clusters == 0:
+                for arm in pending_arms:
+                    rec = {
+                        'idx': idx, 'scene_id': scene_id, 'arm': arm, 'run_id': arm_state[arm]['run_id'],
+                        'status': 'no_clusters', 'n_clusters': 0, 'pick': 0, 'pred_bbox': None, 'why': '', 'elapsed_s': 0.0,
+                    }
+                    arm_state[arm]['fout'].write(json.dumps(rec, ensure_ascii=False, allow_nan=False) + '\n')
+                    arm_state[arm]['fout'].flush()
+                continue
 
-        if n_clusters == 1:
-            for arm in pending_arms:
-                rec = {
-                    'idx': idx, 'scene_id': scene_id, 'arm': arm, 'run_id': arm_state[arm]['run_id'],
-                    'status': 'ok', 'n_clusters': 1, 'pick': 1, 'pred_bbox': clusters_meta[0]['bbox'],
-                    'why': 'single_cluster', 'elapsed_s': 0.0,
-                }
-                arm_state[arm]['fout'].write(json.dumps(rec, ensure_ascii=False, allow_nan=False) + '\n')
-                arm_state[arm]['fout'].flush()
-            continue
+            if n_clusters == 1:
+                for arm in pending_arms:
+                    rec = {
+                        'idx': idx, 'scene_id': scene_id, 'arm': arm, 'run_id': arm_state[arm]['run_id'],
+                        'status': 'ok', 'n_clusters': 1, 'pick': 1, 'pred_bbox': clusters_meta[0]['bbox'],
+                        'why': 'single_cluster', 'elapsed_s': 0.0,
+                    }
+                    arm_state[arm]['fout'].write(json.dumps(rec, ensure_ascii=False, allow_nan=False) + '\n')
+                    arm_state[arm]['fout'].flush()
+                continue
 
-        inst_dict, order = _build_inst_from_pool(meta, npz)
-        pts_scene = np.asarray(npz['pts_scene'], dtype=np.float32) if 'pts_scene' in npz else np.zeros((0, 3), dtype=np.float32)
-        cols_scene = np.asarray(npz['cols_scene'], dtype=np.uint8) if 'cols_scene' in npz else np.zeros((0, 3), dtype=np.uint8)
-        axis = np.asarray(npz['axis'], dtype=np.float64)
-        T_best = np.asarray(npz['T_best'], dtype=np.float64)
+            inst_dict, order = _build_inst_from_pool(meta, npz)
+            pts_scene = np.asarray(npz['pts_scene'], dtype=np.float32) if 'pts_scene' in npz else np.zeros((0, 3), dtype=np.float32)
+            cols_scene = np.asarray(npz['cols_scene'], dtype=np.uint8) if 'cols_scene' in npz else np.zeros((0, 3), dtype=np.uint8)
+            axis = np.asarray(npz['axis'], dtype=np.float64)
+            T_best = np.asarray(npz['T_best'], dtype=np.float64)
+        finally:
+            npz.close()
         info = meta.get('info', {})
         target_cls = meta.get('target_cls', 'object')
         fp_path = os.path.join(args.pool_dir, meta['fp_img']) if meta.get('fp_img') else None

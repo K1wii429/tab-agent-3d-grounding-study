@@ -1,0 +1,26 @@
+=== Suite A: Matched-Pool Causal Ablation Audit (n=250) ===
+
+[A0] Matched-Pool Adaptive Dual-View Verification (E2E-v6.3):
+  Triggered=104/250 | Disagreed=64/250
+  SingleView (pre-refine) : 97/250 (38.80%) | mIoU=0.3301
+  DualView   (pre-refine) : 104/250 (41.60%) | mIoU=0.3532
+  DualView + CoreRefine   : 106/250 (42.40%) | mIoU=0.3547
+  DualView(pre) vs SingleView(pre): diff=+2.80pp (+7/-0), McNemar p=0.0156 | scene-boot CI=[+0.81, +5.31]pp | mIoU diff=+0.0232 CI=[+0.0094, +0.0397]
+  DualView+Core vs DualView(pre): diff=+0.80pp (+2/-0), McNemar p=0.5000 | scene-boot CI=[+0.00, +2.05]pp | mIoU diff=+0.0015 CI=[-0.0006, +0.0035]
+
+[A1] Matched-Pool 2x2 Backend Ablation (directional queries=179/250):
+  world_notbl : @0.5=77/250 (30.80%) | @0.25=48.40% | mIoU=0.2879 | dir@0.5=29.05% | non-dir@0.5=35.21% | miss=0
+  hbev_notbl  : @0.5=84/250 (33.60%) | @0.25=47.60% | mIoU=0.2960 | dir@0.5=34.64% | non-dir@0.5=30.99% | miss=0
+  world_tbl   : @0.5=89/250 (35.60%) | @0.25=50.80% | mIoU=0.3076 | dir@0.5=34.64% | non-dir@0.5=38.03% | miss=0
+  hbev_tbl    : @0.5=96/250 (38.40%) | @0.25=54.40% | mIoU=0.3289 | dir@0.5=37.99% | non-dir@0.5=39.44% | miss=0
+  hbev_notbl vs world_notbl: diff=+2.80pp (+14/-7), McNemar p=0.1892 | scene-boot CI=[-0.90, +6.55]pp | mIoU diff=+0.0081 CI=[-0.0204, +0.0360]
+  world_tbl vs world_notbl: diff=+4.80pp (+20/-8), McNemar p=0.0357 | scene-boot CI=[+0.81, +8.54]pp | mIoU diff=+0.0197 CI=[-0.0078, +0.0461]
+  hbev_tbl vs world_tbl: diff=+2.80pp (+15/-8), McNemar p=0.2100 | scene-boot CI=[-0.81, +6.30]pp | mIoU diff=+0.0213 CI=[+0.0011, +0.0422]
+  hbev_tbl vs hbev_notbl: diff=+4.80pp (+22/-10), McNemar p=0.0501 | scene-boot CI=[+0.41, +9.16]pp | mIoU diff=+0.0329 CI=[+0.0043, +0.0617]
+  hbev_tbl vs world_notbl: diff=+7.60pp (+27/-8), McNemar p=0.0019 | scene-boot CI=[+2.98, +12.10]pp | mIoU diff=+0.0410 CI=[+0.0114, +0.0705]
+  2x2 Interaction (Heading x Table) = +0.00pp | scene-boot 95% CI=[-5.11, +5.04]pp
+
+[A2] Matched-Mask Frontend Clustering Ablation (AABB-Union vs View-Consensus, n=250):
+  AABB-Union    : Oracle@0.5=98/250 (39.20%) | Oracle@0.25=62.80% | Oracle mIoU=0.3818 | mean_clusters=5.96
+  View-Consensus: Oracle@0.5=126/250 (50.40%) | Oracle@0.25=72.40% | Oracle mIoU=0.4408 | mean_clusters=6.60
+  View-Consensus vs AABB-Union: diff=+11.20pp (+39/-11), McNemar p=0.0001 | scene-boot CI=[+5.66, +16.87]pp | mIoU diff=+0.0590 CI=[+0.0305, +0.0885]

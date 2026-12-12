@@ -1,7 +1,7 @@
 # RUN_TICKET_VALIDATION — 顶会三套件验证云端执行工单
 
 - **目标版本**：`E2E-Frozen`（`E2E-v6.3` + 零额外调用开销 `alt_fp_path`，禁用 `--dual_view_always`）
-- **门禁模式**：两段式（阶段 0 预检与 32 项单测 -> 阶段 1 各套件 8 条冒烟 `AUTO_SHUTDOWN=0` -> 研发 Agent 复核放行 -> 阶段 2 全量执行 `AUTO_SHUTDOWN=1`）
+- **门禁模式**：两段式（阶段 0 预检与 33 项单测 -> 阶段 1 各套件 8 条冒烟 `AUTO_SHUTDOWN=0` -> 研发 Agent 复核放行 -> 阶段 2 全量执行 `AUTO_SHUTDOWN=1`）
 - **运维手册**：`TAB-3D-Grounding-Project\tab_cloud\ops\OPS_GUIDE.md`
 - **方案规格**：`TAB-3D-Grounding-Project\tab_cloud\ops\TOP_VENUE_VALIDATION_PLAN.md`
 - **回执输出**：分别写入 `RUN_REPORT_SUITE_A.md`、`RUN_REPORT_SUITE_B.md`、`RUN_REPORT_SUITE_C.md`
@@ -23,7 +23,7 @@ $env:TAB_SSH_PASSWORD = '<填入用户提供的单引号密码>'
 
 ---
 
-## 2. 阶段 0：预检、上传与远端 32 项单测
+## 2. 阶段 0：预检、上传与远端 33 项单测
 
 ### 2.1 预检 AutoDL 环境
 ```powershell
@@ -49,11 +49,11 @@ $env:TAB_SSH_PASSWORD = '<填入用户提供的单引号密码>'
 预期 MD5（上传后务必逐一核对完全一致）：
 - `gt_b4_harness.py`：`878db7d3b890f9307a85e8cd393b0ac6`
 - `e2e_harness_eval.py`：`dd818cf5104f57686c43c4a0b11b9358`
-- `ablate_matched_pool.py`：`fab17cc5288f8dfd9f4ffb74e49762cf`
-- `ablate_clustering_frontend.py`：`46bf88135e9195523802c1eeee12a45f`
+- `ablate_matched_pool.py`：`6dee894d1676a9a8a7cb7107da27a0d1`
+- `ablate_clustering_frontend.py`：`407320bfba75cedc7273ae1c34e6606e`
 - `build_scanrefer_holdout.py`：`4cbacb964cafe19860ae5991e00e2819`
 - `audit_validation_suites.py`：`960ca216d57c853f5ed9757f7846af3b`
-- `test_view_consensus.py`：`7b6bae069a4a809c7f3f11372df5c5aa`
+- `test_view_consensus.py`：`7ca8385fe449c174698e1ea15e21fb62`
 - `run_suite_a_ablation.sh`：`ab0a1c9aa625f026439c91451be7bd0e`
 - `run_suite_b_holdout.sh`：`958b961d2f2d3edfdada3a47fa428b31`
 - `run_suite_c_nr3d.sh`：`9d767af514e31c4113654cad59a0aad7`
@@ -63,7 +63,7 @@ $env:TAB_SSH_PASSWORD = '<填入用户提供的单引号密码>'
 & $PY_LOCAL $SSH run 'chmod +x /root/autodl-tmp/tab_cloud/run_suite_*.sh && awk ''/\r/{exit 1}'' /root/autodl-tmp/tab_cloud/run_suite_a_ablation.sh && awk ''/\r/{exit 1}'' /root/autodl-tmp/tab_cloud/run_suite_b_holdout.sh && awk ''/\r/{exit 1}'' /root/autodl-tmp/tab_cloud/run_suite_c_nr3d.sh && md5sum /root/autodl-tmp/tab_cloud/gt_b4_harness.py /root/autodl-tmp/tab_cloud/e2e_harness_eval.py /root/autodl-tmp/tab_cloud/ablate_matched_pool.py /root/autodl-tmp/tab_cloud/ablate_clustering_frontend.py /root/autodl-tmp/tab_cloud/build_scanrefer_holdout.py /root/autodl-tmp/tab_cloud/audit_validation_suites.py /root/autodl-tmp/tab_cloud/test_view_consensus.py /root/autodl-tmp/tab_cloud/run_suite_*.sh && echo LF_OK'
 ```
 
-### 2.4 远端单元测试（32 项）
+### 2.4 远端单元测试（33 项）
 ```powershell
 & $PY_LOCAL $SSH run 'PYTHONPATH=/root/autodl-tmp/tab-agent:/root/autodl-tmp/tab_cloud /root/autodl-tmp/tabenv/bin/python -u /root/autodl-tmp/tab_cloud/test_view_consensus.py' 300
 ```

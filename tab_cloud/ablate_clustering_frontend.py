@@ -77,7 +77,7 @@ def cluster_masks_aabb_baseline(mask_nodes, iou_thresh=0.25, max_clusters=14, cl
         pts_cat = np.vstack([np.asarray(mask_nodes[m]['pts'], dtype=np.float32) for m in members])
         if len(pts_cat) < 20:
             continue
-        pts_clean = _clean_instance_points(pts_cat, mode=clean_mode)
+        pts_clean = _clean_instance_points(pts_cat, clean_mode=clean_mode)
         if len(pts_clean) < 15:
             pts_clean = pts_cat
         bbox, pts_final = compute_robust_aabb(pts_clean, q_low=0.0, q_high=100.0, tail_jump_ratio=0.0)

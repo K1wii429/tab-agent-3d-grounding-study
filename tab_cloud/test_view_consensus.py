@@ -2137,6 +2137,88 @@ def test_32_audit_validation_suites_exact():
     print("[Test 32] PASS: 全精度 IoU 边界、2x2 交互 CI 与 Nr3D 实例匹配验证通过")
 
 
+def test_33_suite_a_ablation_scripts_smoke():
+    """验证 ablate_clustering_frontend.py 与 ablate_matched_pool.py 端到端接口与 4 臂消融调用链。"""
+    import tempfile
+    from PIL import Image
+    from ablate_clustering_frontend import cluster_masks_aabb_baseline
+    from ablate_matched_pool import ARM_SPECS, _build_inst_from_pool, load_pool_item
+    from e2e_harness_eval import _dump_candidate_pool
+    from gt_b4_harness import ask_b4_ablation, build_spatial_table
+
+    rng = np.random.default_rng(7)
+    # 1. 同掩码 AABB 连通分量聚类：2 个重叠帧的物体 A + 1 个分离物体 B
+    pts_a0 = rng.uniform([-0.2, -0.2, 0.0], [0.2, 0.2, 0.8], size=(60, 3)).astype(np.float32)
+    pts_a1 = rng.uniform([-0.18, -0.18, 0.02], [0.22, 0.22, 0.82], size=(60, 3)).astype(np.float32)
+    pts_b0 = rng.uniform([2.0, -0.2, 0.0], [2.4, 0.2, 0.8], size=(60, 3)).astype(np.float32)
+    mask_nodes = [
+        {'frame_idx': 0, 'local_id': 0, 'pts': pts_a0, 'score': 0.9},
+        {'frame_idx': 1, 'local_id': 0, 'pts': pts_a1, 'score': 0.88},
+        {'frame_idx': 0, 'local_id': 1, 'pts': pts_b0, 'score': 0.85},
+    ]
+    aabb_clusters = cluster_masks_aabb_baseline(mask_nodes, iou_thresh=0.25, max_clusters=14, clean_mode='strict')
+    assert len(aabb_clusters) == 2, f"期望 2 个 AABB 簇，实际 {len(aabb_clusters)}"
+    assert sorted(c['n_frames'] for c in aabb_clusters) == [1, 2]
+
+    # 2. 冻结候选池 dump -> 重建 -> 2x2 后端 4 臂调用链
+    with tempfile.TemporaryDirectory() as tmp:
+        pool_dir = os.path.join(tmp, 'pool')
+        fp_src = os.path.join(tmp, 'fp.jpg')
+        gal_src = os.path.join(tmp, 'gal.jpg')
+        Image.new('RGB', (120, 90), (40, 40, 40)).save(fp_src)
+        Image.new('RGB', (120, 90), (60, 60, 60)).save(gal_src)
+
+        axis = np.eye(4, dtype=np.float64)
+        T_cam = _make_camera_pose([0.0, -2.5, 1.2], [0.5, 0.0, 0.5])
+        sc_data = {
+            'pts_scene': np.vstack([pts_a0, pts_b0]),
+            'cols_scene': np.full((len(pts_a0) + len(pts_b0), 3), 120, dtype=np.uint8),
+        }
+        info = {'colorWidth': 640, 'colorHeight': 480, 'fx_color': 500.0, 'fy_color': 500.0, 'mx_color': 320.0, 'my_color': 240.0}
+        clusters_dump = [
+            {'bbox': [0.0, 0.0, 0.4, 0.4, 0.4, 0.8], 'pts_aligned': pts_a0, 'n_frames': 2, 'mean_score': 0.9, 'seg_prompt': 'chair'},
+            {'bbox': [2.2, 0.0, 0.4, 0.4, 0.4, 0.8], 'pts_aligned': pts_b0, 'n_frames': 1, 'mean_score': 0.85, 'seg_prompt': 'chair'},
+        ]
+        _dump_candidate_pool(
+            pool_dir, 5, 'scene0000_00', 'the chair on the left', 'chair', ['table'], ['table'],
+            clusters_dump, {'table': []}, sc_data, info, axis,
+            best_frame={'rgb_path': fp_src, 'T': T_cam}, alt_frame=None, fp_path=fp_src, gal_path=gal_src,
+        )
+        meta, npz = load_pool_item(pool_dir, 5)
+        try:
+            assert 'gt_bbox' not in meta and os.path.exists(os.path.join(pool_dir, meta['fp_img']))
+            inst_dict, order = _build_inst_from_pool(meta, npz)
+            assert order == [1, 2]
+
+            wbev_p = os.path.join(tmp, 'wbev.jpg')
+            hbev_p = os.path.join(tmp, 'hbev.jpg')
+            render_heading_bev(npz['pts_scene'], npz['cols_scene'], inst_dict, order, 'chair', npz['T_best'], npz['axis'], size=200, info=meta['info'], world_frame=True).save(wbev_p)
+            render_heading_bev(npz['pts_scene'], npz['cols_scene'], inst_dict, order, 'chair', npz['T_best'], npz['axis'], size=200, info=meta['info'], world_frame=False).save(hbev_p)
+            tbl = build_spatial_table(npz['pts_scene'], inst_dict, order, 'chair', npz['T_best'], npz['axis'], info=meta['info'])
+        finally:
+            npz.close()
+
+        seen_calls = []
+
+        class _MockClient:
+            def response(self, msgs):
+                seen_calls.append(msgs[1]['content'][-1]['text'])
+                return '{"pick": 2, "reason": "ok"}'
+
+        mc = _MockClient()
+        for arm, (bev_mode, use_tbl) in ARM_SPECS.items():
+            bev_p = wbev_p if bev_mode == 'world' else hbev_p
+            pk, why = ask_b4_ablation(
+                mc, os.path.join(pool_dir, meta['fp_img']), bev_p, tbl,
+                meta['description'], len(order), gallery_path=os.path.join(pool_dir, meta['gal_img']),
+                bev_mode=bev_mode, use_table=use_tbl,
+            )
+            assert pk == 2 and why == 'ok', f"arm={arm} pick 异常: {(pk, why)}"
+        assert len(seen_calls) == 4
+        assert '3D Spatial Summary' not in seen_calls[0] and '3D Spatial Summary' in seen_calls[2]
+    print("[Test 33] PASS: Suite A 聚类与 4 臂消融端到端接口验证通过")
+
+
 if __name__ == '__main__':
     test_cross_view_non_overlapping_and_sibling_separation()
     test_real_rgbd_fusion_bev()
@@ -2170,4 +2252,5 @@ if __name__ == '__main__':
     test_30_world_vs_heading_bev_geometry()
     test_31_holdout_split_disjoint_and_deterministic()
     test_32_audit_validation_suites_exact()
+    test_33_suite_a_ablation_scripts_smoke()
     print("ALL_VIEW_CONSENSUS_TESTS_PASSED")
