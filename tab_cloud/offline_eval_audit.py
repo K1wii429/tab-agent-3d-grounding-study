@@ -172,6 +172,7 @@ def main():
         ('E2E-v6.1', os.path.join(e2e_dir, 'results_e2e_full250_v61.jsonl'), 'pred_iou', 'pred_bbox'),
         ('E2E-v6.2', os.path.join(e2e_dir, 'results_e2e_full250_v62.jsonl'), 'pred_iou', 'pred_bbox'),
         ('E2E-v6.3', os.path.join(e2e_dir, 'results_e2e_full250_v63.jsonl'), 'pred_iou', 'pred_bbox'),
+        ('E2E-v6.4', os.path.join(e2e_dir, 'results_e2e_full250_v64.jsonl'), 'pred_iou', 'pred_bbox'),
     ]
 
     lines = []
@@ -245,6 +246,11 @@ def main():
 
     emit("\n=== Paired Comparisons (Exact float64 @0.5 + Scene-Clustered Bootstrap 95% CI, B=10000) ===")
     pairs = [
+        ('E2E-v6.4', 'TAB-Official'),
+        ('E2E-v6.4', 'TAB-Base'),
+        ('E2E-v6.4', 'E2E-v6.3'),
+        ('E2E-v6.4', 'E2E-v6.1'),
+        ('E2E-v6.4', 'E2E-v5.2'),
         ('E2E-v6.3', 'TAB-Official'),
         ('E2E-v6.3', 'TAB-Base'),
         ('E2E-v6.3', 'E2E-v6.1'),

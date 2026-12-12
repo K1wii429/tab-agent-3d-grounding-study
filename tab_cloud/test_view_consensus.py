@@ -1903,7 +1903,7 @@ def test_27_dual_view_verify_agreement_and_rescue():
                     return ([6, 1], 6, 'medium', 'view_b_sees_6')
                 return ([1, 2], 1, 'medium', 'view_a_miss')
 
-            def fin_rescue(client, wctx, fbv, pw, desc, fids, fp_path=None):
+            def fin_rescue(client, wctx, fbv, pw, desc, fids, fp_path=None, alt_fp_path=None):
                 counters['finalists'] += 1
                 if set(fids) == {1, 6}:
                     return 6, 'rescued_6'
@@ -1980,6 +1980,163 @@ def test_28_natural_shortlist_max_k3_no_forced_4():
     print("[Test 28] PASS: 自然 shortlist_max_k=3, pad_min=2 保留 [2, 5] 零强行凑席通过")
 
 
+def test_29_dual_view_always_and_alt_fp_h2h():
+    """验证 dual_view_always=True 在 high-conf 时仍强行启用 View-B，并向分歧 1v1 裁决传入存在磁盘的 alt_fp_path。"""
+    import tempfile
+    from PIL import Image
+    import e2e_harness_eval as e2e
+
+    def _mk(x):
+        pts = np.column_stack([np.linspace(x - 0.2, x + 0.2, 30), np.zeros(30), np.full(30, 0.4)]).astype(np.float32)
+        return {'bbox': [float(x), 0.0, 0.4, 0.5, 0.5, 0.8], 'pts_aligned': pts, 'n_frames': 4, 'mean_score': 0.9, 'frame_ids': [0, 1, 2, 3]}
+
+    T_a = _make_camera_pose([0.0, -3.0, 1.2], [0.0, 0.0, 0.5])
+    a55 = np.radians(55.0)
+    T_b = _make_camera_pose([3.0 * np.sin(a55), -3.0 * np.cos(a55), 1.2], [0.0, 0.0, 0.5])
+
+    with tempfile.TemporaryDirectory() as tmp:
+        scene, sc_cache = _build_tiny_mock_scene_cache(tmp)
+        origs = (
+            e2e.scan_class_clusters, e2e.parse_query_targets, e2e.project_aligned_to_frame,
+            e2e.render_heading_bev, e2e.render_finalist_wide_context, e2e.render_candidate_gallery,
+            e2e.build_spatial_table, e2e.build_pairwise_finalist_table,
+            e2e.ask_b4_shortlist, e2e.ask_b4_finalists,
+        )
+        seen_alt_fp = []
+
+        def mock_scan(proc, model, fpaths, triples, info, axis, cls_name, **kw):
+            if len(fpaths) == 24:
+                return [_mk(float(i * 2)) for i in range(6)], [
+                    {'rgb_path': fpaths[0], 'T_d2w': T_a, 'depth_m': None},
+                    {'rgb_path': fpaths[1], 'T_d2w': T_b, 'depth_m': None},
+                ]
+            return [], []
+
+        def sl_fn(client, fp_p, *a, **k):
+            if '_fp_vb' in fp_p:
+                return ([6, 1], 6, 'medium', 'vb6')
+            return ([1, 2], 1, 'high', 'false_high')
+
+        def fin_fn(client, wctx, fbv, pw, desc, fids, fp_path=None, alt_fp_path=None):
+            seen_alt_fp.append((tuple(sorted(fids)), alt_fp_path))
+            if set(fids) == {1, 6}:
+                assert alt_fp_path and alt_fp_path.endswith('_fp_vb.jpg') and os.path.exists(alt_fp_path), f"alt_fp_path 无效: {alt_fp_path}"
+                return 6, 'rescued_with_alt_fp'
+            return 1, 'wrong1'
+
+        try:
+            e2e.scan_class_clusters = mock_scan
+            e2e.parse_query_targets = lambda c, d, return_explicit=False: (('chair', ['table'], []) if return_explicit else ('chair', ['table']))
+            e2e.project_aligned_to_frame = lambda pts, T, ax, info, depth_m=None, **k: (np.full(25, 80, int), np.full(25, 60, int), np.ones(len(pts), dtype=bool))
+            e2e.render_heading_bev = lambda *a, **k: Image.new('RGB', (100, 100), (0, 0, 0))
+            e2e.render_finalist_wide_context = lambda *a, **k: None
+            e2e.render_candidate_gallery = lambda *a, **k: None
+            e2e.build_spatial_table = lambda *a, **k: "tbl"
+            e2e.build_pairwise_finalist_table = lambda *a, **k: "pwtbl"
+            e2e.ask_b4_shortlist = sl_fn
+            e2e.ask_b4_finalists = fin_fn
+
+            rec = e2e.run_single_query_e2e(
+                0, scene, 'the chair', [10.0, 0.0, 0.4, 0.5, 0.5, 0.8],
+                None, None, None, tmp, tmp, os.path.join(tmp, 'out'),
+                sc_cache, fallback_coarse_frames=0, direct_finalist_max_n=4, no_tiebreak=True,
+                shortlist_max_k=3, shortlist_pad_min=2,
+                dual_view_verify=True, dual_view_min_clusters=5, dual_view_always=True,
+                use_two_pass=True, use_target_refine=False, use_active_rescue=False,
+            )
+            assert rec['dual_view_triggered'] is True and rec['dual_view_disagreed'] is True
+            assert rec['single_view_pick'] == 1 and rec['pick'] == 6 and rec['pred_iou'] >= 0.8
+            assert any(ids == (1, 6) and p and p.endswith('_fp_vb.jpg') for ids, p in seen_alt_fp), f"1v1 未收到 alt_fp_path: {seen_alt_fp}"
+        finally:
+            (e2e.scan_class_clusters, e2e.parse_query_targets, e2e.project_aligned_to_frame,
+             e2e.render_heading_bev, e2e.render_finalist_wide_context, e2e.render_candidate_gallery,
+             e2e.build_spatial_table, e2e.build_pairwise_finalist_table,
+             e2e.ask_b4_shortlist, e2e.ask_b4_finalists) = origs
+    print("[Test 29] PASS: dual_view_always=True 拦截 false_high 并向 1v1 终裁注入互补视角原图 alt_fp_path")
+
+
+def test_30_world_vs_heading_bev_geometry():
+    """验证 render_heading_bev(world_frame=True) 保持世界 +Y 朝上，而 world_frame=False 将相机前向旋至 +Y 朝上。"""
+    T_east = _make_camera_pose([0.0, 0.0, 1.5], [1.0, 0.0, 1.5])
+    axis = np.eye(4, dtype=np.float64)
+    # 候选 1 位于世界坐标 (2.0, 0.0) 即相机正前方；候选 2 位于 (0.0, 2.0) 即世界 +Y 方向（相机左侧）
+    pts_scene = np.array([[x, y, 0.0] for x in np.linspace(-2.5, 2.5, 25) for y in np.linspace(-2.5, 2.5, 25)], dtype=np.float32)
+    cols_scene = np.full((len(pts_scene), 3), 80, dtype=np.uint8)
+    inst = {
+        1: {'label': 'chair', 'pts_aligned': np.array([[2.0 + dx, dy, 0.5] for dx in (-0.1, 0.1) for dy in (-0.1, 0.1)], dtype=np.float32)},
+        2: {'label': 'chair', 'pts_aligned': np.array([[dx, 2.0 + dy, 0.5] for dx in (-0.1, 0.1) for dy in (-0.1, 0.1)], dtype=np.float32)},
+    }
+    img_w = render_heading_bev(pts_scene, cols_scene, inst, [1, 2], 'chair', T_east, axis, size=400, world_frame=True)
+    img_h = render_heading_bev(pts_scene, cols_scene, inst, [1, 2], 'chair', T_east, axis, size=400, world_frame=False)
+    arr_w = np.asarray(img_w)
+    arr_h = np.asarray(img_h)
+    # 候选 1 为红色 (COLORS[0]=(255,40,40))，候选 2 为绿色 (COLORS[1]=(0,210,0))
+    m1_w = (arr_w[:, :, 0] > 180) & (arr_w[:, :, 1] < 100)
+    m1_h = (arr_h[:, :, 0] > 180) & (arr_h[:, :, 1] < 100)
+    assert m1_w.any() and m1_h.any(), "Candidate 1 marker missing in BEV"
+    y1_w, x1_w = np.where(m1_w)
+    y1_h, x1_h = np.where(m1_h)
+    # World BEV: (2, 0) 在图像右侧 (x > 220)；Heading-Up BEV (朝东看): (2, 0) 在图像上方 (y < 180)
+    assert float(x1_w.mean()) > 220.0, f"World BEV candidate 1 expected right, got x={x1_w.mean():.1f}"
+    assert float(y1_h.mean()) < 180.0, f"Heading BEV candidate 1 expected top, got y={y1_h.mean():.1f}"
+    print(f"[Test 30] PASS: World BEV (x={x1_w.mean():.1f}) vs Heading-Up BEV (y={y1_h.mean():.1f}) 朝向几何验证通过")
+
+
+def test_31_holdout_split_disjoint_and_deterministic():
+    """验证 build_scanrefer_holdout.py 严格零场景重叠、分层配比与跨场景均匀确定性抽样。"""
+    from build_scanrefer_holdout import build_holdout_split
+
+    dev_anno = [{'idx': i, 'scene_id': f'scene000{i}_00', 'object_id': '0', 'description': f'd{i}'} for i in range(5)]
+    raw_val = []
+    # 5 个 dev 场景 + 10 个未见场景（每个场景 1 条 unique + 2 条 multiple）
+    for sc_i in range(15):
+        sc = f'scene000{sc_i}_00' if sc_i < 10 else f'scene00{sc_i}_00'
+        raw_val.append({'scene_id': sc, 'object_id': '0', 'object_name': 'bed', 'description': f'{sc} bed', 'ann_id': '0'})
+        raw_val.append({'scene_id': sc, 'object_id': '1', 'object_name': 'chair', 'description': f'{sc} chair 1', 'ann_id': '1'})
+        raw_val.append({'scene_id': sc, 'object_id': '2', 'object_name': 'chair', 'description': f'{sc} chair 2', 'ann_id': '2'})
+
+    out1, sc1, mf1 = build_holdout_split(dev_anno, raw_val, n=20, seed=2026)
+    out2, sc2, mf2 = build_holdout_split(dev_anno, raw_val, n=20, seed=2026)
+    dev_sc = {x['scene_id'] for x in dev_anno}
+    assert len(out1) == 20 and mf1['overlap_count'] == 0 and len(set(sc1) & dev_sc) == 0
+    assert mf1['sha256'] == mf2['sha256'] and out1 == out2 and sc1 == sc2
+    assert len(sc1) == 10, f"期望跨全部 10 个未见场景轮询采样，实际 {len(sc1)}"
+    assert mf1['unique_count'] >= 5 and mf1['multiple_count'] >= 10
+    print(f"[Test 31] PASS: Holdout 严格零重叠 (scenes={len(sc1)}, unique={mf1['unique_count']}, multiple={mf1['multiple_count']})")
+
+
+def test_32_audit_validation_suites_exact():
+    """验证 audit_validation_suites.py 全精度 IoU 边界、2x2 交互 CI 与 Nr3D 最近质心匹配兜底。"""
+    import audit_validation_suites as avs
+
+    # 1. 全精度 IoU 边界：体积交叠恰为 0.49996 < 0.5
+    gt = [0.0, 0.0, 0.0, 1.0, 1.0, 1.0]
+    p_below = [0.0, 0.0, 0.0, 0.49996, 1.0, 1.0]  # box strictly inside -> IoU == 0.49996
+    p_exact = [0.0, 0.0, 0.0, 0.50000, 1.0, 1.0]
+    assert abs(avs.iou_3d_exact(gt, p_below) - 0.49996) < 1e-9
+    assert not (avs.iou_3d_exact(gt, p_below) >= 0.5)
+    assert avs.iou_3d_exact(gt, p_exact) >= 0.5
+
+    # 2. 2x2 交互风险差与场景聚类 bootstrap CI
+    anno_mock = [{'scene_id': f's{i // 2}', 'gt_bbox': gt} for i in range(20)]
+    h00 = [i % 4 == 0 for i in range(20)]     # 5/20 = 25%
+    h10 = [i % 4 in (0, 1) for i in range(20)]  # 10/20 = 50% (+25pp)
+    h01 = [i % 4 in (0, 2) for i in range(20)]  # 10/20 = 50% (+25pp)
+    h11 = [i % 4 in (0, 1, 2, 3) for i in range(20)]  # 20/20 = 100% -> inter = +25pp
+    inter = avs.interaction_2x2_bootstrap(anno_mock, h00, h10, h01, h11, n_boot=500, seed=42)
+    assert abs(inter['interaction_pp'] - 25.0) < 1e-6
+    assert inter['ci95_pp'][0] <= inter['interaction_pp'] <= inter['ci95_pp'][1]
+
+    # 3. Nr3D 匹配：零 IoU 回退最近质心，正 IoU 选最大 IoU
+    scene_boxes = [
+        [0.0, 0.0, 0.0, 1.0, 1.0, 1.0],
+        [5.0, 0.0, 0.0, 1.0, 1.0, 1.0],
+    ]
+    assert avs.match_nr3d_id([5.1, 0.0, 0.0, 0.8, 0.8, 0.8], scene_boxes) == 1
+    assert avs.match_nr3d_id([4.0, 0.0, 0.0, 0.2, 0.2, 0.2], scene_boxes) == 1
+    print("[Test 32] PASS: 全精度 IoU 边界、2x2 交互 CI 与 Nr3D 实例匹配验证通过")
+
+
 if __name__ == '__main__':
     test_cross_view_non_overlapping_and_sibling_separation()
     test_real_rgbd_fusion_bev()
@@ -2009,4 +2166,8 @@ if __name__ == '__main__':
     test_26_complementary_view_frame_selection()
     test_27_dual_view_verify_agreement_and_rescue()
     test_28_natural_shortlist_max_k3_no_forced_4()
+    test_29_dual_view_always_and_alt_fp_h2h()
+    test_30_world_vs_heading_bev_geometry()
+    test_31_holdout_split_disjoint_and_deterministic()
+    test_32_audit_validation_suites_exact()
     print("ALL_VIEW_CONSENSUS_TESTS_PASSED")

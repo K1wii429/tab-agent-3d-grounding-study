@@ -170,11 +170,17 @@ def to_heading_xy(pts_xy, cam_pos_xy, right_2d, fwd_2d):
     return np.stack([hx, hy], axis=-1)
 
 
-def render_heading_bev(pts_aligned, cols_u8, inst, order, target_key, T_d2w, axis, size=800, badge_labels=None, highlight_ids=None, info=None):
-    """相机朝上（Heading-Up）正交俯视 BEV：
+def render_heading_bev(pts_aligned, cols_u8, inst, order, target_key, T_d2w, axis, size=800, badge_labels=None, highlight_ids=None, info=None, world_frame=False):
+    """相机朝上（Heading-Up）正交俯视 BEV（world_frame=True 时保持世界坐标系方向不旋转，仅作视角箭头指示）：
     旋转整个房间使第一人称相机视线恒指正上方（12 点钟方向），彻底消除 VLM 的心智旋转负担。
     """
-    cam_pos, fwd_2d, right_2d = compute_heading_basis(T_d2w, axis, info=info)
+    cam_pos, cam_fwd_2d, _ = compute_heading_basis(T_d2w, axis, info=info)
+    if world_frame:
+        fwd_2d = np.array([0.0, 1.0], dtype=np.float64)
+        right_2d = np.array([1.0, 0.0], dtype=np.float64)
+    else:
+        fwd_2d = cam_fwd_2d
+        right_2d = np.array([fwd_2d[1], -fwd_2d[0]], dtype=np.float64)
     cam_xy = cam_pos[:2]
 
     pts_arr = np.asarray(pts_aligned, dtype=np.float32) if pts_aligned is not None and len(pts_aligned) > 0 else np.zeros((0, 3), dtype=np.float32)
@@ -302,12 +308,14 @@ def render_heading_bev(pts_aligned, cols_u8, inst, order, target_key, T_d2w, axi
         d2.rectangle([cx_l - tw // 2, cy_l - 9, cx_l + tw // 2, cy_l + 9], fill=(20, 20, 20))
         d2.text((cx_l - tw // 2 + 4, cy_l - 8), lbl, fill=(220, 220, 220), font=f_lm)
 
-    # 相机位置恒在 (0, 0)，朝向恒指正上方 (0, +0.85)
+    # 相机位置恒在 (0, 0)；Heading-Up 时朝向正上方，World-Frame 时按真实相机朝向绘制视锥箭头
+    u_dir = cam_fwd_2d if world_frame else np.array([0.0, 1.0], dtype=np.float64)
+    r_dir = np.array([u_dir[1], -u_dir[0]], dtype=np.float64)
     pts_cam_h = np.array([
         [0.0, 0.0],
-        [0.0, 0.85],
-        [-0.35, 0.55],
-        [0.35, 0.55],
+        0.85 * u_dir,
+        0.55 * u_dir - 0.35 * r_dir,
+        0.55 * u_dir + 0.35 * r_dir,
     ], dtype=np.float64)
     cpx, cpy = hxy_to_px(pts_cam_h)
     x_p, y_p = int(cpx[0]), int(cpy[0])
@@ -344,8 +352,12 @@ def render_heading_bev(pts_aligned, cols_u8, inst, order, target_key, T_d2w, axi
 
     # 四向对齐提示条
     d2.rectangle([0, 0, size, 26], fill=(15, 15, 15))
-    d2.text((10, 5), "Heading-Up BEV (Camera faces UP: Image Left = Camera Left, Image Right = Camera Right)",
-            fill=(235, 235, 235), font=f_lm)
+    banner_txt = (
+        "World-Frame Top-Down BEV (+Y is UP; cyan arrow shows camera viewing direction)"
+        if world_frame else
+        "Heading-Up BEV (Camera faces UP: Image Left = Camera Left, Image Right = Camera Right)"
+    )
+    d2.text((10, 5), banner_txt, fill=(235, 235, 235), font=f_lm)
     return img
 
 
@@ -568,6 +580,75 @@ def ask_b4(client, fp_path, bev_path, spatial_table, desc, max_id, mode, gallery
         {'role': 'user', 'content': content},
     ]
     for attempt in range(2):
+        out = client.response(msgs)
+        pick, why = parse_pick(out, max_id)
+        if 1 <= pick <= max_id:
+            return pick, why
+        msgs.append({'role': 'assistant', 'content': [{'type': 'text', 'text': out or ''}]})
+        msgs.append({'role': 'user', 'content': [{'type': 'text', 'text': f'Output ONLY {{"pick": <integer between 1 and {max_id}>, "reason": "short"}}'}]})
+    return 0, ''
+
+
+def ask_b4_ablation(client, fp_path, bev_path, spatial_table, desc, max_id, gallery_path=None, bev_mode='heading', use_table=True):
+    """受控 2x2 后端消融接口（World BEV vs Heading-Up BEV × Spatial Table OFF vs ON），锁定图像与提示格式。"""
+    has_gal = bool(gallery_path and os.path.exists(gallery_path))
+    if bev_mode == 'world':
+        bev_desc = (
+            "2) Image 2: World-Frame Top-Down BEV map (+Y is UP; cyan arrow shows the camera's viewing direction). "
+            "Numbers 1..N match Image 1.\n"
+        )
+        bev_hdr = "Image 2 (World-Frame BEV Map, Cyan Arrow = Camera Direction):"
+    else:
+        bev_desc = (
+            "2) Image 2: Heading-Up Top-Down BEV map of the room rotated so the camera faces STRAIGHT UP "
+            "(Image Left = Camera Left, Image Right = Camera Right). Numbers 1..N match Image 1.\n"
+        )
+        bev_hdr = "Image 2 (Heading-Up BEV Map, Camera Faces UP):"
+
+    idx_next = 3
+    gal_desc = ""
+    if has_gal:
+        gal_desc = (
+            f"{idx_next}) Image {idx_next}: Unmasked Close-Up Gallery showing each candidate 1..N from its clearest RGB frame "
+            "WITHOUT color overlay.\n"
+        )
+        idx_next += 1
+
+    if use_table:
+        tbl_desc = (
+            f"{idx_next}) A metric 3D Spatial Summary listing each candidate's exact camera-frame left-to-right rank, "
+            "dimensions, height above floor, and nearest 3D landmarks.\n"
+        )
+        tbl_text = spatial_table
+    else:
+        tbl_desc = f"{idx_next}) Neutral candidate ID list (no 3D metric table provided).\n"
+        tbl_text = f"Candidate IDs present: 1..{max_id} (no 3D metric table provided)."
+
+    sys_p = (
+        "You are a precise 3D visual grounding verifier given:\n"
+        "1) Image 1: First-person RGB view with candidates labeled 1..N.\n"
+        + bev_desc + gal_desc + tbl_desc +
+        "Pick the single candidate matching the target description.\n"
+        "Reply with ONLY a compact JSON object (keep reason under 15 words): {\"pick\": <int>, \"reason\": \"<short>\"}"
+    )
+    content = [
+        {'type': 'text', 'text': 'Image 1 (First-Person Camera View):'},
+        {'type': 'image', 'image': fp_path},
+        {'type': 'text', 'text': bev_hdr},
+        {'type': 'image', 'image': bev_path},
+    ]
+    if has_gal:
+        content.append({'type': 'text', 'text': 'Image 3 (Unmasked True-Color Close-Up Gallery of Candidates 1..N):'})
+        content.append({'type': 'image', 'image': gallery_path})
+    content.append({
+        'type': 'text',
+        'text': tbl_text + f'\n\nTarget Description: "{desc}"\nReturn ONLY JSON: {{"pick": <1..{max_id}>, "reason": "<short>"}}',
+    })
+    msgs = [
+        {'role': 'system', 'content': [{'type': 'text', 'text': sys_p}]},
+        {'role': 'user', 'content': content},
+    ]
+    for _ in range(2):
         out = client.response(msgs)
         pick, why = parse_pick(out, max_id)
         if 1 <= pick <= max_id:
@@ -811,17 +892,27 @@ def build_pairwise_finalist_table(pts_aligned, inst, finalist_cids, target_key, 
     return "\n".join(lines)
 
 
-def ask_b4_finalists(client, wide_ctx_path, focused_bev_path, pairwise_table, desc, finalist_ids, fp_path=None, return_quality=False):
+def ask_b4_finalists(client, wide_ctx_path, focused_bev_path, pairwise_table, desc, finalist_ids, fp_path=None, alt_fp_path=None, return_quality=False):
     """Stage 2 Pass 2：纯净空间终审裁决（已剥离 match_quality 自评干扰，仅专注多目标几何与外观判别）。"""
     ask_b4_finalists._last_match_quality = (desc, 'strong')
     id_str = ", ".join(str(x) for x in finalist_ids)
     has_fp = bool(fp_path and os.path.exists(fp_path))
-    img3_desc = (
-        "3) Image 3: First-person full-room RGB view with candidates labeled 1..N for global visual alignment.\n"
-        "4) Global + Pairwise 3D Comparison metrics (each finalist's global left-to-right/near-to-far rank across ALL N candidates, plus pairwise deltas and shared landmark distances).\n"
-        if has_fp else
-        "3) Global + Pairwise 3D Comparison metrics (each finalist's global left-to-right/near-to-far rank across ALL N candidates, plus pairwise deltas and shared landmark distances).\n"
-    )
+    has_alt_fp = bool(alt_fp_path and os.path.exists(alt_fp_path))
+    if has_fp and has_alt_fp:
+        img3_desc = (
+            "3) Image 3: Primary first-person full-room RGB view with candidates labeled 1..N for global visual alignment.\n"
+            "4) Image 4: Complementary first-person RGB view from a distinct camera angle with matching candidate IDs 1..N to resolve occlusions.\n"
+            "5) Global + Pairwise 3D Comparison metrics (each finalist's global left-to-right/near-to-far rank across ALL N candidates, plus pairwise deltas and shared landmark distances).\n"
+        )
+    elif has_fp:
+        img3_desc = (
+            "3) Image 3: First-person full-room RGB view with candidates labeled 1..N for global visual alignment.\n"
+            "4) Global + Pairwise 3D Comparison metrics (each finalist's global left-to-right/near-to-far rank across ALL N candidates, plus pairwise deltas and shared landmark distances).\n"
+        )
+    else:
+        img3_desc = (
+            "3) Global + Pairwise 3D Comparison metrics (each finalist's global left-to-right/near-to-far rank across ALL N candidates, plus pairwise deltas and shared landmark distances).\n"
+        )
     sys_p = (
         f"You are a high-precision 3D visual grounding judge choosing between ONLY the {len(finalist_ids)} finalist candidates [{id_str}].\n"
         "You are given:\n"
@@ -844,6 +935,9 @@ def ask_b4_finalists(client, wide_ctx_path, focused_bev_path, pairwise_table, de
     if has_fp:
         content.append({'type': 'text', 'text': 'Image 3 (First-Person Full-Room RGB View):'})
         content.append({'type': 'image', 'image': fp_path})
+        if has_alt_fp:
+            content.append({'type': 'text', 'text': 'Image 4 (Complementary First-Person RGB View from Distinct Angle):'})
+            content.append({'type': 'image', 'image': alt_fp_path})
     content.append({
         'type': 'text',
         'text': pairwise_table + f'\n\nTarget Description: "{desc}"\nChoose ONE integer ID from [{id_str}]. Return ONLY JSON: {{"pick": <id>, "reason": "<short>"}}',

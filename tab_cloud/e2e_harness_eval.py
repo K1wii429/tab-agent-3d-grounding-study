@@ -1487,6 +1487,111 @@ def _render_fp_overlay_image(frame_dict, order, out_path, f_badge):
     return fp_img
 
 
+def _dump_candidate_pool(
+    dump_pool_dir, idx, scene, desc, target_cls, anchor_classes, explicit_anchors,
+    clusters, anchor_clusters_by_cls, sc_data, info, axis, best_frame=None, alt_frame=None,
+    fp_path=None, gal_path=None,
+):
+    """Persist frozen frontend 3D candidate pool (strictly GT-free) for zero-SAM matched-pool ablation."""
+    import shutil
+    os.makedirs(dump_pool_dir, exist_ok=True)
+    imgs_sub = os.path.join(dump_pool_dir, 'imgs')
+    os.makedirs(imgs_sub, exist_ok=True)
+
+    fp_rel = ''
+    if fp_path and os.path.exists(fp_path):
+        fp_dst = os.path.join(imgs_sub, f'q{int(idx):03d}_fp.jpg')
+        if os.path.abspath(fp_path) != os.path.abspath(fp_dst):
+            shutil.copy2(fp_path, fp_dst)
+        fp_rel = os.path.join('imgs', f'q{int(idx):03d}_fp.jpg')
+
+    gal_rel = ''
+    if gal_path and os.path.exists(gal_path):
+        gal_dst = os.path.join(imgs_sub, f'q{int(idx):03d}_gal.jpg')
+        if os.path.abspath(gal_path) != os.path.abspath(gal_dst):
+            shutil.copy2(gal_path, gal_dst)
+        gal_rel = os.path.join('imgs', f'q{int(idx):03d}_gal.jpg')
+
+    npz_payload = {'axis': np.asarray(axis, dtype=np.float64)}
+    pts_sc = sc_data.get('pts_scene')
+    cols_sc = sc_data.get('cols_scene')
+    if pts_sc is not None and len(pts_sc) > 0:
+        if len(pts_sc) > 80000:
+            sub_idx = np.linspace(0, len(pts_sc) - 1, 80000, dtype=int)
+            pts_sc = pts_sc[sub_idx]
+            cols_sc = cols_sc[sub_idx] if (cols_sc is not None and len(cols_sc) == len(sc_data['pts_scene'])) else cols_sc
+        npz_payload['pts_scene'] = np.asarray(pts_sc, dtype=np.float32)
+        if cols_sc is not None:
+            npz_payload['cols_scene'] = np.asarray(cols_sc, dtype=np.uint8)
+    else:
+        npz_payload['pts_scene'] = np.zeros((0, 3), dtype=np.float32)
+        npz_payload['cols_scene'] = np.zeros((0, 3), dtype=np.uint8)
+
+    if best_frame is not None and best_frame.get('T') is not None:
+        npz_payload['T_best'] = np.asarray(best_frame['T'], dtype=np.float64)
+    if alt_frame is not None and alt_frame.get('T') is not None:
+        npz_payload['T_alt'] = np.asarray(alt_frame['T'], dtype=np.float64)
+
+    clusters_meta = []
+    for k_c, c in enumerate(clusters):
+        cpts = np.asarray(c.get('pts_aligned', np.zeros((0, 3), dtype=np.float32)), dtype=np.float32)
+        if len(cpts) > 2000:
+            cpts = cpts[np.linspace(0, len(cpts) - 1, 2000, dtype=int)]
+        npz_payload[f'c_{k_c}_pts'] = cpts
+        clusters_meta.append({
+            'bbox': [float(x) for x in c['bbox']],
+            'n_frames': int(c.get('n_frames', 1)),
+            'mean_score': float(c.get('mean_score', 0.0)),
+            'seg_prompt': str(c.get('seg_prompt', target_cls)),
+        })
+
+    anchors_meta = []
+    a_idx = 0
+    for acls in anchor_classes:
+        for ac in anchor_clusters_by_cls.get(acls, []):
+            apts = np.asarray(ac.get('pts_aligned', np.zeros((0, 3), dtype=np.float32)), dtype=np.float32)
+            if len(apts) > 2000:
+                apts = apts[np.linspace(0, len(apts) - 1, 2000, dtype=int)]
+            npz_payload[f'a_{a_idx}_pts'] = apts
+            anchors_meta.append({'label': str(acls), 'bbox': [float(x) for x in ac['bbox']]})
+            a_idx += 1
+
+    npz_path = os.path.join(dump_pool_dir, f'pool_q{int(idx):03d}.npz')
+    np.savez_compressed(npz_path, **npz_payload)
+
+    info_clean = {}
+    for k_i, v_i in (info or {}).items():
+        if isinstance(v_i, np.ndarray):
+            info_clean[k_i] = v_i.tolist()
+        elif isinstance(v_i, (int, float, str, bool, list)):
+            info_clean[k_i] = v_i
+        else:
+            try:
+                info_clean[k_i] = float(v_i)
+            except Exception:
+                info_clean[k_i] = str(v_i)
+
+    meta = {
+        'idx': int(idx),
+        'scene_id': str(scene),
+        'description': str(desc),
+        'target_cls': str(target_cls),
+        'anchors': list(anchor_classes),
+        'explicit_anchors': list(explicit_anchors),
+        'clusters_meta': clusters_meta,
+        'anchors_meta': anchors_meta,
+        'info': info_clean,
+        'rgb_best': best_frame.get('rgb_path', '') if best_frame else '',
+        'rgb_alt': alt_frame.get('rgb_path', '') if alt_frame else '',
+        'fp_img': fp_rel,
+        'gal_img': gal_rel,
+        'npz_file': f'pool_q{int(idx):03d}.npz',
+    }
+    json_path = os.path.join(dump_pool_dir, f'pool_q{int(idx):03d}.json')
+    with open(json_path, 'w', encoding='utf-8') as fj:
+        json.dump(meta, fj, ensure_ascii=False, indent=2)
+
+
 def run_single_query_e2e(
     idx, scene, desc, gt_bbox,
     proc, model, client,
@@ -1509,7 +1614,8 @@ def run_single_query_e2e(
     subtype_broad_union=False, core_min_vol_ratio=0.55, core_max_vol_ratio=3.5,
     core_preserve_orig=False, core_max_xy_ratio=3.5,
     shortlist_max_k=3, shortlist_pad_min=2,
-    dual_view_verify=False, dual_view_min_clusters=5,
+    dual_view_verify=False, dual_view_min_clusters=5, dual_view_always=False,
+    dump_pool_dir="", dump_pool_only=False,
 ):
     from agent.tools.diag_candidates import _load_info
     from agent.tools.sub_tools import load_extrinsics
@@ -1781,6 +1887,20 @@ def run_single_query_e2e(
     has_gt = (gt_bbox is not None) and is_valid_bbox(gt_bbox)
 
     if not raw_clusters:
+        if dump_pool_dir:
+            _dump_candidate_pool(
+                dump_pool_dir, idx, scene, desc, target_cls, anchor_classes, explicit_anchors,
+                [], {}, sc_data, info, axis, best_frame=None, alt_frame=None, fp_path=None, gal_path=None,
+            )
+        if dump_pool_only:
+            return {
+                'idx': idx, 'scene_id': scene, 'target_cls': target_cls,
+                'status': 'pool_dumped', 'anchors': anchor_classes, 'explicit_anchors': explicit_anchors,
+                'n_raw_clusters': 0, 'n_clusters': 0, 'n_m2_added': n_m2_added,
+                'raw_oracle_iou': 0.0 if has_gt else None, 'oracle_iou': 0.0 if has_gt else None,
+                'pred_iou': None, 'pred_bbox': None,
+                'elapsed_s': round(time.time() - t0, 1),
+            }
         if use_active_rescue and (not oracle_only) and client is not None:
             r_box, _, r_meta = run_active_visual_rescue(
                 proc, model, client, desc, target_cls, all_triples, info, axis,
@@ -1917,6 +2037,42 @@ def run_single_query_e2e(
     view_b_finalists = []
     view_b_angle_deg = None
 
+    if dump_pool_dir and len(clusters) == 1:
+        inst_1 = {1: {'label': target_cls, 'pts_aligned': clusters[0]['pts_aligned']}}
+        nid_1 = 100
+        for acls in anchor_classes:
+            for ac in anchor_clusters_by_cls.get(acls, []):
+                inst_1[nid_1] = {'label': acls, 'pts_aligned': ac['pts_aligned']}
+                nid_1 += 1
+        bf_1 = None
+        for fm in gallery_frames_meta:
+            u1, v1, _ = project_aligned_to_frame(inst_1[1]['pts_aligned'], fm['T_d2w'], axis_inv, info, depth_m=fm['depth_m'])
+            score_1 = (1 if len(u1) >= 20 else 0, min(len(u1), 300))
+            if bf_1 is None or score_1 > (bf_1['vis'], bf_1['tot']):
+                bf_1 = {'rgb_path': fm['rgb_path'], 'T': fm['T_d2w'], 'projs': {1: (u1, v1)}, 'vis': score_1[0], 'tot': score_1[1]}
+        os.makedirs(out_img_dir, exist_ok=True)
+        fp_1 = os.path.join(out_img_dir, f'e2e_q{idx:03d}_fp.jpg') if bf_1 is not None else None
+        gal_1 = os.path.join(out_img_dir, f'e2e_q{idx:03d}_gal.jpg') if use_gallery else None
+        if bf_1 is not None and fp_1 is not None:
+            _render_fp_overlay_image(bf_1, [1], fp_1, load_font(22))
+        if gal_1 is not None:
+            render_candidate_gallery(clusters, gallery_frames_meta, axis_inv, info, sc_data['img_cache'], gal_1)
+        _dump_candidate_pool(
+            dump_pool_dir, idx, scene, desc, target_cls, anchor_classes, explicit_anchors,
+            clusters, anchor_clusters_by_cls, sc_data, info, axis,
+            best_frame=bf_1, alt_frame=None, fp_path=fp_1, gal_path=gal_1,
+        )
+        if dump_pool_only:
+            return {
+                'idx': idx, 'scene_id': scene, 'target_cls': target_cls,
+                'status': 'pool_dumped', 'anchors': anchor_classes, 'explicit_anchors': explicit_anchors,
+                'n_raw_clusters': n_raw_clusters, 'n_clusters': 1, 'n_m2_added': n_m2_added,
+                'raw_oracle_iou': round(raw_oracle_iou, 4) if has_gt else None,
+                'oracle_iou': round(oracle_iou, 4) if has_gt else None,
+                'pred_iou': None, 'pred_bbox': None,
+                'elapsed_s': round(time.time() - t0, 1),
+            }
+
     # 仅 1 个候选实例时直接选 #1，随后由统一独立二元核验把关
     if len(clusters) == 1:
         pick = 1
@@ -1959,6 +2115,29 @@ def run_single_query_e2e(
         # 始终渲染第一人称全图，供 Pass 1 与 Pass 2 联合核对全局视角
         f_badge = load_font(22)
         _render_fp_overlay_image(best_frame, order, fp_path, f_badge)
+
+        if dump_pool_dir:
+            if use_gallery and not os.path.exists(gal_path):
+                render_candidate_gallery(clusters, gallery_frames_meta, axis_inv, info, sc_data['img_cache'], gal_path)
+            alt_dump = select_complementary_view_frame(
+                gallery_frames_meta, inst_dict, order, best_frame, axis_inv, info, axis,
+            )
+            _dump_candidate_pool(
+                dump_pool_dir, idx, scene, desc, target_cls, anchor_classes, explicit_anchors,
+                clusters, anchor_clusters_by_cls, sc_data, info, axis,
+                best_frame=best_frame, alt_frame=alt_dump, fp_path=fp_path,
+                gal_path=(gal_path if use_gallery else None),
+            )
+            if dump_pool_only:
+                return {
+                    'idx': idx, 'scene_id': scene, 'target_cls': target_cls,
+                    'status': 'pool_dumped', 'anchors': anchor_classes, 'explicit_anchors': explicit_anchors,
+                    'n_raw_clusters': n_raw_clusters, 'n_clusters': len(clusters), 'n_m2_added': n_m2_added,
+                    'raw_oracle_iou': round(raw_oracle_iou, 4) if has_gt else None,
+                    'oracle_iou': round(oracle_iou, 4) if has_gt else None,
+                    'pred_iou': None, 'pred_bbox': None,
+                    'elapsed_s': round(time.time() - t0, 1),
+                }
 
         # 7) Stage 2 后端推理：小候选集直接全进高清终审；大候选集可配额入围，并支持多实例跨视角自适应复核
         if use_two_pass and 2 <= len(clusters) <= int(direct_finalist_max_n):
@@ -2088,9 +2267,12 @@ def run_single_query_e2e(
                     pick, why = ask_b4_finalists(client, tb_wctx, tb_fbv, tb_pw, desc, tb_ids, fp_path=fp_path)
                 single_view_pick = int(pick) if (isinstance(pick, (int, np.integer)) and 1 <= int(pick) <= len(clusters)) else 0
 
-                # 多实例自适应跨视角独立复核（高置信且与初筛一致时快速跳过，仅在分歧时触发 1v1 高清对决）
+                # 多实例自适应跨视角独立复核（dual_view_always=False 时 high-conf 一致快退，否则无条件启用；仅分歧时触发 1v1 高清对决）
                 if dual_view_verify and len(clusters) >= int(dual_view_min_clusters):
-                    if not (pass1_conf == 'high' and pass1_pick == single_view_pick and 1 <= single_view_pick <= len(clusters)):
+                    skip_high_conf = (not dual_view_always) and (
+                        pass1_conf == 'high' and pass1_pick == single_view_pick and 1 <= single_view_pick <= len(clusters)
+                    )
+                    if not skip_high_conf:
                         alt_frame = select_complementary_view_frame(
                             gallery_frames_meta, inst_dict, order, best_frame, axis_inv, info, axis,
                         )
@@ -2146,7 +2328,10 @@ def run_single_query_e2e(
                                     sc_data['pts_scene'], inst_dict, h2h_ids, target_cls, best_frame['T'], axis,
                                     all_order=order, info=info,
                                 )
-                                dv_pick, dv_why = ask_b4_finalists(client, h2h_wctx, h2h_fbv, h2h_pw, desc, h2h_ids, fp_path=fp_path)
+                                dv_pick, dv_why = ask_b4_finalists(
+                                    client, h2h_wctx, h2h_fbv, h2h_pw, desc, h2h_ids,
+                                    fp_path=fp_path, alt_fp_path=fp_b_path,
+                                )
                                 if dv_pick in set(h2h_ids):
                                     why = f"[dv:{single_view_pick}v{view_b_pick}->{dv_pick}] {dv_why}"
                                     pick = int(dv_pick)
@@ -2404,6 +2589,9 @@ def main():
     ap.add_argument('--shortlist_pad_min', type=int, default=2)
     ap.add_argument('--dual_view_verify', action='store_true')
     ap.add_argument('--dual_view_min_clusters', type=int, default=5)
+    ap.add_argument('--dual_view_always', action='store_true')
+    ap.add_argument('--dump_pool_dir', default='')
+    ap.add_argument('--dump_pool_only', action='store_true')
     ap.add_argument('--allow_legacy_resume', action='store_true')
     args = ap.parse_args()
 
@@ -2471,7 +2659,10 @@ def main():
         'core_max_xy_ratio': args.core_max_xy_ratio,
         'shortlist_max_k': args.shortlist_max_k, 'shortlist_pad_min': args.shortlist_pad_min,
         'dual_view_verify': args.dual_view_verify, 'dual_view_min_clusters': args.dual_view_min_clusters,
+        'dual_view_always': args.dual_view_always,
     }
+    if args.dump_pool_only:
+        cfg_sig['dump_pool_only'] = True
     run_id = hashlib.sha256(
         json.dumps({'planned': planned_sig, 'cfg': cfg_sig}, sort_keys=True).encode('utf-8')
     ).hexdigest()[:16]
@@ -2580,6 +2771,9 @@ def main():
                     shortlist_pad_min=args.shortlist_pad_min,
                     dual_view_verify=args.dual_view_verify,
                     dual_view_min_clusters=args.dual_view_min_clusters,
+                    dual_view_always=args.dual_view_always,
+                    dump_pool_dir=args.dump_pool_dir,
+                    dump_pool_only=args.dump_pool_only,
                 )
                 break
             except Exception as e:
