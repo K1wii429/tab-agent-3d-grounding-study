@@ -1,0 +1,1161 @@
+================ SUITE C NR3D START (STEP=e2e AUTO_SHUTDOWN=1) 2026-12-13 02:47:53 ================
+--- [Suite C Step 2] Run Frozen E2E-v6.3 on Nr3D (Strict Zero-Tuning) ---
+[e2e] run_id=a0875840589f2968 目标=250 条，已完成跳过=0 条
+Loading weights:   0%|          | 0/1468 [00:00<?, ?it/s]Loading weights:  22%|██▏       | 319/1468 [00:00<00:00, 3147.50it/s]Loading weights:  43%|████▎     | 634/1468 [00:00<00:00, 1695.22it/s]Loading weights:  57%|█████▋    | 839/1468 [00:00<00:00, 1318.69it/s]Loading weights:  68%|██████▊   | 994/1468 [00:00<00:00, 1272.89it/s]Loading weights:  77%|███████▋  | 1134/1468 [00:00<00:00, 1093.87it/s]Loading weights:  85%|████████▌ | 1252/1468 [00:01<00:00, 949.67it/s] Loading weights:  92%|█████████▏| 1353/1468 [00:01<00:00, 935.84it/s]Loading weights:  99%|█████████▉| 1450/1468 [00:01<00:00, 937.95it/s]Loading weights: 100%|██████████| 1468/1468 [00:01<00:00, 1147.94it/s]
+[Client] API mode -> https://tokendance.space/gateway/v1 / model: qwen3.5-35b-a3b
+[usage] call=1 in=475 out=21 | TOTAL in=475 out=21
+[usage] call=2 in=2642 out=3175 | TOTAL in=3117 out=3196
+[usage] call=3 in=2654 out=1485 | TOTAL in=5771 out=4681
+[e2e] 1/250 idx=100 st=ok cls=refrigerator 簇=5/5 选=2 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.085/raw=0.085) 47.7s
+[usage] call=4 in=472 out=23 | TOTAL in=6243 out=4704
+[usage] call=5 in=2720 out=4461 | TOTAL in=8963 out=9165
+[usage] call=6 in=2706 out=1273 | TOTAL in=11669 out=10438
+[usage] call=7 in=2725 out=4952 | TOTAL in=14394 out=15390
+[usage] call=8 in=3524 out=762 | TOTAL in=17918 out=16152
+[e2e] 2/250 idx=193 st=ok cls=trashcan     簇=5/6 选=4 p2=1 IoU=0.214(pre=0.214, ref=0) (神谕=0.356/raw=0.356) 79.4s
+[usage] call=9 in=475 out=20 | TOTAL in=18393 out=16172
+[usage] call=10 in=2833 out=6776 | TOTAL in=21226 out=22948
+[usage] call=11 in=3211 out=5450 | TOTAL in=24437 out=28398
+[usage] call=12 in=2846 out=9895 | TOTAL in=27283 out=38293
+[e2e] 3/250 idx=236 st=ok cls=trash can    簇=6/7 选=6 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.356/raw=0.356) 117.9s
+[usage] call=13 in=488 out=31 | TOTAL in=27771 out=38324
+[usage] call=14 in=3024 out=4788 | TOTAL in=30795 out=43112
+[usage] call=15 in=3275 out=927 | TOTAL in=34070 out=44039
+[e2e] 4/250 idx= 18 st=ok cls=bottle of water 簇=7/14 选=5 p2=1 IoU=0.032(pre=0.032, ref=0) (神谕=0.032/raw=0.032) 55.5s
+[usage] call=16 in=474 out=20 | TOTAL in=34544 out=44059
+[usage] call=17 in=2604 out=1238 | TOTAL in=37148 out=45297
+[e2e] 5/250 idx= 22 st=ok cls=couch        簇=2/2 选=1 p2=1 IoU=0.819(pre=0.819, ref=0) (神谕=0.819/raw=0.819) 22.5s
+[usage] call=18 in=470 out=19 | TOTAL in=37618 out=45316
+[usage] call=19 in=2667 out=1184 | TOTAL in=40285 out=46500
+[e2e] 6/250 idx=123 st=ok cls=couch        簇=2/2 选=1 p2=1 IoU=0.819(pre=0.819, ref=0) (神谕=0.819/raw=0.819) 15.2s
+[usage] call=20 in=488 out=31 | TOTAL in=40773 out=46531
+[usage] call=21 in=3024 out=2014 | TOTAL in=43797 out=48545
+[usage] call=22 in=2732 out=790 | TOTAL in=46529 out=49335
+[e2e] 7/250 idx=197 st=ok cls=bottle of water 簇=7/14 选=5 p2=1 IoU=0.032(pre=0.032, ref=0) (神谕=0.032/raw=0.032) 19.5s
+[usage] call=23 in=470 out=18 | TOTAL in=46999 out=49353
+[usage] call=24 in=3121 out=12857 | TOTAL in=50120 out=62210
+[usage] call=25 in=3256 out=5940 | TOTAL in=53376 out=68150
+[usage] call=26 in=3147 out=8797 | TOTAL in=56523 out=76947
+[e2e] 8/250 idx=230 st=ok cls=shelf        簇=8/8 选=6 p2=1 IoU=0.004(pre=0.004, ref=0) (神谕=0.014/raw=0.014) 160.8s
+[usage] call=27 in=482 out=18 | TOTAL in=57005 out=76965
+[usage] call=28 in=3032 out=1830 | TOTAL in=60037 out=78795
+[usage] call=29 in=2738 out=1681 | TOTAL in=62775 out=80476
+[e2e] 9/250 idx=232 st=ok cls=window       簇=7/7 选=3 p2=1 IoU=0.009(pre=0.009, ref=0) (神谕=0.032/raw=0.032) 38.2s
+[usage] call=30 in=473 out=19 | TOTAL in=63248 out=80495
+[usage] call=31 in=3023 out=3075 | TOTAL in=66271 out=83570
+[usage] call=32 in=2729 out=1447 | TOTAL in=69000 out=85017
+[e2e] 10/250 idx=244 st=ok cls=window       簇=7/7 选=2 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.032/raw=0.032) 30.5s
+[usage] call=33 in=499 out=23 | TOTAL in=69499 out=85040
+[usage] call=34 in=3766 out=2996 | TOTAL in=73265 out=88036
+[usage] call=35 in=2761 out=1717 | TOTAL in=76026 out=89753
+[usage] call=36 in=3774 out=6309 | TOTAL in=79800 out=96062
+[usage] call=37 in=3580 out=2622 | TOTAL in=83380 out=98684
+[e2e] 11/250 idx= 53 st=ok cls=table        簇=11/11 选=2 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.403/raw=0.403) 95.6s
+[usage] call=38 in=482 out=18 | TOTAL in=83862 out=98702
+[usage] call=39 in=3175 out=1984 | TOTAL in=87037 out=100686
+[usage] call=40 in=3280 out=741 | TOTAL in=90317 out=101427
+[e2e] 12/250 idx=113 st=ok cls=window       簇=8/8 选=1 p2=1 IoU=0.315(pre=0.315, ref=0) (神谕=0.315/raw=0.315) 33.9s
+[usage] call=41 in=480 out=21 | TOTAL in=90797 out=101448
+[usage] call=42 in=4129 out=4645 | TOTAL in=94926 out=106093
+[usage] call=43 in=3234 out=1043 | TOTAL in=98160 out=107136
+[e2e] 13/250 idx=155 st=ok cls=box          簇=14/18 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.005/raw=0.005) 38.5s
+[usage] call=44 in=478 out=22 | TOTAL in=98638 out=107158
+[usage] call=45 in=3043 out=9411 | TOTAL in=101681 out=116569
+[usage] call=46 in=3276 out=1984 | TOTAL in=104957 out=118553
+[usage] call=47 in=3044 out=1619 | TOTAL in=108001 out=120172
+[e2e] 14/250 idx=240 st=ok cls=bookshelf    簇=7/7 选=6 p2=1 IoU=0.492(pre=0.492, ref=0) (神谕=0.492/raw=0.492) 80.7s
+[usage] call=48 in=470 out=20 | TOTAL in=108471 out=120192
+[usage] call=49 in=3571 out=7416 | TOTAL in=112042 out=127608
+[usage] call=50 in=3216 out=1396 | TOTAL in=115258 out=129004
+[usage] call=51 in=3582 out=6856 | TOTAL in=118840 out=135860
+[e2e] 15/250 idx= 72 st=ok cls=shoes        簇=11/11 选=1 p2=1 IoU=0.380(pre=0.269, ref=1) (神谕=0.509/raw=0.509) 109.5s
+[usage] call=52 in=475 out=21 | TOTAL in=119315 out=135881
+[usage] call=53 in=2947 out=9889 | TOTAL in=122262 out=145770
+[usage] call=54 in=2706 out=1252 | TOTAL in=124968 out=147022
+[usage] call=55 in=2962 out=13189 | TOTAL in=127930 out=160211
+[usage] call=56 in=3524 out=1422 | TOTAL in=131454 out=161633
+[e2e] 16/250 idx=208 st=ok cls=backpack     簇=7/7 选=6 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.000) 136.0s
+[usage] call=57 in=470 out=19 | TOTAL in=131924 out=161652
+[usage] call=58 in=4088 out=2475 | TOTAL in=136012 out=164127
+[usage] call=59 in=3220 out=4015 | TOTAL in=139232 out=168142
+[usage] call=60 in=4072 out=6765 | TOTAL in=143304 out=174907
+[usage] call=61 in=3538 out=550 | TOTAL in=146842 out=175457
+[e2e] 17/250 idx= 49 st=ok cls=door         簇=14/14 选=1 p2=1 IoU=0.291(pre=0.291, ref=0) (神谕=0.424/raw=0.424) 93.1s
+[usage] call=62 in=474 out=20 | TOTAL in=147316 out=175477
+[usage] call=63 in=4117 out=7485 | TOTAL in=151433 out=182962
+[usage] call=64 in=3190 out=9689 | TOTAL in=154623 out=192651
+[usage] call=65 in=4117 out=13803 | TOTAL in=158740 out=206454
+[usage] call=66 in=3506 out=7141 | TOTAL in=162246 out=213595
+[e2e] 18/250 idx= 87 st=ok cls=door         簇=14/14 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.185/raw=0.185) 186.1s
+[usage] call=67 in=473 out=20 | TOTAL in=162719 out=213615
+[usage] call=68 in=3066 out=7228 | TOTAL in=165785 out=220843
+[usage] call=69 in=2707 out=2566 | TOTAL in=168492 out=223409
+[usage] call=70 in=3069 out=13784 | TOTAL in=171561 out=237193
+[usage] call=71 in=3525 out=828 | TOTAL in=175086 out=238021
+[e2e] 19/250 idx=108 st=ok cls=laptop       簇=8/8 选=5 p2=1 IoU=0.166(pre=0.166, ref=0) (神谕=0.255/raw=0.255) 163.0s
+[usage] call=72 in=474 out=18 | TOTAL in=175560 out=238039
+[usage] call=73 in=4102 out=2688 | TOTAL in=179662 out=240727
+[usage] call=74 in=3237 out=7357 | TOTAL in=182899 out=248084
+[usage] call=75 in=4082 out=6552 | TOTAL in=186981 out=254636
+[usage] call=76 in=3543 out=3875 | TOTAL in=190524 out=258511
+[e2e] 20/250 idx=136 st=ok cls=door         簇=14/14 选=13 p2=1 IoU=0.000(pre=0.000, ref=1) (神谕=0.185/raw=0.185) 129.5s
+[usage] call=77 in=482 out=20 | TOTAL in=191006 out=258531
+[usage] call=78 in=4107 out=3833 | TOTAL in=195113 out=262364
+[usage] call=79 in=2725 out=2320 | TOTAL in=197838 out=264684
+[e2e] 21/250 idx=162 st=ok cls=door         簇=14/14 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.311/raw=0.311) 38.6s
+[usage] call=80 in=468 out=19 | TOTAL in=198306 out=264703
+[usage] call=81 in=4096 out=4276 | TOTAL in=202402 out=268979
+[usage] call=82 in=3231 out=4871 | TOTAL in=205633 out=273850
+[usage] call=83 in=4076 out=6255 | TOTAL in=209709 out=280105
+[usage] call=84 in=3540 out=2156 | TOTAL in=213249 out=282261
+[e2e] 22/250 idx=191 st=ok cls=door         簇=14/14 选=1 p2=1 IoU=0.291(pre=0.291, ref=0) (神谕=0.424/raw=0.424) 85.6s
+[usage] call=85 in=479 out=25 | TOTAL in=213728 out=282286
+[usage] call=86 in=3039 out=4038 | TOTAL in=216767 out=286324
+[usage] call=87 in=2728 out=2084 | TOTAL in=219495 out=288408
+[e2e] 23/250 idx= 21 st=ok cls=chair        簇=7/7 选=1 p2=1 IoU=0.267(pre=0.267, ref=0) (神谕=0.267/raw=0.267) 48.9s
+[usage] call=88 in=486 out=24 | TOTAL in=219981 out=288432
+[usage] call=89 in=3038 out=9433 | TOTAL in=223019 out=297865
+[usage] call=90 in=3280 out=2213 | TOTAL in=226299 out=300078
+[e2e] 24/250 idx= 70 st=ok cls=chair        簇=7/7 选=7 p2=1 IoU=0.000(pre=0.000, ref=1) (神谕=0.000/raw=0.000) 87.6s
+[usage] call=91 in=471 out=20 | TOTAL in=226770 out=300098
+[usage] call=92 in=3129 out=748 | TOTAL in=229899 out=300846
+[e2e] 25/250 idx=168 st=ok cls=microwave    簇=3/4 选=1 p2=1 IoU=0.796(pre=0.796, ref=0) (神谕=0.796/raw=0.796) 16.6s
+[usage] call=93 in=470 out=20 | TOTAL in=230369 out=300866
+[usage] call=94 in=2826 out=4585 | TOTAL in=233195 out=305451
+[usage] call=95 in=2705 out=8798 | TOTAL in=235900 out=314249
+[usage] call=96 in=2818 out=13054 | TOTAL in=238718 out=327303
+[usage] call=97 in=3523 out=6129 | TOTAL in=242241 out=333432
+[e2e] 26/250 idx=220 st=ok cls=armchair     簇=6/6 选=2 p2=1 IoU=0.077(pre=0.077, ref=0) (神谕=0.527/raw=0.527) 178.7s
+[usage] call=98 in=479 out=39 | TOTAL in=242720 out=333471
+[usage] call=99 in=2720 out=1825 | TOTAL in=245440 out=335296
+[usage] call=100 in=2717 out=793 | TOTAL in=248157 out=336089
+[e2e] 27/250 idx= 32 st=ok cls=printer      簇=5/5 选=2 p2=1 IoU=0.832(pre=0.832, ref=0) (神谕=0.832/raw=0.832) 31.3s
+[usage] call=101 in=470 out=19 | TOTAL in=248627 out=336108
+[usage] call=102 in=3330 out=7199 | TOTAL in=251957 out=343307
+[usage] call=103 in=3201 out=4702 | TOTAL in=255158 out=348009
+[usage] call=104 in=3317 out=5900 | TOTAL in=258475 out=353909
+[usage] call=105 in=3518 out=5346 | TOTAL in=261993 out=359255
+[e2e] 28/250 idx=141 st=ok cls=door         簇=9/9 选=7 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.328/raw=0.328) 135.3s
+[usage] call=106 in=481 out=22 | TOTAL in=262474 out=359277
+[usage] call=107 in=3122 out=1644 | TOTAL in=265596 out=360921
+[usage] call=108 in=2617 out=1413 | TOTAL in=268213 out=362334
+[e2e] 29/250 idx=166 st=ok cls=door         簇=9/9 选=8 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.167/raw=0.167) 25.8s
+[usage] call=109 in=473 out=19 | TOTAL in=268686 out=362353
+[usage] call=110 in=2821 out=8142 | TOTAL in=271507 out=370495
+[usage] call=111 in=2695 out=1188 | TOTAL in=274202 out=371683
+[usage] call=112 in=2834 out=2039 | TOTAL in=277036 out=373722
+[usage] call=113 in=3514 out=1325 | TOTAL in=280550 out=375047
+[e2e] 30/250 idx=128 st=ok cls=couch        簇=6/6 选=4 p2=1 IoU=0.405(pre=0.405, ref=0) (神谕=0.405/raw=0.405) 105.7s
+[usage] call=114 in=471 out=20 | TOTAL in=281021 out=375067
+[usage] call=115 in=983 out=4964 | TOTAL in=282004 out=380031
+[usage] call=116 in=902 out=3901 | TOTAL in=282906 out=383932
+[e2e] 31/250 idx=163 st=ok cls=option       簇=0/0 选=1 p2=0 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.000) 76.7s
+[usage] call=117 in=475 out=25 | TOTAL in=283381 out=383957
+[usage] call=118 in=987 out=1819 | TOTAL in=284368 out=385776
+[usage] call=119 in=906 out=1881 | TOTAL in=285274 out=387657
+[e2e] 32/250 idx=  9 st=no_clusters cls=rail         簇=0/0 选=0 p2=0 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.000) 53.4s
+[usage] call=120 in=468 out=20 | TOTAL in=285742 out=387677
+[usage] call=121 in=2825 out=5773 | TOTAL in=288567 out=393450
+[usage] call=122 in=2698 out=1239 | TOTAL in=291265 out=394689
+[usage] call=123 in=2815 out=5772 | TOTAL in=294080 out=400461
+[usage] call=124 in=3516 out=5600 | TOTAL in=297596 out=406061
+[e2e] 33/250 idx= 64 st=ok cls=bathroom stall 簇=6/6 选=2 p2=1 IoU=0.116(pre=0.116, ref=0) (神谕=0.480/raw=0.480) 131.1s
+[usage] call=125 in=475 out=23 | TOTAL in=298071 out=406084
+[usage] call=126 in=987 out=2865 | TOTAL in=299058 out=408949
+[usage] call=127 in=906 out=434 | TOTAL in=299964 out=409383
+[e2e] 34/250 idx=101 st=ok cls=rail         簇=0/0 选=1 p2=0 IoU=0.044(pre=0.000, ref=1) (神谕=0.000/raw=0.000) 33.7s
+[usage] call=128 in=474 out=20 | TOTAL in=300438 out=409403
+[usage] call=129 in=2631 out=670 | TOTAL in=303069 out=410073
+[e2e] 35/250 idx=112 st=ok cls=bar          簇=2/3 选=2 p2=1 IoU=0.046(pre=0.063, ref=1) (神谕=0.063/raw=0.063) 25.8s
+[usage] call=130 in=483 out=19 | TOTAL in=303552 out=410092
+[usage] call=131 in=3941 out=17078 | TOTAL in=307493 out=427170
+[usage] call=132 in=3213 out=2586 | TOTAL in=310706 out=429756
+[usage] call=133 in=3939 out=11699 | TOTAL in=314645 out=441455
+[usage] call=134 in=3541 out=9360 | TOTAL in=318186 out=450815
+[e2e] 36/250 idx=212 st=ok cls=keyboard     簇=13/13 选=9 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.375/raw=0.375) 237.5s
+[usage] call=135 in=469 out=18 | TOTAL in=318655 out=450833
+[usage] call=136 in=2696 out=2067 | TOTAL in=321351 out=452900
+[usage] call=137 in=3198 out=3169 | TOTAL in=324549 out=456069
+[usage] call=138 in=2687 out=3309 | TOTAL in=327236 out=459378
+[usage] call=139 in=3513 out=1188 | TOTAL in=330749 out=460566
+[e2e] 37/250 idx=183 st=ok cls=cup          簇=5/5 选=2 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.670/raw=0.670) 77.0s
+[usage] call=140 in=474 out=20 | TOTAL in=331223 out=460586
+[e2e] 38/250 idx=157 st=ok cls=rail         簇=1/1 选=1 p2=0 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.000) 20.4s
+[usage] call=141 in=477 out=24 | TOTAL in=331700 out=460610
+[usage] call=142 in=4269 out=7600 | TOTAL in=335969 out=468210
+[usage] call=143 in=3325 out=5701 | TOTAL in=339294 out=473911
+[usage] call=144 in=4260 out=11911 | TOTAL in=343554 out=485822
+[e2e] 39/250 idx= 57 st=ok cls=kitchen cabinets 簇=14/37 选=13 p2=1 IoU=0.016(pre=0.017, ref=1) (神谕=0.037/raw=0.037) 147.4s
+[usage] call=145 in=471 out=21 | TOTAL in=344025 out=485843
+[usage] call=146 in=4077 out=15582 | TOTAL in=348102 out=501425
+[usage] call=147 in=2725 out=8106 | TOTAL in=350827 out=509531
+[usage] call=148 in=4070 out=11409 | TOTAL in=354897 out=520940
+[usage] call=149 in=3543 out=2400 | TOTAL in=358440 out=523340
+[e2e] 40/250 idx=169 st=ok cls=kitchen cabinet 簇=14/30 选=13 p2=1 IoU=0.055(pre=0.055, ref=0) (神谕=0.130/raw=0.130) 173.9s
+[usage] call=150 in=480 out=28 | TOTAL in=358920 out=523368
+[usage] call=151 in=3183 out=3231 | TOTAL in=362103 out=526599
+[usage] call=152 in=2738 out=975 | TOTAL in=364841 out=527574
+[e2e] 41/250 idx=151 st=ok cls=towel        簇=8/8 选=3 p2=1 IoU=0.635(pre=0.628, ref=1) (神谕=0.628/raw=0.628) 42.9s
+[usage] call=153 in=482 out=20 | TOTAL in=365323 out=527594
+[usage] call=154 in=2667 out=6352 | TOTAL in=367990 out=533946
+[e2e] 42/250 idx=  6 st=ok cls=window       簇=2/2 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.000) 65.2s
+[usage] call=155 in=476 out=21 | TOTAL in=368466 out=533967
+[usage] call=156 in=2952 out=5805 | TOTAL in=371418 out=539772
+[usage] call=157 in=2707 out=1446 | TOTAL in=374125 out=541218
+[usage] call=158 in=2959 out=4207 | TOTAL in=377084 out=545425
+[usage] call=159 in=3525 out=1844 | TOTAL in=380609 out=547269
+[e2e] 43/250 idx=153 st=ok cls=cabinet      簇=7/7 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.362/raw=0.362) 94.0s
+[usage] call=160 in=477 out=19 | TOTAL in=381086 out=547288
+[usage] call=161 in=3469 out=4456 | TOTAL in=384555 out=551744
+[usage] call=162 in=2718 out=4976 | TOTAL in=387273 out=556720
+[usage] call=163 in=3477 out=7976 | TOTAL in=390750 out=564696
+[e2e] 44/250 idx=  7 st=ok cls=table        簇=10/10 选=8 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.704/raw=0.704) 122.3s
+[usage] call=164 in=472 out=18 | TOTAL in=391222 out=564714
+[usage] call=165 in=3036 out=6574 | TOTAL in=394258 out=571288
+[usage] call=166 in=3271 out=4204 | TOTAL in=397529 out=575492
+[usage] call=167 in=3031 out=12182 | TOTAL in=400560 out=587674
+[usage] call=168 in=3542 out=1447 | TOTAL in=404102 out=589121
+[e2e] 45/250 idx= 56 st=ok cls=chair        簇=7/7 选=1 p2=1 IoU=0.705(pre=0.705, ref=0) (神谕=0.705/raw=0.705) 147.1s
+[usage] call=169 in=475 out=19 | TOTAL in=404577 out=589140
+[usage] call=170 in=3467 out=10331 | TOTAL in=408044 out=599471
+[usage] call=171 in=2718 out=8202 | TOTAL in=410762 out=607673
+[usage] call=172 in=3475 out=26718 | TOTAL in=414237 out=634391
+[usage] call=173 in=3534 out=7795 | TOTAL in=417771 out=642186
+[e2e] 46/250 idx=131 st=ok cls=table        簇=10/10 选=3 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.554/raw=0.554) 275.1s
+[usage] call=174 in=487 out=19 | TOTAL in=418258 out=642205
+[usage] call=175 in=3993 out=10419 | TOTAL in=422251 out=652624
+[usage] call=176 in=3248 out=2164 | TOTAL in=425499 out=654788
+[e2e] 47/250 idx=228 st=ok cls=table        簇=13/13 选=9 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.778/raw=0.778) 83.3s
+[usage] call=177 in=473 out=20 | TOTAL in=425972 out=654808
+[usage] call=178 in=2818 out=1485 | TOTAL in=428790 out=656293
+[usage] call=179 in=2705 out=2721 | TOTAL in=431495 out=659014
+[e2e] 48/250 idx=127 st=ok cls=window       簇=6/6 选=2 p2=1 IoU=0.451(pre=0.451, ref=0) (神谕=0.451/raw=0.451) 47.8s
+[usage] call=180 in=477 out=24 | TOTAL in=431972 out=659038
+[usage] call=181 in=2827 out=2005 | TOTAL in=434799 out=661043
+[usage] call=182 in=2709 out=549 | TOTAL in=437508 out=661592
+[e2e] 49/250 idx=237 st=ok cls=bag          簇=6/6 选=1 p2=1 IoU=0.547(pre=0.547, ref=0) (神谕=0.547/raw=0.547) 28.9s
+[usage] call=183 in=476 out=20 | TOTAL in=437984 out=661612
+[usage] call=184 in=2859 out=9980 | TOTAL in=440843 out=671592
+[usage] call=185 in=2658 out=2169 | TOTAL in=443501 out=673761
+[usage] call=186 in=2851 out=9361 | TOTAL in=446352 out=683122
+[usage] call=187 in=3476 out=2410 | TOTAL in=449828 out=685532
+[e2e] 50/250 idx= 54 st=ok cls=window       簇=7/7 选=2 p2=1 IoU=0.467(pre=0.467, ref=0) (神谕=0.467/raw=0.467) 154.0s
+[usage] call=188 in=472 out=21 | TOTAL in=450300 out=685553
+[usage] call=189 in=2906 out=5294 | TOTAL in=453206 out=690847
+[usage] call=190 in=2727 out=512 | TOTAL in=455933 out=691359
+[e2e] 51/250 idx= 83 st=ok cls=office chair 簇=6/6 选=4 p2=1 IoU=0.606(pre=0.662, ref=1) (神谕=0.662/raw=0.662) 67.1s
+[usage] call=191 in=471 out=20 | TOTAL in=456404 out=691379
+[usage] call=192 in=2851 out=9994 | TOTAL in=459255 out=701373
+[usage] call=193 in=3128 out=2003 | TOTAL in=462383 out=703376
+[usage] call=194 in=2848 out=12742 | TOTAL in=465231 out=716118
+[usage] call=195 in=3469 out=4780 | TOTAL in=468700 out=720898
+[e2e] 52/250 idx=224 st=ok cls=sink         簇=7/7 选=6 p2=1 IoU=0.200(pre=0.200, ref=0) (神谕=0.200/raw=0.200) 174.0s
+[usage] call=196 in=490 out=20 | TOTAL in=469190 out=720918
+[usage] call=197 in=4099 out=8430 | TOTAL in=473289 out=729348
+[usage] call=198 in=3274 out=11984 | TOTAL in=476563 out=741332
+[usage] call=199 in=4107 out=9449 | TOTAL in=480670 out=750781
+[usage] call=200 in=3566 out=4157 | TOTAL in=484236 out=754938
+[e2e] 53/250 idx= 43 st=ok cls=bookshelf    簇=14/22 选=11 p2=1 IoU=0.014(pre=0.008, ref=1) (神谕=0.161/raw=0.161) 210.2s
+[usage] call=201 in=479 out=20 | TOTAL in=484715 out=754958
+[usage] call=202 in=4252 out=11764 | TOTAL in=488967 out=766722
+[usage] call=203 in=2752 out=1256 | TOTAL in=491719 out=767978
+[e2e] 54/250 idx= 55 st=ok cls=bookshelf    簇=14/22 选=11 p2=1 IoU=0.000(pre=0.000, ref=1) (神谕=0.362/raw=0.362) 86.4s
+[usage] call=204 in=475 out=22 | TOTAL in=492194 out=768000
+[usage] call=205 in=3552 out=4108 | TOTAL in=495746 out=772108
+[e2e] 55/250 idx= 41 st=ok cls=chair        簇=4/4 选=4 p2=1 IoU=0.391(pre=0.391, ref=0) (神谕=0.618/raw=0.618) 47.3s
+[usage] call=206 in=480 out=19 | TOTAL in=496226 out=772127
+[usage] call=207 in=3084 out=6122 | TOTAL in=499310 out=778249
+[usage] call=208 in=2716 out=2322 | TOTAL in=502026 out=780571
+[usage] call=209 in=3083 out=5284 | TOTAL in=505109 out=785855
+[e2e] 56/250 idx=124 st=ok cls=bag          簇=8/9 选=7 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.062/raw=0.062) 87.0s
+[usage] call=210 in=482 out=24 | TOTAL in=505591 out=785879
+[usage] call=211 in=3172 out=3333 | TOTAL in=508763 out=789212
+[usage] call=212 in=2731 out=1290 | TOTAL in=511494 out=790502
+[e2e] 57/250 idx=132 st=ok cls=pillow       簇=8/8 选=7 p2=1 IoU=0.784(pre=0.828, ref=1) (神谕=0.828/raw=0.828) 45.3s
+[usage] call=213 in=474 out=20 | TOTAL in=511968 out=790522
+[usage] call=214 in=3055 out=3576 | TOTAL in=515023 out=794098
+[usage] call=215 in=2695 out=1416 | TOTAL in=517718 out=795514
+[e2e] 58/250 idx=175 st=ok cls=pillow       簇=8/8 选=5 p2=1 IoU=0.548(pre=0.548, ref=0) (神谕=0.548/raw=0.548) 29.1s
+[usage] call=216 in=480 out=19 | TOTAL in=518198 out=795533
+[usage] call=217 in=2652 out=4082 | TOTAL in=520850 out=799615
+[usage] call=218 in=2660 out=5125 | TOTAL in=523510 out=804740
+[usage] call=219 in=2653 out=15864 | TOTAL in=526163 out=820604
+[usage] call=220 in=3481 out=509 | TOTAL in=529644 out=821113
+[e2e] 59/250 idx= 67 st=ok cls=window       簇=5/5 选=4 p2=1 IoU=0.353(pre=0.353, ref=1) (神谕=0.353/raw=0.353) 164.0s
+[usage] call=221 in=470 out=19 | TOTAL in=530114 out=821132
+[usage] call=222 in=2749 out=3431 | TOTAL in=532863 out=824563
+[usage] call=223 in=3126 out=1332 | TOTAL in=535989 out=825895
+[e2e] 60/250 idx=204 st=ok cls=desk         簇=6/6 选=2 p2=1 IoU=0.315(pre=0.315, ref=0) (神谕=0.315/raw=0.315) 37.2s
+[usage] call=224 in=480 out=20 | TOTAL in=536469 out=825915
+[usage] call=225 in=3055 out=9780 | TOTAL in=539524 out=835695
+[usage] call=226 in=3273 out=4887 | TOTAL in=542797 out=840582
+[usage] call=227 in=3053 out=7205 | TOTAL in=545850 out=847787
+[usage] call=228 in=3553 out=3797 | TOTAL in=549403 out=851584
+[e2e] 61/250 idx= 51 st=ok cls=trash can    簇=7/8 选=1 p2=1 IoU=0.345(pre=0.407, ref=1) (神谕=0.407/raw=0.407) 163.6s
+[usage] call=229 in=480 out=19 | TOTAL in=549883 out=851603
+[usage] call=230 in=3157 out=11246 | TOTAL in=553040 out=862849
+[usage] call=231 in=2738 out=4443 | TOTAL in=555778 out=867292
+[usage] call=232 in=3159 out=4343 | TOTAL in=558937 out=871635
+[e2e] idx=65 第1次异常: The read operation timed out
+[usage] call=233 in=480 out=19 | TOTAL in=559417 out=871654
+[usage] call=234 in=3157 out=11141 | TOTAL in=562574 out=882795
+[usage] call=235 in=2738 out=2307 | TOTAL in=565312 out=885102
+[usage] call=236 in=3159 out=1410 | TOTAL in=568471 out=886512
+[usage] call=237 in=3556 out=2365 | TOTAL in=572027 out=888877
+[e2e] 62/250 idx= 65 st=ok cls=picture      簇=8/8 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.662/raw=0.662) 88.8s
+[usage] call=238 in=478 out=20 | TOTAL in=572505 out=888897
+[usage] call=239 in=2959 out=12053 | TOTAL in=575464 out=900950
+[usage] call=240 in=3209 out=5869 | TOTAL in=578673 out=906819
+[usage] call=241 in=2969 out=7566 | TOTAL in=581642 out=914385
+[usage] call=242 in=3531 out=5478 | TOTAL in=585173 out=919863
+[e2e] 63/250 idx=239 st=ok cls=trash can    簇=7/8 选=2 p2=1 IoU=0.000(pre=0.000, ref=1) (神谕=0.407/raw=0.407) 156.1s
+[usage] call=243 in=475 out=18 | TOTAL in=585648 out=919881
+[usage] call=244 in=4239 out=4895 | TOTAL in=589887 out=924776
+[usage] call=245 in=3308 out=699 | TOTAL in=593195 out=925475
+[e2e] 64/250 idx=246 st=ok cls=light        簇=14/16 选=14 p2=1 IoU=0.129(pre=0.129, ref=0) (神谕=0.129/raw=0.129) 45.9s
+[usage] call=246 in=471 out=21 | TOTAL in=593666 out=925496
+[usage] call=247 in=2964 out=1874 | TOTAL in=596630 out=927370
+[usage] call=248 in=3135 out=1253 | TOTAL in=599765 out=928623
+[e2e] 65/250 idx= 42 st=ok cls=window       簇=8/8 选=3 p2=1 IoU=0.206(pre=0.206, ref=0) (神谕=0.206/raw=0.206) 31.1s
+[usage] call=249 in=479 out=20 | TOTAL in=600244 out=928643
+[usage] call=250 in=3745 out=9121 | TOTAL in=603989 out=937764
+[usage] call=251 in=3257 out=2968 | TOTAL in=607246 out=940732
+[e2e] 66/250 idx= 47 st=ok cls=door         簇=12/12 选=11 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.666/raw=0.666) 73.7s
+[usage] call=252 in=475 out=20 | TOTAL in=607721 out=940752
+[usage] call=253 in=2909 out=1981 | TOTAL in=610630 out=942733
+[usage] call=254 in=2724 out=700 | TOTAL in=613354 out=943433
+[e2e] 67/250 idx=110 st=ok cls=chair        簇=6/6 选=1 p2=1 IoU=0.806(pre=0.806, ref=0) (神谕=0.806/raw=0.806) 36.9s
+[usage] call=255 in=474 out=25 | TOTAL in=613828 out=943458
+[usage] call=256 in=3905 out=3849 | TOTAL in=617733 out=947307
+[usage] call=257 in=2746 out=1688 | TOTAL in=620479 out=948995
+[usage] call=258 in=3906 out=3904 | TOTAL in=624385 out=952899
+[e2e] 68/250 idx=150 st=ok cls=door         簇=12/12 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.163/raw=0.163) 51.1s
+[usage] call=259 in=500 out=20 | TOTAL in=624885 out=952919
+[usage] call=260 in=2939 out=5021 | TOTAL in=627824 out=957940
+[usage] call=261 in=2724 out=7726 | TOTAL in=630548 out=965666
+[e2e] 69/250 idx=199 st=ok cls=trash can    簇=7/7 选=2 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.659/raw=0.659) 68.1s
+[usage] call=262 in=472 out=24 | TOTAL in=631020 out=965690
+[usage] call=263 in=2945 out=2135 | TOTAL in=633965 out=967825
+[usage] call=264 in=2706 out=2977 | TOTAL in=636671 out=970802
+[e2e] 70/250 idx=213 st=ok cls=trashcan     簇=7/7 选=5 p2=1 IoU=0.407(pre=0.407, ref=0) (神谕=0.407/raw=0.407) 37.3s
+[usage] call=265 in=468 out=20 | TOTAL in=637139 out=970822
+[usage] call=266 in=2833 out=3561 | TOTAL in=639972 out=974383
+[usage] call=267 in=2705 out=546 | TOTAL in=642677 out=974929
+[usage] call=268 in=2838 out=3648 | TOTAL in=645515 out=978577
+[usage] call=269 in=3518 out=1029 | TOTAL in=649033 out=979606
+[e2e] 71/250 idx=177 st=ok cls=curtain      簇=6/6 选=5 p2=1 IoU=0.110(pre=0.110, ref=0) (神谕=0.412/raw=0.412) 65.9s
+[usage] call=270 in=477 out=18 | TOTAL in=649510 out=979624
+[usage] call=271 in=3589 out=1465 | TOTAL in=653099 out=981089
+[usage] call=272 in=2720 out=2101 | TOTAL in=655819 out=983190
+[e2e] 72/250 idx=238 st=ok cls=box          簇=11/11 选=1 p2=1 IoU=0.257(pre=0.257, ref=0) (神谕=0.257/raw=0.257) 25.8s
+[usage] call=273 in=473 out=38 | TOTAL in=656292 out=983228
+[usage] call=274 in=2970 out=7810 | TOTAL in=659262 out=991038
+[usage] call=275 in=2686 out=2831 | TOTAL in=661948 out=993869
+[e2e] 73/250 idx=142 st=ok cls=trash can    簇=7/7 选=3 p2=1 IoU=0.331(pre=0.331, ref=0) (神谕=0.331/raw=0.331) 73.3s
+[usage] call=276 in=474 out=19 | TOTAL in=662422 out=993888
+[usage] call=277 in=2834 out=1571 | TOTAL in=665256 out=995459
+[usage] call=278 in=2701 out=1007 | TOTAL in=667957 out=996466
+[e2e] 74/250 idx=152 st=ok cls=chair        簇=6/7 选=1 p2=1 IoU=0.585(pre=0.585, ref=0) (神谕=0.585/raw=0.585) 36.7s
+[usage] call=279 in=474 out=19 | TOTAL in=668431 out=996485
+[usage] call=280 in=2823 out=2170 | TOTAL in=671254 out=998655
+[usage] call=281 in=2693 out=611 | TOTAL in=673947 out=999266
+[e2e] 75/250 idx=222 st=ok cls=table        簇=6/6 选=1 p2=1 IoU=0.725(pre=0.725, ref=0) (神谕=0.725/raw=0.725) 27.9s
+[usage] call=282 in=471 out=19 | TOTAL in=674418 out=999285
+[usage] call=283 in=2777 out=8418 | TOTAL in=677195 out=1007703
+[usage] call=284 in=2681 out=1107 | TOTAL in=679876 out=1008810
+[usage] call=285 in=2831 out=2344 | TOTAL in=682707 out=1011154
+[e2e] 76/250 idx= 11 st=ok cls=sink         簇=6/6 选=2 p2=1 IoU=0.338(pre=0.338, ref=0) (神谕=0.338/raw=0.338) 84.8s
+[usage] call=286 in=478 out=22 | TOTAL in=683185 out=1011176
+[usage] call=287 in=3447 out=4043 | TOTAL in=686632 out=1015219
+[usage] call=288 in=2738 out=1385 | TOTAL in=689370 out=1016604
+[usage] call=289 in=3431 out=7803 | TOTAL in=692801 out=1024407
+[usage] call=290 in=3554 out=3086 | TOTAL in=696355 out=1027493
+[e2e] 77/250 idx= 40 st=ok cls=shelf        簇=9/9 选=5 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.000) 117.2s
+[usage] call=291 in=471 out=20 | TOTAL in=696826 out=1027513
+[usage] call=292 in=2789 out=3801 | TOTAL in=699615 out=1031314
+[usage] call=293 in=3183 out=8083 | TOTAL in=702798 out=1039397
+[usage] call=294 in=2843 out=1642 | TOTAL in=705641 out=1041039
+[usage] call=295 in=3506 out=2425 | TOTAL in=709147 out=1043464
+[e2e] 78/250 idx=111 st=ok cls=sink         簇=6/6 选=4 p2=1 IoU=0.240(pre=0.257, ref=1) (神谕=0.404/raw=0.404) 116.7s
+[usage] call=296 in=477 out=20 | TOTAL in=709624 out=1043484
+[usage] call=297 in=2872 out=5077 | TOTAL in=712496 out=1048561
+[usage] call=298 in=2614 out=732 | TOTAL in=715110 out=1049293
+[e2e] 79/250 idx= 60 st=ok cls=chair        簇=8/8 选=1 p2=1 IoU=0.648(pre=0.648, ref=0) (神谕=0.648/raw=0.648) 55.5s
+[usage] call=299 in=483 out=19 | TOTAL in=715593 out=1049312
+[usage] call=300 in=3071 out=6477 | TOTAL in=718664 out=1055789
+[usage] call=301 in=2716 out=1235 | TOTAL in=721380 out=1057024
+[usage] call=302 in=3074 out=5469 | TOTAL in=724454 out=1062493
+[e2e] 80/250 idx=242 st=ok cls=chair        簇=8/8 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.526/raw=0.526) 88.9s
+[usage] call=303 in=475 out=22 | TOTAL in=724929 out=1062515
+[usage] call=304 in=3027 out=4059 | TOTAL in=727956 out=1066574
+[usage] call=305 in=2733 out=1535 | TOTAL in=730689 out=1068109
+[usage] call=306 in=3013 out=2356 | TOTAL in=733702 out=1070465
+[e2e] 81/250 idx=185 st=ok cls=sign         簇=7/7 选=2 p2=1 IoU=0.023(pre=0.023, ref=0) (神谕=0.023/raw=0.023) 70.4s
+[usage] call=307 in=487 out=23 | TOTAL in=734189 out=1070488
+[usage] call=308 in=3043 out=2320 | TOTAL in=737232 out=1072808
+[usage] call=309 in=3292 out=3450 | TOTAL in=740524 out=1076258
+[e2e] 82/250 idx=214 st=ok cls=sign         簇=7/7 选=5 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.296/raw=0.296) 46.0s
+[usage] call=310 in=487 out=19 | TOTAL in=741011 out=1076277
+[usage] call=311 in=3063 out=1315 | TOTAL in=744074 out=1077592
+[usage] call=312 in=2715 out=1345 | TOTAL in=746789 out=1078937
+[e2e] 83/250 idx=149 st=ok cls=monitor      簇=8/16 选=3 p2=1 IoU=0.479(pre=0.479, ref=0) (神谕=0.479/raw=0.479) 36.7s
+[usage] call=313 in=476 out=21 | TOTAL in=747265 out=1078958
+[usage] call=314 in=3453 out=2038 | TOTAL in=750718 out=1080996
+[usage] call=315 in=2734 out=690 | TOTAL in=753452 out=1081686
+[e2e] 84/250 idx=235 st=ok cls=trash can    簇=9/9 选=1 p2=1 IoU=0.685(pre=0.686, ref=1) (神谕=0.686/raw=0.686) 34.0s
+[usage] call=316 in=479 out=19 | TOTAL in=753931 out=1081705
+[usage] call=317 in=2947 out=2236 | TOTAL in=756878 out=1083941
+[usage] call=318 in=2715 out=7895 | TOTAL in=759593 out=1091836
+[e2e] 85/250 idx= 75 st=ok cls=rolling cart 簇=7/7 选=4 p2=1 IoU=0.656(pre=0.656, ref=0) (神谕=0.656/raw=0.656) 69.1s
+[usage] call=319 in=474 out=19 | TOTAL in=760067 out=1091855
+[usage] call=320 in=3749 out=16669 | TOTAL in=763816 out=1108524
+[usage] call=321 in=2628 out=1824 | TOTAL in=766444 out=1110348
+[usage] call=322 in=3747 out=2673 | TOTAL in=770191 out=1113021
+[usage] call=323 in=3447 out=11603 | TOTAL in=773638 out=1124624
+[e2e] 86/250 idx= 79 st=ok cls=table        簇=14/18 选=13 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.666/raw=0.666) 178.1s
+[usage] call=324 in=472 out=21 | TOTAL in=774110 out=1124645
+[usage] call=325 in=4088 out=5342 | TOTAL in=778198 out=1129987
+[usage] call=326 in=3257 out=3203 | TOTAL in=781455 out=1133190
+[usage] call=327 in=4105 out=8910 | TOTAL in=785560 out=1142100
+[usage] call=328 in=3550 out=1228 | TOTAL in=789110 out=1143328
+[e2e] 87/250 idx=146 st=ok cls=shelf        簇=14/59 选=14 p2=1 IoU=0.314(pre=0.279, ref=1) (神谕=0.279/raw=0.279) 133.5s
+[usage] call=329 in=477 out=18 | TOTAL in=789587 out=1143346
+[usage] call=330 in=3058 out=4804 | TOTAL in=792645 out=1148150
+[usage] call=331 in=3209 out=3220 | TOTAL in=795854 out=1151370
+[usage] call=332 in=3052 out=4437 | TOTAL in=798906 out=1155807
+[e2e] 88/250 idx=181 st=ok cls=chair        簇=8/12 选=1 p2=1 IoU=0.682(pre=0.682, ref=0) (神谕=0.682/raw=0.682) 80.1s
+[usage] call=333 in=475 out=19 | TOTAL in=799381 out=1155826
+[usage] call=334 in=3060 out=9543 | TOTAL in=802441 out=1165369
+[usage] call=335 in=2707 out=8774 | TOTAL in=805148 out=1174143
+[usage] call=336 in=3058 out=13778 | TOTAL in=808206 out=1187921
+[usage] call=337 in=3525 out=5127 | TOTAL in=811731 out=1193048
+[e2e] 89/250 idx=  1 st=ok cls=chair        簇=8/8 选=4 p2=1 IoU=0.829(pre=0.751, ref=1) (神谕=0.751/raw=0.751) 227.3s
+[usage] call=338 in=475 out=20 | TOTAL in=812206 out=1193068
+[usage] call=339 in=2960 out=8045 | TOTAL in=815166 out=1201113
+[usage] call=340 in=2689 out=4602 | TOTAL in=817855 out=1205715
+[usage] call=341 in=2955 out=82081 | TOTAL in=820810 out=1287796
+[usage] call=342 in=3507 out=7747 | TOTAL in=824317 out=1295543
+[e2e] 90/250 idx=139 st=ok cls=keyboard     簇=7/7 选=1 p2=1 IoU=0.047(pre=0.047, ref=0) (神谕=0.097/raw=0.097) 695.9s
+[usage] call=343 in=473 out=23 | TOTAL in=824790 out=1295566
+[usage] call=344 in=3148 out=6141 | TOTAL in=827938 out=1301707
+[usage] call=345 in=2723 out=1031 | TOTAL in=830661 out=1302738
+[e2e] 91/250 idx= 16 st=ok cls=shelf        簇=8/8 选=2 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.000) 65.0s
+[usage] call=346 in=509 out=24 | TOTAL in=831170 out=1302762
+[usage] call=347 in=3073 out=8524 | TOTAL in=834243 out=1311286
+[usage] call=348 in=2751 out=1503 | TOTAL in=836994 out=1312789
+[usage] call=349 in=3067 out=9664 | TOTAL in=840061 out=1322453
+[usage] call=350 in=3574 out=4074 | TOTAL in=843635 out=1326527
+[e2e] 92/250 idx= 44 st=ok cls=shoes        簇=7/10 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.000) 142.9s
+[usage] call=351 in=477 out=23 | TOTAL in=844112 out=1326550
+[usage] call=352 in=3020 out=17333 | TOTAL in=847132 out=1343883
+[usage] call=353 in=3266 out=11818 | TOTAL in=850398 out=1355701
+[usage] call=354 in=3035 out=13742 | TOTAL in=853433 out=1369443
+[usage] call=355 in=3542 out=19133 | TOTAL in=856975 out=1388576
+[e2e] 93/250 idx=138 st=ok cls=book         簇=7/7 选=3 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.000) 284.0s
+[usage] call=356 in=478 out=31 | TOTAL in=857453 out=1388607
+[usage] call=357 in=2903 out=6309 | TOTAL in=860356 out=1394916
+[usage] call=358 in=2734 out=2623 | TOTAL in=863090 out=1397539
+[e2e] 94/250 idx=194 st=ok cls=desk         簇=6/6 选=1 p2=1 IoU=0.076(pre=0.076, ref=0) (神谕=0.076/raw=0.076) 59.2s
+[usage] call=359 in=475 out=21 | TOTAL in=863565 out=1397560
+[usage] call=360 in=3412 out=610 | TOTAL in=866977 out=1398170
+[e2e] 95/250 idx=196 st=ok cls=backpack     簇=4/4 选=3 p2=1 IoU=0.304(pre=0.304, ref=0) (神谕=0.304/raw=0.304) 16.5s
+[usage] call=361 in=478 out=23 | TOTAL in=867455 out=1398193
+[usage] call=362 in=2904 out=7599 | TOTAL in=870359 out=1405792
+[usage] call=363 in=2734 out=2497 | TOTAL in=873093 out=1408289
+[usage] call=364 in=2888 out=8784 | TOTAL in=875981 out=1417073
+[usage] call=365 in=3552 out=5953 | TOTAL in=879533 out=1423026
+[e2e] 96/250 idx=205 st=ok cls=desk         簇=6/6 选=3 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.275/raw=0.275) 117.7s
+[usage] call=366 in=473 out=19 | TOTAL in=880006 out=1423045
+[usage] call=367 in=3138 out=1430 | TOTAL in=883144 out=1424475
+[usage] call=368 in=2720 out=2085 | TOTAL in=885864 out=1426560
+[e2e] 97/250 idx=105 st=ok cls=box          簇=8/8 选=2 p2=1 IoU=0.459(pre=0.459, ref=0) (神谕=0.459/raw=0.459) 39.0s
+[usage] call=369 in=469 out=18 | TOTAL in=886333 out=1426578
+[usage] call=370 in=3134 out=3378 | TOTAL in=889467 out=1429956
+[usage] call=371 in=2712 out=979 | TOTAL in=892179 out=1430935
+[usage] call=372 in=3138 out=6527 | TOTAL in=895317 out=1437462
+[usage] call=373 in=3530 out=819 | TOTAL in=898847 out=1438281
+[e2e] 98/250 idx=134 st=ok cls=box          簇=8/8 选=3 p2=1 IoU=0.050(pre=0.050, ref=0) (神谕=0.592/raw=0.592) 58.9s
+[usage] call=374 in=469 out=18 | TOTAL in=899316 out=1438299
+[usage] call=375 in=3134 out=3472 | TOTAL in=902450 out=1441771
+[usage] call=376 in=3250 out=2371 | TOTAL in=905700 out=1444142
+[usage] call=377 in=3138 out=2110 | TOTAL in=908838 out=1446252
+[usage] call=378 in=3530 out=1133 | TOTAL in=912368 out=1447385
+[e2e] 99/250 idx=140 st=ok cls=box          簇=8/8 选=3 p2=1 IoU=0.050(pre=0.050, ref=0) (神谕=0.592/raw=0.592) 50.0s
+[usage] call=379 in=467 out=18 | TOTAL in=912835 out=1447403
+[usage] call=380 in=3147 out=3475 | TOTAL in=915982 out=1450878
+[usage] call=381 in=2721 out=526 | TOTAL in=918703 out=1451404
+[usage] call=382 in=3143 out=1773 | TOTAL in=921846 out=1453177
+[e2e] 100/250 idx= 26 st=ok cls=chair        簇=8/8 选=1 p2=1 IoU=0.504(pre=0.504, ref=0) (神谕=0.504/raw=0.504) 56.4s
+[usage] call=383 in=473 out=19 | TOTAL in=922319 out=1453196
+[usage] call=384 in=2851 out=5845 | TOTAL in=925170 out=1459041
+[usage] call=385 in=2653 out=4181 | TOTAL in=927823 out=1463222
+[usage] call=386 in=2858 out=11685 | TOTAL in=930681 out=1474907
+[e2e] 101/250 idx= 27 st=ok cls=shelf        簇=7/7 选=5 p2=1 IoU=0.007(pre=0.007, ref=0) (神谕=0.007/raw=0.007) 105.6s
+[usage] call=387 in=475 out=20 | TOTAL in=931156 out=1474927
+[usage] call=388 in=3074 out=9508 | TOTAL in=934230 out=1484435
+[usage] call=389 in=3176 out=615 | TOTAL in=937406 out=1485050
+[usage] call=390 in=3084 out=7244 | TOTAL in=940490 out=1492294
+[usage] call=391 in=3505 out=786 | TOTAL in=943995 out=1493080
+[e2e] 102/250 idx=215 st=ok cls=door         簇=8/8 选=1 p2=1 IoU=0.211(pre=0.211, ref=0) (神谕=0.211/raw=0.211) 106.2s
+[usage] call=392 in=476 out=24 | TOTAL in=944471 out=1493104
+[usage] call=393 in=2905 out=10281 | TOTAL in=947376 out=1503385
+[usage] call=394 in=2715 out=5499 | TOTAL in=950091 out=1508884
+[usage] call=395 in=2920 out=14988 | TOTAL in=953011 out=1523872
+[usage] call=396 in=3533 out=13030 | TOTAL in=956544 out=1536902
+[e2e] 103/250 idx= 71 st=ok cls=trash can    簇=6/6 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.466/raw=0.466) 214.5s
+[usage] call=397 in=479 out=19 | TOTAL in=957023 out=1536921
+[usage] call=398 in=2908 out=3904 | TOTAL in=959931 out=1540825
+[usage] call=399 in=2733 out=747 | TOTAL in=962664 out=1541572
+[e2e] 104/250 idx=190 st=ok cls=trash can    簇=6/6 选=5 p2=1 IoU=0.081(pre=0.081, ref=0) (神谕=0.165/raw=0.165) 26.3s
+[usage] call=400 in=477 out=20 | TOTAL in=963141 out=1541592
+[usage] call=401 in=3069 out=10965 | TOTAL in=966210 out=1552557
+[usage] call=402 in=2706 out=2877 | TOTAL in=968916 out=1555434
+[usage] call=403 in=3060 out=12599 | TOTAL in=971976 out=1568033
+[e2e] 105/250 idx=147 st=ok cls=armchair     簇=8/8 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.782/raw=0.782) 138.5s
+[usage] call=404 in=474 out=19 | TOTAL in=972450 out=1568052
+[usage] call=405 in=3969 out=6192 | TOTAL in=976419 out=1574244
+[usage] call=406 in=3243 out=950 | TOTAL in=979662 out=1575194
+[e2e] 106/250 idx=159 st=ok cls=box          簇=13/13 选=4 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.615/raw=0.615) 47.9s
+[usage] call=407 in=476 out=23 | TOTAL in=980138 out=1575217
+[usage] call=408 in=3057 out=1598 | TOTAL in=983195 out=1576815
+[e2e] 107/250 idx=227 st=ok cls=monitor      簇=3/3 选=1 p2=1 IoU=0.445(pre=0.445, ref=0) (神谕=0.445/raw=0.445) 23.7s
+[usage] call=409 in=474 out=19 | TOTAL in=983669 out=1576834
+[usage] call=410 in=2745 out=9238 | TOTAL in=986414 out=1586072
+[usage] call=411 in=2658 out=726 | TOTAL in=989072 out=1586798
+[usage] call=412 in=2749 out=12501 | TOTAL in=991821 out=1599299
+[usage] call=413 in=3476 out=1250 | TOTAL in=995297 out=1600549
+[e2e] 108/250 idx= 45 st=ok cls=chair        簇=6/6 选=4 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.548/raw=0.548) 132.8s
+[usage] call=414 in=470 out=20 | TOTAL in=995767 out=1600569
+[usage] call=415 in=2755 out=2975 | TOTAL in=998522 out=1603544
+[usage] call=416 in=3135 out=905 | TOTAL in=1001657 out=1604449
+[e2e] 109/250 idx= 99 st=ok cls=chair        簇=6/6 选=3 p2=1 IoU=0.505(pre=0.505, ref=0) (神谕=0.505/raw=0.505) 30.0s
+[usage] call=417 in=472 out=19 | TOTAL in=1002129 out=1604468
+[usage] call=418 in=2746 out=7582 | TOTAL in=1004875 out=1612050
+[usage] call=419 in=2650 out=4679 | TOTAL in=1007525 out=1616729
+[usage] call=420 in=2743 out=4326 | TOTAL in=1010268 out=1621055
+[e2e] idx=130 第1次异常: The read operation timed out
+[usage] call=421 in=472 out=19 | TOTAL in=1010740 out=1621074
+[usage] call=422 in=2746 out=5629 | TOTAL in=1013486 out=1626703
+[usage] call=423 in=2655 out=3804 | TOTAL in=1016141 out=1630507
+[e2e] 110/250 idx=130 st=ok cls=chair        簇=6/6 选=2 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.548/raw=0.548) 62.3s
+[usage] call=424 in=474 out=18 | TOTAL in=1016615 out=1630525
+[usage] call=425 in=3539 out=4878 | TOTAL in=1020154 out=1635403
+[e2e] 111/250 idx=245 st=ok cls=chair        簇=4/5 选=1 p2=1 IoU=0.673(pre=0.673, ref=0) (神谕=0.673/raw=0.673) 49.2s
+[usage] call=426 in=472 out=20 | TOTAL in=1020626 out=1635423
+[usage] call=427 in=3433 out=5586 | TOTAL in=1024059 out=1641009
+[e2e] 112/250 idx= 30 st=ok cls=shoes        簇=4/5 选=1 p2=1 IoU=0.349(pre=0.349, ref=0) (神谕=0.427/raw=0.427) 41.1s
+[usage] call=428 in=478 out=20 | TOTAL in=1024537 out=1641029
+[usage] call=429 in=3439 out=7204 | TOTAL in=1027976 out=1648233
+[e2e] 113/250 idx= 63 st=ok cls=shoes        簇=4/5 选=3 p2=1 IoU=0.428(pre=0.428, ref=0) (神谕=0.428/raw=0.428) 36.1s
+[usage] call=430 in=469 out=19 | TOTAL in=1028445 out=1648252
+[usage] call=431 in=2642 out=1127 | TOTAL in=1031087 out=1649379
+[e2e] 114/250 idx= 88 st=ok cls=picture      簇=2/2 选=1 p2=1 IoU=0.532(pre=0.532, ref=0) (神谕=0.532/raw=0.532) 21.5s
+[usage] call=432 in=472 out=20 | TOTAL in=1031559 out=1649399
+[usage] call=433 in=3433 out=1117 | TOTAL in=1034992 out=1650516
+[e2e] 115/250 idx=180 st=ok cls=shoes        簇=4/5 选=4 p2=1 IoU=0.037(pre=0.037, ref=0) (神谕=0.428/raw=0.428) 9.2s
+[usage] call=434 in=475 out=22 | TOTAL in=1035467 out=1650538
+[usage] call=435 in=2689 out=3801 | TOTAL in=1038156 out=1654339
+[usage] call=436 in=2693 out=1064 | TOTAL in=1040849 out=1655403
+[e2e] 116/250 idx= 15 st=ok cls=toilet paper 簇=5/5 选=1 p2=1 IoU=0.366(pre=0.410, ref=1) (神谕=0.410/raw=0.410) 42.2s
+[usage] call=437 in=479 out=23 | TOTAL in=1041328 out=1655426
+[usage] call=438 in=3329 out=2985 | TOTAL in=1044657 out=1658411
+[usage] call=439 in=2707 out=960 | TOTAL in=1047364 out=1659371
+[e2e] 117/250 idx=229 st=ok cls=bottle       簇=9/9 选=3 p2=1 IoU=0.676(pre=0.676, ref=0) (神谕=0.676/raw=0.676) 34.9s
+[usage] call=440 in=482 out=24 | TOTAL in=1047846 out=1659395
+[usage] call=441 in=3099 out=728 | TOTAL in=1050945 out=1660123
+[e2e] 118/250 idx=178 st=ok cls=armchair     簇=3/3 选=2 p2=1 IoU=0.638(pre=0.638, ref=0) (神谕=0.638/raw=0.638) 23.2s
+[usage] call=442 in=482 out=39 | TOTAL in=1051427 out=1660162
+[usage] call=443 in=3099 out=821 | TOTAL in=1054526 out=1660983
+[e2e] 119/250 idx=202 st=ok cls=armchair     簇=3/3 选=2 p2=1 IoU=0.638(pre=0.638, ref=0) (神谕=0.638/raw=0.638) 6.1s
+[usage] call=444 in=482 out=33 | TOTAL in=1055008 out=1661016
+[usage] call=445 in=4259 out=7027 | TOTAL in=1059267 out=1668043
+[usage] call=446 in=2739 out=1982 | TOTAL in=1062006 out=1670025
+[usage] call=447 in=4242 out=4110 | TOTAL in=1066248 out=1674135
+[e2e] 120/250 idx= 31 st=ok cls=boxes        簇=14/17 选=8 p2=1 IoU=0.507(pre=0.507, ref=0) (神谕=0.507/raw=0.507) 90.5s
+[usage] call=448 in=477 out=22 | TOTAL in=1066725 out=1674157
+[usage] call=449 in=4079 out=11431 | TOTAL in=1070804 out=1685588
+[usage] call=450 in=3228 out=3746 | TOTAL in=1074032 out=1689334
+[usage] call=451 in=4088 out=11533 | TOTAL in=1078120 out=1700867
+[e2e] 121/250 idx= 50 st=ok cls=box          簇=14/18 选=1 p2=1 IoU=0.097(pre=0.097, ref=0) (神谕=0.493/raw=0.493) 140.4s
+[usage] call=452 in=470 out=20 | TOTAL in=1078590 out=1700887
+[usage] call=453 in=3377 out=662 | TOTAL in=1081967 out=1701549
+[e2e] 122/250 idx= 38 st=ok cls=backpack     簇=4/5 选=3 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.578/raw=0.578) 22.0s
+[usage] call=454 in=480 out=19 | TOTAL in=1082447 out=1701568
+[usage] call=455 in=2951 out=5839 | TOTAL in=1085398 out=1707407
+[usage] call=456 in=2683 out=1681 | TOTAL in=1088081 out=1709088
+[e2e] 123/250 idx=116 st=ok cls=monitor      簇=7/12 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.000) 51.4s
+[usage] call=457 in=471 out=19 | TOTAL in=1088552 out=1709107
+[usage] call=458 in=3087 out=2944 | TOTAL in=1091639 out=1712051
+[e2e] 124/250 idx=145 st=ok cls=window       簇=3/4 选=3 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.269/raw=0.269) 34.9s
+[usage] call=459 in=473 out=28 | TOTAL in=1092112 out=1712079
+[usage] call=460 in=3089 out=5296 | TOTAL in=1095201 out=1717375
+[e2e] 125/250 idx=234 st=ok cls=window       簇=3/4 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.000) 34.3s
+[usage] call=461 in=469 out=21 | TOTAL in=1095670 out=1717396
+[usage] call=462 in=3910 out=7720 | TOTAL in=1099580 out=1725116
+[usage] call=463 in=3134 out=1050 | TOTAL in=1102714 out=1726166
+[usage] call=464 in=3924 out=3525 | TOTAL in=1106638 out=1729691
+[e2e] 126/250 idx=184 st=ok cls=cabinet      簇=14/42 选=6 p2=1 IoU=0.290(pre=0.290, ref=0) (神谕=0.290/raw=0.290) 80.4s
+[usage] call=465 in=474 out=20 | TOTAL in=1107112 out=1729711
+[usage] call=466 in=2961 out=5621 | TOTAL in=1110073 out=1735332
+[usage] call=467 in=2687 out=2441 | TOTAL in=1112760 out=1737773
+[usage] call=468 in=2954 out=3695 | TOTAL in=1115714 out=1741468
+[e2e] 127/250 idx= 77 st=ok cls=chair        簇=7/7 选=3 p2=1 IoU=0.725(pre=0.725, ref=0) (神谕=0.805/raw=0.805) 81.1s
+[usage] call=469 in=474 out=20 | TOTAL in=1116188 out=1741488
+[usage] call=470 in=2865 out=2022 | TOTAL in=1119053 out=1743510
+[usage] call=471 in=3140 out=1643 | TOTAL in=1122193 out=1745153
+[e2e] 128/250 idx=211 st=ok cls=chair        簇=7/7 选=4 p2=1 IoU=0.486(pre=0.486, ref=0) (神谕=0.486/raw=0.486) 27.5s
+[usage] call=472 in=489 out=20 | TOTAL in=1122682 out=1745173
+[usage] call=473 in=3505 out=7680 | TOTAL in=1126187 out=1752853
+[usage] call=474 in=3248 out=2585 | TOTAL in=1129435 out=1755438
+[usage] call=475 in=3507 out=6590 | TOTAL in=1132942 out=1762028
+[e2e] 129/250 idx=248 st=ok cls=window       簇=10/10 选=1 p2=1 IoU=0.434(pre=0.434, ref=0) (神谕=0.434/raw=0.434) 103.7s
+[usage] call=476 in=472 out=20 | TOTAL in=1133414 out=1762048
+[usage] call=477 in=3577 out=3182 | TOTAL in=1136991 out=1765230
+[usage] call=478 in=2711 out=2610 | TOTAL in=1139702 out=1767840
+[usage] call=479 in=3589 out=7390 | TOTAL in=1143291 out=1775230
+[usage] call=480 in=3529 out=2584 | TOTAL in=1146820 out=1777814
+[e2e] 130/250 idx=114 st=ok cls=cabinet      簇=11/11 选=7 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.000) 105.0s
+[usage] call=481 in=479 out=24 | TOTAL in=1147299 out=1777838
+[usage] call=482 in=2719 out=1256 | TOTAL in=1150018 out=1779094
+[usage] call=483 in=2711 out=1027 | TOTAL in=1152729 out=1780121
+[e2e] 131/250 idx= 52 st=ok cls=towel        簇=5/5 选=4 p2=1 IoU=0.081(pre=0.081, ref=0) (神谕=0.593/raw=0.593) 29.3s
+[usage] call=484 in=471 out=18 | TOTAL in=1153200 out=1780139
+[usage] call=485 in=3144 out=6002 | TOTAL in=1156344 out=1786141
+[usage] call=486 in=3267 out=1839 | TOTAL in=1159611 out=1787980
+[usage] call=487 in=3114 out=7820 | TOTAL in=1162725 out=1795800
+[usage] call=488 in=3541 out=1624 | TOTAL in=1166266 out=1797424
+[e2e] 132/250 idx= 84 st=ok cls=box          簇=8/17 选=8 p2=1 IoU=0.014(pre=0.014, ref=0) (神谕=0.596/raw=0.596) 143.0s
+[usage] call=489 in=475 out=19 | TOTAL in=1166741 out=1797443
+[usage] call=490 in=3456 out=8920 | TOTAL in=1170197 out=1806363
+[usage] call=491 in=2704 out=1866 | TOTAL in=1172901 out=1808229
+[usage] call=492 in=3453 out=4893 | TOTAL in=1176354 out=1813122
+[usage] call=493 in=3523 out=2973 | TOTAL in=1179877 out=1816095
+[e2e] 133/250 idx=217 st=ok cls=chair        簇=10/10 选=3 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.302/raw=0.302) 123.5s
+[usage] call=494 in=476 out=23 | TOTAL in=1180353 out=1816118
+[usage] call=495 in=2902 out=7927 | TOTAL in=1183255 out=1824045
+[usage] call=496 in=2730 out=2322 | TOTAL in=1185985 out=1826367
+[e2e] 134/250 idx=187 st=ok cls=window       簇=6/6 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.010/raw=0.010) 86.2s
+[usage] call=497 in=473 out=18 | TOTAL in=1186458 out=1826385
+[usage] call=498 in=3345 out=5962 | TOTAL in=1189803 out=1832347
+[usage] call=499 in=2681 out=1759 | TOTAL in=1192484 out=1834106
+[usage] call=500 in=3353 out=5618 | TOTAL in=1195837 out=1839724
+[usage] call=501 in=3500 out=1838 | TOTAL in=1199337 out=1841562
+[e2e] 135/250 idx=218 st=ok cls=table        簇=9/9 选=6 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.140/raw=0.140) 99.7s
+[usage] call=502 in=486 out=26 | TOTAL in=1199823 out=1841588
+[usage] call=503 in=3201 out=1006 | TOTAL in=1203024 out=1842594
+[e2e] 136/250 idx= 34 st=ok cls=toilet paper 簇=3/3 选=2 p2=1 IoU=0.458(pre=0.419, ref=1) (神谕=0.419/raw=0.419) 25.5s
+[usage] call=504 in=471 out=20 | TOTAL in=1203495 out=1842614
+[usage] call=505 in=3067 out=4476 | TOTAL in=1206562 out=1847090
+[usage] call=506 in=2668 out=1187 | TOTAL in=1209230 out=1848277
+[usage] call=507 in=3065 out=11145 | TOTAL in=1212295 out=1859422
+[usage] call=508 in=3486 out=2021 | TOTAL in=1215781 out=1861443
+[e2e] 137/250 idx= 93 st=ok cls=table        簇=8/11 选=1 p2=1 IoU=0.095(pre=0.095, ref=0) (神谕=0.098/raw=0.098) 107.1s
+[usage] call=509 in=482 out=43 | TOTAL in=1216263 out=1861486
+[usage] call=510 in=3148 out=1328 | TOTAL in=1219411 out=1862814
+[usage] call=511 in=2732 out=2727 | TOTAL in=1222143 out=1865541
+[e2e] 138/250 idx= 58 st=ok cls=toilet paper 簇=8/11 选=5 p2=1 IoU=0.000(pre=0.000, ref=1) (神谕=0.610/raw=0.610) 55.1s
+[usage] call=512 in=486 out=23 | TOTAL in=1222629 out=1865564
+[usage] call=513 in=598 out=21 | TOTAL in=1223227 out=1865585
+[usage] call=514 in=998 out=4282 | TOTAL in=1224225 out=1869867
+[usage] call=515 in=917 out=347 | TOTAL in=1225142 out=1870214
+[e2e] 139/250 idx= 98 st=ok cls=object       簇=0/0 选=1 p2=0 IoU=0.604(pre=0.000, ref=0) (神谕=0.000/raw=0.000) 66.9s
+[usage] call=516 in=475 out=18 | TOTAL in=1225617 out=1870232
+[usage] call=517 in=3868 out=6221 | TOTAL in=1229485 out=1876453
+[usage] call=518 in=3299 out=4772 | TOTAL in=1232784 out=1881225
+[usage] call=519 in=3867 out=3505 | TOTAL in=1236651 out=1884730
+[e2e] 140/250 idx=170 st=ok cls=chair        簇=12/12 选=2 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.428/raw=0.428) 90.6s
+[usage] call=520 in=473 out=19 | TOTAL in=1237124 out=1884749
+[usage] call=521 in=3150 out=4029 | TOTAL in=1240274 out=1888778
+[usage] call=522 in=3260 out=708 | TOTAL in=1243534 out=1889486
+[e2e] 141/250 idx=  2 st=ok cls=chair        簇=8/9 选=1 p2=1 IoU=0.550(pre=0.550, ref=0) (神谕=0.550/raw=0.550) 57.1s
+[usage] call=523 in=478 out=20 | TOTAL in=1244012 out=1889506
+[usage] call=524 in=3450 out=4041 | TOTAL in=1247462 out=1893547
+[e2e] 142/250 idx= 37 st=ok cls=door         簇=4/5 选=2 p2=1 IoU=0.279(pre=0.279, ref=0) (神谕=0.551/raw=0.551) 35.8s
+[usage] call=525 in=486 out=23 | TOTAL in=1247948 out=1893570
+[usage] call=526 in=2788 out=2573 | TOTAL in=1250736 out=1896143
+[usage] call=527 in=2742 out=3204 | TOTAL in=1253478 out=1899347
+[usage] call=528 in=2781 out=4077 | TOTAL in=1256259 out=1903424
+[usage] call=529 in=3560 out=3358 | TOTAL in=1259819 out=1906782
+[e2e] 143/250 idx= 86 st=ok cls=whiteboard   簇=5/6 选=1 p2=1 IoU=0.263(pre=0.263, ref=0) (神谕=0.263/raw=0.263) 91.2s
+[usage] call=530 in=480 out=19 | TOTAL in=1260299 out=1906801
+[usage] call=531 in=3442 out=1177 | TOTAL in=1263741 out=1907978
+[e2e] 144/250 idx=115 st=ok cls=door         簇=4/5 选=1 p2=1 IoU=0.124(pre=0.124, ref=0) (神谕=0.124/raw=0.124) 12.2s
+[usage] call=532 in=480 out=19 | TOTAL in=1264221 out=1907997
+[usage] call=533 in=4112 out=3294 | TOTAL in=1268333 out=1911291
+[usage] call=534 in=2722 out=1480 | TOTAL in=1271055 out=1912771
+[e2e] 145/250 idx=176 st=ok cls=boxes        簇=14/24 选=5 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.808/raw=0.808) 44.8s
+[usage] call=535 in=484 out=19 | TOTAL in=1271539 out=1912790
+[usage] call=536 in=3190 out=3843 | TOTAL in=1274729 out=1916633
+[usage] call=537 in=2744 out=1524 | TOTAL in=1277473 out=1918157
+[e2e] 146/250 idx=186 st=ok cls=window       簇=8/8 选=3 p2=1 IoU=0.861(pre=0.561, ref=1) (神谕=0.561/raw=0.561) 40.8s
+[usage] call=538 in=488 out=27 | TOTAL in=1277961 out=1918184
+[usage] call=539 in=2713 out=482 | TOTAL in=1280674 out=1918666
+[e2e] 147/250 idx= 29 st=ok cls=armchair     簇=2/2 选=1 p2=1 IoU=0.663(pre=0.663, ref=0) (神谕=0.663/raw=0.663) 22.5s
+[usage] call=540 in=481 out=20 | TOTAL in=1281155 out=1918686
+[usage] call=541 in=2733 out=9342 | TOTAL in=1283888 out=1928028
+[usage] call=542 in=2694 out=6467 | TOTAL in=1286582 out=1934495
+[usage] call=543 in=2733 out=8248 | TOTAL in=1289315 out=1942743
+[usage] call=544 in=3513 out=2626 | TOTAL in=1292828 out=1945369
+[e2e] 148/250 idx=119 st=ok cls=chair        簇=5/5 选=4 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.640/raw=0.640) 171.9s
+[usage] call=545 in=486 out=26 | TOTAL in=1293314 out=1945395
+[usage] call=546 in=2664 out=4756 | TOTAL in=1295978 out=1950151
+[usage] call=547 in=2667 out=587 | TOTAL in=1298645 out=1950738
+[e2e] 149/250 idx=231 st=ok cls=toddler chair 簇=5/5 选=3 p2=1 IoU=0.414(pre=0.414, ref=0) (神谕=0.414/raw=0.414) 43.4s
+[usage] call=548 in=478 out=21 | TOTAL in=1299123 out=1950759
+[usage] call=549 in=3073 out=3132 | TOTAL in=1302196 out=1953891
+[usage] call=550 in=2715 out=965 | TOTAL in=1304911 out=1954856
+[e2e] 150/250 idx= 85 st=ok cls=glass pane   簇=8/12 选=4 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.044/raw=0.044) 46.7s
+[usage] call=551 in=476 out=24 | TOTAL in=1305387 out=1954880
+[usage] call=552 in=3550 out=1723 | TOTAL in=1308937 out=1956603
+[e2e] 151/250 idx= 19 st=ok cls=backpack     簇=4/4 选=1 p2=1 IoU=0.831(pre=0.831, ref=0) (神谕=0.831/raw=0.831) 29.0s
+[usage] call=553 in=481 out=20 | TOTAL in=1309418 out=1956623
+[usage] call=554 in=3679 out=2964 | TOTAL in=1313097 out=1959587
+[usage] call=555 in=2709 out=883 | TOTAL in=1315806 out=1960470
+[e2e] 152/250 idx= 61 st=ok cls=pillow       簇=12/12 选=1 p2=1 IoU=0.469(pre=0.469, ref=0) (神谕=0.469/raw=0.469) 30.4s
+[usage] call=556 in=473 out=19 | TOTAL in=1316279 out=1960489
+[usage] call=557 in=2934 out=1738 | TOTAL in=1319213 out=1962227
+[usage] call=558 in=2707 out=618 | TOTAL in=1321920 out=1962845
+[e2e] 153/250 idx= 74 st=ok cls=door         簇=7/7 选=2 p2=1 IoU=0.375(pre=0.680, ref=1) (神谕=0.680/raw=0.680) 28.0s
+[usage] call=559 in=474 out=20 | TOTAL in=1322394 out=1962865
+[usage] call=560 in=3322 out=6588 | TOTAL in=1325716 out=1969453
+[e2e] 154/250 idx= 78 st=ok cls=backpack     簇=4/4 选=4 p2=1 IoU=0.326(pre=0.326, ref=0) (神谕=0.326/raw=0.326) 44.8s
+[usage] call=561 in=485 out=35 | TOTAL in=1326201 out=1969488
+[usage] call=562 in=2954 out=1959 | TOTAL in=1329155 out=1971447
+[usage] call=563 in=2720 out=1281 | TOTAL in=1331875 out=1972728
+[e2e] 155/250 idx= 92 st=ok cls=door         簇=7/7 选=2 p2=1 IoU=0.375(pre=0.680, ref=1) (神谕=0.680/raw=0.680) 27.5s
+[usage] call=564 in=480 out=19 | TOTAL in=1332355 out=1972747
+[usage] call=565 in=2967 out=4468 | TOTAL in=1335322 out=1977215
+[usage] call=566 in=2660 out=3444 | TOTAL in=1337982 out=1980659
+[e2e] 156/250 idx=109 st=ok cls=door         簇=8/10 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.643/raw=0.643) 61.3s
+[usage] call=567 in=478 out=21 | TOTAL in=1338460 out=1980680
+[usage] call=568 in=3055 out=760 | TOTAL in=1341515 out=1981440
+[e2e] 157/250 idx= 10 st=ok cls=pillow       簇=3/3 选=1 p2=1 IoU=0.554(pre=0.554, ref=0) (神谕=0.554/raw=0.554) 22.8s
+[usage] call=569 in=473 out=19 | TOTAL in=1341988 out=1981459
+[usage] call=570 in=2908 out=1304 | TOTAL in=1344896 out=1982763
+[usage] call=571 in=2689 out=948 | TOTAL in=1347585 out=1983711
+[e2e] 158/250 idx=118 st=ok cls=plant        簇=7/7 选=1 p2=1 IoU=0.393(pre=0.393, ref=0) (神谕=0.393/raw=0.393) 29.0s
+[usage] call=572 in=474 out=40 | TOTAL in=1348059 out=1983751
+[usage] call=573 in=3582 out=2654 | TOTAL in=1351641 out=1986405
+[usage] call=574 in=3288 out=4290 | TOTAL in=1354929 out=1990695
+[e2e] 159/250 idx=158 st=ok cls=cabinet      簇=10/10 选=9 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.011/raw=0.011) 60.1s
+[usage] call=575 in=486 out=22 | TOTAL in=1355415 out=1990717
+[usage] call=576 in=3148 out=1982 | TOTAL in=1358563 out=1992699
+[usage] call=577 in=2729 out=1504 | TOTAL in=1361292 out=1994203
+[e2e] 160/250 idx=  5 st=ok cls=chair        簇=8/8 选=2 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.753/raw=0.753) 40.8s
+[usage] call=578 in=473 out=22 | TOTAL in=1361765 out=1994225
+[usage] call=579 in=3068 out=11771 | TOTAL in=1364833 out=2005996
+[usage] call=580 in=2700 out=2840 | TOTAL in=1367533 out=2008836
+[e2e] idx=25 第1次异常: The read operation timed out
+[usage] call=581 in=473 out=22 | TOTAL in=1368006 out=2008858
+[usage] call=582 in=3068 out=6710 | TOTAL in=1371074 out=2015568
+[usage] call=583 in=2706 out=11633 | TOTAL in=1373780 out=2027201
+[usage] call=584 in=3069 out=8669 | TOTAL in=1376849 out=2035870
+[usage] call=585 in=3524 out=1779 | TOTAL in=1380373 out=2037649
+[e2e] 161/250 idx= 25 st=ok cls=chair        簇=8/8 选=7 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.329/raw=0.329) 185.9s
+[usage] call=586 in=488 out=19 | TOTAL in=1380861 out=2037668
+[usage] call=587 in=2690 out=593 | TOTAL in=1383551 out=2038261
+[e2e] 162/250 idx= 69 st=ok cls=monitor      簇=2/2 选=2 p2=1 IoU=0.514(pre=0.514, ref=0) (神谕=0.514/raw=0.514) 18.2s
+[usage] call=588 in=471 out=20 | TOTAL in=1384022 out=2038281
+[usage] call=589 in=3470 out=4954 | TOTAL in=1387492 out=2043235
+[usage] call=590 in=2706 out=1369 | TOTAL in=1390198 out=2044604
+[usage] call=591 in=3486 out=3085 | TOTAL in=1393684 out=2047689
+[usage] call=592 in=3536 out=939 | TOTAL in=1397220 out=2048628
+[e2e] 163/250 idx= 95 st=ok cls=window       簇=10/10 选=5 p2=1 IoU=0.004(pre=0.004, ref=0) (神谕=0.110/raw=0.110) 75.4s
+[usage] call=593 in=477 out=19 | TOTAL in=1397697 out=2048647
+[usage] call=594 in=3062 out=3577 | TOTAL in=1400759 out=2052224
+[usage] call=595 in=2705 out=612 | TOTAL in=1403464 out=2052836
+[e2e] 164/250 idx=172 st=ok cls=chair        簇=8/8 选=8 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.329/raw=0.329) 23.1s
+[usage] call=596 in=470 out=19 | TOTAL in=1403934 out=2052855
+[usage] call=597 in=2652 out=1478 | TOTAL in=1406586 out=2054333
+[e2e] 165/250 idx=173 st=ok cls=monitor      簇=2/2 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.514/raw=0.514) 11.5s
+[usage] call=598 in=482 out=22 | TOTAL in=1407068 out=2054355
+[usage] call=599 in=3546 out=3705 | TOTAL in=1410614 out=2058060
+[e2e] 166/250 idx=241 st=ok cls=mouse        簇=4/4 选=1 p2=1 IoU=0.480(pre=0.480, ref=0) (神谕=0.480/raw=0.480) 31.6s
+[usage] call=600 in=490 out=23 | TOTAL in=1411104 out=2058083
+[usage] call=601 in=4256 out=5077 | TOTAL in=1415360 out=2063160
+[usage] call=602 in=2753 out=941 | TOTAL in=1418113 out=2064101
+[e2e] 167/250 idx=144 st=ok cls=container    簇=14/26 选=8 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.351) 52.7s
+[usage] call=603 in=471 out=18 | TOTAL in=1418584 out=2064119
+[usage] call=604 in=3145 out=3652 | TOTAL in=1421729 out=2067771
+[usage] call=605 in=3273 out=973 | TOTAL in=1425002 out=2068744
+[usage] call=606 in=3135 out=10316 | TOTAL in=1428137 out=2079060
+[e2e] 168/250 idx= 59 st=ok cls=sink         簇=8/11 选=1 p2=1 IoU=0.650(pre=0.650, ref=0) (神谕=0.650/raw=0.650) 107.8s
+[usage] call=607 in=476 out=26 | TOTAL in=1428613 out=2079086
+[usage] call=608 in=3573 out=9200 | TOTAL in=1432186 out=2088286
+[usage] call=609 in=3347 out=3707 | TOTAL in=1435533 out=2091993
+[e2e] 169/250 idx= 73 st=ok cls=chair        簇=10/10 选=2 p2=1 IoU=0.830(pre=0.830, ref=0) (神谕=0.830/raw=0.830) 83.2s
+[usage] call=610 in=475 out=19 | TOTAL in=1436008 out=2092012
+[usage] call=611 in=3027 out=1754 | TOTAL in=1439035 out=2093766
+[usage] call=612 in=2733 out=902 | TOTAL in=1441768 out=2094668
+[e2e] 170/250 idx= 94 st=ok cls=sinks        簇=7/7 选=1 p2=1 IoU=0.617(pre=0.617, ref=0) (神谕=0.617/raw=0.617) 22.0s
+[usage] call=613 in=506 out=20 | TOTAL in=1442274 out=2094688
+[usage] call=614 in=2897 out=8673 | TOTAL in=1445171 out=2103361
+[usage] call=615 in=2642 out=2034 | TOTAL in=1447813 out=2105395
+[e2e] 171/250 idx=203 st=ok cls=sink         簇=8/11 选=2 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.650/raw=0.650) 60.5s
+[usage] call=616 in=469 out=19 | TOTAL in=1448282 out=2105414
+[usage] call=617 in=2807 out=3622 | TOTAL in=1451089 out=2109036
+[usage] call=618 in=3194 out=661 | TOTAL in=1454283 out=2109697
+[e2e] 172/250 idx=117 st=ok cls=plant        簇=6/6 选=2 p2=1 IoU=0.628(pre=0.628, ref=0) (神谕=0.628/raw=0.628) 40.9s
+[usage] call=619 in=479 out=21 | TOTAL in=1454762 out=2109718
+[usage] call=620 in=3136 out=1605 | TOTAL in=1457898 out=2111323
+[e2e] 173/250 idx=126 st=ok cls=ottoman      簇=3/3 选=3 p2=1 IoU=0.391(pre=0.391, ref=0) (神谕=0.391/raw=0.391) 32.2s
+[usage] call=621 in=473 out=18 | TOTAL in=1458371 out=2111341
+[usage] call=622 in=3751 out=6792 | TOTAL in=1462122 out=2118133
+[usage] call=623 in=3053 out=5527 | TOTAL in=1465175 out=2123660
+[usage] call=624 in=3742 out=3668 | TOTAL in=1468917 out=2127328
+[e2e] 174/250 idx=179 st=ok cls=table        簇=14/16 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.110/raw=0.110) 98.6s
+[usage] call=625 in=474 out=19 | TOTAL in=1469391 out=2127347
+[usage] call=626 in=2972 out=7731 | TOTAL in=1472363 out=2135078
+[usage] call=627 in=2655 out=1018 | TOTAL in=1475018 out=2136096
+[e2e] 175/250 idx=192 st=ok cls=table        簇=8/8 选=1 p2=1 IoU=0.077(pre=0.077, ref=0) (神谕=0.303/raw=0.303) 68.5s
+[usage] call=628 in=474 out=20 | TOTAL in=1475492 out=2136116
+[usage] call=629 in=2703 out=4381 | TOTAL in=1478195 out=2140497
+[usage] call=630 in=2707 out=8049 | TOTAL in=1480902 out=2148546
+[usage] call=631 in=2709 out=8841 | TOTAL in=1483611 out=2157387
+[usage] call=632 in=3525 out=5986 | TOTAL in=1487136 out=2163373
+[e2e] 176/250 idx= 13 st=ok cls=cabinet      簇=5/7 选=3 p2=1 IoU=0.000(pre=0.000, ref=1) (神谕=0.724/raw=0.724) 168.1s
+[usage] call=633 in=481 out=20 | TOTAL in=1487617 out=2163393
+[usage] call=634 in=2840 out=4541 | TOTAL in=1490457 out=2167934
+[usage] call=635 in=2713 out=1800 | TOTAL in=1493170 out=2169734
+[usage] call=636 in=2844 out=3635 | TOTAL in=1496014 out=2173369
+[usage] call=637 in=3531 out=3807 | TOTAL in=1499545 out=2177176
+[e2e] 177/250 idx= 23 st=ok cls=door         簇=6/6 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.803/raw=0.803) 87.3s
+[usage] call=638 in=479 out=23 | TOTAL in=1500024 out=2177199
+[usage] call=639 in=2777 out=10389 | TOTAL in=1502801 out=2187588
+[usage] call=640 in=2614 out=6956 | TOTAL in=1505415 out=2194544
+[usage] call=641 in=2776 out=7940 | TOTAL in=1508191 out=2202484
+[usage] call=642 in=3433 out=4803 | TOTAL in=1511624 out=2207287
+[e2e] 178/250 idx=216 st=ok cls=picture      簇=7/7 选=4 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.286/raw=0.286) 162.8s
+[usage] call=643 in=486 out=20 | TOTAL in=1512110 out=2207307
+[usage] call=644 in=2996 out=7593 | TOTAL in=1515106 out=2214900
+[usage] call=645 in=2675 out=5044 | TOTAL in=1517781 out=2219944
+[usage] call=646 in=2978 out=6331 | TOTAL in=1520759 out=2226275
+[e2e] 179/250 idx= 24 st=ok cls=shelf        簇=8/8 选=4 p2=1 IoU=0.011(pre=0.011, ref=0) (神谕=0.076/raw=0.076) 132.6s
+[usage] call=647 in=481 out=23 | TOTAL in=1521240 out=2226298
+[usage] call=648 in=2825 out=2631 | TOTAL in=1524065 out=2228929
+[usage] call=649 in=3229 out=4094 | TOTAL in=1527294 out=2233023
+[e2e] 180/250 idx= 62 st=ok cls=curtain      簇=6/6 选=5 p2=1 IoU=0.425(pre=0.425, ref=0) (神谕=0.425/raw=0.425) 49.9s
+[usage] call=650 in=470 out=19 | TOTAL in=1527764 out=2233042
+[usage] call=651 in=3942 out=7960 | TOTAL in=1531706 out=2241002
+[usage] call=652 in=3176 out=7215 | TOTAL in=1534882 out=2248217
+[usage] call=653 in=3955 out=11378 | TOTAL in=1538837 out=2259595
+[usage] call=654 in=3502 out=5083 | TOTAL in=1542339 out=2264678
+[e2e] 181/250 idx=  8 st=ok cls=shelf        簇=13/13 选=8 p2=1 IoU=0.009(pre=0.005, ref=1) (神谕=0.083/raw=0.083) 165.6s
+[usage] call=655 in=471 out=23 | TOTAL in=1542810 out=2264701
+[usage] call=656 in=2952 out=894 | TOTAL in=1545762 out=2265595
+[e2e] 182/250 idx= 20 st=ok cls=trash can    簇=3/3 选=1 p2=1 IoU=0.615(pre=0.615, ref=0) (神谕=0.615/raw=0.615) 17.5s
+[usage] call=657 in=475 out=18 | TOTAL in=1546237 out=2265613
+[usage] call=658 in=2896 out=10439 | TOTAL in=1549133 out=2276052
+[usage] call=659 in=2725 out=3931 | TOTAL in=1551858 out=2279983
+[usage] call=660 in=2890 out=14653 | TOTAL in=1554748 out=2294636
+[usage] call=661 in=3539 out=10275 | TOTAL in=1558287 out=2304911
+[e2e] 183/250 idx= 68 st=ok cls=desk         簇=6/6 选=2 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.719/raw=0.719) 209.7s
+[usage] call=662 in=474 out=19 | TOTAL in=1558761 out=2304930
+[usage] call=663 in=2660 out=609 | TOTAL in=1561421 out=2305539
+[e2e] 184/250 idx=104 st=ok cls=calendar     簇=2/3 选=1 p2=1 IoU=0.193(pre=0.193, ref=0) (神谕=0.193/raw=0.193) 23.1s
+[usage] call=664 in=489 out=23 | TOTAL in=1561910 out=2305562
+[usage] call=665 in=4140 out=8703 | TOTAL in=1566050 out=2314265
+[usage] call=666 in=3302 out=2807 | TOTAL in=1569352 out=2317072
+[usage] call=667 in=4145 out=5859 | TOTAL in=1573497 out=2322931
+[e2e] 185/250 idx=121 st=ok cls=shelf        簇=13/13 选=1 p2=1 IoU=0.083(pre=0.083, ref=0) (神谕=0.083/raw=0.083) 101.5s
+[usage] call=668 in=470 out=19 | TOTAL in=1573967 out=2322950
+[usage] call=669 in=4083 out=4807 | TOTAL in=1578050 out=2327757
+[usage] call=670 in=2728 out=2276 | TOTAL in=1580778 out=2330033
+[usage] call=671 in=4075 out=8042 | TOTAL in=1584853 out=2338075
+[usage] call=672 in=3537 out=2140 | TOTAL in=1588390 out=2340215
+[e2e] 186/250 idx=165 st=ok cls=book         簇=14/28 选=13 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.223/raw=0.223) 115.6s
+[usage] call=673 in=485 out=20 | TOTAL in=1588875 out=2340235
+[usage] call=674 in=3132 out=1165 | TOTAL in=1592007 out=2341400
+[e2e] 187/250 idx=225 st=ok cls=fridge       簇=3/3 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.000) 15.6s
+[usage] call=675 in=485 out=23 | TOTAL in=1592492 out=2341423
+[usage] call=676 in=3161 out=8173 | TOTAL in=1595653 out=2349596
+[usage] call=677 in=2731 out=1877 | TOTAL in=1598384 out=2351473
+[e2e] 188/250 idx= 39 st=ok cls=keyboard     簇=8/16 选=3 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.153) 87.4s
+[usage] call=678 in=489 out=20 | TOTAL in=1598873 out=2351493
+[usage] call=679 in=2839 out=4354 | TOTAL in=1601712 out=2355847
+[usage] call=680 in=2727 out=2464 | TOTAL in=1604439 out=2358311
+[e2e] 189/250 idx=137 st=ok cls=whiteboard   簇=6/6 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.340/raw=0.340) 47.8s
+[usage] call=681 in=474 out=20 | TOTAL in=1604913 out=2358331
+[usage] call=682 in=2706 out=6119 | TOTAL in=1607619 out=2364450
+[usage] call=683 in=2701 out=3211 | TOTAL in=1610320 out=2367661
+[e2e] 190/250 idx=219 st=ok cls=cabinet      簇=5/5 选=2 p2=1 IoU=0.800(pre=0.800, ref=0) (神谕=0.800/raw=0.800) 66.0s
+[usage] call=684 in=473 out=23 | TOTAL in=1610793 out=2367684
+[usage] call=685 in=3014 out=8022 | TOTAL in=1613807 out=2375706
+[usage] call=686 in=3272 out=3384 | TOTAL in=1617079 out=2379090
+[usage] call=687 in=3028 out=15825 | TOTAL in=1620107 out=2394915
+[usage] call=688 in=3545 out=6383 | TOTAL in=1623652 out=2401298
+[e2e] 191/250 idx=  0 st=ok cls=lamp         簇=7/7 选=5 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.498/raw=0.498) 195.4s
+[usage] call=689 in=473 out=20 | TOTAL in=1624125 out=2401318
+[usage] call=690 in=3018 out=5733 | TOTAL in=1627143 out=2407051
+[usage] call=691 in=2717 out=1976 | TOTAL in=1629860 out=2409027
+[e2e] 192/250 idx=  4 st=ok cls=armchair     簇=7/7 选=1 p2=1 IoU=0.502(pre=0.502, ref=0) (神谕=0.533/raw=0.533) 57.6s
+[usage] call=692 in=473 out=19 | TOTAL in=1630333 out=2409046
+[usage] call=693 in=2912 out=10487 | TOTAL in=1633245 out=2419533
+[usage] call=694 in=3275 out=9787 | TOTAL in=1636520 out=2429320
+[usage] call=695 in=2917 out=8066 | TOTAL in=1639437 out=2437386
+[e2e] 193/250 idx= 97 st=ok cls=trash can    簇=6/7 选=1 p2=1 IoU=0.625(pre=0.625, ref=0) (神谕=0.625/raw=0.625) 161.1s
+[usage] call=696 in=468 out=18 | TOTAL in=1639905 out=2437404
+[usage] call=697 in=2892 out=5237 | TOTAL in=1642797 out=2442641
+[usage] call=698 in=2724 out=3405 | TOTAL in=1645521 out=2446046
+[usage] call=699 in=2891 out=5311 | TOTAL in=1648412 out=2451357
+[usage] call=700 in=3540 out=706 | TOTAL in=1651952 out=2452063
+[e2e] 194/250 idx=161 st=ok cls=mirror       簇=6/6 选=4 p2=1 IoU=0.017(pre=0.017, ref=0) (神谕=0.017/raw=0.017) 82.3s
+[usage] call=701 in=474 out=22 | TOTAL in=1652426 out=2452085
+[usage] call=702 in=2762 out=4381 | TOTAL in=1655188 out=2456466
+[usage] call=703 in=2727 out=711 | TOTAL in=1657915 out=2457177
+[e2e] 195/250 idx=167 st=ok cls=frame        簇=5/5 选=4 p2=1 IoU=0.257(pre=0.257, ref=0) (神谕=0.257/raw=0.257) 47.0s
+[usage] call=704 in=473 out=20 | TOTAL in=1658388 out=2457197
+[usage] call=705 in=3051 out=14810 | TOTAL in=1661439 out=2472007
+[usage] call=706 in=2677 out=2410 | TOTAL in=1664116 out=2474417
+[usage] call=707 in=3063 out=7581 | TOTAL in=1667179 out=2481998
+[e2e] 196/250 idx=174 st=ok cls=artwork      簇=8/8 选=2 p2=1 IoU=0.484(pre=0.546, ref=1) (神谕=0.546/raw=0.546) 133.0s
+[usage] call=708 in=469 out=19 | TOTAL in=1667648 out=2482017
+[usage] call=709 in=2937 out=6906 | TOTAL in=1670585 out=2488923
+[usage] call=710 in=2676 out=1853 | TOTAL in=1673261 out=2490776
+[e2e] 197/250 idx=226 st=ok cls=lamp         簇=7/7 选=7 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.498/raw=0.498) 49.6s
+[usage] call=711 in=476 out=24 | TOTAL in=1673737 out=2490800
+[usage] call=712 in=2924 out=6616 | TOTAL in=1676661 out=2497416
+[usage] call=713 in=2738 out=3650 | TOTAL in=1679399 out=2501066
+[usage] call=714 in=2916 out=17112 | TOTAL in=1682315 out=2518178
+[usage] call=715 in=3555 out=2044 | TOTAL in=1685870 out=2520222
+[e2e] 198/250 idx=249 st=ok cls=curtain      簇=6/6 选=3 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.045/raw=0.045) 184.2s
+[usage] call=716 in=474 out=19 | TOTAL in=1686344 out=2520241
+[usage] call=717 in=2830 out=12056 | TOTAL in=1689174 out=2532297
+[usage] call=718 in=2710 out=5969 | TOTAL in=1691884 out=2538266
+[usage] call=719 in=2815 out=7770 | TOTAL in=1694699 out=2546036
+[usage] call=720 in=3528 out=3731 | TOTAL in=1698227 out=2549767
+[e2e] 199/250 idx= 35 st=ok cls=table        簇=6/6 选=3 p2=1 IoU=0.132(pre=0.132, ref=0) (神谕=0.132/raw=0.132) 186.8s
+[usage] call=721 in=478 out=19 | TOTAL in=1698705 out=2549786
+[usage] call=722 in=3073 out=6114 | TOTAL in=1701778 out=2555900
+[usage] call=723 in=2715 out=4486 | TOTAL in=1704493 out=2560386
+[usage] call=724 in=3048 out=7320 | TOTAL in=1707541 out=2567706
+[e2e] 200/250 idx=  3 st=ok cls=shelf        簇=8/20 选=3 p2=1 IoU=0.000(pre=0.000, ref=1) (神谕=0.000/raw=0.757) 119.7s
+[usage] call=725 in=477 out=24 | TOTAL in=1708018 out=2567730
+[usage] call=726 in=2957 out=3733 | TOTAL in=1710975 out=2571463
+[usage] call=727 in=2714 out=1142 | TOTAL in=1713689 out=2572605
+[usage] call=728 in=2958 out=4549 | TOTAL in=1716647 out=2577154
+[usage] call=729 in=3535 out=6045 | TOTAL in=1720182 out=2583199
+[e2e] 201/250 idx= 36 st=ok cls=dresser      簇=7/7 选=4 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.000) 97.6s
+[usage] call=730 in=473 out=20 | TOTAL in=1720655 out=2583219
+[usage] call=731 in=2953 out=3119 | TOTAL in=1723608 out=2586338
+[usage] call=732 in=2710 out=693 | TOTAL in=1726318 out=2587031
+[e2e] 202/250 idx= 48 st=ok cls=dresser      簇=7/7 选=4 p2=1 IoU=0.188(pre=0.188, ref=0) (神谕=0.188/raw=0.188) 25.0s
+[usage] call=733 in=476 out=23 | TOTAL in=1726794 out=2587054
+[usage] call=734 in=2669 out=836 | TOTAL in=1729463 out=2587890
+[e2e] 203/250 idx= 91 st=ok cls=backpack     簇=2/2 选=1 p2=1 IoU=0.758(pre=0.758, ref=0) (神谕=0.758/raw=0.758) 21.6s
+[usage] call=735 in=473 out=20 | TOTAL in=1729936 out=2587910
+[usage] call=736 in=2678 out=5452 | TOTAL in=1732614 out=2593362
+[usage] call=737 in=2609 out=3157 | TOTAL in=1735223 out=2596519
+[usage] call=738 in=2678 out=5399 | TOTAL in=1737901 out=2601918
+[e2e] 204/250 idx=103 st=ok cls=chair        簇=6/6 选=1 p2=1 IoU=0.622(pre=0.622, ref=0) (神谕=0.622/raw=0.622) 93.0s
+[usage] call=739 in=492 out=25 | TOTAL in=1738393 out=2601943
+[usage] call=740 in=2889 out=13928 | TOTAL in=1741282 out=2615871
+[usage] call=741 in=2756 out=2924 | TOTAL in=1744038 out=2618795
+[usage] call=742 in=2899 out=13819 | TOTAL in=1746937 out=2632614
+[e2e] 205/250 idx=125 st=ok cls=book         簇=6/6 选=5 p2=1 IoU=0.000(pre=0.000, ref=1) (神谕=0.000/raw=0.000) 184.5s
+[usage] call=743 in=473 out=19 | TOTAL in=1747410 out=2632633
+[usage] call=744 in=3068 out=7129 | TOTAL in=1750478 out=2639762
+[usage] call=745 in=2710 out=2309 | TOTAL in=1753188 out=2642071
+[usage] call=746 in=3043 out=9743 | TOTAL in=1756231 out=2651814
+[e2e] 206/250 idx=133 st=ok cls=shelf        簇=8/20 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.757) 120.5s
+[usage] call=747 in=471 out=22 | TOTAL in=1756702 out=2651836
+[usage] call=748 in=3138 out=4993 | TOTAL in=1759840 out=2656829
+[usage] call=749 in=3256 out=2276 | TOTAL in=1763096 out=2659105
+[usage] call=750 in=3141 out=8473 | TOTAL in=1766237 out=2667578
+[usage] call=751 in=3540 out=1906 | TOTAL in=1769777 out=2669484
+[e2e] 207/250 idx=148 st=ok cls=shelf        簇=8/20 选=6 p2=1 IoU=0.077(pre=0.077, ref=0) (神谕=0.077/raw=0.183) 91.6s
+[usage] call=752 in=475 out=23 | TOTAL in=1770252 out=2669507
+[usage] call=753 in=2894 out=15043 | TOTAL in=1773146 out=2684550
+[usage] call=754 in=2728 out=964 | TOTAL in=1775874 out=2685514
+[e2e] 208/250 idx=188 st=ok cls=chair        簇=6/6 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.039/raw=0.039) 91.3s
+[usage] call=755 in=471 out=19 | TOTAL in=1776345 out=2685533
+[usage] call=756 in=2705 out=1960 | TOTAL in=1779050 out=2687493
+[usage] call=757 in=3204 out=1359 | TOTAL in=1782254 out=2688852
+[e2e] 209/250 idx=189 st=ok cls=plant        簇=5/5 选=2 p2=1 IoU=0.430(pre=0.398, ref=1) (神谕=0.398/raw=0.398) 28.1s
+[usage] call=758 in=470 out=20 | TOTAL in=1782724 out=2688872
+[usage] call=759 in=2956 out=2234 | TOTAL in=1785680 out=2691106
+[usage] call=760 in=2679 out=865 | TOTAL in=1788359 out=2691971
+[e2e] 210/250 idx=129 st=ok cls=chair        簇=7/7 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.621/raw=0.621) 35.3s
+[usage] call=761 in=474 out=21 | TOTAL in=1788833 out=2691992
+[usage] call=762 in=2869 out=8254 | TOTAL in=1791702 out=2700246
+[usage] call=763 in=2657 out=4559 | TOTAL in=1794359 out=2704805
+[usage] call=764 in=2851 out=2440 | TOTAL in=1797210 out=2707245
+[usage] call=765 in=3476 out=771 | TOTAL in=1800686 out=2708016
+[e2e] 211/250 idx=156 st=ok cls=chair        簇=7/7 选=4 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.041/raw=0.041) 88.6s
+[usage] call=766 in=473 out=20 | TOTAL in=1801159 out=2708036
+[usage] call=767 in=2959 out=2032 | TOTAL in=1804118 out=2710068
+[usage] call=768 in=2682 out=1058 | TOTAL in=1806800 out=2711126
+[e2e] 212/250 idx=201 st=ok cls=chair        簇=7/7 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.621/raw=0.621) 19.4s
+[usage] call=769 in=473 out=20 | TOTAL in=1807273 out=2711146
+[usage] call=770 in=3467 out=3263 | TOTAL in=1810740 out=2714409
+[usage] call=771 in=2715 out=672 | TOTAL in=1813455 out=2715081
+[e2e] 213/250 idx=221 st=ok cls=pillow       簇=10/10 选=2 p2=1 IoU=0.687(pre=0.687, ref=0) (神谕=0.687/raw=0.687) 42.6s
+[usage] call=772 in=487 out=19 | TOTAL in=1813942 out=2715100
+[usage] call=773 in=3055 out=7020 | TOTAL in=1816997 out=2722120
+[usage] call=774 in=2709 out=2583 | TOTAL in=1819706 out=2724703
+[e2e] 214/250 idx=107 st=ok cls=desk         簇=8/8 选=5 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.133/raw=0.133) 79.5s
+[usage] call=775 in=474 out=19 | TOTAL in=1820180 out=2724722
+[usage] call=776 in=2827 out=9741 | TOTAL in=1823007 out=2734463
+[usage] call=777 in=2704 out=1247 | TOTAL in=1825711 out=2735710
+[usage] call=778 in=2810 out=3790 | TOTAL in=1828521 out=2739500
+[usage] call=779 in=3526 out=1045 | TOTAL in=1832047 out=2740545
+[e2e] 215/250 idx=160 st=ok cls=whiteboard   簇=6/7 选=5 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.109/raw=0.109) 124.8s
+[usage] call=780 in=497 out=55 | TOTAL in=1832544 out=2740600
+[usage] call=781 in=3157 out=14715 | TOTAL in=1835701 out=2755315
+[usage] call=782 in=2769 out=6806 | TOTAL in=1838470 out=2762121
+[usage] call=783 in=3157 out=14779 | TOTAL in=1841627 out=2776900
+[usage] call=784 in=3586 out=4758 | TOTAL in=1845213 out=2781658
+[e2e] 216/250 idx=182 st=ok cls=desk         簇=8/8 选=2 p2=1 IoU=0.491(pre=0.491, ref=0) (神谕=0.491/raw=0.491) 259.0s
+[usage] call=785 in=477 out=19 | TOTAL in=1845690 out=2781677
+[usage] call=786 in=3065 out=14887 | TOTAL in=1848755 out=2796564
+[usage] call=787 in=3210 out=82003 | TOTAL in=1851965 out=2878567
+[usage] call=788 in=3055 out=13829 | TOTAL in=1855020 out=2892396
+[e2e] 217/250 idx=210 st=ok cls=window       簇=8/15 选=1 p2=1 IoU=0.036(pre=0.036, ref=0) (神谕=0.190/raw=0.190) 715.1s
+[usage] call=789 in=470 out=19 | TOTAL in=1855490 out=2892415
+[usage] call=790 in=3059 out=3044 | TOTAL in=1858549 out=2895459
+[usage] call=791 in=2703 out=892 | TOTAL in=1861252 out=2896351
+[e2e] 218/250 idx=106 st=ok cls=desk         簇=8/8 选=5 p2=1 IoU=0.069(pre=0.069, ref=0) (神谕=0.172/raw=0.172) 35.6s
+[usage] call=792 in=483 out=22 | TOTAL in=1861735 out=2896373
+[usage] call=793 in=3036 out=10562 | TOTAL in=1864771 out=2906935
+[usage] call=794 in=3278 out=1285 | TOTAL in=1868049 out=2908220
+[usage] call=795 in=3040 out=13262 | TOTAL in=1871089 out=2921482
+[usage] call=796 in=3551 out=15799 | TOTAL in=1874640 out=2937281
+[e2e] 219/250 idx=135 st=ok cls=monitor      簇=7/7 选=2 p2=1 IoU=0.496(pre=0.496, ref=0) (神谕=0.496/raw=0.496) 202.3s
+[usage] call=797 in=472 out=22 | TOTAL in=1875112 out=2937303
+[usage] call=798 in=3980 out=10567 | TOTAL in=1879092 out=2947870
+[usage] call=799 in=2710 out=8426 | TOTAL in=1881802 out=2956296
+[usage] call=800 in=3975 out=5297 | TOTAL in=1885777 out=2961593
+[usage] call=801 in=3519 out=3652 | TOTAL in=1889296 out=2965245
+[e2e] 220/250 idx=200 st=ok cls=towel        簇=13/13 选=11 p2=1 IoU=0.258(pre=0.241, ref=1) (神谕=0.468/raw=0.468) 166.6s
+[usage] call=802 in=475 out=18 | TOTAL in=1889771 out=2965263
+[usage] call=803 in=3585 out=1888 | TOTAL in=1893356 out=2967151
+[usage] call=804 in=2718 out=733 | TOTAL in=1896074 out=2967884
+[e2e] 221/250 idx= 17 st=ok cls=table        簇=11/11 选=1 p2=1 IoU=0.820(pre=0.820, ref=0) (神谕=0.820/raw=0.820) 38.3s
+[usage] call=805 in=472 out=20 | TOTAL in=1896546 out=2967904
+[usage] call=806 in=3597 out=5595 | TOTAL in=1900143 out=2973499
+[usage] call=807 in=2725 out=1129 | TOTAL in=1902868 out=2974628
+[usage] call=808 in=3595 out=6009 | TOTAL in=1906463 out=2980637
+[e2e] 222/250 idx=122 st=ok cls=table        簇=11/11 选=4 p2=1 IoU=0.625(pre=0.625, ref=0) (神谕=0.625/raw=0.625) 79.6s
+[usage] call=809 in=474 out=21 | TOTAL in=1906937 out=2980658
+[usage] call=810 in=3075 out=1759 | TOTAL in=1910012 out=2982417
+[usage] call=811 in=2683 out=635 | TOTAL in=1912695 out=2983052
+[e2e] 223/250 idx= 80 st=ok cls=towel        簇=8/10 选=3 p2=1 IoU=0.431(pre=0.431, ref=0) (神谕=0.431/raw=0.431) 33.8s
+[usage] call=812 in=472 out=20 | TOTAL in=1913167 out=2983072
+[usage] call=813 in=2753 out=960 | TOTAL in=1915920 out=2984032
+[usage] call=814 in=2721 out=569 | TOTAL in=1918641 out=2984601
+[e2e] 224/250 idx= 82 st=ok cls=backpack     簇=5/5 选=3 p2=1 IoU=0.401(pre=0.401, ref=0) (神谕=0.401/raw=0.401) 33.3s
+[usage] call=815 in=478 out=20 | TOTAL in=1919119 out=2984621
+[usage] call=816 in=4115 out=7591 | TOTAL in=1923234 out=2992212
+[usage] call=817 in=3254 out=1368 | TOTAL in=1926488 out=2993580
+[usage] call=818 in=4116 out=10631 | TOTAL in=1930604 out=3004211
+[usage] call=819 in=3545 out=4122 | TOTAL in=1934149 out=3008333
+[e2e] 225/250 idx= 33 st=ok cls=window       簇=14/16 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.036/raw=0.036) 163.5s
+[usage] call=820 in=473 out=18 | TOTAL in=1934622 out=3008351
+[usage] call=821 in=4063 out=2748 | TOTAL in=1938685 out=3011099
+[usage] call=822 in=2711 out=1207 | TOTAL in=1941396 out=3012306
+[e2e] 226/250 idx= 81 st=ok cls=window       簇=14/16 选=5 p2=1 IoU=0.000(pre=0.000, ref=1) (神谕=0.000/raw=0.036) 38.9s
+[usage] call=823 in=477 out=19 | TOTAL in=1941873 out=3012325
+[usage] call=824 in=3914 out=9905 | TOTAL in=1945787 out=3022230
+[usage] call=825 in=3144 out=1679 | TOTAL in=1948931 out=3023909
+[usage] call=826 in=3918 out=13212 | TOTAL in=1952849 out=3037121
+[usage] call=827 in=3496 out=877 | TOTAL in=1956345 out=3037998
+[e2e] 227/250 idx=198 st=ok cls=window       簇=14/16 选=14 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.000) 169.6s
+[usage] call=828 in=469 out=18 | TOTAL in=1956814 out=3038016
+[usage] call=829 in=3015 out=3255 | TOTAL in=1959829 out=3041271
+[usage] call=830 in=3261 out=6984 | TOTAL in=1963090 out=3048255
+[e2e] 228/250 idx=164 st=ok cls=box          簇=7/7 选=2 p2=1 IoU=0.321(pre=0.321, ref=0) (神谕=0.321/raw=0.321) 73.6s
+[usage] call=831 in=470 out=21 | TOTAL in=1963560 out=3048276
+[usage] call=832 in=2556 out=1854 | TOTAL in=1966116 out=3050130
+[e2e] 229/250 idx= 12 st=ok cls=toilet       簇=2/2 选=1 p2=1 IoU=0.669(pre=0.669, ref=0) (神谕=0.669/raw=0.669) 30.7s
+[usage] call=833 in=474 out=23 | TOTAL in=1966590 out=3050153
+[usage] call=834 in=2856 out=926 | TOTAL in=1969446 out=3051079
+[usage] call=835 in=2707 out=840 | TOTAL in=1972153 out=3051919
+[e2e] 230/250 idx=102 st=ok cls=bathroom stall 簇=6/6 选=5 p2=1 IoU=0.576(pre=0.576, ref=0) (神谕=0.576/raw=0.576) 27.4s
+[usage] call=836 in=483 out=20 | TOTAL in=1972636 out=3051939
+[usage] call=837 in=2641 out=1396 | TOTAL in=1975277 out=3053335
+[e2e] 231/250 idx=207 st=ok cls=toilet       簇=2/2 选=1 p2=1 IoU=0.669(pre=0.669, ref=0) (神谕=0.669/raw=0.669) 17.6s
+[usage] call=838 in=474 out=20 | TOTAL in=1975751 out=3053355
+[usage] call=839 in=2816 out=12667 | TOTAL in=1978567 out=3066022
+[usage] call=840 in=2703 out=918 | TOTAL in=1981270 out=3066940
+[usage] call=841 in=2807 out=13110 | TOTAL in=1984077 out=3080050
+[usage] call=842 in=3520 out=929 | TOTAL in=1987597 out=3080979
+[e2e] 232/250 idx=120 st=ok cls=soap dish    簇=6/6 选=4 p2=1 IoU=0.265(pre=0.265, ref=0) (神谕=0.265/raw=0.265) 163.0s
+[usage] call=843 in=484 out=19 | TOTAL in=1988081 out=3080998
+[usage] call=844 in=3130 out=5322 | TOTAL in=1991211 out=3086320
+[e2e] 233/250 idx= 46 st=ok cls=monitor      簇=3/3 选=2 p2=1 IoU=0.463(pre=0.463, ref=0) (神谕=0.463/raw=0.463) 44.8s
+[usage] call=845 in=476 out=20 | TOTAL in=1991687 out=3086340
+[usage] call=846 in=3206 out=1653 | TOTAL in=1994893 out=3087993
+[e2e] 234/250 idx=247 st=ok cls=monitor      簇=3/3 选=2 p2=1 IoU=0.463(pre=0.463, ref=0) (神谕=0.463/raw=0.463) 22.6s
+[usage] call=847 in=473 out=19 | TOTAL in=1995366 out=3088012
+[usage] call=848 in=3330 out=3624 | TOTAL in=1998696 out=3091636
+[e2e] 235/250 idx= 89 st=ok cls=lamp         簇=4/4 选=2 p2=1 IoU=0.000(pre=0.000, ref=1) (神谕=0.000/raw=0.000) 38.0s
+[usage] call=849 in=472 out=20 | TOTAL in=1999168 out=3091656
+[usage] call=850 in=2945 out=2320 | TOTAL in=2002113 out=3093976
+[usage] call=851 in=2679 out=888 | TOTAL in=2004792 out=3094864
+[e2e] 236/250 idx= 96 st=ok cls=dresser      簇=7/7 选=2 p2=1 IoU=0.753(pre=0.753, ref=0) (神谕=0.753/raw=0.753) 36.8s
+[usage] call=852 in=488 out=20 | TOTAL in=2005280 out=3094884
+[usage] call=853 in=2953 out=1335 | TOTAL in=2008233 out=3096219
+[usage] call=854 in=2719 out=1487 | TOTAL in=2010952 out=3097706
+[e2e] 237/250 idx=206 st=ok cls=dresser      簇=7/7 选=3 p2=1 IoU=0.614(pre=0.614, ref=0) (神谕=0.614/raw=0.614) 25.3s
+[usage] call=855 in=487 out=20 | TOTAL in=2011439 out=3097726
+[usage] call=856 in=2849 out=3555 | TOTAL in=2014288 out=3101281
+[usage] call=857 in=2718 out=1794 | TOTAL in=2017006 out=3103075
+[e2e] 238/250 idx=209 st=ok cls=nightstand   簇=6/6 选=1 p2=1 IoU=0.653(pre=0.653, ref=0) (神谕=0.653/raw=0.653) 41.3s
+[usage] call=858 in=476 out=20 | TOTAL in=2017482 out=3103095
+[usage] call=859 in=2709 out=3351 | TOTAL in=2020191 out=3106446
+[usage] call=860 in=2708 out=2616 | TOTAL in=2022899 out=3109062
+[e2e] 239/250 idx= 14 st=ok cls=pillow       簇=5/5 选=2 p2=1 IoU=0.505(pre=0.505, ref=0) (神谕=0.505/raw=0.505) 54.9s
+[usage] call=861 in=469 out=18 | TOTAL in=2023368 out=3109080
+[usage] call=862 in=3607 out=11306 | TOTAL in=2026975 out=3120386
+[usage] call=863 in=2707 out=1975 | TOTAL in=2029682 out=3122361
+[usage] call=864 in=3594 out=5427 | TOTAL in=2033276 out=3127788
+[usage] call=865 in=3525 out=1330 | TOTAL in=2036801 out=3129118
+[e2e] 240/250 idx= 28 st=ok cls=door         簇=11/11 选=1 p2=1 IoU=0.400(pre=0.400, ref=0) (神谕=0.400/raw=0.400) 125.4s
+[usage] call=866 in=473 out=20 | TOTAL in=2037274 out=3129138
+[usage] call=867 in=3422 out=3758 | TOTAL in=2040696 out=3132896
+[e2e] 241/250 idx= 66 st=ok cls=backpack     簇=4/4 选=1 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.000) 32.5s
+[usage] call=868 in=471 out=20 | TOTAL in=2041167 out=3132916
+[usage] call=869 in=2702 out=7693 | TOTAL in=2043869 out=3140609
+[usage] call=870 in=2677 out=1325 | TOTAL in=2046546 out=3141934
+[usage] call=871 in=2708 out=4756 | TOTAL in=2049254 out=3146690
+[usage] call=872 in=3493 out=1143 | TOTAL in=2052747 out=3147833
+[e2e] 242/250 idx=143 st=ok cls=pillow       簇=5/5 选=3 p2=1 IoU=0.012(pre=0.012, ref=0) (神谕=0.505/raw=0.505) 109.8s
+[usage] call=873 in=473 out=22 | TOTAL in=2053220 out=3147855
+[usage] call=874 in=2588 out=1911 | TOTAL in=2055808 out=3149766
+[usage] call=875 in=2610 out=882 | TOTAL in=2058418 out=3150648
+[e2e] 243/250 idx=154 st=ok cls=pillow       簇=5/5 选=1 p2=1 IoU=0.628(pre=0.628, ref=0) (神谕=0.628/raw=0.628) 27.1s
+[usage] call=876 in=487 out=20 | TOTAL in=2058905 out=3150668
+[usage] call=877 in=2720 out=936 | TOTAL in=2061625 out=3151604
+[usage] call=878 in=2715 out=603 | TOTAL in=2064340 out=3152207
+[e2e] 244/250 idx=195 st=ok cls=pillow       簇=5/5 选=1 p2=1 IoU=0.628(pre=0.628, ref=0) (神谕=0.628/raw=0.628) 13.8s
+[usage] call=879 in=469 out=19 | TOTAL in=2064809 out=3152226
+[usage] call=880 in=3557 out=931 | TOTAL in=2068366 out=3153157
+[e2e] 245/250 idx= 76 st=ok cls=backpack     簇=4/4 选=3 p2=1 IoU=0.555(pre=0.555, ref=0) (神谕=0.555/raw=0.555) 26.4s
+[usage] call=881 in=473 out=19 | TOTAL in=2068839 out=3153176
+[usage] call=882 in=3561 out=535 | TOTAL in=2072400 out=3153711
+[e2e] 246/250 idx=223 st=ok cls=schoolbag    簇=4/5 选=1 p2=1 IoU=0.569(pre=0.662, ref=1) (神谕=0.662/raw=0.662) 19.9s
+[usage] call=883 in=469 out=21 | TOTAL in=2072869 out=3153732
+[usage] call=884 in=3497 out=4908 | TOTAL in=2076366 out=3158640
+[usage] call=885 in=2750 out=2659 | TOTAL in=2079116 out=3161299
+[usage] call=886 in=3493 out=7397 | TOTAL in=2082609 out=3168696
+[usage] call=887 in=2593 out=1853 | TOTAL in=2085202 out=3170549
+[e2e] 247/250 idx= 90 st=ok cls=cabinet      簇=13/13 选=6 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.000) 137.7s
+[usage] call=888 in=478 out=22 | TOTAL in=2085680 out=3170571
+[usage] call=889 in=2594 out=3304 | TOTAL in=2088274 out=3173875
+[usage] call=890 in=2244 out=5257 | TOTAL in=2090518 out=3179132
+[e2e] 248/250 idx=171 st=ok cls=artwork      簇=8/9 选=4 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.000) 79.6s
+[usage] call=891 in=470 out=20 | TOTAL in=2090988 out=3179152
+[usage] call=892 in=3478 out=7586 | TOTAL in=2094466 out=3186738
+[usage] call=893 in=2768 out=7082 | TOTAL in=2097234 out=3193820
+[usage] call=894 in=3480 out=3502 | TOTAL in=2100714 out=3197322
+[usage] call=895 in=2598 out=1253 | TOTAL in=2103312 out=3198575
+[e2e] 249/250 idx=233 st=ok cls=cabinet      簇=13/13 选=12 p2=1 IoU=0.000(pre=0.000, ref=1) (神谕=0.000/raw=0.000) 137.9s
+[usage] call=896 in=475 out=20 | TOTAL in=2103787 out=3198595
+[usage] call=897 in=3503 out=12022 | TOTAL in=2107290 out=3210617
+[usage] call=898 in=2781 out=5252 | TOTAL in=2110071 out=3215869
+[usage] call=899 in=3499 out=14318 | TOTAL in=2113570 out=3230187
+[e2e] 250/250 idx=243 st=ok cls=cabinet      簇=13/13 选=13 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.000) 215.7s
+[e2e] RECONCILE planned=250 present=250 new_status={'ok': 249, 'no_clusters': 1}
+[e2e] DONE
+SUITE_C_DONE
+[suite_c] EXIT(rc=0) 2026-12-13 09:15:48 - 900s to auto-shutdown

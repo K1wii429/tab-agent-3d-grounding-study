@@ -1,0 +1,20 @@
+================ SUITE C NR3D START (STEP=prep AUTO_SHUTDOWN=0) 2026-12-13 02:27:39 ================
+--- [Suite C Step 1] Download Missing 18 Nr3D Scenes & Build Complete 250 GT Manifest ---
+[anno] 250 条查询，涉及 99 个场景
+[base] 使用 https://hf-mirror.com
+[zip] 大小 10.43 GB
+[zip] scannet-dataset.zip: 7567 条目 (CD读取 0.86MB)
+[zip] 命中 99/99 个场景，共 495 个文件
+[zip] 已有完整 1.51GB，待下载 0/495 个文件 (压缩约 0.0MB / 解压 0.0MB)
+[zip] scannet-dataset.zip 无需新增下载，全部完整
+[zip] 大小 99.13 GB
+[zip] scannet-frames.zip: 1448990 条目 (CD读取 137.28MB)
+[zip] 命中 99/99 个场景，共 89184 个文件
+[zip] 已有完整 5.92GB，待下载 0/89184 个文件 (压缩约 0.0MB / 解压 0.0MB)
+[zip] scannet-frames.zip 无需新增下载，全部完整
+
+✅ 数据抽取完成:
+  frames: /root/autodl-tmp/scannet-frames
+  info  : /root/autodl-tmp/scannet-dataset
+[prepare_nr3d] 输出 250/250 条至 /root/autodl-tmp/tab_cloud/data_nr3d/nr3d_250_with_gt.json，缺失场景=0
+SUITE_C_DONE
