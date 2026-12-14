@@ -1,7 +1,7 @@
 # RUN_TICKET_VALIDATION — 顶会三套件验证云端执行工单
 
 - **目标版本**：`E2E-Frozen`（`E2E-v6.3` + 零额外调用开销 `alt_fp_path`，禁用 `--dual_view_always`）
-- **门禁模式**：两段式（阶段 0 预检与 33 项单测 -> 阶段 1 各套件 8 条冒烟 `AUTO_SHUTDOWN=0` -> 研发 Agent 复核放行 -> 阶段 2 全量执行 `AUTO_SHUTDOWN=1`）
+- **门禁模式**：两段式（阶段 0 预检与 35 项单测 -> 阶段 1 各套件 8 条冒烟 `AUTO_SHUTDOWN=0` -> 研发 Agent 复核放行 -> 阶段 2 全量执行 `AUTO_SHUTDOWN=1`）
 - **运维手册**：`TAB-3D-Grounding-Project\tab_cloud\ops\OPS_GUIDE.md`
 - **方案规格**：`TAB-3D-Grounding-Project\tab_cloud\ops\TOP_VENUE_VALIDATION_PLAN.md`
 - **回执输出**：分别写入 `RUN_REPORT_SUITE_A.md`、`RUN_REPORT_SUITE_B.md`、`RUN_REPORT_SUITE_C.md`
@@ -23,7 +23,7 @@ $env:TAB_SSH_PASSWORD = '<填入用户提供的单引号密码>'
 
 ---
 
-## 2. 阶段 0：预检、上传与远端 33 项单测
+## 2. 阶段 0：预检、上传与远端 35 项单测
 
 ### 2.1 预检 AutoDL 环境
 ```powershell
@@ -31,7 +31,7 @@ $env:TAB_SSH_PASSWORD = '<填入用户提供的单引号密码>'
 ```
 准入门槛：GPU 正常识别、`/root/autodl-tmp` 剩余空间 >= 10 GB（若同时跑 Suite B/C 下载新场景，建议预留 >= 15 GB）、`scannet-frames=115`、`scannet-dataset=115`、核心模型与标注文件齐全。
 
-### 2.2 上传 10 个核心文件到 `/root/autodl-tmp/tab_cloud`
+### 2.2 上传 11 个核心文件到 `/root/autodl-tmp/tab_cloud`
 ```powershell
 & $PY_LOCAL $SSH put "$ROOT\tab_cloud\gt_b4_harness.py" /root/autodl-tmp/tab_cloud
 & $PY_LOCAL $SSH put "$ROOT\tab_cloud\e2e_harness_eval.py" /root/autodl-tmp/tab_cloud
@@ -40,6 +40,7 @@ $env:TAB_SSH_PASSWORD = '<填入用户提供的单引号密码>'
 & $PY_LOCAL $SSH put "$ROOT\tab_cloud\build_scanrefer_holdout.py" /root/autodl-tmp/tab_cloud
 & $PY_LOCAL $SSH put "$ROOT\tab_cloud\audit_validation_suites.py" /root/autodl-tmp/tab_cloud
 & $PY_LOCAL $SSH put "$ROOT\tab_cloud\test_view_consensus.py" /root/autodl-tmp/tab_cloud
+& $PY_LOCAL $SSH put "$ROOT\tab_cloud\run_benchmark.py" /root/autodl-tmp/tab_cloud
 & $PY_LOCAL $SSH put "$ROOT\tab_cloud\run_suite_a_ablation.sh" /root/autodl-tmp/tab_cloud
 & $PY_LOCAL $SSH put "$ROOT\tab_cloud\run_suite_b_holdout.sh" /root/autodl-tmp/tab_cloud
 & $PY_LOCAL $SSH put "$ROOT\tab_cloud\run_suite_c_nr3d.sh" /root/autodl-tmp/tab_cloud
@@ -53,17 +54,18 @@ $env:TAB_SSH_PASSWORD = '<填入用户提供的单引号密码>'
 - `ablate_clustering_frontend.py`：`407320bfba75cedc7273ae1c34e6606e`
 - `build_scanrefer_holdout.py`：`4cbacb964cafe19860ae5991e00e2819`
 - `audit_validation_suites.py`：`960ca216d57c853f5ed9757f7846af3b`
-- `test_view_consensus.py`：`7ca8385fe449c174698e1ea15e21fb62`
+- `test_view_consensus.py`：`f484be1c240f07f87ea01540675ee502`
+- `run_benchmark.py`：`13e68cda2776e1c665ccfcd798960587`
 - `run_suite_a_ablation.sh`：`ab0a1c9aa625f026439c91451be7bd0e`
-- `run_suite_b_holdout.sh`：`958b961d2f2d3edfdada3a47fa428b31`
-- `run_suite_c_nr3d.sh`：`9d767af514e31c4113654cad59a0aad7`
+- `run_suite_b_holdout.sh`：`b5bcf445a2d70286997ab084f001b375`
+- `run_suite_c_nr3d.sh`：`c8c1b40359b5e8dc7435752632c16ef6`
 
 ### 2.3 校验脚本 LF 换行、可执行权限与 MD5
 ```powershell
-& $PY_LOCAL $SSH run 'chmod +x /root/autodl-tmp/tab_cloud/run_suite_*.sh && awk ''/\r/{exit 1}'' /root/autodl-tmp/tab_cloud/run_suite_a_ablation.sh && awk ''/\r/{exit 1}'' /root/autodl-tmp/tab_cloud/run_suite_b_holdout.sh && awk ''/\r/{exit 1}'' /root/autodl-tmp/tab_cloud/run_suite_c_nr3d.sh && md5sum /root/autodl-tmp/tab_cloud/gt_b4_harness.py /root/autodl-tmp/tab_cloud/e2e_harness_eval.py /root/autodl-tmp/tab_cloud/ablate_matched_pool.py /root/autodl-tmp/tab_cloud/ablate_clustering_frontend.py /root/autodl-tmp/tab_cloud/build_scanrefer_holdout.py /root/autodl-tmp/tab_cloud/audit_validation_suites.py /root/autodl-tmp/tab_cloud/test_view_consensus.py /root/autodl-tmp/tab_cloud/run_suite_*.sh && echo LF_OK'
+& $PY_LOCAL $SSH run 'chmod +x /root/autodl-tmp/tab_cloud/run_suite_*.sh && awk ''/\r/{exit 1}'' /root/autodl-tmp/tab_cloud/run_suite_a_ablation.sh && awk ''/\r/{exit 1}'' /root/autodl-tmp/tab_cloud/run_suite_b_holdout.sh && awk ''/\r/{exit 1}'' /root/autodl-tmp/tab_cloud/run_suite_c_nr3d.sh && awk ''/\r/{exit 1}'' /root/autodl-tmp/tab_cloud/run_benchmark.py && md5sum /root/autodl-tmp/tab_cloud/gt_b4_harness.py /root/autodl-tmp/tab_cloud/e2e_harness_eval.py /root/autodl-tmp/tab_cloud/ablate_matched_pool.py /root/autodl-tmp/tab_cloud/ablate_clustering_frontend.py /root/autodl-tmp/tab_cloud/build_scanrefer_holdout.py /root/autodl-tmp/tab_cloud/audit_validation_suites.py /root/autodl-tmp/tab_cloud/test_view_consensus.py /root/autodl-tmp/tab_cloud/run_benchmark.py /root/autodl-tmp/tab_cloud/run_suite_*.sh && echo LF_OK'
 ```
 
-### 2.4 远端单元测试（33 项）
+### 2.4 远端单元测试（35 项）
 ```powershell
 & $PY_LOCAL $SSH run 'PYTHONPATH=/root/autodl-tmp/tab-agent:/root/autodl-tmp/tab_cloud /root/autodl-tmp/tabenv/bin/python -u /root/autodl-tmp/tab_cloud/test_view_consensus.py' 300
 ```
@@ -113,7 +115,7 @@ $env:TAB_SSH_PASSWORD = '<填入用户提供的单引号密码>'
 ```powershell
 & $PY_LOCAL $SSH kick 'STEP=e2e ONLY_IDX=0,1,2,3,4,5,6,7 AUTO_SHUTDOWN=0 E2E_OUT=/root/autodl-tmp/e2e_results/suite_b_holdout/smoke_e2e.jsonl E2E_IMG=/root/autodl-tmp/e2e_results/suite_b_holdout/imgs_smoke bash /root/autodl-tmp/tab_cloud/run_suite_b_holdout.sh > /root/autodl-tmp/e2e_results/run_smoke_suite_b.log 2>&1'
 ```
-校验 8 行无报错并经研发 Agent 复核后放行全量。
+校验 8 行无报错并经研发 Agent 复核后放行全量；若跑 `STEP=base` 冒烟（`ONLY_IDX=0,1,2,3,4,5,6,7 AUTO_SHUTDOWN=0`），硬门禁必须满足：日志中零出现 `Found 0 skills` / `No skills found`，8/8 条输出有效正体积三维框（`|c|<=30, 0<d<=25`），零越界伪框，否则立即中止。
 
 ### 4.3 阶段 2：Holdout 全量 250（先 `e2e`，后同配 `base`，再 `audit`）
 ```powershell
@@ -140,6 +142,7 @@ $env:TAB_SSH_PASSWORD = '<填入用户提供的单引号密码>'
 ```powershell
 & $PY_LOCAL $SSH kick 'STEP=e2e ONLY_IDX=0,1,2,3,4,5,6,7 AUTO_SHUTDOWN=0 E2E_OUT=/root/autodl-tmp/e2e_results/suite_c_nr3d/smoke_e2e.jsonl E2E_IMG=/root/autodl-tmp/e2e_results/suite_c_nr3d/imgs_smoke bash /root/autodl-tmp/tab_cloud/run_suite_c_nr3d.sh > /root/autodl-tmp/e2e_results/run_smoke_suite_c.log 2>&1'
 ```
+如运行 `STEP=base` 冒烟，硬门禁必须满足：日志中零出现 `Found 0 skills` / `No skills found`，8/8 条有效正体积三维框（`|c|<=30, 0<d<=25`），零越界伪框，否则立即中止。
 
 ### 5.3 阶段 2：Nr3D 全量 250（先 `e2e`，后 `base`，再双口径 `audit`）
 ```powershell
@@ -153,4 +156,4 @@ $env:TAB_SSH_PASSWORD = '<填入用户提供的单引号密码>'
 
 ## 6. 关机与中止红线
 1. 每次阶段 2 拉回并校验本地行数与 JSON 完整后，立即执行 `& $PY_LOCAL $SSH run 'sync; shutdown -h now'` 并复验 SSH 断开。
-2. 遇到任意单测失败、MD5/LF 异常、Traceback、OOM 或 `audit_validation_suites.py` 报场景重叠，立即停机带回日志交研发 Agent 处理。
+2. 遇到任意单测失败、MD5/LF 异常、Traceback、OOM、`audit_validation_suites.py` 报场景重叠，或 `STEP=base` 冒烟出现 `Found 0 skills` / `No skills found` / 非法或越界 `pred_bbox`（`|c|>30` 或 `d<=0` 或 `d>25`），立即停机带回日志交研发 Agent 处理。

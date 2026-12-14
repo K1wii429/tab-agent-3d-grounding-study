@@ -2219,6 +2219,79 @@ def test_33_suite_a_ablation_scripts_smoke():
     print("[Test 33] PASS: Suite A 聚类与 4 臂消融端到端接口验证通过")
 
 
+def test_34_tab_base_bbox_parser_rejects_path_digits():
+    """验证 run_benchmark 框解析拒绝路径数字与越界伪框，并校验技能目录断言。"""
+    import json
+    import tempfile
+    from run_benchmark import (
+        extract_pred_bbox_from_history,
+        is_plausible_3d_bbox,
+        parse_pred_bbox,
+        resolve_and_verify_skill_dir,
+    )
+
+    hist_path_leak = [
+        {"role": "assistant", "content": "Action: Tool Call: segment_target({\"img\": \"/root/autodl-tmp/scannet-frames/scene0645_00/00213.jpg\", \"id\": 0})"},
+        {"role": "assistant", "content": "Action: Finish[The 3D point cloud saved to /root/autodl-tmp/eval_workspace_nr3d/q000/pred_pcd.ply.]"},
+    ]
+    assert extract_pred_bbox_from_history(hist_path_leak) is None
+
+    hist_zero = [{"role": "assistant", "content": "Observation: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]"}]
+    assert extract_pred_bbox_from_history(hist_zero) is None
+
+    assert not is_plausible_3d_bbox([568.0, 0.0, 85.0, 1.0, 3.0, 29.0])
+    assert not is_plausible_3d_bbox([1.0, 2.0, 0.5, -0.2, 0.5, 0.5])
+    assert is_plausible_3d_bbox([-0.296, 4.019, 1.107, 0.233, 0.386, 0.516])
+
+    hist_valid = [
+        {"role": "assistant", "content": "Observation: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]"},
+        {"role": "assistant", "content": [{"type": "text", "text": "Action: Finish[The 3D bounding box is [-0.296, 4.019, 1.107, 2.33e-1, 0.386, 0.516].]"}]},
+    ]
+    got = extract_pred_bbox_from_history(hist_valid)
+    assert got is not None and got.shape == (6,)
+    assert np.allclose(got, [-0.296, 4.019, 1.107, 0.233, 0.386, 0.516], atol=1e-6)
+
+    with tempfile.TemporaryDirectory() as td:
+        with open(os.path.join(td, 'chat_history.json'), 'w', encoding='utf-8') as f:
+            json.dump(hist_valid, f)
+        got_file = parse_pred_bbox(td)
+        assert got_file is not None and np.allclose(got_file, got, atol=1e-6)
+
+        with open(os.path.join(td, 'chat_history.json'), 'w', encoding='utf-8') as f:
+            json.dump(hist_path_leak, f)
+        assert parse_pred_bbox(td) is None
+
+        try:
+            resolve_and_verify_skill_dir(td)
+            raise AssertionError("空目录应当抛出 RuntimeError")
+        except RuntimeError:
+            pass
+
+    real_repo = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'TAB-Agent'))
+    skill_dir = resolve_and_verify_skill_dir(real_repo)
+    assert os.path.isfile(os.path.join(skill_dir, '3d_visual_grounding', 'SKILL.md'))
+    print("[Test 34] PASS: TAB-Base 框解析抗路径数字污染与技能目录断言验证通过")
+
+
+def test_35_suite_base_scripts_cwd_and_lf_guard():
+    """静态检查 run_benchmark.py 与 Suite B/C 启动脚本的 LF 换行、切目录与技能库硬断言。"""
+    cloud_dir = os.path.dirname(os.path.abspath(__file__))
+    for sh_name in ('run_suite_b_holdout.sh', 'run_suite_c_nr3d.sh'):
+        p = os.path.join(cloud_dir, sh_name)
+        raw = open(p, 'rb').read()
+        assert b'\r' not in raw, f"{sh_name} 含非法 CRLF"
+        txt = raw.decode('utf-8')
+        assert 'cd "$TAB_DIR"' in txt, f"{sh_name} 缺少 cd \"$TAB_DIR\""
+
+    rb_path = os.path.join(cloud_dir, 'run_benchmark.py')
+    rb_raw = open(rb_path, 'rb').read()
+    assert b'\r' not in rb_raw, "run_benchmark.py 含非法 CRLF"
+    rb_txt = rb_raw.decode('utf-8')
+    for token in ('os.chdir(REPO)', 'resolve_and_verify_skill_dir', 'skill_dir=skill_dir', 'get_skill_registry_text()'):
+        assert token in rb_txt, f"run_benchmark.py 缺少关键防护: {token}"
+    print("[Test 35] PASS: Suite B/C 脚本切目录、LF 换行与技能加载强校验静态检查通过")
+
+
 if __name__ == '__main__':
     test_cross_view_non_overlapping_and_sibling_separation()
     test_real_rgbd_fusion_bev()
@@ -2253,4 +2326,6 @@ if __name__ == '__main__':
     test_31_holdout_split_disjoint_and_deterministic()
     test_32_audit_validation_suites_exact()
     test_33_suite_a_ablation_scripts_smoke()
+    test_34_tab_base_bbox_parser_rejects_path_digits()
+    test_35_suite_base_scripts_cwd_and_lf_guard()
     print("ALL_VIEW_CONSENSUS_TESTS_PASSED")

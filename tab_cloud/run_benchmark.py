@@ -18,16 +18,35 @@ import argparse
 import traceback
 
 import numpy as np
-import torch
-import open3d as o3d
+try:
+    import torch
+except ImportError:
+    torch = None
+try:
+    import open3d as o3d
+except ImportError:
+    o3d = None
 
-REPO = "/root/autodl-tmp/tab-agent"
-sys.path.insert(0, REPO)
-sys.path.append(REPO)
 
-from datasets.scanref import *      # noqa: F401,F403  read_axis_alignment/load_bboxes/align_axis
-from mm_utils.utils import *        # noqa: F401,F403  init_seeds/copy_and_clean/save_json/load_json/calculate_iou_3d
-from pcd.pcd_loader import load_o3d_pcd
+def resolve_repo_dir():
+    env_dir = os.environ.get('TAB_DIR', '').strip()
+    if env_dir:
+        return os.path.abspath(env_dir)
+    if os.path.isdir('/root/autodl-tmp/tab-agent'):
+        return '/root/autodl-tmp/tab-agent'
+    return os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'TAB-Agent'))
+
+
+REPO = resolve_repo_dir()
+if REPO not in sys.path:
+    sys.path.insert(0, REPO)
+
+try:
+    from datasets.scanref import *      # noqa: F401,F403  read_axis_alignment/load_bboxes/align_axis
+    from mm_utils.utils import *        # noqa: F401,F403  init_seeds/copy_and_clean/save_json/load_json/calculate_iou_3d
+    from pcd.pcd_loader import load_o3d_pcd
+except ImportError:
+    pass
 
 
 def getitem(item, anno_path):
@@ -67,23 +86,80 @@ def getitem(item, anno_path):
     return data_dict
 
 
-def parse_pred_bbox(cache_dir):
-    """逆序扫描 chat_history 提取最后一个 6 元预测框（容错格式重写与科学计数法）"""
-    try:
-        from mm_utils.utils import load_json
-        chat_history = load_json(os.path.join(cache_dir, 'chat_history.json'))
-        _num_re = r"[-+]?(?:\d*\.\d+|\d+)(?:[eE][-+]?\d+)?"
-        for _msg in reversed(chat_history):
-            _content = _msg.get('content', '')
-            if isinstance(_content, list):
-                _text = " ".join(c.get('text', '') for c in _content if isinstance(c, dict))
+def _prune_cache_dir(cache_dir):
+    """Remove bulky per-query point clouds, masks, and copied frames, keeping only chat_history.json."""
+    if not cache_dir or not os.path.isdir(cache_dir):
+        return
+    for name in os.listdir(cache_dir):
+        if name == 'chat_history.json':
+            continue
+        p = os.path.join(cache_dir, name)
+        try:
+            if os.path.isdir(p) and not os.path.islink(p):
+                shutil.rmtree(p, ignore_errors=True)
             else:
-                _text = str(_content)
-            _m_list = re.search(r"\[([^\[\]]+)\]", _text)
-            _nums = re.findall(_num_re, _m_list.group(1) if _m_list else _text)
-            if len(_nums) == 6:
-                return np.array(_nums, dtype=float)
+                os.remove(p)
+        except Exception:
+            pass
+
+
+_NUM_RE = r"[-+]?(?:\d*\.\d+|\d+)(?:[eE][-+]?\d+)?"
+_BBOX_LIST_RE = re.compile(r"\[\s*(" + _NUM_RE + r"(?:\s*,\s*" + _NUM_RE + r"){5})\s*\]")
+
+
+def is_plausible_3d_bbox(arr, max_abs_center=30.0, max_dim=25.0):
+    """校验 6 元三维框：全部有限、中心在场景坐标范围内、三维尺寸严格为正且不越界。"""
+    if arr is None:
+        return False
+    try:
+        vals = np.asarray(arr, dtype=float).reshape(-1)
+    except Exception:
+        return False
+    if vals.size != 6 or not bool(np.isfinite(vals).all()):
+        return False
+    if not bool(np.all(np.abs(vals[:3]) <= float(max_abs_center))):
+        return False
+    if not bool(np.all((vals[3:] > 0.0) & (vals[3:] <= float(max_dim)))):
+        return False
+    return True
+
+
+def extract_pred_bbox_from_history(chat_history):
+    """逆序扫描对话记录中严格形如 [x, y, z, dx, dy, dz] 的列表，拒绝裸文本散落数字。"""
+    if not isinstance(chat_history, list):
         return None
+    for _msg in reversed(chat_history):
+        if not isinstance(_msg, dict):
+            continue
+        _content = _msg.get('content', '')
+        if isinstance(_content, list):
+            _text = " ".join(c.get('text', '') for c in _content if isinstance(c, dict))
+        else:
+            _text = str(_content)
+        matches = list(_BBOX_LIST_RE.finditer(_text))
+        for m in reversed(matches):
+            nums = [float(x.strip()) for x in m.group(1).split(',')]
+            arr = np.asarray(nums, dtype=float)
+            if is_plausible_3d_bbox(arr):
+                return arr
+    return None
+
+
+def resolve_and_verify_skill_dir(repo_dir):
+    """确认 TAB-Agent 官方 3d_visual_grounding 技能文档存在并返回 skill_dir。"""
+    skill_dir = os.path.join(os.path.abspath(repo_dir), 'agent', 'skills')
+    skill_md = os.path.join(skill_dir, '3d_visual_grounding', 'SKILL.md')
+    if not os.path.isfile(skill_md):
+        raise RuntimeError(f"[bench] Missing required TAB-Agent skill file: {skill_md}")
+    return skill_dir
+
+
+def parse_pred_bbox(cache_dir):
+    """读取 chat_history.json 并提取最后一个合法 6 元三维框。"""
+    try:
+        with open(os.path.join(cache_dir, 'chat_history.json'), 'r', encoding='utf-8') as f:
+            chat_history = json.load(f)
+        return extract_pred_bbox_from_history(chat_history)
     except Exception:
         return None
 
@@ -125,6 +201,10 @@ def main():
     os.makedirs(args.cache_dir, exist_ok=True)
     results_path = os.path.join(args.out_dir, 'results.jsonl')
 
+    skill_dir = resolve_and_verify_skill_dir(REPO)
+    os.chdir(REPO)
+    print(f"[bench] cwd={os.getcwd()} skill_dir={skill_dir}")
+
     from agent.loop import AgentLoop
 
     t_start = time.time()
@@ -157,10 +237,13 @@ def main():
                 client_id=args.client_id,
                 sam_path=args.sam_path,
                 cache_dir=cache_dir,
+                skill_dir=skill_dir,
                 scannet_video_path=args.scannet_video_path,
                 scannet_info_path=args.scannet_info_path,
                 max_steps=args.max_steps,
             )
+            if not agent.skill_library.get_skill_registry_text().strip():
+                raise RuntimeError(f"[bench] AgentLoop loaded 0 skills from {skill_dir}")
             agent.to(args.device)
 
             agent._make_cache_dir()
@@ -214,6 +297,7 @@ def main():
         save_json(res, res_file)
         with open(results_path, 'a', encoding='utf-8') as f:
             f.write(json.dumps(res, ensure_ascii=False) + '\n')
+        _prune_cache_dir(cache_dir)
 
         elapsed = time.time() - t_start
         n_done = done_before + (idx - args.start + 1)

@@ -94,17 +94,20 @@ fi
 
 if [ "$STEP" = "all" ] || [ "$STEP" = "base" ]; then
   echo "--- [Suite B Step 3] Run Matched TAB-Base on Same Holdout Split ---"
-  TAB_THINKING=0 TAB_IMG_MAX_SIDE=800 TAB_API_MAX_TOKENS=2048 TAB_GEN_TEMPERATURE=0 \
-  "$PY" -u "$CLOUD_DIR/run_benchmark.py" \
-    --anno "$HOLDOUT_ANNO" \
-    --scannet_video_path "/root/autodl-tmp/scannet-frames" \
-    --scannet_info_path "/root/autodl-tmp/scannet-dataset" \
-    --sam_path "/root/autodl-tmp/models/sam3" \
-    --client_id "$MODEL" \
-    --device "cuda:0" \
-    --cache_dir "/root/autodl-tmp/eval_workspace_holdout" \
-    --out_dir "$BASE_OUT_DIR" \
-    --only_idx "$ONLY_IDX"
+  (
+    cd "$TAB_DIR" || exit 1
+    TAB_THINKING=0 TAB_IMG_MAX_SIDE=800 TAB_API_MAX_TOKENS=2048 TAB_GEN_TEMPERATURE=0 \
+    "$PY" -u "$CLOUD_DIR/run_benchmark.py" \
+      --anno "$HOLDOUT_ANNO" \
+      --scannet_video_path "/root/autodl-tmp/scannet-frames" \
+      --scannet_info_path "/root/autodl-tmp/scannet-dataset" \
+      --sam_path "/root/autodl-tmp/models/sam3" \
+      --client_id "$MODEL" \
+      --device "cuda:0" \
+      --cache_dir "/root/autodl-tmp/eval_workspace_holdout" \
+      --out_dir "$BASE_OUT_DIR" \
+      --only_idx "$ONLY_IDX"
+  )
 fi
 
 if [ "$STEP" = "all" ] || [ "$STEP" = "audit" ]; then
