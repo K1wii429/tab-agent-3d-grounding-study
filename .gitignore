@@ -31,6 +31,10 @@ relay_key
 tab_api_key
 *credentials*
 
+# Restricted raw dataset annotations & local scene caches
+tab_cloud/holdout_data/ScanRefer_filtered_val.json
+tab_cloud/local_scene_cache/
+
 # OS / IDE
 .DS_Store
 Thumbs.db

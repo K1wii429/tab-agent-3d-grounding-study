@@ -1,0 +1,11 @@
+{
+  "dev_scenes_count": 115,
+  "holdout_scenes_count": 26,
+  "overlap_count": 0,
+  "n_queries": 250,
+  "unique_count": 107,
+  "multiple_count": 143,
+  "seed": 2026,
+  "sha256": "a4de93b8f0c4c3388faa84f06d4d9740acb471cad5c34d82202fe933889d8a20",
+  "gt_attached": false
+}

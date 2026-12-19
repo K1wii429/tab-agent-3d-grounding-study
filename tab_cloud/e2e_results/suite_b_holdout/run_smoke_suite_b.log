@@ -1,0 +1,45 @@
+================ SUITE B HOLDOUT START (STEP=e2e AUTO_SHUTDOWN=0) 2026-12-18 23:24:20 ================
+--- [Suite B Step 2] Run Frozen E2E-v6.3 on Scene-Disjoint Holdout ---
+[e2e] run_id=146d0bc878105b09 目标=8 条，已完成跳过=0 条
+Loading weights:   0%|          | 0/1468 [00:00<?, ?it/s]Loading weights:  20%|██        | 299/1468 [00:00<00:00, 2988.59it/s]Loading weights:  41%|████      | 598/1468 [00:00<00:01, 808.65it/s] Loading weights:  51%|█████▏    | 753/1468 [00:01<00:01, 527.54it/s]Loading weights:  58%|█████▊    | 851/1468 [00:01<00:01, 435.49it/s]Loading weights:  63%|██████▎   | 921/1468 [00:01<00:01, 413.59it/s]Loading weights:  67%|██████▋   | 978/1468 [00:01<00:01, 421.36it/s]Loading weights:  70%|███████   | 1032/1468 [00:02<00:01, 350.30it/s]Loading weights:  73%|███████▎  | 1075/1468 [00:02<00:01, 350.85it/s]Loading weights:  76%|███████▌  | 1116/1468 [00:02<00:01, 313.06it/s]Loading weights:  78%|███████▊  | 1151/1468 [00:02<00:01, 316.24it/s]Loading weights:  81%|████████  | 1185/1468 [00:02<00:01, 274.31it/s]Loading weights:  83%|████████▎ | 1215/1468 [00:02<00:00, 272.45it/s]Loading weights:  85%|████████▌ | 1252/1468 [00:03<00:00, 248.93it/s]Loading weights:  88%|████████▊ | 1286/1468 [00:03<00:00, 265.61it/s]Loading weights:  90%|████████▉ | 1316/1468 [00:03<00:00, 272.18it/s]Loading weights:  92%|█████████▏| 1348/1468 [00:03<00:00, 283.38it/s]Loading weights:  94%|█████████▍| 1378/1468 [00:03<00:00, 284.79it/s]Loading weights:  96%|█████████▌| 1408/1468 [00:03<00:00, 288.31it/s]Loading weights:  98%|█████████▊| 1438/1468 [00:03<00:00, 269.04it/s]Loading weights: 100%|██████████| 1468/1468 [00:03<00:00, 388.35it/s]
+[Client] API mode -> https://tokendance.space/gateway/v1 / model: qwen3.5-35b-a3b
+[usage] call=1 in=478 out=19 | TOTAL in=478 out=19
+[usage] call=2 in=4078 out=4900 | TOTAL in=4556 out=4919
+[usage] call=3 in=2728 out=1064 | TOTAL in=7284 out=5983
+[e2e] 1/8 idx=  0 st=ok cls=chair        簇=14/29 选=7 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.721/raw=0.721) 71.6s
+[usage] call=4 in=475 out=22 | TOTAL in=7759 out=6005
+[usage] call=5 in=4059 out=11664 | TOTAL in=11818 out=17669
+[usage] call=6 in=3225 out=4059 | TOTAL in=15043 out=21728
+[usage] call=7 in=4080 out=8103 | TOTAL in=19123 out=29831
+[e2e] 2/8 idx=  1 st=ok cls=office chair 簇=14/25 选=2 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.735/raw=0.735) 134.9s
+[usage] call=8 in=477 out=19 | TOTAL in=19600 out=29850
+[usage] call=9 in=3447 out=10496 | TOTAL in=23047 out=40346
+[usage] call=10 in=2722 out=9667 | TOTAL in=25769 out=50013
+[usage] call=11 in=3454 out=6029 | TOTAL in=29223 out=56042
+[usage] call=12 in=3540 out=3928 | TOTAL in=32763 out=59970
+[e2e] 3/8 idx=  2 st=ok cls=table        簇=10/10 选=3 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.184/raw=0.184) 171.2s
+[usage] call=13 in=492 out=18 | TOTAL in=33255 out=59988
+[usage] call=14 in=3235 out=5758 | TOTAL in=36490 out=65746
+[usage] call=15 in=3057 out=4509 | TOTAL in=39547 out=70255
+[e2e] 4/8 idx=  3 st=ok cls=table        簇=10/10 选=5 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.184/raw=0.184) 70.7s
+[usage] call=16 in=479 out=19 | TOTAL in=40026 out=70274
+[usage] call=17 in=3222 out=13387 | TOTAL in=43248 out=83661
+[usage] call=18 in=3048 out=14810 | TOTAL in=46296 out=98471
+[e2e] 5/8 idx=  4 st=ok cls=table        簇=10/10 选=4 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.184/raw=0.184) 179.8s
+[usage] call=19 in=476 out=19 | TOTAL in=46772 out=98490
+[usage] call=20 in=3219 out=15547 | TOTAL in=49991 out=114037
+[usage] call=21 in=3056 out=1177 | TOTAL in=53047 out=115214
+[usage] call=22 in=3215 out=9533 | TOTAL in=56262 out=124747
+[usage] call=23 in=3449 out=912 | TOTAL in=59711 out=125659
+[e2e] 6/8 idx=  5 st=ok cls=table        簇=10/10 选=10 p2=1 IoU=0.165(pre=0.165, ref=0) (神谕=0.206/raw=0.206) 165.2s
+[usage] call=24 in=500 out=21 | TOTAL in=60211 out=125680
+[usage] call=25 in=2967 out=5424 | TOTAL in=63178 out=131104
+[usage] call=26 in=3236 out=2922 | TOTAL in=66414 out=134026
+[usage] call=27 in=2976 out=5672 | TOTAL in=69390 out=139698
+[e2e] 7/8 idx=  6 st=ok cls=bookshelf    簇=7/7 选=1 p2=1 IoU=0.307(pre=0.307, ref=0) (神谕=0.307/raw=0.307) 84.8s
+[usage] call=28 in=487 out=21 | TOTAL in=69877 out=139719
+[usage] call=29 in=2655 out=4320 | TOTAL in=72532 out=144039
+[e2e] 8/8 idx=  7 st=ok cls=coffee table 簇=2/2 选=1 p2=1 IoU=0.770(pre=0.770, ref=0) (神谕=0.770/raw=0.770) 36.9s
+[e2e] RECONCILE planned=8 present=8 new_status={'ok': 8}
+[e2e] DONE
+SUITE_B_DONE

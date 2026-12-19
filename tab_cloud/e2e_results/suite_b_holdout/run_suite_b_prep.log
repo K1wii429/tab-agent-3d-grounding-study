@@ -1,0 +1,20 @@
+================ SUITE B HOLDOUT START (STEP=prep AUTO_SHUTDOWN=0) 2026-12-18 23:22:53 ================
+--- [Suite B Step 1] Build Holdout Split (if missing), Download Scenes, Attach Exact GT ---
+[anno] 250 条查询，涉及 26 个场景
+[base] 使用 https://hf-mirror.com
+[zip] 大小 10.43 GB
+[zip] scannet-dataset.zip: 7567 条目 (CD读取 0.86MB)
+[zip] 命中 26/26 个场景，共 130 个文件
+[zip] 已有完整 0.28GB，待下载 0/130 个文件 (压缩约 0.0MB / 解压 0.0MB)
+[zip] scannet-dataset.zip 无需新增下载，全部完整
+[zip] 大小 99.13 GB
+[zip] scannet-frames.zip: 1448990 条目 (CD读取 137.28MB)
+[zip] 命中 26/26 个场景，共 23426 个文件
+[zip] 已有完整 1.53GB，待下载 0/23426 个文件 (压缩约 0.0MB / 解压 0.0MB)
+[zip] scannet-frames.zip 无需新增下载，全部完整
+
+✅ 数据抽取完成:
+  frames: /root/autodl-tmp/scannet-frames
+  info  : /root/autodl-tmp/scannet-dataset
+[holdout] Attached exact gt_bbox to 250 rows -> /root/autodl-tmp/tab_cloud/holdout_data/scanrefer_holdout_250.json
+SUITE_B_DONE

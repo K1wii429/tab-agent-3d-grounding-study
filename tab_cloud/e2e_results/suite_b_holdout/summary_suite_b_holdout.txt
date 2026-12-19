@@ -1,0 +1,6 @@
+=== Suite B: Scene-Disjoint ScanRefer Holdout Audit (n=250, holdout_scenes=26, dev_scenes=115, overlap=0) ===
+Reference TAB-Official (dev-250): @0.5=45.20% | @0.25=71.20% | mIoU=0.4213 | unique=56.52% | multiple=38.61%
+Reference TAB-Base     (dev-250): @0.5=41.20% | @0.25=65.20% | mIoU=0.3977 | unique=57.61% | multiple=31.65% | speed=563.1s/q
+  [E2E-Frozen (Holdout)] n=250 dup=0 miss=0 extra=0 | @0.5=96/250 (38.40%) | @0.25=146/250 (58.40%) | mIoU=0.3477 | unique=45.45% | multiple=33.77% | speed=(mean=59.0s p50=35.2s p95=166.5s)
+  vs TAB-Official (dev-250 ref): @0.5=-6.80pp | @0.25=-12.80pp | mIoU=-0.0736 | unique=-11.07pp | multiple=-4.84pp
+  vs TAB-Base (dev-250 ref)    : @0.5=-2.80pp | @0.25=-6.80pp | mIoU=-0.0500 | unique=-12.16pp | multiple=+2.12pp
