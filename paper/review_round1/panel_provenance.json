@@ -1,0 +1,86 @@
+{
+  "panel_id": "round1-pre-submission-2026-12-19",
+  "created_at": "2026-12-19T14:47:00+08:00",
+  "manuscript": "paper/draft_main_conference.md",
+  "fresh_context_scope": "within_panel_attempt_only",
+  "criteria_binding_status": "criteria_binding_unavailable",
+  "seats": [
+    {
+      "seat": "EIC",
+      "role_id": "EIC",
+      "role_label": "Journal-Fit Reviewer (EIC)",
+      "actor_type": "ai_subagent",
+      "context_id": "c9440dc9-8766-4c34-b415-ff721e2a72b1",
+      "peer_outputs_visible": false,
+      "model_family": "inherited_session_model_family",
+      "provider": "antigravity_host",
+      "human_reviewer_id": "none",
+      "report_file": "seat1_eic_report.md",
+      "report_sha256": "6c56cc0f700180986ea8ad8a1d9577e1697317dba408346a918c9bc449c03fc9"
+    },
+    {
+      "seat": "R1",
+      "role_id": "R1",
+      "role_label": "Peer Reviewer 1: Methodology & Statistics (R1)",
+      "actor_type": "ai_subagent",
+      "context_id": "487e20a3-52b6-4520-82b1-60c3acd36696",
+      "peer_outputs_visible": false,
+      "model_family": "inherited_session_model_family",
+      "provider": "antigravity_host",
+      "human_reviewer_id": "none",
+      "report_file": "seat2_r1_methodology_report.md",
+      "report_sha256": "6cca8e9951d3bd3a729a1e54ba1355b290a54d7879a466e168e79b0ad1fa40ad"
+    },
+    {
+      "seat": "R2",
+      "role_id": "R2",
+      "role_label": "Peer Reviewer 2: Domain Expertise (R2)",
+      "actor_type": "ai_subagent",
+      "context_id": "e62e5840-050d-4c1f-880d-4f48c2aa8b06",
+      "peer_outputs_visible": false,
+      "model_family": "inherited_session_model_family",
+      "provider": "antigravity_host",
+      "human_reviewer_id": "none",
+      "report_file": "seat3_r2_domain_report.md",
+      "report_sha256": "ff6dacd16f75cb715dd896b22fdf62c075190a3b19c5db6e604950f87f909b71"
+    },
+    {
+      "seat": "R3",
+      "role_id": "R3",
+      "role_label": "Peer Reviewer 3: Cross-Disciplinary Perspective & Systems (R3)",
+      "actor_type": "ai_subagent",
+      "context_id": "55a24c24-65d9-4cbd-ba46-5f20ea428b00",
+      "peer_outputs_visible": false,
+      "model_family": "inherited_session_model_family",
+      "provider": "antigravity_host",
+      "human_reviewer_id": "none",
+      "report_file": "seat4_r3_perspective_report.md",
+      "report_sha256": "65a4204b0767d45c4d3ed4327e70928ea33757db4d5ca450023cb9a5c2ed79c8"
+    },
+    {
+      "seat": "DA",
+      "role_id": "DA",
+      "role_label": "Devil's Advocate Reviewer (DA)",
+      "actor_type": "ai_subagent",
+      "context_id": "3ecf6a19-294b-4151-8361-b9c87af9a6ee",
+      "peer_outputs_visible": false,
+      "model_family": "inherited_session_model_family",
+      "provider": "antigravity_host",
+      "human_reviewer_id": "none",
+      "report_file": "seat5_da_devils_advocate_report.md",
+      "report_sha256": "7133ba116488a395359868f50c76a04265ae4100dd038b969327cd4945851794"
+    }
+  ],
+  "axes": {
+    "role_separated": true,
+    "fresh_context": true,
+    "blind_to_peer_outputs": true,
+    "model_family_distinct": false,
+    "provider_distinct": false,
+    "human_distinct": false
+  },
+  "correlated_error_disclosure": {
+    "required": true,
+    "text": "All 5 reviewer seats executed as AI subagents inheriting the same session model family and host provider. Role separation and fresh blind contexts establish role_separated=true, fresh_context=true, and blind_to_peer_outputs=true, NOT independent error processes. Correlated errors across seats remain possible; human peer review is still required before submission."
+  }
+}
