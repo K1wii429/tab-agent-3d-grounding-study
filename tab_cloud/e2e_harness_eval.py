@@ -24,6 +24,9 @@ import os
 import re
 import sys
 import time
+from contextlib import contextmanager
+from contextvars import ContextVar
+from functools import wraps
 
 import cv2
 import numpy as np
@@ -64,6 +67,81 @@ from gt_b4_harness import (  # noqa: E402
     ask_rescue_frames,
     ask_rescue_mask_pick,
 )
+
+
+_active_profiler = ContextVar('e2e_stage_profiler', default=None)
+
+
+class _StageProfiler:
+    """One query, including retries. Only the innermost stage owns each interval."""
+
+    def __init__(self):
+        import torch
+
+        self.cuda = torch.cuda if torch.cuda.is_available() else None
+        if self.cuda is not None:
+            self.cuda.reset_peak_memory_stats()
+        self.seconds = dict.fromkeys(('parse_api', 'sam3', 'vc_cluster', 'fusion_bev',
+                                      'reason_api', 'core_refine'), 0.0)
+        self.current = None
+        self.start = self.last = self._now()
+
+    def _now(self):
+        if self.cuda is not None:
+            # Profiling only: waiting for GPU work adds a small synchronization cost.
+            self.cuda.synchronize()
+        return time.perf_counter()
+
+    def _switch(self, name):
+        now = self._now()
+        if self.current is not None:
+            self.seconds[self.current] += now - self.last
+        self.last = now
+        self.current = name
+
+    @contextmanager
+    def stage(self, name):
+        parent = self.current
+        self._switch(name)
+        try:
+            yield
+        finally:
+            self._switch(parent)
+
+    def finish(self, rec):
+        total = round(self._now() - self.start, 4)
+        timings = {f't_{name}_s': round(value, 4) for name, value in self.seconds.items()}
+        timings['unattributed_s'] = round(max(0.0, total - sum(timings.values())), 4)
+        timings['query_total_s'] = total
+        rec['stage_timings'] = timings
+        rec['peak_vram_mb'] = (self.cuda.max_memory_allocated() / (1024 ** 2)
+                               if self.cuda is not None else None)
+
+
+def _stage_call(name, func, *args, **kwargs):
+    profiler = _active_profiler.get()
+    if profiler is None:
+        return func(*args, **kwargs)
+    with profiler.stage(name):
+        return func(*args, **kwargs)
+
+
+def _profile_query(func):
+    @wraps(func)
+    def run(*args, profile_stages=False, _profiler=None, **kwargs):
+        if _profiler is None and not profile_stages:
+            return func(*args, **kwargs)
+        # The CLI owns the profiler across attempts, including runtime_error rows.
+        profiler = _profiler if _profiler is not None else _StageProfiler()
+        token = _active_profiler.set(profiler)
+        try:
+            rec = func(*args, **kwargs)
+            if _profiler is None:
+                profiler.finish(rec)
+            return rec
+        finally:
+            _active_profiler.reset(token)
+    return run
 
 
 def is_valid_bbox(b):
@@ -422,7 +500,7 @@ def coarse_scan_class_frames(
                         rgb_p = all_triples[coarse_indices[j]][0]
                         with Image.open(rgb_p) as raw_im:
                             chunk_imgs.append(_resize_for_coarse(raw_im.convert('RGB'), coarse_res))
-                    _, batch_res = segment_mask_batch(
+                    _, batch_res = _stage_call('sam3', segment_mask_batch,
                         proc, model, chunk_imgs, [cls_name] * len(chunk_imgs), coarse_thresh,
                     )
                     if not isinstance(batch_res, (list, tuple)) or len(batch_res) != len(chunk_imgs):
@@ -437,7 +515,7 @@ def coarse_scan_class_frames(
             rgb_p = all_triples[coarse_indices[pos]][0]
             with Image.open(rgb_p) as raw_im:
                 im_c = _resize_for_coarse(raw_im.convert('RGB'), coarse_res)
-            _, res_s = segment_mask(proc, model, im_c, cls_name, coarse_thresh)
+            _, res_s = _stage_call('sam3', segment_mask, proc, model, im_c, cls_name, coarse_thresh)
             coarse_scores[pos] = _score_coarse_result(res_s, im_c.size)
             pos += 1
 
@@ -693,7 +771,7 @@ def refine_target_bbox_multiview(
             img = Image.open(rgb_p).convert('RGB')
             if sc_data is not None and len(img_cache) < 120:
                 img_cache[rgb_p] = img
-        _, res = segment_mask(proc, model, img, target_cls, thresh_refine)
+        _, res = _stage_call('sam3', segment_mask, proc, model, img, target_cls, thresh_refine)
         ms = res.get('masks') if isinstance(res, dict) else None
         if ms is None or len(ms) == 0:
             continue
@@ -847,11 +925,11 @@ def complete_target_bbox_core_projection(
                 img = Image.open(rgb_p).convert('RGB')
                 if sc_data is not None and len(img_cache) < 160:
                     img_cache[rgb_p] = img
-            _, res = segment_mask(proc, model, img, target_cls, thresh)
+            _, res = _stage_call('sam3', segment_mask, proc, model, img, target_cls, thresh)
             ms = res.get('masks') if isinstance(res, dict) else None
             sc = res.get('scores') if isinstance(res, dict) else None
             if ms is None or len(ms) == 0:
-                _, res = segment_mask(proc, model, img, target_cls, max(0.30, float(thresh) - 0.10))
+                _, res = _stage_call('sam3', segment_mask, proc, model, img, target_cls, max(0.30, float(thresh) - 0.10))
                 ms = res.get('masks') if isinstance(res, dict) else None
                 sc = res.get('scores') if isinstance(res, dict) else None
             if ms is None or len(ms) == 0:
@@ -1012,8 +1090,8 @@ def run_active_visual_rescue(
     fp_cache = sc_data['fp_cache'] if sc_data is not None else {}
 
     cs_path = os.path.join(out_img_dir, f'e2e_q{idx:03d}_cs.jpg')
-    _, tile_indices = render_room_contact_sheet(all_triples, cs_path, n_tiles=16, img_cache=img_cache)
-    frame_nums, seg_prompt, why_cs = ask_rescue_frames(client, cs_path, desc, n_tiles=len(tile_indices))
+    _, tile_indices = _stage_call('fusion_bev', render_room_contact_sheet, all_triples, cs_path, n_tiles=16, img_cache=img_cache)
+    frame_nums, seg_prompt, why_cs = _stage_call('reason_api', ask_rescue_frames, client, cs_path, desc, n_tiles=len(tile_indices))
     seg_cls = _normalize_target_cls(seg_prompt, strip_modifiers=True) if seg_prompt else target_cls
     if not seg_cls or seg_cls == 'object':
         seg_cls = target_cls
@@ -1049,7 +1127,7 @@ def run_active_visual_rescue(
             for pr_try, th_try in ((seg_cls, 0.35), (seg_cls, 0.25), (target_cls, 0.25)):
                 if pr_try == target_cls and seg_cls == target_cls and th_try == 0.25 and masks_valid:
                     break
-                _, res = segment_mask(proc, model, img, pr_try, th_try)
+                _, res = _stage_call('sam3', segment_mask, proc, model, img, pr_try, th_try)
                 ms = res.get('masks') if isinstance(res, dict) else None
                 if ms is not None and len(ms) > 0:
                     W_im, H_im = img.size
@@ -1090,7 +1168,7 @@ def run_active_visual_rescue(
 
             rbox_path = os.path.join(out_img_dir, f'e2e_q{idx:03d}_rbox{att_i}.jpg')
             boxed.save(rbox_path, quality=92)
-            m_pick, m_why = ask_rescue_mask_pick(client, rbox_path, desc, min(len(masks_valid), 10))
+            m_pick, m_why = _stage_call('reason_api', ask_rescue_mask_pick, client, rbox_path, desc, min(len(masks_valid), 10))
             if 1 <= m_pick <= min(len(masks_valid), 10):
                 picked_m = masks_valid[m_pick - 1]
                 picked_fp = fp
@@ -1124,7 +1202,7 @@ def run_active_visual_rescue(
                     'reason': why_cs,
                 }
             seed_cluster = {'bbox': seed_bbox, 'pts_aligned': seed_pts, 'n_frames': 1}
-            rescued_bbox, rescued_pts, c_meta = complete_target_bbox_core_projection(
+            rescued_bbox, rescued_pts, c_meta = _stage_call('core_refine', complete_target_bbox_core_projection,
                 proc, model, seed_cluster, seg_cls, all_triples, info, axis,
                 pts_scene=pts_scene, sc_data=sc_data, k_views=k_views,
                 thresh=0.35, use_floor_grounding=use_floor_grounding,
@@ -1199,7 +1277,7 @@ def scan_class_clusters(
             img = Image.open(rgb_p).convert('RGB')
             if sc_data is not None:
                 img_cache[rgb_p] = img
-        _, res = segment_mask(proc, model, img, cls_name, thresh)
+        _, res = _stage_call('sam3', segment_mask, proc, model, img, cls_name, thresh)
         ms = res.get('masks') if isinstance(res, dict) else None
         sc = res.get('scores') if isinstance(res, dict) else None
 
@@ -1263,7 +1341,7 @@ def scan_class_clusters(
             'rgb_path': rgb_p,
         })
 
-    clusters = cluster_masks_view_consensus(
+    clusters = _stage_call('vc_cluster', cluster_masks_view_consensus,
         mask_nodes, frames_meta, axis, info,
         tau_vc=tau_vc,
         min_covis=min_covis,
@@ -1592,6 +1670,7 @@ def _dump_candidate_pool(
         json.dump(meta, fj, ensure_ascii=False, indent=2)
 
 
+@_profile_query
 def run_single_query_e2e(
     idx, scene, desc, gt_bbox,
     proc, model, client,
@@ -1644,7 +1723,7 @@ def run_single_query_e2e(
         n_bg = min(24, len(all_triples))
         bg_pos = np.round(np.linspace(0, max(0, len(all_triples) - 1), n_bg)).astype(int) if n_bg > 0 else []
         bg_triples = [all_triples[int(i)] for i in bg_pos]
-        pts_scene, cols_scene = fuse_rgbd_scene_cloud(bg_triples, info, axis, max_points=180000)
+        pts_scene, cols_scene = _stage_call('fusion_bev', fuse_rgbd_scene_cloud, bg_triples, info, axis, max_points=180000)
 
         n_anc = min(max(1, int(anchor_frames)), len(all_triples))
         anc_pos = np.round(np.linspace(0, max(0, len(all_triples) - 1), n_anc)).astype(int) if n_anc > 0 else []
@@ -1686,7 +1765,7 @@ def run_single_query_e2e(
             anchor_classes = [x for x in ('table', 'door') if x != target_cls][:2]
         explicit_anchors = _extract_explicit_anchors(desc, anchor_classes, target_cls)
     else:
-        target_cls, anchor_classes, explicit_anchors = parse_query_targets(client, desc, return_explicit=True)
+        target_cls, anchor_classes, explicit_anchors = _stage_call('parse_api', parse_query_targets, client, desc, return_explicit=True)
         last_alt = getattr(parse_query_targets, '_last_alt', None)
         alt_cls = last_alt[1] if isinstance(last_alt, tuple) and len(last_alt) == 2 and last_alt[0] == desc else ''
 
@@ -2054,9 +2133,9 @@ def run_single_query_e2e(
         fp_1 = os.path.join(out_img_dir, f'e2e_q{idx:03d}_fp.jpg') if bf_1 is not None else None
         gal_1 = os.path.join(out_img_dir, f'e2e_q{idx:03d}_gal.jpg') if use_gallery else None
         if bf_1 is not None and fp_1 is not None:
-            _render_fp_overlay_image(bf_1, [1], fp_1, load_font(22))
+            _stage_call('fusion_bev', _render_fp_overlay_image, bf_1, [1], fp_1, load_font(22))
         if gal_1 is not None:
-            render_candidate_gallery(clusters, gallery_frames_meta, axis_inv, info, sc_data['img_cache'], gal_1)
+            _stage_call('fusion_bev', render_candidate_gallery, clusters, gallery_frames_meta, axis_inv, info, sc_data['img_cache'], gal_1)
         _dump_candidate_pool(
             dump_pool_dir, idx, scene, desc, target_cls, anchor_classes, explicit_anchors,
             clusters, anchor_clusters_by_cls, sc_data, info, axis,
@@ -2114,11 +2193,11 @@ def run_single_query_e2e(
 
         # 始终渲染第一人称全图，供 Pass 1 与 Pass 2 联合核对全局视角
         f_badge = load_font(22)
-        _render_fp_overlay_image(best_frame, order, fp_path, f_badge)
+        _stage_call('fusion_bev', _render_fp_overlay_image, best_frame, order, fp_path, f_badge)
 
         if dump_pool_dir:
             if use_gallery and not os.path.exists(gal_path):
-                render_candidate_gallery(clusters, gallery_frames_meta, axis_inv, info, sc_data['img_cache'], gal_path)
+                _stage_call('fusion_bev', render_candidate_gallery, clusters, gallery_frames_meta, axis_inv, info, sc_data['img_cache'], gal_path)
             alt_dump = select_complementary_view_frame(
                 gallery_frames_meta, inst_dict, order, best_frame, axis_inv, info, axis,
             )
@@ -2149,44 +2228,44 @@ def run_single_query_e2e(
             pass1_conf = f'direct_{len(direct_ids)}'
             wctx_path = os.path.join(out_img_dir, f'e2e_q{idx:03d}_wctx.jpg')
             fbv_path = os.path.join(out_img_dir, f'e2e_q{idx:03d}_fbv.jpg')
-            render_finalist_wide_context(
+            _stage_call('fusion_bev', render_finalist_wide_context,
                 clusters, direct_0based, all_triples, axis_inv, info, sc_data['img_cache'],
                 wctx_path, dep_cache=sc_data['dep_cache'],
             )
-            fbv_img = render_heading_bev(
+            fbv_img = _stage_call('fusion_bev', render_heading_bev,
                 sc_data['pts_scene'], sc_data['cols_scene'],
                 inst_dict, order, target_cls, best_frame['T'], axis, size=800,
                 badge_labels={cid: str(cid) for cid in order}, highlight_ids=direct_ids, info=info,
             )
             fbv_img.save(fbv_path, quality=92)
-            pw_tbl = build_pairwise_finalist_table(
+            pw_tbl = _stage_call('fusion_bev', build_pairwise_finalist_table,
                 sc_data['pts_scene'], inst_dict, direct_ids, target_cls, best_frame['T'], axis,
                 all_order=order, info=info,
             )
-            pick, why = ask_b4_finalists(client, wctx_path, fbv_path, pw_tbl, desc, direct_ids, fp_path=fp_path)
+            pick, why = _stage_call('reason_api', ask_b4_finalists, client, wctx_path, fbv_path, pw_tbl, desc, direct_ids, fp_path=fp_path)
             pass2_pick = pick
             single_view_pick = int(pick) if (isinstance(pick, (int, np.integer)) and 1 <= int(pick) <= len(clusters)) else 0
             lmq = getattr(ask_b4_finalists, '_last_match_quality', None)
             if isinstance(lmq, tuple) and len(lmq) == 2 and lmq[0] == desc:
                 match_quality = lmq[1]
         else:
-            bev_img = render_heading_bev(
+            bev_img = _stage_call('fusion_bev', render_heading_bev,
                 sc_data['pts_scene'], sc_data['cols_scene'],
                 inst_dict, order, target_cls, best_frame['T'], axis, size=800, info=info,
             )
             bev_img.save(bev_path, quality=92)
 
             if use_gallery:
-                render_candidate_gallery(clusters, gallery_frames_meta, axis_inv, info, sc_data['img_cache'], gal_path)
+                _stage_call('fusion_bev', render_candidate_gallery, clusters, gallery_frames_meta, axis_inv, info, sc_data['img_cache'], gal_path)
             else:
                 gal_path = None
 
-            spatial_table = build_spatial_table(
+            spatial_table = _stage_call('fusion_bev', build_spatial_table,
                 sc_data['pts_scene'], inst_dict, order, target_cls, best_frame['T'], axis, info=info,
             )
 
             if use_two_pass:
-                top_k, p1_pick, p1_conf, p1_why = ask_b4_shortlist(
+                top_k, p1_pick, p1_conf, p1_why = _stage_call('reason_api', ask_b4_shortlist,
                     client, fp_path, bev_path, spatial_table, desc, len(order),
                     gallery_path=gal_path, max_k=shortlist_max_k,
                 )
@@ -2227,21 +2306,21 @@ def run_single_query_e2e(
                 f_0based = [fid - 1 for fid in judge_ids]
                 wctx_path = os.path.join(out_img_dir, f'e2e_q{idx:03d}_wctx.jpg')
                 fbv_path = os.path.join(out_img_dir, f'e2e_q{idx:03d}_fbv.jpg')
-                render_finalist_wide_context(
+                _stage_call('fusion_bev', render_finalist_wide_context,
                     clusters, f_0based, all_triples, axis_inv, info, sc_data['img_cache'],
                     wctx_path, dep_cache=sc_data['dep_cache'],
                 )
-                fbv_img = render_heading_bev(
+                fbv_img = _stage_call('fusion_bev', render_heading_bev,
                     sc_data['pts_scene'], sc_data['cols_scene'],
                     inst_dict, order, target_cls, best_frame['T'], axis, size=800,
                     badge_labels={fid: str(fid) for fid in order}, highlight_ids=judge_ids, info=info,
                 )
                 fbv_img.save(fbv_path, quality=92)
-                pw_tbl = build_pairwise_finalist_table(
+                pw_tbl = _stage_call('fusion_bev', build_pairwise_finalist_table,
                     sc_data['pts_scene'], inst_dict, judge_ids, target_cls, best_frame['T'], axis,
                     all_order=order, info=info,
                 )
-                pick, why = ask_b4_finalists(client, wctx_path, fbv_path, pw_tbl, desc, judge_ids, fp_path=fp_path)
+                pick, why = _stage_call('reason_api', ask_b4_finalists, client, wctx_path, fbv_path, pw_tbl, desc, judge_ids, fp_path=fp_path)
                 pass2_pick = pick
                 # v5.2 分歧 1v1 加赛（no_tiebreak=True 时跳过，信任 Pass 2 高清终裁）
                 if (not no_tiebreak) and 1 <= pass1_pick <= len(clusters) and 1 <= pick <= len(clusters) and pick != pass1_pick:
@@ -2250,21 +2329,21 @@ def run_single_query_e2e(
                     tb_0based = [fid - 1 for fid in tb_ids]
                     tb_wctx = os.path.join(out_img_dir, f'e2e_q{idx:03d}_tb_wctx.jpg')
                     tb_fbv = os.path.join(out_img_dir, f'e2e_q{idx:03d}_tb_fbv.jpg')
-                    render_finalist_wide_context(
+                    _stage_call('fusion_bev', render_finalist_wide_context,
                         clusters, tb_0based, all_triples, axis_inv, info, sc_data['img_cache'],
                         tb_wctx, dep_cache=sc_data['dep_cache'],
                     )
-                    tb_bev_img = render_heading_bev(
+                    tb_bev_img = _stage_call('fusion_bev', render_heading_bev,
                         sc_data['pts_scene'], sc_data['cols_scene'],
                         inst_dict, order, target_cls, best_frame['T'], axis, size=800,
                         badge_labels={fid: str(fid) for fid in order}, highlight_ids=tb_ids, info=info,
                     )
                     tb_bev_img.save(tb_fbv, quality=92)
-                    tb_pw = build_pairwise_finalist_table(
+                    tb_pw = _stage_call('fusion_bev', build_pairwise_finalist_table,
                         sc_data['pts_scene'], inst_dict, tb_ids, target_cls, best_frame['T'], axis,
                         all_order=order, info=info,
                     )
-                    pick, why = ask_b4_finalists(client, tb_wctx, tb_fbv, tb_pw, desc, tb_ids, fp_path=fp_path)
+                    pick, why = _stage_call('reason_api', ask_b4_finalists, client, tb_wctx, tb_fbv, tb_pw, desc, tb_ids, fp_path=fp_path)
                 single_view_pick = int(pick) if (isinstance(pick, (int, np.integer)) and 1 <= int(pick) <= len(clusters)) else 0
 
                 # 多实例自适应跨视角独立复核（dual_view_always=False 时 high-conf 一致快退，否则无条件启用；仅分歧时触发 1v1 高清对决）
@@ -2281,16 +2360,16 @@ def run_single_query_e2e(
                             view_b_angle_deg = round(float(alt_frame.get('angle_deg', 0.0)), 1)
                             fp_b_path = os.path.join(out_img_dir, f'e2e_q{idx:03d}_fp_vb.jpg')
                             bev_b_path = os.path.join(out_img_dir, f'e2e_q{idx:03d}_hbev_vb.jpg')
-                            _render_fp_overlay_image(alt_frame, order, fp_b_path, f_badge)
-                            bev_b_img = render_heading_bev(
+                            _stage_call('fusion_bev', _render_fp_overlay_image, alt_frame, order, fp_b_path, f_badge)
+                            bev_b_img = _stage_call('fusion_bev', render_heading_bev,
                                 sc_data['pts_scene'], sc_data['cols_scene'],
                                 inst_dict, order, target_cls, alt_frame['T'], axis, size=800, info=info,
                             )
                             bev_b_img.save(bev_b_path, quality=92)
-                            spatial_table_b = build_spatial_table(
+                            spatial_table_b = _stage_call('fusion_bev', build_spatial_table,
                                 sc_data['pts_scene'], inst_dict, order, target_cls, alt_frame['T'], axis, info=info,
                             )
-                            top_k_b, p1_b, conf_b, why_b = ask_b4_shortlist(
+                            top_k_b, p1_b, conf_b, why_b = _stage_call('reason_api', ask_b4_shortlist,
                                 client, fp_b_path, bev_b_path, spatial_table_b, desc, len(order),
                                 gallery_path=gal_path, max_k=shortlist_max_k,
                             )
@@ -2314,21 +2393,21 @@ def run_single_query_e2e(
                                 h2h_0based = [fid - 1 for fid in h2h_ids]
                                 h2h_wctx = os.path.join(out_img_dir, f'e2e_q{idx:03d}_dv_wctx.jpg')
                                 h2h_fbv = os.path.join(out_img_dir, f'e2e_q{idx:03d}_dv_fbv.jpg')
-                                render_finalist_wide_context(
+                                _stage_call('fusion_bev', render_finalist_wide_context,
                                     clusters, h2h_0based, all_triples, axis_inv, info, sc_data['img_cache'],
                                     h2h_wctx, dep_cache=sc_data['dep_cache'],
                                 )
-                                h2h_bev_img = render_heading_bev(
+                                h2h_bev_img = _stage_call('fusion_bev', render_heading_bev,
                                     sc_data['pts_scene'], sc_data['cols_scene'],
                                     inst_dict, order, target_cls, best_frame['T'], axis, size=800,
                                     badge_labels={fid: str(fid) for fid in order}, highlight_ids=h2h_ids, info=info,
                                 )
                                 h2h_bev_img.save(h2h_fbv, quality=92)
-                                h2h_pw = build_pairwise_finalist_table(
+                                h2h_pw = _stage_call('fusion_bev', build_pairwise_finalist_table,
                                     sc_data['pts_scene'], inst_dict, h2h_ids, target_cls, best_frame['T'], axis,
                                     all_order=order, info=info,
                                 )
-                                dv_pick, dv_why = ask_b4_finalists(
+                                dv_pick, dv_why = _stage_call('reason_api', ask_b4_finalists,
                                     client, h2h_wctx, h2h_fbv, h2h_pw, desc, h2h_ids,
                                     fp_path=fp_path, alt_fp_path=fp_b_path,
                                 )
@@ -2336,7 +2415,7 @@ def run_single_query_e2e(
                                     why = f"[dv:{single_view_pick}v{view_b_pick}->{dv_pick}] {dv_why}"
                                     pick = int(dv_pick)
             else:
-                pick, why = ask_b4(client, fp_path, bev_path, spatial_table, desc, len(order), mode='full', gallery_path=gal_path)
+                pick, why = _stage_call('reason_api', ask_b4, client, fp_path, bev_path, spatial_table, desc, len(order), mode='full', gallery_path=gal_path)
                 single_view_pick = int(pick) if (isinstance(pick, (int, np.integer)) and 1 <= int(pick) <= len(clusters)) else 0
 
         try:
@@ -2377,11 +2456,11 @@ def run_single_query_e2e(
     if use_active_rescue and use_verifier_rescue and (not oracle_only) and client is not None and (len(clusters) <= 4 or pass1_conf == 'low'):
         os.makedirs(out_img_dir, exist_ok=True)
         v_wctx = os.path.join(out_img_dir, f'e2e_q{idx:03d}_verify.jpg')
-        render_finalist_wide_context(
+        _stage_call('fusion_bev', render_finalist_wide_context,
             clusters, [chosen_idx], all_triples, axis_inv, info, sc_data['img_cache'],
             v_wctx, dep_cache=sc_data['dep_cache'],
         )
-        mq_v, why_v = ask_single_cluster_verify(client, v_wctx, desc, cand_id=pick)
+        mq_v, why_v = _stage_call('reason_api', ask_single_cluster_verify, client, v_wctx, desc, cand_id=pick)
         match_quality = mq_v
         if mq_v == 'mismatch' and why_v:
             why = f"verify_mismatch({why_v}) | {why}"
@@ -2402,7 +2481,7 @@ def run_single_query_e2e(
     if use_target_refine:
         if use_core_complete:
             if win_n_frames <= int(core_max_orig_frames):
-                pred_bbox, _, ref_meta = complete_target_bbox_core_projection(
+                pred_bbox, _, ref_meta = _stage_call('core_refine', complete_target_bbox_core_projection,
                     proc, model, win_cluster, win_cls, all_triples, info, axis,
                     pts_scene=sc_data['pts_scene'], sc_data=sc_data, k_views=core_views,
                     thresh=refine_thresh, use_floor_grounding=use_floor_grounding,
@@ -2419,7 +2498,7 @@ def run_single_query_e2e(
             else:
                 pred_bbox = pre_refine_bbox
         elif int(win_cluster.get('n_frames', 1)) <= int(refine_max_orig_frames):
-            pred_bbox, _, ref_meta = refine_target_bbox_multiview(
+            pred_bbox, _, ref_meta = _stage_call('core_refine', refine_target_bbox_multiview,
                 proc, model, win_cluster, win_cls, all_triples, info, axis,
                 sc_data=sc_data, k_views=refine_views, thresh_refine=refine_thresh,
                 q_low=0.0, q_high=100.0, tail_jump_ratio=0.0,
@@ -2593,6 +2672,7 @@ def main():
     ap.add_argument('--dump_pool_dir', default='')
     ap.add_argument('--dump_pool_only', action='store_true')
     ap.add_argument('--allow_legacy_resume', action='store_true')
+    ap.add_argument('--profile_stages', action='store_true')
     args = ap.parse_args()
 
     anno_list = json.load(open(args.anno, encoding='utf-8'))
@@ -2663,6 +2743,8 @@ def main():
     }
     if args.dump_pool_only:
         cfg_sig['dump_pool_only'] = True
+    if args.profile_stages:
+        cfg_sig['profile_stages'] = True
     run_id = hashlib.sha256(
         json.dumps({'planned': planned_sig, 'cfg': cfg_sig}, sort_keys=True).encode('utf-8')
     ).hexdigest()[:16]
@@ -2716,6 +2798,7 @@ def main():
         if idx in done:
             continue
         t_q0 = time.time()
+        profiler = _StageProfiler() if args.profile_stages else None
         rec = None
         last_err = None
         for _attempt in range(3):
@@ -2774,6 +2857,7 @@ def main():
                     dual_view_always=args.dual_view_always,
                     dump_pool_dir=args.dump_pool_dir,
                     dump_pool_only=args.dump_pool_only,
+                    _profiler=profiler,
                 )
                 break
             except Exception as e:
@@ -2798,6 +2882,8 @@ def main():
                 'elapsed_s': round(time.time() - t_q0, 1),
             }
 
+        if profiler is not None:
+            profiler.finish(rec)
         rec['run_id'] = run_id
         rec['type'] = a.get('type', 'unknown')
         st = rec.get('status', 'ok')

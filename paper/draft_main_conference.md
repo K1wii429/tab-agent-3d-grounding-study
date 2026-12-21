@@ -1,251 +1,428 @@
-# Decoupling Active Exploration and Global 3D Spatial Consensus: A Pareto-Optimal Diagnosis and Training-Free Framework for Multi-Instance 3D Visual Grounding
+# Decoupling Active Exploration and Global 3D Spatial Consensus: Diagnosing and Accelerating Zero-GT-Mesh 3D Visual Grounding
 
 ## Abstract
 
-Training-free 3D visual grounding agents built on Vision-Language Models (VLMs) and open-vocabulary 2D segmenters eliminate expensive 3D bounding-box supervision and pre-computed 3D instance meshes, yet their multi-turn active perception loops incur massive inference latency and API token overhead while still faltering on scenes with same-category distractors (`multiple`). Through a systematic audit of TAB-Agent on ScanRefer (`n = 250` refined validation queries across 115 ScanNet scenes), we find that expensive per-frame tool exploration (`563.1 s/query`, `68,143` total VLM calls, `103.02M` input tokens with `qwen3.5-35b-a3b`) primarily aids fine geometric tightness (`unique` boxes and `Acc@0.25`), whereas relational disambiguation across distractors is governed by a **Dual Bottleneck**: fragmented cross-view instance association on the frontend and camera-frame rotational misalignment plus missing metric cues on the backend.
+How much active exploration does a grounding system need to locate an object in a posed RGB-D sequence? E2E-Frozen clusters masks across a 24-frame base sample, then selects a proposal using camera-aligned views, metric relations and selective verification. On 250 ScanRefer development queries, it replaces 68,143 non-thinking TAB-Base calls with 834 calls including higher-resolution reasoning. Mean latency falls **6.40×** and total tokens **21.5×**, despite **2.22×** more output/thinking tokens.
 
-Under strict **100% training-free, zero-GT-mesh, zero-GT-proposal** constraints, we decouple global 3D instance consensus from active frame-by-frame exploration via a unified pipeline (`E2E-Frozen`): (1) a depth-buffered **View-Consensus 3D Instance Frontend** with same-frame mutual-exclusion clustering and raw RGB-D scene fusion; and (2) an egocentric **Camera-Heading-Up Bird's-Eye View (BEV) + Bidirectional Metric 3D Spatial Table + Unmasked True-Color Gallery** backend paired with adaptive dual-view verification. Evaluated strictly on the identical ScanRefer 250 split and VLM backbone (`qwen3.5-35b-a3b`), `E2E-Frozen` achieves **42.40% Acc@0.5** (106/250), outperforming the matched active baseline `TAB-Base` (`41.20%`, 103/250) by **+1.20pp** overall and **+5.70pp** on `multiple` queries (`37.34%` vs. `31.65%`), while cutting mean latency by **6.40×** (`88.0` vs. `563.1 s/q`), VLM calls by **81.7×** (`834` vs. `68,143`), and input tokens by **53.6×** (`1.92M` vs. `103.02M`). Across-the-board transparency reveals the true Pareto trade-off: against the paper's native `Qwen3-VL-32B-Instruct` checkpoint (`TAB-Official`: `45.20%` released / `46.4%` paper Table 1; `71.20% Acc@0.25`), `E2E-Frozen` trades `-2.80pp` to `-4.00pp` `@0.5` and `-13.20pp` `@0.25` due to fixed 24-frame sampling granularity and VLM backbone gap, while a dual-paradigm geometric refinement composition reaches **45.60%–46.80% Acc@0.5** (`+4.40pp` to `+5.60pp` over `TAB-Base`, `p <= 0.0074`). Matched-pool causal ablations on all 250 queries confirm large orthogonal gains from view-consensus clustering (**+11.20pp** Oracle@0.5, `p = 0.0001`), Heading-Up BEV plus spatial tables (**+7.60pp**, `p = 0.0019`, factorial interaction `+0.00pp`), and adaptive dual-view verification (**+2.80pp**, `p = 0.0156`). Zero-tuning cross-dataset transfer to all 250 queries of Nr3D (99 scenes) attains **58.40%** ReferIt3D official instance match (**72.1%** on `easy`, matching `TAB-Official`'s `72.1%`, and **60.0%** on completely unseen scenes) at `84.6 s/query`. Finally, a strictly scene-disjoint ScanRefer holdout (`n = 250`, 26 unseen scenes, 0 overlap with Dev-115) confirms zero overfitting: `E2E-Frozen` reaches **38.40% Acc@0.5** (`p = 0.3621` vs. Dev-250), **58.40% Acc@0.25**, **0.3477** mean Intersection over Union (**mIoU**), and **69.9%** conditional backend accuracy on `multiple` (matching Dev's `70.2%`) at `59.0 s/query` (`804` calls, `1.83M` input tokens).
+Acc@0.5 is numerically higher (42.40% vs 41.20%, +1.20pp, scene-bootstrap 95% CI [-5.91, +8.16]pp, exact McNemar p = 0.8043). The 80% power minimum detectable effect is 9.03pp. These data establish neither superiority nor equivalence. Two metrics deteriorate significantly at nominal 5% levels. Acc@0.25 falls from 65.20% to 58.00% (-7.20pp, CI [-14.13, -0.41]pp, p = 0.0300) and mean IoU falls from 0.3977 to 0.3547 (-0.0430, CI [-0.0825, -0.0054], scene sign-flip p = 0.0253). Accuracy at 0.5 on 26 disjoint holdout scenes is 38.40% (Holdout minus Dev -4.00pp, CI [-14.83, +7.65]pp, clustered p = 0.4806). Nr3D instance match reaches 58.40%.
 
----
+We completed two controls (R1 and R7) and independently recomputed their results. With TAB-Base's main inference limits (`TAB_THINKING=0`, 640px, 1024 max tokens), R1 takes **20.62 s/q** (27.31× faster) and uses **1.68M** tokens (62.05× fewer total, 20.00× fewer output). Acc@0.5 falls to **36.00%**, -5.20pp vs TAB-Base (p = 0.1480) and -6.40pp vs E2E-Frozen (p = 0.0037), including -8.23pp on multiple queries (p = 0.0072).
+
+R7 isolates proposal quality. With identical masks, view consensus gains +10.80pp over AABB-Union at top-14 (p = 0.00027) and retains **48.00% vs 38.80%** Oracle@0.5 at equal candidate counts (`eq_min`, +9.20pp, p = 0.0022). In a separate 12/24/48-frame sweep, consensus recall rises from 37.60% to 46.80% to 54.80% at 0.5 and from 59.60% to 72.80% to 79.20% at 0.25. On multiple queries at 48 frames, consensus reaches 52.53% vs 33.54% (+18.99pp) at 0.5. More views improve coverage, while selection accuracy depends on the reasoning budget. Only R2, a local Qwen3-VL-32B-Instruct comparison, awaits 80 GB cloud execution.
 
 ## 1. Introduction
 
-3D visual grounding (3D-VG)—localizing a physical target object in a 3D indoor environment from a natural language utterance—underpins embodied instruction following and robotic manipulation. Supervised 3D-VG models and many recent zero-shot methods such as ZSVG3D (Yuan et al., 2024) and SeeGround (Li et al., 2025) rely on reconstructed scene meshes (`.ply`) or pre-extracted 3D object proposals from pretrained 3D segmenters. In contrast, RGB-D agentic frameworks such as VLM-Grounder (Xu et al., 2024) and TAB-Agent (Wang et al., 2026) operate directly on posed RGB-D video streams without pre-computed 3D instance detectors, reformulating grounding as an iterative Vision-Language Model (VLM) tool-use loop.
+A chair may be visible in several views while its position relative to a desk is clear in only one. An active agent can search the sequence repeatedly, using language feedback to decide where to look next. This couples two decisions that can fail independently. Does the proposal set contain a sufficiently accurate box? Can the model identify it among similar objects?
 
-However, active multi-turn tool exploration comes at a steep operational cost. Reproducing TAB-Agent (`TAB-Base`) on 250 ScanRefer queries (Chen et al., 2020) with a strong reasoning API model (`qwen3.5-35b-a3b`) requires an average of **563.1 seconds per query** (39.10 hours total), issuing **68,143 VLM requests** and **103.02M input tokens**. Moreover, despite spending nearly ten minutes exploring each scene, active frame-by-frame exploration achieves only **31.65% Acc@0.5** on `multiple` queries that contain same-category distractors—dropping 25.96 percentage points below its `unique` split (`57.61%`).
+We study these decisions under a zero-GT-mesh protocol. At inference the system receives a description, calibrated RGB-D observations, camera poses and ScanNet `axisAlignment`. It receives no annotated mesh, instance IDs, ground-truth boxes or pretrained 3D proposals. Pretrained 2D and language models supply perception and reasoning without task-specific fitting. The system can revisit recorded frames, including a fallback search when proposals are absent.
 
-This sharp accuracy-cost asymmetry raises a fundamental question for embodied multimodal agents: **Which sub-problems in zero-GT-mesh 3D visual grounding truly require multi-turn active viewpoint exploration, and which are solved better—and orders of magnitude faster—by global 3D spatial consensus?**
+We compare an active TAB-Agent reproduction (Wang et al., 2026) with a pipeline that builds a global set of candidates before asking a vision-language model (VLM) to choose. Holding masks fixed tests the clustering stage. Holding candidates fixed tests whether a camera-oriented map and a metric table help selection. We then trace errors through proposal retention, selection and box completion. This distinction matters because a correct instance choice can still yield a poor box.
 
-We answer this question by diagnosing and decoupling the active exploration loop:
+The frozen pipeline reduces mean query time **6.40×** on paired Dev-250, but its Acc@0.5 interval spans losses and gains. The estimated changes on multiple and unique queries have opposite signs (§5.2). We report lower Acc@0.25 and mean IoU, the full development history and separate evaluations to account for repeated development on these queries.
 
-1. **Empirical Diagnosis of the Dual Bottleneck.** Auditing 479 candidate backprojections and 1,620 RGB-D frames from ScanRefer `multiple` queries, together with controlled ground-truth instance disambiguation trials (`n = 52`), reveals that active VLM failures stem from two coupled limits: (i) on the **frontend**, co-visible frames containing both target and distractors are sparse (`3.06%` on failures vs. `4.01%` on successes) while failed scenes exhibit $1.73\times$ higher intra-class clutter (`5.42` vs. `3.14` masks/frame), breaking ad-hoc frame tracking; and (ii) on the **backend**, projecting even exact ground-truth 3D instances onto single first-person 2D images yields only `17/52 = 32.7%` accuracy (`mean(1/n_cand) = 31.7%`, Poisson-binomial $p = 0.494$), because first-person crops obscure bird's-eye spatial relations and metric depth ordering.
-2. **Decoupled Training-Free Architecture (`E2E-Frozen`).** Rather than paying hundreds of sequential VLM calls to filter frames one by one, we replace active polling with a single-pass **View-Consensus 3D Instance Frontend** (depth-buffered cross-view projection + same-frame mutual-exclusion agglomerative clustering over 24 RGB-D frames) and an egocentric **Camera-Heading-Up 3D Visual + Spatial Harness** (rotating a fused RGB-D bird's-eye map so the camera always points up, paired with a bidirectional metric spatial summary, unmasked true-color crops, and adaptive two-stage dual-view verification).
-3. **Explicit Paradigm Division and Pareto Frontier.** Evaluating all baselines and frozen configurations on identical data splits without cherry-picking establishes a clean paradigm law (Figure 1). Global consensus with egocentric spatial alignment dominates **multi-instance relational reasoning** (`multiple`: `37.34%` vs. `31.65%`, **+5.70pp**) while running **6.40× faster** (`88.0 s/q`) with **81.7× fewer VLM calls**. Conversely, active multi-turn zooming remains complementary for **single-object boundary tightness** (`Acc@0.25`: `65.20%` vs. `58.00%`; `unique`: `57.61%` vs. `51.09%`), and combining both paradigms via simple geometric overlap refinement reaches **45.60%–46.80% Acc@0.5** at higher compute (`~651 s/q`).
+We completed R1 and R7 and audited both by independent recomputation. **R1 tests the inference budget.** TAB-Base makes 68,143 non-thinking calls. E2E-Frozen concentrates reasoning in a much smaller number of higher-resolution calls. Matching the main limits to TAB-Base (`TAB_THINKING=0`, 640px, 1024 max tokens) yields 20.62 s/q (27.31× faster) and 1.68M tokens (62.05× fewer total, 20.00× fewer output). R1 scores 36.00% at IoU 0.5, -5.20pp vs TAB-Base (p = 0.1480) and -6.40pp vs v6.3 (p = 0.0037), with the largest loss on multiple queries (-8.23pp vs v6.3, p = 0.0072).
 
-Our main contributions are fourfold:
-- **Reproducible Audit & Dual Bottleneck Characterization:** We release an exact, scene-clustered audit uncovering and quantifying the frontend clutter/sparsity bottleneck and backend single-view 2D disambiguation failure in training-free RGB-D agents.
-- **Standalone Decoupled Pipeline (`E2E-Frozen`):** Operating strictly with zero 3D training, zero `.ply` ground-truth meshes, and zero external 3D detectors, `E2E-Frozen` surpasses matched `TAB-Base` on ScanRefer Dev-250 (`42.40%` vs. `41.20%`; `multiple +5.70pp`) at **6.40× lower latency** and **53.6× fewer input tokens**.
-- **Matched-Pool & Matched-Mask Causal Ablations (`n = 250`):** Without cherry-picking subsets, we isolate exact causal gains on full Dev-250: View-Consensus vs. Axis-Aligned Bounding Box (AABB) Union clustering yields **+11.20pp** Oracle@0.5 ($p = 0.0001$), Heading-Up BEV and bidirectional spatial tables contribute **orthogonal additive gains** totaling **+7.60pp** ($p = 0.0019$, factorial interaction `+0.00pp`), and adaptive dual-view verification adds **+2.80pp** ($p = 0.0156$).
-- **Scene-Disjoint Holdout, Nr3D Transfer & Error Decomposition:** Freezing all parameters, `E2E-Frozen` generalizes to a strictly scene-disjoint ScanRefer Holdout-250 (`26` unseen scenes, `0` overlap with Dev-115) at **38.40% Acc@0.5** (`p = 0.3621` vs. Dev-250), **58.40% Acc@0.25**, and `59.0 s/q`, and across all 250 queries and 99 scenes of Nr3D (Achlioptas et al., 2020) reaches **58.40%** ReferIt3D match (**72.1%** on `easy`, tying `TAB-Official` at `72.1%`, and **60.0%** on unseen scenes) with `899` total VLM calls. Fine-grained stage-error analysis across both Dev-250 and Holdout-250 traces remaining gaps directly to coarse frame coverage rather than backend selection.
-
-![Figure 1: Paradigm Decoupling and Two-Module Training-Free Architecture](figures/fig1_method_architecture.png)
-
-*Figure 1: Overview of our decoupled paradigm and Pareto positioning. Left: Diagnosed frontend-backend Dual Bottleneck in active RGB-D grounding agents. Top Right: Depth-buffered View-Consensus 3D Instance Frontend replacing iterative frame polling. Bottom Right: Egocentric Heading-Up 3D Visual + Spatial Harness with adaptive dual-view verification, alongside the optional high-accuracy Dual-Paradigm Geometric Refinement mode.*
-
----
+**R7 tests proposal count and coverage.** On shared masks, the top-14 advantage of view consensus over AABB-Union (+10.80pp, p = 0.00027) persists at equal per-query candidate counts (48.00% vs 38.80%, +9.20pp, p = 0.0022). Across 12, 24 and 48 frames, consensus Oracle@0.5 rises from 37.60% to 46.80% to 54.80%, and Oracle@0.25 from 59.60% to 72.80% to 79.20%. AABB-Union stalls on multiple queries, trailing consensus by 18.99pp at 48 frames (33.54% vs 52.53%). This pattern is consistent with consensus keeping nearby instances separate as views accumulate (§5.3). Only the local Qwen3-VL-32B-Instruct control (R2) awaits execution on an 80 GB cloud GPU.
 
 ## 2. Related Work
 
-**3D Visual Grounding Benchmarks.** ScanRefer (Chen et al., 2020) and Nr3D / ReferIt3D (Achlioptas et al., 2020) are the standard indoor benchmarks built on ScanNet RGB-D scans. ScanRefer evaluates 3D localization accuracy (`Acc@0.25`, `Acc@0.5`, `mIoU`) across `unique` (single target in class) and `multiple` (distractors present) splits, whereas Nr3D measures both instance selection accuracy against scene meshes and fine-grained spatial reasoning under `easy`/`hard` and `view-dependent`/`view-independent` utterances.
+**Data and supervision.** ScanNet supplies posed indoor RGB-D scans and aligned reconstructions (Dai et al., 2017). ScanRefer asks for a localized box (Chen et al., 2020), while ReferIt3D includes fine-grained identification among instances (Achlioptas et al., 2020). BUTD-DETR learns language-conditioned detection (Jain et al., 2022) and ViL3DRel models relations between 3D objects (Chen et al., 2022). Their supervised protocols provide context for the two tasks. We measure both box overlap and instance identity on Nr3D.
 
-**Zero-Shot 3D Visual Grounding.** Table 1 summarizes how prior zero-shot methods differ in geometric assumptions and compute patterns. Proposal-dependent methods assume clean reconstructed 3D meshes and pretrained 3D segmenters: ZSVG3D (Yuan et al., 2024) compiles queries into programmatic filters over 3D proposals, and SeeGround (Li et al., 2025) pairs query-aligned 2D views rendered from 3D object meshes with VLM reasoning. Proposal-free methods remove 3D mesh/detector dependencies: VLM-Grounder (Xu et al., 2024) dynamically stitches multi-view 2D sequences with feedback loops, and TAB-Agent (Wang et al., 2026) equips a VLM with active frame-filtering, SAM3 segmentation, temporal tracking, and point-cloud reconstruction tools. Our `E2E-Frozen` keeps TAB-Agent's strict zero-GT-mesh premise while replacing sequential frame exploration with single-pass view-consensus 3D clustering and an egocentric visual-spatial harness.
+**Building a scene representation.** SAM introduced promptable image segmentation (Kirillov et al., 2023). We use concept prompts with SAM 3 (Carion et al., 2025) and Open3D point processing (Zhou et al., 2018). OpenMask3D associates open-vocabulary features with 3D masks (Takmaz et al., 2023). ConceptGraphs and HOV-SG organize observations into object and hierarchical scene graphs for planning and navigation (Gu et al., 2024) (Werby et al., 2024). MaskClustering is a training-free open-vocabulary 3D instance clustering method that builds a voting graph from co-visible 2D masks (Yan et al., 2024). We adapt the idea of dense multi-view containment consensus to sparse views using a single depth-buffered label map per frame and a hard same-frame exclusion rule. R7 compares containment scoring, depth buffering and same-frame exclusion on shared masks (§5.3).
 
-| Method Family | Representative Work | Zero 3D Training | Zero `.ply` GT Mesh | Zero Pretrained 3D Proposals | Perception Paradigm |
-|---|---|---|---|---|---|
-| Programmatic 3D Proposals | ZSVG3D (Yuan et al., 2024) | Yes | No | No | Visual program over 3D boxes |
-| Rendered Multi-View | SeeGround (Li et al., 2025) | Yes | No | No | Query-aligned mesh rendering |
-| Active RGB-D Stitching | VLM-Grounder (Xu et al., 2024) | Yes | Yes | Yes | Multi-view stitching + feedback |
-| Active RGB-D Tool Loop | TAB-Agent (Wang et al., 2026) | Yes | Yes | Yes | Multi-turn active tool exploration |
-| **Decoupled 3D Consensus** | **`E2E-Frozen` (Ours)** | **Yes** | **Yes** | **Yes** | **24-frame VC graph + Heading-Up Harness** |
+**Grounding and spatial reasoning.** ZSVG3D generates visual programs over 3D proposals (Yuan et al., 2024). SeeGround renders query-dependent views of a point cloud (Li et al., 2025). Transcrib3D translates 3D information into text for reasoning (Fang et al., 2024). LLM-Grounder orchestrates grounding tools (Yang et al., 2024) and Agent3D-Zero explores scenes through selected viewpoints (Zhang et al., 2024). VLM-Grounder combines image stitching, feedback and multi-view projection (Xu et al., 2024). TAB-Agent alternates reasoning and tool use to build evidence over RGB-D frames (Wang et al., 2026). Qwen3-VL provides the model family for the released TAB reference (Bai et al., 2025). SpatialVLM studies spatial reasoning through training (Chen et al., 2024), and VSI-Bench probes spatial memory and reasoning across views (Yang et al., 2025). Our intervention changes which coordinates and views the judge sees at inference.
 
-**Open-Vocabulary 3D Instance Clustering.** MaskClustering (Yan et al., 2024) introduced view-consensus rates across multi-view 2D masks to group 3D instances without 3D supervision, typically requiring dense scan frames and sparse-convolution backbones. We adapt view-consensus aggregation into a lightweight NumPy/Open3D graph algorithm tailored to sparse 24-frame RGB-D streams with hard same-frame mutual exclusion (`mutex`), eliminating heavy 3D network dependencies while preventing adjacent distractor chaining.
+**Table 1: Published protocol context and inference requirements for selected ScanRefer configurations.** Zero 3D training refers to the grounding stage. Mesh-derived scene clouds count as reconstructed inputs. A dash indicates that the grounding step uses no separate 2D segmenter. “Unspecified” leaves the particular alignment transform open.
 
----
+| Method family | Representative work | Zero 3D training | Zero GT mesh | Zero pretrained 3D proposals | Perception paradigm | Pose / axisAlignment | 2D Segmenter | Offline vs. Active |
+|---|---|---|---|---|---|---|---|---|
+| Visual programming | ZSVG3D | Yes | No | No | Programs on detected boxes | Reconstructed scene coordinates | — | Offline proposals |
+| Rendered views | SeeGround | Yes | No | No | Point-cloud rendering with proposals | Virtual cameras in scene coordinates | — | Offline cloud, query-selected view |
+| RGB-D stitching | VLM-Grounder | Yes | Yes | Yes | Image feedback and projection | Calibrated poses / unspecified | SAM | Active feedback |
+| RGB-D tools | TAB-Agent (TAB-Base setup) | Yes | Yes | Yes | Iterative tool calls | Calibrated poses / ScanNet alignment | SAM 3 | Active search |
+| RGB-D consensus | E2E-Frozen | Yes | Yes | Yes | Global proposals and camera-relative selection | Calibrated poses / ScanNet alignment | SAM 3 | Offline base scan, conditional revisits |
 
-## 3. Empirical Diagnosis: The Frontend-Backend Dual Bottleneck
+Published supervised results and zero-shot results under different splits, proposal sources and evaluation protocols are background only. In particular, the 46.4% Acc@0.5 in **TAB paper Table 1** (Wang et al., 2026) is distinct from the 45.20% obtained from released predictions. Only predictions aligned by query can enter our paired tests. Published rates cannot be subtracted from our paired estimates.
 
-### 3.1 Baseline Audit and Engineering Calibration
-Reproducing TAB-Agent (`TAB-Base`) locally on ScanRefer val refined (`n = 250`: `92 unique`, `158 multiple`) using `qwen3.5-35b-a3b` initially yielded `39.2% Acc@0.5` with `12` tool-abort failures. Resolving two codebase issues—unescaped slashes in class names (e.g., `counter/desk` breaking mask cache paths) and brittle `chat_history[-2]` regex indexing—reduced missing-box aborts from `12` to `1` and established our verified `TAB-Base` baseline at **41.20% Acc@0.5** (`103/250`), **65.20% Acc@0.25** (`163/250`), and **0.3977 mIoU** (`unique`: `57.61%`, `multiple`: `31.65%`), compared to `TAB-Official`'s released predictions (`45.20% Acc@0.5`, `71.20% Acc@0.25`, `0.4213 mIoU`; paper Table 1 reports `46.4%` with `Qwen3-VL-32B-Instruct`). This reveals a **-4.00pp backbone/API reproduction gap** concentrated entirely on `multiple` queries (`31.65%` vs. `38.61%`).
+## 3. Diagnosing proposal and selection errors
 
-### 3.2 Frontend Clutter and Viewpoint Sparsity
-To isolate why `TAB-Base` fails on multi-instance utterances, we audited **479 3D-backprojected SAM3 candidates** across the **54 zero-IoU (Intersection over Union) `multiple` failure queries** and compared **947 RGB-D frames** from those 54 failures against **673 frames** from 49 successful `multiple` controls:
+### 3.1 Active baseline
 
-- **Universal Viewpoint Sparsity:** Frames yielding high-IoU target observations ($\text{IoU} \ge 0.5$) account for only **3.06%** (`29/947`) of frames in failed queries and **4.01%** (`27/673`) in successful controls. Nine heuristic frame-scoring rules (mask count, mask area, dispersion, depth) recover only `1.9%–5.6%` of good frames, offering negligible improvement over uniform random frame sampling (`5.1%`).
-- **Intra-Class Clutter Separation:** Failed queries exhibit **$1.73\times$ higher mask clutter** (**5.42 vs. 3.14 candidate masks/frame**), reducing 24-frame single-view oracle recall from `75.5%` to `59.3%` at `@0.25` and from `34.7%` to `27.8%` at `@0.5`. Replacing dataset labels with open-vocabulary parsed labels changes 24-frame `@0.5` oracle recall marginally (`27.8%` vs. `29.6%`), ruling out prompt phrasing as the primary cause.
-- **Why Naive 2D Aggregation Fails:** Once `axisAlignment` matrix alignment is applied consistently between depth poses and scene ground truth, cross-view 3D projection becomes geometrically faithful; prior unaligned tracking and single-frame VLM frame voting (`qwen3-vl-plus`) recovered few failures because 2D trackers lose object identity across wide camera sweeps.
+The TAB-Base reproduction corrects cache handling for class names containing slashes and fragile indexing of tool responses. The audited run returned 249 boxes and one missing prediction, counted as a miss. We keep the authors' released predictions separate as TAB-Official. Differences between these runs may reflect model, service and implementation changes.
 
-### 3.3 Backend Single-View 2D Disambiguation Limits
-To test whether clean 3D instances alone solve relational disambiguation, we project *exact ground-truth 3D instance point clouds* (requiring $\ge 30$ visible pixels for the target and $\ge 1$ co-visible same-class distractor) onto the highest-coverage first-person RGB frame for the 54 failure queries (`n = 52` valid after 2 unrendered outliers). Under deterministic decoding (`temperature = 0`, `qwen3.5-35b-a3b`), single-view first-person disambiguation achieves **32.7% (`17/52`)**, matching the exact query-weighted uniform random baseline (`mean(1/n_cand) = 31.7%`, Poisson-binomial one-sided $p = 0.494$, Wilson 95% confidence interval [CI] `[21.5%, 46.2%]`), and `24.2%` (`8/33`) when $n_{\text{cand}} \ge 3$. While this diagnostic confirms that collapsing 3D spatial grounding into a single 2D overlaid perspective image severely impairs relational reasoning on clutter-heavy queries, note that this hard subset intentionally conditions on TAB-Base's failures and does not imply universal chance-level VLM behavior on easier scenes (e.g., controlled single-view selection scores `70.1%` on sampled Nr3D subsets).
+### 3.2 Viewpoint scarcity and clutter
 
----
+An earlier exploratory inspection compared 54 multiple-instance TAB-Base failures with zero IoU and 49 successful controls. Only 29/947 inspected failure frames and 27/673 control frames yielded a target box at IoU ≥ 0.5. The failed group contained more competing masks per frame (5.42 vs 3.14). These outcome-selected groups motivate pooling evidence across views. They cannot establish the effect of clutter on an arbitrary query.
 
-## 4. Method: Decoupled View-Consensus Frontend & Egocentric Harness
+### 3.3 Selection with privileged instances
 
-All components of `E2E-Frozen` operate strictly without 3D training, `.ply` scene meshes, or external 3D instance detectors, using only posed RGB-D frames, camera intrinsics/extrinsics, and scene `axisAlignment`. Table 2 lists the exact frozen configuration propagated across all validation suites without per-dataset tuning.
+A separate diagnostic projected ground-truth instance points into a first-person view. Requiring at least 30 visible target pixels and one co-visible same-class distractor left 52 of the 54 failures. The model identified 17/52 targets (32.7%, Wilson 95% CI [21.5%, 46.2%]). Uniform guessing with each query's candidate count gives 31.7% in expectation (one-sided Poisson-binomial p = 0.494). Conditioning on failure can induce selection bias. This diagnostic supports testing additional views on the full sample, without estimating general VLM ability or the causal effect of camera alignment. Ground-truth points were confined to this diagnostic.
 
-| Pipeline Stage | Frozen Parameter Setting (`E2E-Frozen`) | Role |
+## 4. Method
+
+![Figure 1. From posed observations to a selected 3D box](figures/fig1_method_architecture.png)
+
+*Figure 1: The frontend groups lifted masks and the backend compares candidates in the camera frame. The diagram illustrates two anchors. The parser accepts up to three. Paired Dev mean latency falls 6.40× and total tokens fall 21.5×. The upper-right hybrid requires both systems and is evaluated separately.*
+
+**Table 2: Frozen pipeline settings for the main path.** The [reproducibility appendix](reproducibility_appendix.md) gives the full manifest and conditional overrides.
+
+| Stage | Parameters | Operation |
 |---|---|---|
-| Query Parsing | `TAB_THINKING=0`, `max_tokens=256`, `temp=0` | Extract `target_class` + up to 2 segmentable anchors |
-| Frame & Mask Extraction | `k_frames=24`, SAM3 `fp16`, `thresh=0.45`, `fallback_coarse_frames=64` | Uniform coverage + coarse fallback when `clusters=0` |
-| View-Consensus Graph | `tau_vc=0.55`, `z_tol=0.18 m`, `max_center_gap=0.45 m`, `base_keep=10`, `max_clusters=14` | Depth-buffered cross-view clustering + mutex constraint |
-| Conditional M2 Expansion | `expand_extra_frames=12`, `m2_trigger_max_base=5`, `m2_max_add=3`, `m2_min_score=0.50` | Expand sparse candidates up to cap 14 without replacing top 10 |
-| Egocentric Harness | `anchor_frames=16`, `landmark_weight=0.75`, `TAB_IMG_MAX_SIDE=1024`, `TAB_THINKING=1` | Heading-Up BEV + bidirectional table + unmasked gallery |
-| Two-Stage & Dual-View | `direct_finalist_max_n=4`, `shortlist_max_k=3`, `pad_min=2`, `dual_view_min_clusters=5`, `dual_view_always=False` | Natural shortlist + adaptive 4th-image alt-view check |
-| Stage-3 Geometric Core | `core_max_orig_frames=2`, `min_vol_ratio=0.90`, `max_vol_ratio=2.5`, `max_xy_ratio=2.2`, `no_floor_ground=True` | Conservative multi-view box completion (`z_tol=0.25 m`) |
+| Parse | thinking off, 256 tokens | Target, optional synonym and anchors |
+| Base scan | `k_frames = 24`, SAM 3 fp16, threshold 0.45 | Lift object masks from posed RGB-D |
+| Graph | `max_surface_gap = 0.45 m`, `z_tol = 0.18 m`, `tau_vc = 0.55` | One-sided depth test and average linkage |
+| Retention | `base_keep = 10`, `max_clusters = 14`, landmark weight 0.75 | Protect base candidates during expansion |
+| Context | 16 anchor frames, up to 12 extra target frames | Landmark evidence and sparse-pool expansion |
+| Decision | Direct finalists through 4, otherwise shortlist 2–3 | Verify adaptively from 5 candidates |
+| CoreRefine | At most 2 original frames, up to 32 completion views | Bounded geometric update |
 
-### 4.1 Frontend: Depth-Buffered View-Consensus 3D Clustering & RGB-D Fusion
-Implemented in `TAB-Agent/agent/tools/view_consensus.py` and `tab_cloud/e2e_harness_eval.py`:
+### 4.1 Depth-buffered view consensus
 
-1. **Open-Vocabulary Query & Anchor Parsing:** A lightweight non-thinking VLM call (`TAB_THINKING=0`) parses the utterance into a concise target phrase (`target_class`) and up to 2 segmentable `anchor_classes` (suppressing unsegmentable room/wall/floor nouns).
-2. **Depth-Buffered Multi-View Visibility Graph:** SAM3 (`fp16`, confidence threshold `0.45`) segments candidate 2D masks across 24 uniformly sampled frames (plus up to 12 supplementary M2 frames if `base_clusters <= 5`, and up to 16 sparse frames for anchors). Each 2D mask $u$ from frame $f_u$ is backprojected via raw depth and camera-to-world extrinsics into aligned 3D space (`pts`). To build cross-view correspondences with a depth occlusion filter, points of node $u$ are projected onto every other frame $f_k$ using color-to-depth calibration; points pass the one-sided occlusion check when either raw depth is missing (`d_obs <= 0.05 m`) or projected depth lies near or in front of the observed surface (`z_d - d_obs <= z_tol`, default `z_tol = 0.18 m` during clustering). Let $v_k(u)$ denote the majority 2D label map ID hit by $u$'s visible pixels in frame $f_k$. For two nodes $(u, v)$ from distinct frames whose AABB surface gap is at most `0.45 m`, the view-consensus rate $\text{VC}(u, v)$ is the fraction of shared co-visible foreground frames where $v_k(u) = v_k(v)$ (requiring at least `min_covis = 2` supporting frames).
-3. **Mutex-Constrained Agglomerative Clustering:** Because two masks appearing in the *same* RGB frame cannot belong to distinct detections of the same physical object unless split by an explicit duplicate, we enforce a hard **same-frame mutual exclusion (`mutex`)** constraint (`isdisjoint(frames_u, frames_v)`). This prevents adjacent distractors (e.g., chairs 0.25 m apart) from merging across chains while permitting front and side views of the same object—which share 0% raw 3D voxel overlap—to merge transitively through oblique bridging frames via average-linkage clustering above $\tau_{\text{vc}} = 0.55$. When more than 6 clusters exist (and at least 4 span multiple frames), single-frame outliers are pruned, retaining up to `14` clusters cleaned via Open3D Statistical Outlier Removal (SOR) and Density-Based Spatial Clustering of Applications with Noise (DBSCAN).
-4. **Pure RGB-D Scene Cloud & Monotonic Candidate Protection:** `fuse_rgbd_scene_cloud` unprojects raw RGB-D pixels across sampled views into a unified colored scene point cloud without accessing `.ply` ground-truth meshes. When conditional expansion triggers (`n_base <= 5`), `select_monotonic_with_m2` preserves the ranked base clusters (top `10` slots locked) and fills only remaining slots up to `14` with M2 multi-view/high-score clusters scored by proximity to segmented anchors (`landmark_weight = 0.75`).
+We parse the grammatical target, preserve compound nouns and extract segmentable landmarks. For depth pixel $u$ with depth $d$, we lift $dK_d^{-1}\tilde u$ through the depth-to-world pose and the scene alignment, using calibrated color-depth registration for mask membership. We also fuse a colored scene cloud from RGB-D for visualization. The 24 uniformly sampled target frames are the base budget. Fallback scans, landmark views and completion can access additional frames.
 
-### 4.2 Backend: Camera-Heading-Up Harness & Adaptive Dual-View Verification
-To resolve spatial relations reliably across 3D candidate clusters:
+For node boxes with lower and upper corners $l_i,h_i$, the minimum AABB surface gap is $g_{ij}=\|\max(0,l_i-h_j,l_j-h_i)\|_2$, with componentwise maxima. We use **`max_surface_gap = 0.45 m`** (legacy configuration key `max_center_gap`). Overlapping boxes have zero gap. The gate applies to individual node pairs.
 
-1. **Synchronized Three-Channel Visual Input:**
-   - **Image 1 (Primary Perspective Frame):** The RGB frame maximizing co-visible cluster pixel counts, overlaid with numbered badges `#1..#N`.
-   - **Image 2 (Camera-Heading-Up RGB-D BEV):** We project the pure RGB-D fused scene cloud top-down and **rotate coordinates around the selected camera's horizontal forward projection so the camera always points straight up (12 o'clock)**. Thus `Image Left = Camera Left` and `Image Right = Camera Right`, eliminating 180-degree mental-rotation ambiguity inherent to unaligned world-coordinate BEVs, while rendering open-vocabulary landmark labels.
-   - **Image 3 (Unmasked True-Color Close-Up Gallery):** Each candidate `#1..#N` is cropped from its individually highest-visibility RGB frame without translucent mask tinting so fine appearance attributes (material, color, attached items) remain legible even for candidates outside Image 1's frustum.
-2. **Bidirectional Metric 3D Spatial Table:** Alongside the three images, a structured text table reports explicit bidirectional camera-frame orderings (`left-to-right` and `right-to-left` ranks, `near-to-far` ranks), Euclidean camera distances, 3D dimensions ($W \times D \times H$), floor-relative height bounds ($z_{\min}$–$z_{\max}$), and distances to nearest detected anchors.
-3. **Natural Shortlist & Adaptive Dual-View Verification:** If $N \le 4$ candidates exist, all advance directly to verification (`direct_finalist_max_n = 4`). Otherwise, Pass 1 narrows $N$ clusters to a natural shortlist of size $k \in [2, 3]$ without forced padding (`shortlist_max_k = 3`, `shortlist_pad_min = 2`). When clutter is moderate-to-high (`N >= 5`) and Pass 1 exhibits low confidence or dual-view disagreement, an adaptive verification step selects a spatially diverse same-half-space complementary camera frame (`15°–115°` viewing shift) and injects its unannotated original image (`alt_fp_path`) into pairwise/finalist adjudication. Finally, Stage-3 `CoreRefine` applies conservative multi-view point re-projection (`z_tol = 0.25 m`, bounded by `vol_ratio in [0.90, 2.5]` and `max_xy_ratio = 2.2`, with `no_floor_ground = True`) to prevent over-expansion into adjacent neighbors.
+**Algorithm 1. Depth-Buffered Mutex View-Consensus on the base scan**
 
-### 4.3 Dual-Paradigm Geometric Refinement (Optional High-Accuracy Mode)
-For applications prioritizing maximum `@0.5` accuracy over compute budget, our global box $B_{\text{e2e}}$ can optionally refine an active local agent box $B_{\text{tab}}$ post hoc without modifying either upstream model:
+```text
+Paint each frame's masks large to small over background -1.
+Create one node per lifted mask and record its source label and frame.
+For each node i and view f
+    In its source view use its own local ID.
+    Else project up to 256 evenly indexed points through calibration.
+    Keep in-frame points passing the depth buffer.
+    If visible count v < max(6, floor(0.15 × sampled count)), mark unseen (-2).
+    Else take the most frequent foreground ID if its count ≥ floor(0.45 × v).
+    Otherwise assign visible background (-1).
+For each distinct pair i,j
+    Skip shared source frames and gaps above max_surface_gap.
+    Count views where both labels ≥ -1 and at least one ≥ 0 as co-visible.
+    For positive count, score = equal foreground labels / co-visible views.
+Initialize singleton clusters.
+Repeat while an eligible merge exists
+    Exclude cluster pairs with any source frame in common (mutex).
+    Average scores over cross-pairs with positive co-visibility only.
+    Require at least one cross-pair with ≥ 2 co-visible views.
+    Merge the highest eligible mean above 0.55 minus 1e-6.
+Fuse clusters with ≥ 20 points, clean by voxel sampling, SOR and DBSCAN.
+Fit min/max boxes and rank by frame count, mean mask score and point count.
+If > 6 clusters and ≥ 4 multi-frame clusters, prune single-frame clusters.
+```
+
+When a depth map exists, the in-bounds depth projection must have $z_d>0.1$ m and satisfy $d_{\rm obs}\le0.05$ m or $z_d-d_{\rm obs}\le0.18$ m. Missing depth thus permits a vote. Without a depth map only the geometric projection filter applies. Repeated projected pixels count separately. Smaller masks overwrite larger ones in the label map. Even duplicate detections from the same frame remain mutually exclusive throughout clustering. The extra overlap merge is off (`dedup_iou = 0`), so a fragmented instance can survive as several candidates.
+
+Strict cleaning uses 0.02 m voxels, statistical outlier removal (SOR, 20 neighbors, 1.5 standard deviations) and DBSCAN (0.10 m radius, minimum 10 points) when support permits. We use the largest valid component if it has at least 15 points. An empty scan can trigger relaxed segmentation and a 64-frame coarse search. With at most five base candidates, complementary views can add up to three novel candidates. Single-view additions require mean score ≥ 0.50. Expansion protects the ranked base prefix and respects the overall cap. If no candidates remain, active rescue can search the recorded views.
+
+### 4.2 Camera-Heading-Up selection and bounded box completion
+
+**Coordinates.** Let $f$ be the normalized horizontal projection of the aligned color camera's forward axis, $r=(f_y,-f_x)$ and $c$ the camera position. A point at horizontal position $p$ maps to $((p-c)\cdot r,(p-c)\cdot f)$. For a nearly vertical optical axis we use projected camera up, then $(0,1)$ if needed. The heading-up bird's-eye view (BEV) places forward at the top. A numbered first-person frame, an unmasked gallery and a table of bidirectional ranks, distances, dimensions, heights and landmark relations share the same candidate IDs.
+
+**Decision rule.** A single candidate wins directly. Two to four candidates all proceed to the finalist judge (`direct_2` through `direct_4`). For larger pools, Pass 1 ranks up to three IDs. We pad to two when needed and show Pass 2 the finalists in ID order, with wide-context crops, a focused BEV, global ranks and pairwise comparisons. The recorded Pass 1 confidence values are `high`, `medium`, `direct_*` and `none`. Only `high` and `medium` are observed model ratings. The prompt reserves high confidence for an unmistakable target. The parser also accepts `low`, absent in all three frozen runs and R1. Direct and skipped paths use bookkeeping labels, and `none` is a recorded value.
+
+With `dual_view_verify` enabled and at least five clusters, skip the additional check only if `dual_view_always` is false and the high-confidence Pass 1 pick agrees with a valid single-view decision. Otherwise, if a complementary frame exists, screen from that camera independently. Two valid, different picks trigger a two-way decision using both camera images. Agreement or an unavailable alternative leaves the first decision in place.
+
+**Stage 3 (CoreRefine).** For a selected cluster supported by at most two frames, project up to 64 seed points into additional views (`z_tol = 0.25 m`). Re-segment up to 32 selected views. A mask must cover at least 35% of visible seeds, or at least three and 25%, and pass extent and support checks. Require accepted views to cover at least 42% of those selected and at least three usable clouds. With four or more usable clouds, vote in 0.04 m voxels, retaining voxels supported by at least $\max(2,\operatorname{round}(0.28n))$ views or supported by the original cloud when sufficiently populated. Clean the fused points and fit a new AABB $B'$.
+
+For initial box $B$, let $V$ be volume, $A$ horizontal area and $s$ side lengths. Replace $B$ by $B'$ only if all support checks pass and
 $$
-B_{\text{out}} =
-\begin{cases}
-B_{\text{e2e}}, & \text{if } \text{IoU}_{3\text{D}}(B_{\text{tab}}, B_{\text{e2e}}) \ge 0.50, \\
-\frac{1}{2}(B_{\text{tab}} + B_{\text{e2e}}), & \text{if } 0.30 \le \text{IoU}_{3\text{D}}(B_{\text{tab}}, B_{\text{e2e}}) < 0.50, \\
-B_{\text{tab}}, & \text{otherwise.}
-\end{cases}
+0.90\le V(B')/V(B)\le 2.5,\quad A(B')/A(B)\le 2.2,\quad
+s'_j\ge0.85s_j\ \forall j,\quad R(B')\ge0.80.
 $$
-We strictly report this dual-system composition as a separate **high-compute Pareto operating point** (~`651 s/q`) rather than conflating it with standalone `E2E-Frozen` (`88.0 s/q`).
+Here $R$ is the fraction of original points inside the new box padded by 0.08 m. For fewer than 15 points it is the indicator of box IoU ≥ 0.30. These bounds use `vol_ratio ∈ [0.90, 2.5]`, `max_xy_ratio = 2.2` and `no_floor_ground = True`. Keep the original on rejection. Active rescue after a failed search is a separate path.
 
----
+### 4.3 Diagnostic Complementarity Probe: Dual-Paradigm Geometric Overlap
+
+We compare the active box $T$ with the consensus box $E$ offline. For valid boxes define $u=\operatorname{IoU}(T,E)$. Geo-Refine returns $T$ for $u<0.30$, the componentwise mean of centers and sizes for $0.30\le u<0.50$, and $E$ for $u\ge0.50$. Use the sole valid box when only one exists and score two invalid boxes as a miss. This Dev-only probe requires both predictions. Serial time sums their latencies and ideal concurrent time is bounded below by $\max(T_{\rm tab},T_{\rm e2e})$ before overhead. No Holdout-250 validation is available.
 
 ## 5. Experiments
 
-### 5.1 Experimental Setup and Statistical Auditing
-All metrics are re-computed from archived JSONL outputs in exact IEEE `float64` precision (`audit_validation_suites.py` / `offline_eval_audit.py`), verifying `0` duplicate indices, `0` missing rows, and finite positive box dimensions. Statistical significance uses exact two-sided McNemar tests on paired binary hits and **scene-clustered bootstrap 95% confidence intervals** ($B = 10{,}000$, `seed = 42`, resampling `scene_id` clusters with replacement) so intra-scene query correlation is never ignored.
+### 5.1 Evaluation protocols and inference settings
 
-- **ScanRefer Dev-250:** `n = 250` refined validation queries across `115` ScanNet scenes (`92 unique`, `158 multiple`).
-- **ScanRefer Scene-Disjoint Holdout-250 (Suite B):** `n = 250` validation queries drawn deterministically (`seed = 2026`) from `26` ScanNet val scenes with **zero overlap** against Dev-115 (`99 unique`, `151 multiple` by scene `aggregation.json`; `168` directional queries; exact `axisAlignment` ground-truth boxes verified for all 250 rows). Of the 26 scenes, `18` (`182` queries) overlap Nr3D scenes and `8` (`68` queries) are completely unseen across both Dev-115 and Nr3D.
-- **Nr3D Complete 250 (Suite C):** `n = 250` complete refined queries across `99` ScanNet scenes (`136 easy`, `114 hard`; `96 view-dependent`, `154 view-independent`; `210` scenes overlapping ScanRefer dev and `40` completely unseen scenes), evaluated under both ReferIt3D mesh-ID instance matching (`match_mode=ReferIt3D-Mesh-ID`, aligned 250/250 against `TAB-Official`) and 3D IoU.
-- **Models:** Matched `TAB-Base` and all `E2E-Frozen` / Suite A / Suite B / Suite C runs use `api:qwen3.5-35b-a3b` at `temperature = 0` (`TAB_THINKING=1` for E2E reasoning; `TAB_THINKING=0` for query parsing and `TAB-Base` tool calls) and `SAM3 fp16`. `TAB-Official` denotes the authors' released predictions using `Qwen3-VL-32B-Instruct`.
+**Splits.** ScanRefer Dev-250 contains 92 unique and 158 multiple queries from 115 scenes. Holdout-250 has 99 unique and 151 multiple queries from 26 scenes disjoint from Dev. Nr3D-250 covers 99 scenes, with **210 queries** in scenes overlapping ScanRefer Dev-115 and **40 queries** in **18 completely unseen scenes** relative to Dev. These latter scenes also occur in Holdout. “Unseen” refers only to the named splits.
 
-### 5.2 Main Results on ScanRefer Dev-250: The Pareto Frontier
+**Inference confound (DA-C1).** TAB-Base and E2E-Frozen use the same `qwen3.5-35b-a3b` API model. TAB-Base exports `TAB_THINKING=0`, `TAB_IMG_MAX_SIDE=640`, `TAB_API_MAX_TOKENS=1024`. E2E-Frozen exports `TAB_THINKING=1`, `TAB_IMG_MAX_SIDE=1024`, `TAB_API_MAX_TOKENS=4096` for main reasoning. Parsing overrides thinking/max tokens to 0/256. Single-cluster verification specifies 0/128 when enabled and is gated off here. Temperature and multi-image exports also differ (appendix). The completed R1 control applies the TAB-Base thinking, resolution, token and forced multi-image settings to the consensus pipeline and records exclusive stage timings and peak VRAM. R1 fixes temperature at zero. The baseline launcher leaves it unset. R1 therefore tests the joint budget change without isolating each setting. R7 separately tests clustering and frame coverage on base scans. Both controls were independently recomputed. Only R2 (local `Qwen/Qwen3-VL-32B-Instruct`) awaits 80 GB cloud execution.
 
-| Configuration (`n = 250`, Paired) | Paradigm | `Acc@0.5` | `Acc@0.25` | `mIoU` | `unique@0.5` | `multiple@0.5` | Mean / p50 / p95 (s/q) | VLM Calls / In-Tok |
-|---|---|---|---|---|---|---|---|---|
-| `TAB-Official` (Released / Paper) | Active (`32B-VL`) | 45.20% / 46.4% | 71.20% | 0.4213 | 56.52% | 38.61% | — | — |
-| `TAB-Base` (Matched Repro.) | Active (`a3b`) | 41.20% (103) | 65.20% (163) | 0.3977 | **57.61%** (53) | 31.65% (50) | 563.1 / 513.6 / 988.4 | 68,143 / 103.02M |
-| Standalone `E2E-v2.1` | 24-Fr Global | 33.20% (83) | 46.40% (116) | 0.2904 | 47.83% (44) | 24.68% (39) | **34.4** / — / — | — |
-| Standalone `E2E-v4.3` | 24-Fr Global | 38.80% (97) | 54.00% (135) | 0.3357 | 52.17% (48) | 31.01% (49) | 52.7 / — / — | — |
-| Standalone `E2E-v5.2` | 24-Fr + Rescue | 39.20% (98) | 56.00% (140) | 0.3433 | 48.91% (45) | 33.54% (53) | 64.2 / — / — | — |
-| **Standalone `E2E-Frozen` (`v6.3`)** | **Global Consensus** | **42.40%** (106) | 58.00% (145) | 0.3547 | 51.09% (47) | **37.34%** (59) | **88.0 / 64.8 / 223.8** | **834 / 1.92M** |
-| `TAB-Base + VC Geo-Refine (v2.1)` | Dual Hybrid | 45.60% (114) | 66.00% (165) | 0.4000 | 64.13% (59) | 34.81% (55) | ~597.5 (combined) | — |
-| **`TAB-Base + VC Geo-Refine (v6.3)`** | **Dual Hybrid** | **46.80%** (117) | **66.40%** (166) | 0.3994 | **64.13%** (59) | 36.71% (58) | ~651.1 (combined) | 68,977 / 104.94M |
+**Scoring.** Accuracy at threshold $t$ is the fraction with 3D box IoU ≥ $t$. Missing predictions count as zero. Oracle recall at $t$ uses the best candidate in the specified pool. We recompute box IoUs in float64. Stored pre-refine and oracle scores retain their archived precision. For ReferIt3D-Mesh-ID, let $G_i$ be the ordered, axis-aligned scene instance boxes, $c$ a box center and $m=\max_i\operatorname{IoU}(B,G_i)$. For prediction $B$ assign
+$$
+\hat i(B)=
+\begin{cases}
+-1 & \text{invalid prediction or empty scene list},\\
+\min\arg\max_i\operatorname{IoU}(B,G_i) & m>0,\\
+\min\arg\min_i\|c(B)-c(G_i)\|_2 & m=0.
+\end{cases}
+$$
+A valid box has six finite center and size coordinates, positive side lengths and finite positive volume. A match requires equality with the target object ID. Strict comparisons retain the first tied index. The evaluator alone accesses the mesh for this metric. A closest-center match can occur even at zero IoU.
 
-Table 3 quantifies the paradigm split across identical scenes and backbone (`E2E-Frozen` vs. `TAB-Base`) as well as against the native official checkpoint (`TAB-Official`):
+**Uncertainty.** Binary paired tests use exact two-sided McNemar p-values on discordant queries. We bootstrap whole scenes with replacement, retaining paired observations within scenes, for 95% intervals. Continuous paired tests use scene-level sign flips. Resampling uses 10,000 replicates and seed 42. McNemar and the approximate 80% power minimum detectable effects (MDEs, two-sided α = 0.05, observed discordance) ignore within-scene dependence. Suite A reports two Holm families. Other p-values are nominal. We have no independent repeat-run estimate of API variance.
 
-- **Matched-Backbone Comparison (`E2E-Frozen` vs. `TAB-Base`):** `E2E-Frozen` achieves **+1.20pp** overall `@0.5` (`+34/-31`, McNemar $p = 0.8043$, scene-clustered 95% CI `[-5.91, +8.16]pp`) while cutting mean inference time **6.40×** (`88.0` vs. `563.1 s/q`; median **7.93×**, `64.8` vs. `513.6 s/q`; total runtime `6.11 h` vs. `39.10 h`), reducing VLM calls by **81.7×** (`834` vs. `68,143`, `3.34` vs. `272.6 calls/q`), input tokens by **53.6×** (`1.92M` vs. `103.02M`), and total input+output tokens by **21.5×** (`4.85M` vs. `104.34M`, counting `2.93M` thinking/output tokens). Crucially, the split breakdown exposes where each paradigm wins: `E2E-Frozen` outperforms `TAB-Base` by **+5.70pp** on `multiple` queries (`37.34%` vs. `31.65%`, `+27/-18`, CI `[-3.27, +14.10]pp`), whereas `TAB-Base` retains a **+14.13pp** `Acc@0.25` advantage on `unique` objects (`p = 0.0010`, CI `[+6.59, +22.47]pp`) and `+0.0929` `unique` mIoU (`CI [+0.0499, +0.1375]`) via multi-step zoom-in reconstruction.
-- **Comparison Against Official Reference (`TAB-Official`):** Against `TAB-Official`'s released predictions (`45.20%` / paper `46.4%`), `E2E-Frozen` trails by `-2.80pp` `@0.5` (`+30/-37`, $p = 0.4638$, CI `[-9.69, +3.81]pp`; `-4.00pp` vs. paper Table 1), `-13.20pp` `@0.25` (`58.00%` vs. `71.20%`), `-0.0666` mIoU (`CI [-0.1028, -0.0316]`), `-5.43pp` `unique`, and `-1.27pp` `multiple` (`37.34%` vs. `38.61%`), reflecting both the `-4.00pp` VLM backbone offset observed on `TAB-Base` and the coarse spatial tightness of 24-frame uniform sampling.
-- **Dual-Paradigm Pareto High-Accuracy Point:** Composing both paradigms via frozen geometric refinement (`0.30 / 0.50` thresholds) lifts `TAB-Base` significantly by **+4.40pp** (`45.60%`, `+13/-2`, $p = 0.0074$, CI `[+1.22, +8.30]pp`) using `v2.1` and **+5.60pp** (**46.80%**, `117/250`, `+17/-3`, $p = 0.0026$, CI `[+2.02, +9.47]pp`) using `E2E-Frozen (v6.3)`—surpassing `TAB-Official` numerically at combined multi-turn compute cost (`~651 s/q`).
+### 5.2 Paired Dev-250 results, costs and R1 stage profiling
 
-![Figure 3: ScanRefer Pareto Frontier and Stage-Wise Error Decomposition](figures/fig3_scanrefer_pareto_and_errors.png)
+**Table 3: Same-query Dev-250 results.** TAB-Official uses released predictions from Qwen3-VL-32B-Instruct. Latencies are seconds per query. A dash denotes unavailable measurements.
 
-*Figure 3: (a) Accuracy-latency Pareto frontier on ScanRefer Dev-250 (`n = 250`). `E2E-Frozen` achieves 6.40× speedup over `TAB-Base` while surpassing it on `@0.5`, and dual-paradigm geometric refinement pushes `@0.5` to `46.80%`. (b) Exact stage error decomposition of `E2E-Frozen` comparing Dev-250 (`unique n = 92`, `multiple n = 158`) and strictly scene-disjoint Holdout-250 (`unique n = 99`, `multiple n = 151`), confirming nearly identical backend conditional accuracy on `multiple` (`70.2%` vs. `69.9%`).*
-
-### 5.3 Suite A: Full-250 Matched-Pool & Matched-Mask Causal Ablations
-To confirm that every module contributes genuine causal gains rather than hyperparameter tuning or extra compute, Suite A evaluates all `250` ScanRefer queries under strictly locked candidate pools and identical SAM3 masks (Table 4, Figure 2):
-
-| Suite A Arm (`n = 250` Paired) | Control Condition | Metric | Baseline | Treated | $\Delta$ (95% Scene-Boot CI) | McNemar (+/-, Exact $p$) |
+| System | Acc@0.5 | Acc@0.25 | mIoU | unique@0.5 | multiple@0.5 | Mean / median / p95 |
 |---|---|---|---|---|---|---|
-| **[A2] Frontend Clustering** | Identical 24-fr SAM3 masks | `Oracle@0.5` / `mIoU` | `39.20%` (`0.3818`) | **`50.40%`** (`0.4408`) | **+11.20pp** `[+5.66, +16.87]` | +39 / -11 (**$p = 0.0001$**) |
-| **[A1] `+Heading-Up BEV` alone** | Frozen 250 pool, no table | `Acc@0.5` / `dir@0.5` | `30.80%` (`29.05%`) | `33.60%` (`34.64%`) | +2.80pp `[-0.90, +6.55]` | +14 / -7 ($p = 0.1892$) |
-| **[A1] `+3D Spatial Table` alone** | Frozen 250 pool, World BEV | `Acc@0.5` / `dir@0.5` | `30.80%` (`29.05%`) | `35.60%` (`34.64%`) | +4.80pp `[+0.81, +8.54]` | +20 / -8 (**$p = 0.0357$**) |
-| **[A1] `Heading-Up BEV + Table`** | Frozen 250 pool (`hbev_tbl`) | `Acc@0.5` / `dir@0.5` | `30.80%` (`29.05%`) | **`38.40%`** (`37.99%`) | **+7.60pp** `[+2.98, +12.10]` | +27 / -8 (**$p = 0.0019$**) |
-| **[A1] 2×2 Interaction (`H × T`)** | `hbev_tbl - world_tbl - hbev_notbl + world_notbl` | Risk Diff | — | — | **+0.00pp** `[-5.11, +5.04]` | Orthogonal Additive |
-| **[A0] Adaptive Dual-View** | Same E2E-v6.3 pool (pre-core) | `Acc@0.5` / `mIoU` | `38.80%` (`0.3301`) | **`41.60%`** (`0.3532`) | **+2.80pp** `[+0.81, +5.31]` | +7 / -0 (**$p = 0.0156$**) |
-| **[A0] `+CoreRefine` (Stage 3)** | Same DualView predictions | `Acc@0.5` / `mIoU` | `41.60%` (`0.3532`) | **`42.40%`** (`0.3547`) | +0.80pp `[+0.00, +2.05]` | +2 / -0 ($p = 0.5000$) |
+| TAB-Official | 45.20% | 71.20% | 0.4213 | 56.52% | 38.61% | — |
+| TAB-Base | 41.20% | 65.20% | 0.3977 | 57.61% | 31.65% | 563.1 / 513.6 / 988.4 |
+| E2E-Frozen (v6.3) | 42.40% | 58.00% | 0.3547 | 51.09% | 37.34% | 88.0 / 64.8 / 223.8 |
+| R1 (aligned: t=0, 640px, 1024) | 36.00% | 52.80% | 0.3154 | 47.83% | 29.11% | 20.62 / 21.05 / 31.79 |
 
-Three decisive findings emerge from Suite A:
-1. **View-Consensus vs. AABB-Union (`A2`):** Keeping the exact same 24-frame SAM3 masks, `View-Consensus` outperforms naive 3D bounding-box union (`AABB IoU >= 0.25`) by **+11.20pp** `Oracle@0.5` (`50.40%` vs. `39.20%`, $p = 0.0001$) and **+9.60pp** `Oracle@0.25` (`72.40%` vs. `62.80%`), confirming that depth-buffered cross-view consensus is indispensable for multi-angle 3D instance consolidation.
-2. **Orthogonal Additivity of Heading-Up BEV and Spatial Tables (`A1`):** On the frozen candidate pool without adaptive dual-view or core refinement (`dir` subset `179/250`), rotating the BEV to camera-heading-up alone raises directional query accuracy from `29.05%` to `34.64%` (`+5.59pp` on directional queries, `+2.80pp` overall), and adding the bidirectional 3D table adds `+4.80pp` ($p = 0.0357$). Combined (`hbev_tbl`), they deliver **+7.60pp** ($p = 0.0019$, `+0.0410 mIoU` CI `[+0.0114, +0.0705]`) with a 2×2 interaction term of **exactly `+0.00pp`** (`CI [-5.11, +5.04]pp`), proving clean orthogonal complementarity between visual orientation alignment and explicit metric coordinates.
-3. **Zero-Regression Adaptive Dual-View Verification (`A0`):** Adaptive complementary-view checks trigger on `104/250` cluttered/low-confidence queries, resolving `64` disagreements with **7 net wins and 0 losses** (**+2.80pp**, $p = 0.0156$), and conservative Stage-3 `CoreRefine` adds a clean `+2/-0` tightening gain (`41.60% -> 42.40%`).
+**Table 4: Paired Dev differences (first minus second).** Entries are hit counts or means. Wins/losses count discordant queries. Differences use unrounded rates. Intervals are scene-bootstrap 95% CIs. We use paired scene sign flips for mIoU and exact McNemar tests for binary endpoints.
 
-![Figure 2: Suite A Full-250 Causal Ablations](figures/fig2_suite_a_causal_ablations.png)
+| Comparison | Endpoint | First / second | Difference | Wins/losses | 95% CI | p | MDE |
+|---|---|---|---|---|---|---|---|
+| E2E-Frozen vs TAB-Base | Acc@0.5 | 106 / 103 | +1.20pp | +34/-31 | [-5.91, +8.16]pp | 0.8043 | 9.03pp |
+| E2E-Frozen vs TAB-Base | multiple@0.5 | 59 / 50 | +5.70pp | +27/-18 | [-3.27, +14.10]pp | 0.2327 | 11.89pp |
+| E2E-Frozen vs TAB-Base | unique@0.5 | 47 / 53 | -6.52pp | +7/-13 | [-16.87, +3.92]pp | 0.2632 | 13.62pp |
+| E2E-Frozen vs TAB-Base | Acc@0.25 | 145 / 163 | -7.20pp | +22/-40 | [-14.13, -0.41]pp | 0.0300 | 8.82pp |
+| E2E-Frozen vs TAB-Base | mIoU | 0.3547 / 0.3977 | -0.0430 | — | [-0.0825, -0.0054] | 0.0253 | — |
+| R1 vs TAB-Base | Acc@0.5 | 90 / 103 | -5.20pp | +28/-41 | [-12.77, +2.11]pp | 0.1480 | 9.31pp |
+| R1 vs TAB-Base | multiple@0.5 | 46 / 50 | -2.53pp | +20/-24 | [-11.43, +5.73]pp | 0.6516 | 11.76pp |
+| R1 vs TAB-Base | unique@0.5 | 44 / 53 | -9.78pp | +8/-17 | [-22.45, +2.17]pp | 0.1078 | 15.23pp |
+| R1 vs TAB-Base | Acc@0.25 | 132 / 163 | -12.40pp | +20/-51 | [-19.68, -5.56]pp | 0.0003 | 9.44pp |
+| R1 vs TAB-Base | mIoU | 0.3154 / 0.3977 | -0.0823 | — | [-0.1224, -0.0436] | 0.0001 | — |
+| R1 vs E2E-Frozen | Acc@0.5 | 90 / 106 | -6.40pp | +6/-22 | [-10.89, -2.09]pp | 0.0037 | 5.93pp |
+| R1 vs E2E-Frozen | multiple@0.5 | 46 / 59 | -8.23pp | +4/-17 | [-13.92, -2.76]pp | 0.0072 | 8.13pp |
+| R1 vs E2E-Frozen | unique@0.5 | 44 / 47 | -3.26pp | +2/-5 | [-9.78, +2.41]pp | 0.4531 | 8.06pp |
+| R1 vs E2E-Frozen | Acc@0.25 | 132 / 145 | -5.20pp | +11/-24 | [-10.04, -0.41]pp | 0.0410 | 6.63pp |
+| R1 vs E2E-Frozen | mIoU | 0.3154 / 0.3547 | -0.0393 | — | [-0.0687, -0.0101] | 0.0093 | — |
 
-*Figure 2: Matched-mask and matched-pool causal ablations across all 250 ScanRefer queries (Suite A). (a) Frontend clustering (`+11.20pp`, $p=0.0001$). (b) Backend 2×2 spatial harness ablation (`+7.60pp`, $p=0.0019$; interaction `+0.00pp`). (c) Adaptive dual-view cross-verification (`+2.80pp`, `+7/-0`, $p=0.0156$) and Stage-3 core completion (`42.40%`).*
+For E2E-Frozen vs TAB-Base at 0.5, three net additional hits mask 65 changed outcomes. The sample has insufficient power to establish superiority at the observed difference. Both subgroup intervals cross zero. **Acc@0.25 and mIoU deteriorate significantly** at nominal α = 0.05. Against TAB-Official, the Acc@0.5 difference is -2.80pp (+30/-37, CI [-9.69, +3.81]pp, p = 0.4638). This comparison also changes the backbone.
 
-### 5.4 Stage-Wise Error Decomposition & Why `Acc@0.25` Trails
-To explain the `E2E-Frozen` vs. `TAB-Base` divergence on `unique` and `@0.25`, we decompose all `250` `E2E-Frozen` predictions into disjoint outcome stages (Figure 3b):
+R1 loses 16 net hits against E2E-Frozen, 13 on multiple queries. Against TAB-Base the -5.20pp estimate at 0.5 remains uncertain (p = 0.1480). R1 vs TAB-Official gives -9.20pp at 0.5 (+27/-50, CI [-16.81, -1.98]pp, p = 0.0117).
 
-- **`unique` Split (`n = 92`):** Candidate pools already contain a qualifying `@0.5` box on `48/92` (`52.2%`) queries and a `@0.25` box on `72/92` (`78.3%`). Strikingly, the backend + refinement stages select `47/48` correctly (**97.9% conditional backend accuracy**, only `1` selection miss). Nearly all `45` remaining `unique` errors are **frontend tightness (`24` queries with `0.25 <= oracle_iou < 0.50`)** or **missed coarse frames (`20` queries with `oracle_iou < 0.25`)**.
-- **`multiple` Split (`n = 158`):** Candidate pools capture `84/158` (`53.2%`) `@0.5` and `118/158` (`74.7%`) `@0.25` targets; the pipeline converts `59/84` (**70.2% conditional accuracy**), with remaining losses split cleanly across backend disambiguation (`26`), top-14 truncation (`6`), cluster box tightness (`33`), frontend `<0.25` misses (`33`), and zero clusters (`1`).
+**Table 5: Chronological development history.** Comparable indicates full Dev coverage. Partial and smoke evaluations cover different query subsets.
 
-This quantitative breakdown proves our core thesis: the egocentric backend is nearly saturated on `unique` objects (`97.9%` conditional accuracy) and strong on `multiple` objects (`70.2%`), while the entire `-13.20pp` `@0.25` deficit relative to `TAB-Official` traces to uniform 24-frame sampling missing tight object extents when cameras graze a target without active zoom-in.
+| Version | n | Acc@0.5 | Acc@0.25 | mIoU | Mean s/query | Comparable |
+|---|---:|---:|---:|---:|---:|---|
+| v2.1 | 250 | 33.20% | 46.40% | 0.2904 | 34.4 | Yes |
+| v3.1 [partial, n=151] | 151 | 23.84% | 49.01% | 0.2649 | 46.6 | No |
+| v4.3 | 250 | 38.80% | 54.00% | 0.3357 | 52.7 | Yes |
+| v5.2 | 250 | 39.20% | 56.00% | 0.3433 | 64.2 | Yes |
+| v6.0 | 250 | 38.00% | 52.40% | 0.3203 | 75.1 | Yes |
+| v6.1 | 250 | 40.00% | 54.40% | 0.3297 | 66.5 | Yes |
+| v6.2 | 250 | 37.20% | 54.80% | 0.3288 | 67.4 | Yes |
+| v6.3 | 250 | 42.40% | 58.00% | 0.3547 | 88.0 | Yes |
+| v6.4 [smoke, n=16] | 16 | 43.75% | 43.75% | 0.3173 | 134.5 | No |
 
-Holdout-250 replicates this exact internal profile across 26 unseen scenes (Figure 3b): overall `Oracle@0.25` is virtually unchanged (`75.6%`, `189/250`, vs. `76.0%` on Dev-250), and `multiple` conditional backend accuracy holds steady at **69.9%** (`51/73` vs. `70.2%`, `59/84` on Dev-250; `unique`: `45/51 = 88.2%`, `6` backend/refinement misses, `0` top-14 truncations, `27` tightness errors, `20` frontend `<0.25` misses, `1` zero-cluster). Overall `Oracle@0.5` shifts modestly from `52.8%` (`132/250`) to `49.6%` (`124/250`), with the `0.25 <= oracle_iou < 0.50` tightness band rising from `57` to `64` queries (`be_or_ref_miss = 29`, `topk_truncated = 2`, `frontend_miss = 58`, `zero_cluster = 1`), explaining the entire `-4.00pp` `@0.5` difference without reasoning collapse.
+At 0.5, v6.2 vs TAB-Official gives -8.00pp (+25/-45, CI [-15.13, -0.90]pp, p = 0.0225). The subsequent v6.3 vs v6.2 comparison gives +5.20pp (+16/-3, CI [+1.71, +8.79]pp, p = 0.0044). Selecting v6.3 after repeated Dev inspection creates winner's-curse risk. These tests do not correct for development decisions.
 
-### 5.5 Suite B: Strictly Scene-Disjoint ScanRefer Holdout 250
-To test in-domain generalization without any scene leakage, we evaluate frozen `E2E-Frozen` once across `250` ScanRefer validation queries spanning `26` ScanNet scenes with **zero overlap** against Dev-115 (`audit_validation_suites.py`: `overlap=0`, `n=250`, `dup=0`, `miss=0`, `extra=0`, `249 ok`, `1 no_clusters`). Because re-running API `TAB-Base` on a second 250-query split requires ~35–39 h and ~68k VLM calls, Table 5 explicitly marks Dev-250 `TAB-Base` and `TAB-Official` rows as **cross-split reference lines** rather than paired Holdout baselines.
+**Table 6: Recorded usage and price sensitivity for 250 queries per run.** Each C column gives weighted input-token equivalents followed by the savings factor relative to TAB-Base (Dev). Holdout and Nr3D ratios are cross-split accounting references only. Compute-sum adds query durations. Wall-clock spans run start to successful exit.
 
-| System / Split (`n = 250`) | Overlap w/ Dev-115 | `Acc@0.5` | `Acc@0.25` | `mIoU` | `unique@0.5` | `multiple@0.5` | Mean / p50 / p95 (s/q) | VLM Calls / In-Tok |
-|---|---|---|---|---|---|---|---|---|
-| **`E2E-Frozen` (Holdout-250, 26 scenes)** | **0 (Disjoint)** | **38.40%** (96) | **58.40%** (146) | **0.3477** | 45.45% (45/99) | **33.77%** (51/151) | **59.0 / 35.2 / 166.5** | **804 / 1.83M** |
-| `E2E-Frozen` (Dev-250, 115 scenes) | Same | 42.40% (106) | 58.00% (145) | 0.3547 | 51.09% (47/92) | 37.34% (59/158) | 88.0 / 64.8 / 223.8 | 834 / 1.92M |
-| `TAB-Base` (Dev-250 ref., cross-split) | Ref. | 41.20% (103) | 65.20% (163) | 0.3977 | 57.61% | 31.65% | 563.1 / 513.6 / 988.4 | 68,143 / 103.02M |
-| `TAB-Official` (Dev-250 ref., cross-split) | Ref. | 45.20% / 46.4% | 71.20% | 0.4213 | 56.52% | 38.61% | — | — |
-| Delta: Holdout vs. Dev `E2E-Frozen` | Unpaired | -4.00pp ($p=0.3621$) | +0.40pp | -0.0070 | -5.63pp | -3.57pp | -29.0 s/q | -30 / -0.09M |
-| Delta: Holdout vs. `TAB-Base` (Dev ref.) | Cross-split | -2.80pp | -6.80pp | -0.0500 | -12.16pp | **+2.12pp** | **9.55× faster** | **84.8× / 56.4× fewer** |
-| Delta: Holdout vs. `TAB-Official` (Dev ref.) | Cross-split | -6.80pp (-8.00pp T1) | -12.80pp | -0.0736 | -11.07pp | -4.84pp | — | — |
+| Run | Calls | T_in | T_out | T_total | C(r=1) | C(r=4) | C(r=6) | Compute-sum h | Wall-clock h |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| TAB-Base (Dev) | 68,143 | 103,023,026 | 1,317,957 | 104,340,983 | 104,340,983 / 1.00× | 108,294,854 / 1.00× | 110,930,768 / 1.00× | 39.1023 | — |
+| E2E-Frozen (Dev) | 834 | 1,923,839 | 2,925,265 | 4,849,104 | 4,849,104 / 21.52× | 13,624,899 / 7.95× | 19,475,429 / 5.70× | 6.1126 | 6.6539 |
+| R1 (Dev, aligned) | 890 | 1,615,618 | 65,909 | 1,681,527 | 1,681,527 / 62.05× | 1,879,254 / 57.63× | 2,011,072 / 55.16× | 1.4319 | — |
+| E2E-Frozen (Holdout) | 804 | 1,826,484 | 2,570,769 | 4,397,253 | 4,397,253 / 23.73× | 12,109,560 / 8.94× | 17,251,098 / 6.43× | 4.0939 | 4.8169 |
+| E2E-Frozen (Nr3D) | 899 | 2,113,570 | 3,230,187 | 5,343,757 | 5,343,757 / 19.53× | 15,034,318 / 7.20× | 21,494,692 / 5.16× | 5.8744 | 6.4653 |
 
-Four findings establish robust in-domain generalization on unseen scenes:
-1. **Statistical Parity with Dev-250:** Holdout-250 attains `38.40% Acc@0.5` (Wilson 95% CI `[32.59%, 44.56%]`, scene-clustered 95% CI `[29.51%, 48.33%]`), statistically indistinguishable from Dev-250's `42.40%` (unpaired two-proportion $z = -0.911$, $p = 0.3621$, scene-clustered 95% CI `[-14.77, +7.79]pp`). Crucially, `Acc@0.25` edges slightly *higher* (`58.40%` vs. `58.00%`, `+0.40pp`), `multiple@0.25` improves (`52.98%` vs. `49.37%`), `mIoU` shifts by only `-0.0070` (`0.3477` vs. `0.3547`), and directional queries (`168/250`) reach `41.67%` (`70/168`).
-2. **Consistent Module Gains with Zero Regression:** Adaptive dual-view triggers on `88/250` queries (`51` disagreements), lifting `SingleView` (`37.20%`, `93/250`) to `DualView (pre-core)` (`38.00%`, `95/250`, `+3/-1`, McNemar $p = 0.6250$), and conservative Stage-3 `CoreRefine` adds `+1/-0` (`38.40%`, `96/250`, $p = 1.0000$) without any regression.
-3. **Transparent 26-Scene Variance Accounting:** Stratifying Holdout-250 by scene reveals noticeable small-sample variance across the `26` scenes: the `18` scenes overlapping Nr3D (`182` queries) score **42.86%** (`@0.25 = 63.74%`, `mIoU = 0.3815`), whereas the `8` scenes absent from both Dev-115 and Nr3D (`68` queries) score **26.47%** (`@0.25 = 44.12%`, `mIoU = 0.2574`). Forensic inspection rules out data or alignment defects (`scene0701_00` scores `54.5%`, `scene0461_00` reaches `100.0%` on `11/11` queries, and `scene0164_00` achieves `0.68–0.73` single-target IoU); instead, the drop concentrates in flat-tabletop rooms where uniform views capture only tabletop planes (`scene0015_00`: `0/6`) and wall-mounted flat windows (`scene0684_00`: `2/11`).
-4. **Expanded Cost and Latency Advantage:** Across Holdout-250, `E2E-Frozen` runs at `mean = 59.0 s/q` (`p50 = 35.2 s/q`, `p95 = 166.5 s/q`; `4.09 h` compute sum, `4 h 49 m` wall clock; **9.55× faster** than Dev-250 `TAB-Base`), issuing just **804 VLM calls** (`3.22/q`, **84.8× fewer**), **1.83M input tokens** (`1,826,484`, **56.4× fewer**), and **2.57M output tokens** (`2,570,769`), with `4` transient API read timeouts recovered automatically by retry (Figure 4b–c).
+On paired Dev, the ratio of mean latencies is **6.40×** and the ratio of medians is **7.93×**. E2E-Frozen uses **81.7× fewer calls** (834 vs 68,143) and **53.6× fewer input tokens** (1.92M vs 103.02M), but **2.22× more output/thinking tokens** (2.93M vs 1.32M). Total use falls **21.52×** (4.85M vs 104.34M). With `C(r) = T_in + r * T_out`, where $r$ is the output/input unit price ratio, savings fall to **7.95×** at $r=4$ and **5.70×** at $r=6$. These are usage scenarios. Separate reasoning counts, failed-attempt charges and invoices are unavailable.
 
-### 5.6 Suite C: Zero-Tuning Transfer on Complete Nr3D 250
-Freezing every ScanRefer parameter without modification, we evaluate `E2E-Frozen` across **all 250 refined Nr3D queries and 99 scenes** (`0` missing scenes) under both ReferIt3D mesh-ID matching and 3D IoU (Table 6, Figure 4a):
+**R1 profiling.** R1 uses 890 calls, slightly more than E2E-Frozen's 834, yet consumes only 65,909 output tokens (20.00× fewer than TAB-Base). At 20.62 s/q, R1 is 27.31× faster than TAB-Base and 4.27× faster than E2E-Frozen. The log lacks dated run bounds, so 1.4319 h measures summed query time only.
 
-| System (Nr3D `n = 250`, Complete) | OfficialMatch | 3D IoU@0.5 | 3D IoU@0.25 | mIoU | `easy` (136) | `hard` (114) | `dep` (96) | `indep` (154) | `dev_overlap` (210) | `unseen` (40) |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `TAB-Official (Nr3D)` | **68.00%** (170) | **31.60%** (79) | **57.20%** | **0.3196** | **72.1%** | **63.2%** | **62.5%** | **71.4%** | **68.6%** | **65.0%** |
-| **`E2E-Frozen (Nr3D)` (Zero-Tuning)** | **58.40%** (146) | **23.20%** (58) | **44.40%** | **0.2486** | **72.1%** | 42.1% | 56.2% | 59.7% | 58.1% | **60.0%** |
-| Delta (`E2E - Official`) | -9.60pp ($p=0.0088$) | -8.40pp ($p=0.0125$) | -12.80pp | -0.0710 | **0.0pp (Tie)** | -21.1pp | -6.3pp | -11.7pp | -10.5pp | -5.0pp |
+**Table 7: R1 exclusive stage times on Dev-250.** Shares divide each mean by the mean query total. The residual covers unattributed time. Total quantiles come from per-query totals. Peak VRAM per query on an RTX 3090 (24 GB) averaged **2,063.9 MB** and reached **3,057.7 MB**.
 
-Three key observations hold without tuning:
-1. **Parity on Easy Clutter:** On `easy` multi-instance queries (`n = 136`, $\le 2$ same-class distractors), `E2E-Frozen` achieves **72.1% OfficialMatch**—tying `TAB-Official`'s `72.1%` (`0.0pp` gap) despite using a smaller/faster VLM backbone and `0` active turns.
-2. **Zero Scene Overfitting:** Across the `40` queries in `18` ScanNet scenes completely absent from ScanRefer Dev-250 (`unseen`), `E2E-Frozen` scores **60.0%** (`+1.9pp` higher than `58.1%` on `dev_overlap`, `IoU@0.5`: `25.0%` vs. `22.9%`), ruling out scene memorization.
-3. **Efficiency Stability Across Datasets:** Mean latency on Nr3D (`84.6 s/q`, `p50 = 61.8 s/q`, `p95 = 191.5 s/q`, `5.87 h` total) closely matches ScanRefer (`88.0 s/q`), consuming just **899 API calls** (`3.60/q`), **2.11M input tokens**, and **3.23M output tokens** across all 250 queries (Figure 4b). Meanwhile, the `-21.1pp` gap on `hard` (`n >= 3` distractors in dense Nr3D rooms) confirms our paradigm boundary: dense cluttered instance selection still benefits from higher-resolution zoom-in and the stronger `32B-VL` backbone.
+| Stage | Mean (s) | Share | p50 (s) | p95 (s) |
+|---|---:|---:|---:|---:|
+| SAM 3 | 10.800 | 52.38% | 10.922 | 18.693 |
+| Reasoning API | 3.949 | 19.15% | 4.505 | 6.667 |
+| Unattributed | 3.026 | 14.68% | 2.403 | 7.375 |
+| Fusion / BEV | 1.148 | 5.57% | 1.127 | 2.150 |
+| Parsing API | 0.705 | 3.42% | 0.700 | 0.820 |
+| VC clustering | 0.660 | 3.20% | 0.327 | 2.443 |
+| CoreRefine | 0.330 | 1.60% | 0.000 | 1.684 |
+| Query total | 20.619 | 100.00% | 21.047 | 31.791 |
 
-![Figure 4: Complete Nr3D 250 Generalization and Full-250 API Cost Ledger](figures/fig4_nr3d_and_cost_ledger.png)
+SAM 3 accounts for over half the aligned run (Figure 6a). Historical runs lack equivalent profiles. R1 retains an Oracle@0.5 hit on 49/92 unique and 84/158 multiple queries, compared with 48/92 and 84/158 for E2E-Frozen (Table 11). With the same multiple oracle count, conditional pre-refine accuracy falls from 58/84 (69.0%) to 45/84 (53.6%). Across Dev, `pass1_conf=high` falls from 91 to 34 and `dual_view_triggered` rises from 104 to 149, with 79 disagreements in R1. These shifts implicate the selection step. Equal aggregate oracle counts alone cannot establish identical candidate sets.
 
-*Figure 4: (a) Zero-tuning transfer on complete Nr3D (`n = 250`, 99 scenes). `E2E-Frozen` ties `TAB-Official` on `easy` (`72.1%`) and improves slightly on `unseen` scenes (`60.0%`). (b–c) Verified full-250 resource ledger comparing `TAB-Base` (Dev-250: `68,143` calls, `103.02M` input tokens) against `E2E-Frozen` on ScanRefer Dev-250 (`834` calls, `1.92M`), ScanRefer Holdout-250 (`804` calls, `1.83M`), and Nr3D-250 (`899` calls, `2.11M`).*
+### 5.3 Suite A and R7 matched-mask component ablation and frame scaling
 
-### 5.7 Qualitative Visualization and Negative Arbitration Lessons
-Figure 5 illustrates how unaligned world-coordinate BEVs confuse left/right spatial references (picking candidate `#3` in both ScanRefer `q011` and `q010`), whereas rotating the BEV to camera-heading-up directly resolves camera-relative descriptions (`Pick #2`, GT-free E2E IoU `0.731` and `0.575`). Separately, post-hoc VLM arbitration attempts over disagreements where $\text{IoU}(B_{\text{tab}}, B_{\text{e2e}}) < 0.30$ (`116` queries where `TAB-Base` and `E2E-v2.1` had a `4.1:1` marginal accuracy asymmetry) degraded `45.60%` Geo-Refine to `43.60%` (`+19/-13` vs. Base, $p = 0.3771$) with naked boxes and `44.00%` (`+18/-11`, $p = 0.2649$) with falsification-gated crops, underscoring why clean geometric overlap thresholds (`45.60%–46.80%`) outperform uncalibrated VLM box judges.
+**Table 8: Paired Suite A contrasts on Dev-250.** A2 measures oracle recall at 0.5, A1 and A0 measure accuracy at 0.5. The first condition minus the second defines each change. Holm-3 and Holm-7 use the families specified below. The separate completion contrast belongs to neither family.
 
-![Figure 5: Qualitative Comparison of First-Person RGB, Unaligned BEV, and Camera-Heading-Up BEV](figures/fig5_qualitative_heading_bev.png)
+| Contrast | First vs second | Change | Scene-bootstrap 95% CI | Wins/losses | Raw p | Holm-3 | Holm-7 |
+|---|---|---|---|---|---|---|---|
+| A2 VC vs AABB-Union | 50.40% vs 39.20% | +11.20pp | [+5.66, +16.87]pp | +39/-11 | 0.0000902 | 0.00027 | 0.00063 |
+| A1 `hbev_notbl vs world_notbl` | 33.60% vs 30.80% | +2.80pp | [-0.90, +6.55]pp | +14/-7 | 0.1892 | — | 0.3785 |
+| A1 `world_tbl vs world_notbl` | 35.60% vs 30.80% | +4.80pp | [+0.81, +8.54]pp | +20/-8 | 0.0357 | — | 0.1428 |
+| A1 `hbev_tbl vs world_tbl` | 38.40% vs 35.60% | +2.80pp | [-0.81, +6.30]pp | +15/-8 | 0.2100 | — | 0.3785 |
+| A1 `hbev_tbl vs hbev_notbl` | 38.40% vs 33.60% | +4.80pp | [+0.41, +9.16]pp | +22/-10 | 0.0501 | — | 0.1503 |
+| A1 `hbev_tbl vs world_notbl` | 38.40% vs 30.80% | +7.60pp | [+2.98, +12.10]pp | +27/-8 | 0.0019 | 0.0038 | 0.0113 |
+| A0 dual vs single view, pre-refine | 41.60% vs 38.80% | +2.80pp | [+0.81, +5.31]pp | +7/-0 | 0.0156 | 0.0156 | 0.0781 |
+| A0 CoreRefine vs pre-refine dual | 42.40% vs 41.60% | +0.80pp | [+0.00, +2.05]pp | +2/-0 | 0.5000 | — | — |
 
-*Figure 5: Qualitative comparison on ScanRefer `q011` (chair) and `q010` (desk). Unaligned world-coordinate BEVs (center) suffer from rotational misalignment (`Pick #3`), whereas Camera-Heading-Up BEV alignment (right) enforces `Image Left = Camera Left`, yielding correct grounding (`Pick #2`).*
+**A2.** On identical 24-frame SAM 3 masks, the top-14 oracle improves under view consensus. Mean oracle IoU rises from 0.3818 to 0.4408. The methods return different mean cluster counts (5.956 vs 6.604), so the common cap leaves a potential candidate-count effect. A2 evaluates clustering as a whole.
 
----
+**A1.** The 2×2 design crosses world versus heading-up BEV with absence versus presence of a metric table on a frozen pool. Averaging each factor's two simple effects gives a pooled table effect of +4.80pp (CI [+1.49, +8.11]pp, scene sign-flip p = 0.0089) and a pooled heading-up effect of +2.80pp (CI [+0.20, +5.36]pp, p = 0.0643). The bootstrap interval and permutation test use different reference distributions. The difference of the two heading effects is +0.00pp (CI [-5.11, +5.04]pp). We observe no clear interaction. The wide interval allows meaningful interaction in either direction.
 
-## 6. Limitations and Future Work
+**A0 and multiplicity.** On the frozen selection path, dual-view verification adds seven hits before completion. The audit uses the recorded pre-refine miss for the missing single-view score on the empty pool at index 57. All three Holm-Bonferroni adjusted p-values in `primary_3_confirmatory` are below 0.05. In `displayed_7_family`, adding all four A1 simple effects leaves only A2 and A1 combined below 0.05. Evidence for dual-view verification depends on the family. The three experiments use different controls and their effects cannot be summed.
 
-1. **VLM Backbone Discrepancy Across Official vs. Local Runs:** `TAB-Official` uses `Qwen3-VL-32B-Instruct`, whereas our matched `TAB-Base`, `E2E-Frozen`, Suite A, and Suite C runs use `api:qwen3.5-35b-a3b`. On ScanRefer Dev-250, this difference induces a `-4.00pp` baseline shift (`41.20%` vs. `45.20%`). Evaluating `E2E-Frozen` directly on local `Qwen3-VL-32B-Instruct` via vLLM is low-cost (~900 calls) and will cleanly remove the remaining backbone offset. We also note that an early Nr3D `TAB-Base` run suffered a launch-directory bug preventing `SKILL.md` loading and was strictly quarantined rather than reported as a baseline.
-2. **Coarse Extent Tightness on Uniform 24-Frame Scans:** As shown in Section 5.4, uniform 24-frame coverage limits `@0.25` recall (`58.00%` vs. `71.20%`) and dense Nr3D `hard` performance (`42.1%`). A lightweight conditional zoom-in triggered strictly when global cluster margins are small represents a principled next step that preserves most of the `6.40×` speedup.
-3. **Unpaired Baseline Coverage on Disjoint Holdout & Nr3D (Compute/Cost Bound):** While Suite B completes a strictly scene-disjoint 250-query ScanRefer evaluation (`overlap = 0`, `38.40% Acc@0.5`, `p = 0.3621` vs. Dev-250), re-running API-based `TAB-Base` (~35–39 h and ~68k VLM calls per 250-query split) on Holdout-250 was omitted under compute-cost bounds (and the launch-directory-bugged Nr3D `TAB-Base` run was quarantined rather than reported). Consequently, comparisons of Holdout-250 and Nr3D-250 against `TAB-Base` and `TAB-Official` are explicitly labeled as cross-split references rather than same-split paired tests.
+![Figure 2. Clustering, spatial representation and verification](figures/fig2_suite_a_causal_ablations.png)
 
----
+*Figure 2: (a) Same-mask oracle recall at 0.5 and 0.25. (b) The frozen-pool factorial comparison for all 250 and 179 directional queries, with interaction +0.00pp, CI [-5.11, +5.04]pp. (c) Single-view and dual-view decisions before completion, then CoreRefine. Displayed p-values are unadjusted.*
+
+**R7 matched masks.** We reran the 24-frame base scan with cached parses, sharing masks across five clustering variants. There was no fallback or frame expansion. Eight queries produced no masks and count as misses. For each query, `eq_min` truncates every ranked list to the shortest available list under the common cap. This removes the advantage of returning more candidates.
+
+**Table 9: R7 component ablation on Dev-250 at 24 frames.** The first four rates are Oracle@0.5. Clusters are mean counts per query. The last two columns give VC-Full minus each comparator in pp, with scene-bootstrap 95% CI and nominal exact McNemar p.
+
+| Variant | Top-14 | `eq_min` | `at_k5` | `at_k10` | Clusters | Top-14 Δ [CI], p | `eq_min` Δ [CI], p |
+|---|---:|---:|---:|---:|---:|---|---|
+| `aabb_union` | 39.20% | 38.80% | 36.00% | 39.20% | 6.304 | +10.80 [+5.23, +16.55], 0.00027 | +9.20 [+3.57, +14.94], 0.0022 |
+| `vc_containment` | 48.00% | 46.80% | 42.40% | 47.20% | 9.348 | +2.00 [-1.20, +5.58], 0.2668 | +1.20 [-1.65, +4.33], 0.5488 |
+| `vc_no_depth` | 49.20% | 46.40% | 44.00% | 48.40% | 9.516 | +0.80 [-1.81, +3.61], 0.7539 | +1.60 [-0.77, +4.22], 0.2891 |
+| `vc_no_mutex` | 49.60% | 47.60% | 45.20% | 49.60% | 8.716 | +0.40 [-1.26, +2.21], 1.0000 | +0.40 [-1.65, +2.50], 1.0000 |
+| `vc_full` | 50.00% | 48.00% | 45.60% | 49.60% | 9.400 | — | — |
+
+VC-Full gains **+10.80pp** over AABB-Union at top-14 (+40/-13, p = 0.00027). With counts equalized, it retains **+9.20pp** (+38/-15, p = 0.0022). The strongest evidence favors the consensus graph as a whole. Removing the same-frame exclusion or depth buffer, or substituting containment scoring, costs 0.40–2.00pp at top-14. All three contrasts favor VC-Full under both budgets, but their intervals include zero. The data cannot resolve their individual contributions.
+
+**Table 10: R7 frame scaling on Dev-250 (`k_frames ∈ {12, 24, 48}`).** Each budget uses a separate base scan. The two methods share masks within a budget. All overlap measures use the best top-14 proposal, except `eq_min`, which equalizes the two list lengths per query. Masks and clusters are means per query.
+
+| Frames | Variant | Oracle@0.5 | Oracle@0.25 | mIoU | unique@0.5 | multiple@0.5 | `eq_min`@0.5 | Masks | Clusters |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 12 | `vc_full` | 37.60% | 59.60% | 0.3557 | 35.87% | 38.61% | 36.40% | 23.008 | 6.180 |
+| 12 | `aabb_union` | 32.80% | 59.20% | 0.3304 | 36.96% | 30.38% | 31.60% | 23.008 | 5.860 |
+| 24 | `vc_full` | 46.80% | 72.80% | 0.4323 | 43.48% | 48.73% | 44.40% | 45.220 | 9.932 |
+| 24 | `aabb_union` | 37.60% | 63.20% | 0.3760 | 43.48% | 34.18% | 37.20% | 45.220 | 6.528 |
+| 48 | `vc_full` | 54.80% | 79.20% | 0.4803 | 58.70% | 52.53% | 53.60% | 91.088 | 14.052 |
+| 48 | `aabb_union` | 42.40% | 68.40% | 0.4073 | 57.61% | 33.54% | 42.00% | 91.088 | 7.536 |
+
+**Paired VC-Full transitions.** At IoU 0.5, 24 vs 12 frames adds +9.20pp (+36/-13, CI [+3.73, +14.47]pp, p = 0.0014), 48 vs 24 adds +8.00pp (+33/-13, CI [+2.39, +13.77]pp, p = 0.0045) and 48 vs 12 adds +17.20pp (+52/-9, CI [+11.24, +23.22]pp, p = 1.80 × 10⁻⁸). At IoU 0.25 the corresponding gains are +13.20pp, +6.40pp and +19.60pp (all p < 0.002). The separate 24-frame sweep and component runs yield 117 and 125 VC-Full hits at 0.5, respectively. Both measure base scans. The full E2E-Frozen pipeline can revisit frames and retains 132 oracle hits (Table 11).
+
+**Coverage and instance separation.** More frames improve consensus coverage at both thresholds. On multiple queries, AABB-Union changes little from 24 to 48 frames (34.18% to 33.54%), while VC-Full reaches 52.53% (+18.99pp vs AABB-Union, +36/-6, CI [+10.94, +27.21]pp, p = 2.83 × 10⁻⁶). This supports the hypothesis that cross-view agreement reduces erroneous merges in denser scans. Oracle gains measure available proposals and leave the final selection problem open.
+
+![Figure 6. R1 stage profiling and R7 frontend controls](figures/fig6_r1_and_r7_controls.png)
+
+*Figure 6: (a) R1 exclusive mean stage times and shares of query time, with mean and maximum per-query peak VRAM. Speed and token ratios use TAB-Base. (b) R7 Oracle@0.5 on identical 24-frame masks at top-14 and equal per-query candidate counts. Labels compare VC-Full with AABB-Union using nominal exact McNemar tests. (c) Separate base-scan sweep at 12, 24 and 48 frames. Solid and dashed curves show VC-Full and AABB-Union, respectively. Endpoint labels give 48-frame recall.*
+
+### 5.4 Where localization fails
+
+**Table 11: E2E-Frozen pre-refine outcomes and subsequent threshold crossings at 0.5.** Conditional accuracy divides pre-refine hits by retained oracle hits. Backend misses, top-14 losses, coarse extents, misses below 0.25 and empty pools are mutually exclusive. The final two columns describe updates to the same queries.
+
+| Split and group | Pre hits / oracle | Backend misses | Top-14 loss | Coarse extent | Below 0.25 | Empty | CoreRefine rescues | Final hits / all |
+|---|---|---:|---:|---:|---:|---:|---|---|
+| Dev unique | 46/48 (95.8%) | 2 | 0 | 24 | 20 | 0 | +1 (idx = 101) | 47/92 |
+| Dev multiple | 58/84 (69.0%) | 26 | 6 | 34 | 33 | 1 | +1 (idx = 1) | 59/158 |
+| Holdout unique | 45/51 (88.2%) | 6 | 0 | 27 | 20 | 1 | 0 | 45/99 |
+| Holdout multiple | 50/73 (68.5%) | 23 | 2 | 38 | 38 | 0 | +1 (idx = 88) | 51/151 |
+
+A backend miss has a retained oracle hit but a failed pre-refine selection. Thus 58 + 26 = 84 on Dev multiple and 50 + 23 = 73 on Holdout multiple. Top-14 loss means a raw oracle hit vanished after retention. Among the remaining nonempty misses, coarse extent means best IoU in [0.25, 0.50), and below 0.25 means even the loose criterion failed. The latter group and empty pools limit loose-threshold recall. Coarse boxes can still pass at 0.25. We cannot attribute the paired deficit to frame count alone.
+
+CoreRefine moves Dev from 104 to 106 hits and Holdout from 95 to 96, with no downward crossings on either split. Separately, active search `rescue_triggered / succeeded` counts are Dev 1/0, Holdout 1/0 and Nr3D 4/3. Success here records a recovered prediction. No paired run disables active rescue, so its effect on accuracy is unknown.
+
+![Figure 3. Dev time and pre-refine error partitions](figures/fig3_scanrefer_pareto_and_errors.png)
+
+*Figure 3: (a) Dev Acc@0.5 against log-scaled mean latency, including aligned R1 (thinking off, 640px, 36.00% at 20.62 s/q) and E2E-Frozen (42.40% at 88.0 s/q), with summed times for hybrids and separate released and TAB paper Table 1 reference lines. The frontier joins displayed observations only. (b) Mutually exclusive pre-refine outcomes. Gray combines misses below 0.25 and empty pools. Labels give pre-refine hits divided by oracle hits. Each “+1 ref” marks one subsequent CoreRefine rescue.*
+
+### 5.5 Suite B. Scene-disjoint ScanRefer Holdout-250
+
+**Table 12: Unpaired E2E-Frozen splits and scene dependence of Acc@0.5.** ICC is the one-way ANOVA intraclass correlation. DEFF is the design effect and N_eff the effective query count.
+
+| Split | Scenes | Acc@0.5 | Acc@0.25 | mIoU | unique@0.5 | multiple@0.5 | ICC | DEFF | N_eff |
+|---|---:|---|---|---|---|---|---:|---:|---:|
+| Dev | 115 | 42.40% | 58.00% | 0.3547 | 51.09% | 37.34% | -0.012 | 1.00 | 250.0 |
+| Holdout | 26 | 38.40% | 58.40% | 0.3477 | 45.45% | 33.77% | 0.158 | 2.36 | 106.0 |
+
+We use $\mathrm{DEFF}=1+(\bar m-1)\max(0,\mathrm{ICC})$ with mean queries per scene $\bar m$ and $N_{\rm eff}=n/\mathrm{DEFF}$. The primary comparison independently resamples scenes within each split. Holdout minus Dev is **-4.00pp** (96 vs 106 hits, 95% CI [-14.83, +7.65]pp, centered two-sided bootstrap **p = 0.4806**). The earlier i.i.d. result (z = -0.911, p = 0.3621) ignores scene clustering. The wide interval leaves substantial degradation plausible.
+
+Of the holdout scenes, 18 also occur in Nr3D (42.86%, n = 182 queries). The eight unseen in both Dev and Nr3D score 26.47% (n = 68). Overlap minus unseen is +16.39pp query-weighted (CI [-0.85, +33.56]pp, scene permutation p = 0.1260) and +16.84pp scene-weighted (43.48% vs 26.65%, CI [+0.37, +33.68]pp, scene permutation p = 0.0959). Permuting whole-scene labels preserves group sizes and assumes exchangeability. Bootstrap intervals quantify sampling variation within the observed groups. With only eight scenes in the smaller group, both estimates are imprecise and overlap is observational.
+
+One `no_clusters` case counts as a miss. Four transient read timeouts recovered through automatic retries. Mean latency was 59.0 s/query versus 88.0 on Dev. Holdout wall-clock exceeded summed query durations by about 43.4 minutes. Fewer calls and output tokens, scene reuse and service variability could affect elapsed time. The logs cannot allocate the difference to individual stages or retries. No paired TAB-Base run exists here.
+
+### 5.6 Suite C. Nr3D transfer without retuning
+
+**Table 13: Nr3D instance identification and localization.** Match columns use ReferIt3D-Mesh-ID. IoU columns use the target box directly. The last two columns describe E2E-Frozen proposals and parsed explicit anchors.
+
+| Group | n | Official match | Frozen match | Official IoU≥0.5 | Frozen IoU≥0.5 | Raw pool >14 | Explicit anchors |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| All | 250 | 68.00% | 58.40% | 31.60% | 23.20% | — | — |
+| Easy | 136 | 72.06% | 72.06% | 30.88% | 27.94% | 4.4% | 75.0% |
+| Hard | 114 | 63.16% | 42.11% | 32.46% | 17.54% | 16.7% | 77.2% |
+| View-dependent | 96 | 62.50% | 56.25% | 33.33% | 27.08% | 8.3% | 76.0% |
+| View-independent | 154 | 71.43% | 59.74% | 30.52% | 20.78% | 11.0% | 76.0% |
+| Dev overlap | 210 | 68.57% | 58.10% | 31.90% | 22.86% | — | — |
+| Unseen relative to Dev | 40 | 65.00% | 60.00% | 30.00% | 25.00% | — | — |
+
+E2E-Frozen matches 146/250 instances (Wilson 95% CI [52.21%, 64.34%]) versus 170/250 for TAB-Official. Acc@0.25 is 44.40% vs 57.20% and mIoU is 0.2486 vs 0.3196. The 58 IoU≥0.5 hits and 146 instance matches are marginal counts. We lack per-query mesh decisions for a new paired test. The alignment audit found `duplicate_official_keys = 2`. It uses the last exact key and falls back to the first normalized key.
+
+The hard group's `raw_gt_14_trunc_rate` is 16.7%, nearly four times the easy group's 4.4%. This measures raw count above the cap, without showing which target was lost. The instance-match gap relative to TAB-Official is larger for view-independent than view-dependent queries (-11.69pp vs -6.25pp). Raw overflow is also more frequent (11.0% vs 8.3%). Both groups have nonempty anchor lists throughout, including defaults, and approximately 76% contain explicit anchors. These fields measure presence only. They cannot establish correct landmark detection or explain the gap causally.
+
+![Figure 4. Nr3D identification and recorded API usage](figures/fig4_nr3d_and_cost_ledger.png)
+
+*Figure 4: (a) Official instance match with Wilson 95% error bars. “No Observed Drop (n=40)” compares 60.0% on unseen queries (CI [44.60%, 73.65%]) with 58.1% on Dev-overlap queries. This small sample cannot establish equivalence. (b) VLM calls on a log scale. (c) Grouped log-scale bars for Input vs Output/Thinking tokens. Only Dev has paired TAB-Base usage.*
+
+### 5.7 Negative VLM Arbitration Lessons
+
+An earlier Dev probe asked a VLM to arbitrate 116 low-overlap pairs from TAB-Base and v2.1. Within this subset the marginal hit-rate ratio favored TAB-Base by **4.1:1**. The geometric policy kept TAB-Base on these pairs and achieved 45.60% overall. Substituting a box-only judge reduced overall accuracy to 43.60%. Requiring crop evidence against the incumbent before switching yielded 44.00%.
+
+Under this asymmetry, even a modest rate of switching away from correct active predictions can erase the gain from fixing rarer errors. A visually plausible crop also gives limited evidence about depth extent. The uncalibrated judge had no explicit estimate of the conditional risk of switching. This explanation is a hypothesis about v2.1. The same arbitration experiment has not been run for v6.3.
+
+### 5.8 Diagnostic Dual-Paradigm Geometric Overlap Probe
+
+**Table 14: Offline Dev-only policy changes with TAB-Base and v6.3.** The first three rows change only the high-overlap branch. The last averages all valid pairs.
+
+| Policy | High-overlap choice | Acc@0.5 | Acc@0.25 | mIoU |
+|---|---|---:|---:|---:|
+| `standard_e2e` | E2E | 46.80% | 66.40% | 0.3994 |
+| `swap_tab` | TAB | 42.00% | 65.60% | 0.3999 |
+| `swap_avg` | Mean | 44.00% | 66.40% | 0.4023 |
+| `always_avg` | Mean | 35.60% | 56.40% | 0.3415 |
+
+With the standard policy, the high, middle and low branches contribute 84/123, 8/21 and 25/104 hits respectively. Neither of the two unavailable pairs scores a hit. For thresholds (0.20, 0.40), (0.25, 0.45), (0.30, 0.50), (0.35, 0.55) and (0.40, 0.60), v6.3 Acc@0.5 is respectively 46.40%, 46.80%, 46.80%, 45.60% and 46.00%. The preferred policy depends on the metric.
+
+At (0.30, 0.50), Geo-Refine vs TAB-Base gives +5.60pp for v6.3 (117/250, +17/-3, CI [+2.02, +9.47]pp, exact McNemar p = 0.0026) and +4.40pp for v2.1 (114/250, +13/-2, CI [+1.22, +8.30]pp, p = 0.0074). Both hybrids score 64.13% (59/92) on unique queries. They share 57 hits, with v2.1-only indices [24, 52] and v6.3-only indices [28, 137]. The tests are exploratory given the Dev policy sweep. The probe has no Holdout validation.
+
+### 5.9 Qualitative visualization
+
+The chair description uses “furthest to the left” and the desk description adopts the viewpoint of someone entering the room. Keeping camera forward at the top makes the relevant left/right ordering easier to inspect. These examples illustrate the coordinate change. Table 8 estimates its average effect.
+
+![Figure 5. A chair and a desk in first-person and overhead views](figures/fig5_qualitative_heading_bev.png)
+
+*Figure 5: ScanRefer q011 (chair, top) and q010 (desk, bottom). Left shows the first-person view. The world BEV (center) selects #3 in both cases. The heading-up BEV (right) selects the target #2, with E2E IoUs of 0.731 and 0.575 respectively.*
+
+## 6. Limitations and broader impact
+
+### 6.1 Limitations and pending control
+
+R1 clarifies the inference trade-off (DA-C1). The consensus pipeline replaces many low-budget calls with fewer calls and spends more on each main decision in E2E-Frozen. Reducing that budget preserves the latency advantage but lowers accuracy, especially on multiple queries. Jointly changing thinking, resolution and token limits leaves their separate effects unresolved. TAB-Official also uses a different backbone. **Only R2** remains prepared and pending 80 GB cloud execution. It will evaluate local `Qwen/Qwen3-VL-32B-Instruct` through vLLM on Dev and Nr3D.
+
+R7 shows that the consensus advantage survives equal candidate counts and that 24 frames limit base-scan coverage. The widening multiple-query gap is consistent with fewer erroneous merges, although the sweep does not count merge errors directly. Neither control fully explains lower Dev Acc@0.25 or poor box tightness on hard Nr3D queries. Holdout and Nr3D lack paired TAB-Base baselines. Holdout contains only 26 scenes (DEFF = 2.36), and repeated Dev selection may favor optimistic estimates.
+
+### 6.2 Broader Impact, Stakeholders, and Deployment Safeguards
+
+People issuing instructions, residents captured by indoor cameras and operators of embodied systems face different risks. The evaluations lack non-English instructions. Language-specific parsing and camera-relative conventions require validation with speakers before multilingual use. Static scans assume that observations at different times describe the same scene. Moving people or furniture can invalidate that assumption. Calibrated RGB-D poses and `axisAlignment` are prerequisites here. Gravity alone does not establish the evaluated reference frame.
+
+Thin, flat tabletops can yield partial boxes. Windows flush with a wall can lose depth support or merge into the wall. Both errors can mislead a robot about clearance. An embodied interface should enforce an explicit abstention contract. On `no_clusters`, return no target and inhibit the requested action until new observations or human confirmation resolve the failure. Even a returned box needs an independent clearance check before motion.
+
+Residential RGB may expose occupants, possessions and readable documents. Collection and remote processing should require appropriate consent, data minimization, access controls, retention limits and a deletion process. Prefer local processing where possible, redact identifying content before sharing, and release only artifacts allowed by the data licenses.
 
 ## 7. Conclusion
 
-We presented an empirical audit and training-free architectural decoupling for zero-GT-mesh 3D visual grounding. By distinguishing multi-instance relational disambiguation from local single-object geometric fitting, we demonstrated that a depth-buffered View-Consensus 3D frontend paired with a Camera-Heading-Up spatial harness outperforms matched active tool exploration on ScanRefer Dev-250 (`42.40%` vs. `41.20%`, **+5.70pp** on `multiple`) at **6.40× lower latency** and **81.7× fewer VLM calls**. Full-250 matched-pool causal ablations verify orthogonal gains from view-consensus clustering (**+11.20pp**), Heading-Up spatial representations (**+7.60pp**, interaction `+0.00pp`), and adaptive dual-view checks (**+2.80pp**), while a strictly scene-disjoint ScanRefer holdout (`n = 250`, 26 unseen scenes, 0 overlap) confirms zero overfitting (`38.40% Acc@0.5`, `p = 0.3621` vs. Dev-250; `58.40% Acc@0.25`; `69.9%` conditional `multiple` accuracy at `59.0 s/q`) and complete 250-query Nr3D evaluation confirms zero-tuning cross-dataset transfer (`72.1%` tying official on `easy`; `60.0%` on unseen scenes).
+E2E-Frozen reduced mean latency **6.40×** on paired Dev-250. At IoU 0.5, 42.40% versus 41.20% (+1.20pp, CI [-5.91, +8.16]pp, p = 0.8043) leaves the direction of the accuracy effect unresolved. Significant losses at IoU 0.25 and in mean IoU make box quality a priority.
 
----
+The completed, independently recomputed R1 and R7 controls locate two limits. **Selection depends on the inference budget.** Replacing 68,143 non-thinking calls with fewer high-resolution reasoning calls trades computation per decision for accuracy. At TAB-Base's main limits (`TAB_THINKING=0`, 640px, 1024 max tokens), R1 takes 20.62 s/q (27.31× faster) and uses 1.68M tokens (62.05× fewer total, 20.00× fewer output). Its 36.00% Acc@0.5 is -5.20pp vs TAB-Base (p = 0.1480) and -6.40pp vs E2E-Frozen (p = 0.0037), including -8.23pp on multiple queries (p = 0.0072).
+
+**Proposal coverage depends on the views available.** R7's top-14 consensus gain (+10.80pp, p = 0.00027) persists with equal counts (48.00% vs 38.80%, +9.20pp, p = 0.0022). Across 12/24/48 frames, consensus Oracle@0.5 reaches 37.60%, 46.80% and 54.80%, and Oracle@0.25 reaches 59.60%, 72.80% and 79.20%. The 48-frame multiple result (52.53% vs 33.54%, +18.99pp) suggests consensus helps preserve separate instances in dense scans. Development selection and a small clustered holdout limit generalization. Only R2, the local Qwen3-VL-32B-Instruct comparison, awaits 80 GB cloud execution.
 
 ## References
 
-- Achlioptas, P., Abdelreheem, A., Xia, F., Elhoseiny, M., & Guibas, L. (2020). ReferIt3D: Neural Listeners for Fine-Grained 3D Object Identification in Real-World Scenes. *ECCV 2020*.
-- Chen, D. Z., Chang, A. X., & Nießner, M. (2020). ScanRefer: 3D Object Localization in RGB-D Scans using Natural Language. *ECCV 2020*.
-- Li, R., Li, S., Kong, L., Yang, X., & Liang, J. (2025). SeeGround: See and Ground for Zero-Shot Open-Vocabulary 3D Visual Grounding. *CVPR 2025*.
-- Wang, H., Lin, Z., Xu, Z., & Huang, L. (2026). Think, Act, Build: An Agentic Framework with Vision Language Models for Zero-Shot 3D Visual Grounding. *EMNLP 2026* (`arXiv:2604.00528`).
-- Xu, R., Huang, Z., Wang, T., Chen, Y., Pang, J., & Lin, D. (2024). VLM-Grounder: A VLM Agent for Zero-Shot 3D Visual Grounding. *CoRL 2024*.
-- Yan, M., Zhang, J., Zhu, Y., & Wang, H. (2024). MaskClustering: View Consensus based Mask Graph Clustering for Open-Vocabulary 3D Instance Segmentation. *CVPR 2024*.
-- Yuan, Z., Ren, J., Feng, C.-M., Zhao, H., Cui, S., & Li, Z. (2024). Visual Programming for Zero-shot Open-Vocabulary 3D Visual Grounding. *CVPR 2024*.
+1. Achlioptas, P., Abdelreheem, A., Xia, F., Elhoseiny, M., & Guibas, L. (2020). ReferIt3D: Neural Listeners for Fine-Grained 3D Object Identification in Real-World Scenes. *ECCV 2020*.
+2. Bai, S., et al. (2025). Qwen3-VL Technical Report. *arXiv preprint*.
+3. Carion, N., et al. (2025). SAM 3: Segment Anything with Concepts. *arXiv preprint*.
+4. Chen, B., Xu, Z., Kirmani, S., Ichter, B., Sadigh, D., Guibas, L., & Xia, F. (2024). SpatialVLM: Endowing Vision-Language Models with Spatial Reasoning Capabilities. *CVPR 2024*.
+5. Chen, D. Z., Chang, A. X., & Nießner, M. (2020). ScanRefer: 3D Object Localization in RGB-D Scans using Natural Language. *ECCV 2020*.
+6. Chen, S., Guhur, P.-L., Tapaswi, M., Schmid, C., & Laptev, I. (2022). Language Conditioned Spatial Relation Reasoning for 3D Object Grounding. *NeurIPS 2022*.
+7. Dai, A., Chang, A. X., Savva, M., Halber, M., Funkhouser, T., & Nießner, M. (2017). ScanNet: Richly-annotated 3D Reconstructions of Indoor Scenes. *CVPR 2017*.
+8. Fang, J., et al. (2024). Transcrib3D: 3D Referring Expression Resolution through Large Language Models. *IROS 2024*.
+9. Gu, Q., et al. (2024). ConceptGraphs: Open-Vocabulary 3D Scene Graphs for Perception and Planning. *ICRA 2024*.
+10. Jain, A., Gkanatsios, N., Mediratta, I., & Fragkiadaki, K. (2022). Bottom Up Top Down Detection Transformers for Language Grounding in Images and Point Clouds. *ECCV 2022*.
+11. Kirillov, A., et al. (2023). Segment Anything. *ICCV 2023*.
+12. Li, R., Li, S., Kong, L., Yang, X., & Liang, J. (2025). SeeGround: See and Ground for Zero-Shot Open-Vocabulary 3D Visual Grounding. *CVPR 2025*.
+13. Takmaz, A., Fedele, E., Sumner, R. W., Pollefeys, M., Tombari, F., & Engelmann, F. (2023). OpenMask3D: Open-Vocabulary 3D Instance Segmentation. *NeurIPS 2023*.
+14. Wang, H., Lin, Z., Xu, Z., & Huang, L. (2026). Think, Act, Build: An Agentic Framework with Vision Language Models for Zero-Shot 3D Visual Grounding. *EMNLP 2026* (`arXiv:2604.00528`).
+15. Werby, A., Huang, C., Büchner, M., Valada, A., & Burgard, W. (2024). HOV-SG: Hierarchical Open-Vocabulary 3D Scene Graphs for Language-Grounded Robot Navigation. *RSS 2024*.
+16. Xu, R., Huang, Z., Wang, T., Chen, Y., Pang, J., & Lin, D. (2024). VLM-Grounder: A VLM Agent for Zero-Shot 3D Visual Grounding. *CoRL 2024*.
+17. Yan, M., Zhang, J., Zhu, Y., & Wang, H. (2024). MaskClustering: View Consensus based Mask Graph Clustering for Open-Vocabulary 3D Instance Segmentation. *CVPR 2024*.
+18. Yang, J., et al. (2024). LLM-Grounder: Open-Vocabulary 3D Visual Grounding with Large Language Model as an Agent. *ICRA 2024*.
+19. Yang, J., Yang, S., Gupta, A. W., Han, R., Fei-Fei, L., & Xie, S. (2025). Thinking in Space: How Multimodal Large Language Models See, Remember, and Recall Spaces. *CVPR 2025*.
+20. Yuan, Z., Ren, J., Feng, C.-M., Zhao, H., Cui, S., & Li, Z. (2024). Visual Programming for Zero-shot Open-Vocabulary 3D Visual Grounding. *CVPR 2024*.
+21. Zhang, S., et al. (2024). Agent3D-Zero: An Agent for Zero-shot 3D Understanding. *ECCV 2024*.
+22. Zhou, Q.-Y., Park, J., & Koltun, V. (2018). Open3D: A Modern Library for 3D Data Processing. *arXiv:1801.09847*.

@@ -1,0 +1,12 @@
+=== R7 | mode=components VLM=off idx=0,1,2,3,4,5,6,7 auto_shutdown=0 ===
+[R7] /root/autodl-tmp/e2e_results/r7_frontend_ablation/components/cached_parse/smoke/components_k24.jsonl run_id=6c6bca624a5c1f0e completed=0/8
+Loading weights:   0%|          | 0/1468 [00:00<?, ?it/s]Loading weights:  28%|██▊       | 409/1468 [00:00<00:00, 4035.57it/s]Loading weights:  55%|█████▌    | 813/1468 [00:00<00:00, 1837.07it/s]Loading weights:  72%|███████▏  | 1058/1468 [00:00<00:00, 1530.51it/s]Loading weights:  85%|████████▍ | 1244/1468 [00:00<00:00, 1359.27it/s]Loading weights:  95%|█████████▌| 1398/1468 [00:00<00:00, 1182.15it/s]Loading weights: 100%|██████████| 1468/1468 [00:01<00:00, 1447.64it/s]
+[R7] k=24 idx=3 masks=7 min_c=2
+[R7] k=24 idx=0 masks=232 min_c=18
+[R7] k=24 idx=2 masks=0 min_c=0
+[R7] k=24 idx=1 masks=14 min_c=10
+[R7] k=24 idx=7 masks=2 min_c=2
+[R7] k=24 idx=4 masks=37 min_c=9
+[R7] k=24 idx=5 masks=43 min_c=5
+[R7] k=24 idx=6 masks=31 min_c=3
+R7_ABLATION_DONE

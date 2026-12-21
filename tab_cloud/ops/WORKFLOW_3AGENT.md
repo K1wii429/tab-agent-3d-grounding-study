@@ -69,7 +69,7 @@
   --out "TAB-3D-Grounding-Project\tab_cloud\ops\codex_tasks\CODEX_REPORT_<id>.md"
 ```
 
-可追加 `--dry-run` 仅检查解析到的 `codex.exe` 路径与完整命令，或追加 `--model <name>` 指定模型。
+可追加 `--dry-run` 仅检查解析到的 `codex.exe` 路径与完整命令。默认使用 `--model gpt-6.3-astra` 与 `--reasoning-effort high`，也可通过这两个参数按需覆盖。
 
 ## 5. 验收闸门清单
 

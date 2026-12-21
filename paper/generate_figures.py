@@ -1,24 +1,24 @@
 # -*- coding: utf-8 -*-
 """Generate publication-quality 300 DPI figures (PNG + PDF) for the revised main-conference paper.
 
-All empirical metrics are computed directly from the archived JSONL / summary files
-to guarantee 100% numeric fidelity between experiments, tables, and visual plots.
+Figures 1-4 and 6 use only the revision audit for measured results. The paper's
+published reference line and the qualitative examples are external context.
 """
 import json
+import math
 import os
-import re
-import statistics as st
+
 import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
 from matplotlib.patches import FancyBboxPatch
 from PIL import Image
 
 OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'figures')
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-os.makedirs(OUT_DIR, exist_ok=True)
+AUDIT_PATH = os.path.join(ROOT, 'tab_cloud', 'e2e_results', 'audit_r1_revision.json')
+VERSIONS = ('v2.1', 'v4.3', 'v5.2', 'v6.3')
 
 plt.rcParams.update({
     'font.family': 'sans-serif',
@@ -50,23 +50,6 @@ C_GREEN = '#15803D'
 C_GRID = '#E2E8F0'
 
 
-def iou_3d(g, p):
-    if g is None or p is None:
-        return 0.0
-    g = np.asarray(g, float).reshape(-1)
-    p = np.asarray(p, float).reshape(-1)
-    if g.size != 6 or p.size != 6 or not (np.isfinite(g).all() and np.isfinite(p).all()):
-        return 0.0
-    if np.any(g[3:] <= 0) or np.any(p[3:] <= 0):
-        return 0.0
-    g0, g1 = g[:3] - g[3:] / 2.0, g[:3] + g[3:] / 2.0
-    p0, p1 = p[:3] - p[3:] / 2.0, p[:3] + p[3:] / 2.0
-    inter = np.maximum(0.0, np.minimum(g1, p1) - np.maximum(g0, p0))
-    vi = float(inter.prod())
-    den = float(g[3:].prod()) + float(p[3:].prod()) - vi
-    return vi / den if den > 0 else 0.0
-
-
 def style_ax(ax, grid_axis='y'):
     ax.spines['top'].set_visible(False)
     ax.spines['right'].set_visible(False)
@@ -76,6 +59,7 @@ def style_ax(ax, grid_axis='y'):
 
 
 def save_both(fig, stem):
+    os.makedirs(OUT_DIR, exist_ok=True)
     png_p = os.path.join(OUT_DIR, f'{stem}.png')
     pdf_p = os.path.join(OUT_DIR, f'{stem}.pdf')
     fig.savefig(png_p, dpi=300, bbox_inches='tight', pad_inches=0.08)
@@ -84,17 +68,91 @@ def save_both(fig, stem):
     print(f'[saved] {png_p} & .pdf')
 
 
-def load_jsonl_by_idx(rel_path):
-    p = os.path.join(ROOT, rel_path)
-    rows = [json.loads(l) for l in open(p, encoding='utf-8') if l.strip()]
-    return {int(r['idx']): r for r in rows}
+def load_audit():
+    with open(AUDIT_PATH, encoding='utf-8') as src:
+        audit = json.load(src)
+    if audit['schema_version'] != '1.0':
+        raise ValueError(f"Unsupported audit schema: {audit['schema_version']!r}")
+    return audit
+
+
+def positive(value, field):
+    if not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
+        raise ValueError(f'{field} must be positive, got {value!r}')
+    return value
+
+
+def pct(ratio):
+    if not isinstance(ratio, (int, float)) or not 0 <= ratio <= 1:
+        raise ValueError(f'Expected a fraction in [0, 1], got {ratio!r}')
+    return 100.0 * ratio
+
+
+def dev_runs(audit):
+    base = audit['paired_statistics']['v6.3 vs TAB-Base']['acc50']
+    n = positive(base['n'], 'paired Dev n')
+    hours = positive(audit['token_accounting']['dev_base']['compute_sum_h'], 'Base hours')
+    base_seconds = hours * 3600 / n
+    history = {row['version']: row for row in audit['version_history']['versions']}
+    runs = {}
+    for version in VERSIONS:
+        row = history[version]
+        if not row['comparable_to_full250'] or row['n'] != n:
+            raise ValueError(f'{version} does not cover the paired Dev split')
+        runs[version] = (positive(row['mean_elapsed_s'], version), pct(row['acc50']))
+    return base_seconds, runs
+
+
+def dev_costs(audit):
+    ledger = audit['token_accounting']
+    base, dev = ledger['dev_base'], ledger['dev_v63']
+    calls = positive(base['calls'], 'Base calls') / positive(dev['calls'], 'Dev calls')
+    savings = dev['savings_factor']
+    total = positive(base['total_tokens'], 'Base tokens') / positive(dev['total_tokens'], 'Dev tokens')
+    if not math.isclose(total, positive(savings['1'], 'token savings')):
+        raise ValueError('Paired Dev total token ratio disagrees with savings_factor[1]')
+    return (calls, total, positive(savings['4'], 'C(r=4)'),
+            positive(dev['output_ratio_vs_base'], 'output ratio'))
+
+
+def suite_contrasts(suite):
+    backend = suite['a1_backend_2x2']
+    return (suite['a2_clustering']['vc_vs_aabb']['acc50'],
+            backend['contrasts']['hbev_tbl vs world_notbl']['acc50'],
+            suite['a0_dual_view']['dv_vs_sv']['acc50'])
+
+
+def interaction_text(suite):
+    interaction = suite['a1_backend_2x2']['interaction']
+    lo, hi = interaction['ci95_pp']
+    return f"{interaction['interaction_pp']:+.2f}pp, CI [{lo:+.2f}, {hi:+.2f}]pp"
+
+
+def gain_text(stats):
+    return (f"{stats['diff_pp']:+.2f}pp (+{stats['b_wins']}/-{stats['c_wins']}, "
+            f"p={stats['mcnemar_exact_p']:.4f})")
 
 
 # -------------------------------------------------------------------------
 # Figure 1: Paradigm Decoupling & Two-Module Training-Free Architecture
 # -------------------------------------------------------------------------
-def make_fig1():
-    fig, ax = plt.subplots(figsize=(14.4, 5.6))
+def make_fig1(audit, geo_p):
+    pair = audit['paired_statistics']['v6.3 vs TAB-Base']
+    dev, mult = pair['acc50'], pair['multiple50']
+    base_s, runs = dev_runs(audit)
+    speedup = base_s / runs['v6.3'][0]
+    base_calls = audit['token_accounting']['dev_base']['calls']
+    calls, tokens, _, _ = dev_costs(audit)
+    suite = audit['suite_a']
+    a2, a1, a0 = suite_contrasts(suite)
+    geo = audit['geo_refine']['v6.3']['strategies']['standard_e2e']
+    holdout = audit['cluster_diagnostics']['holdout']
+    nr = audit['nr3d']['E2E-Frozen']
+    easy = nr['easy']['official_match']
+    tie = ' tie' if easy == audit['nr3d']['TAB-Official']['easy']['official_match'] else ''
+
+    fig, ax = plt.subplots(figsize=(14.4, 5.9))
+    fig.subplots_adjust(left=0.01, right=0.99, bottom=0.01, top=0.99)
     ax.set_xlim(0, 108)
     ax.set_ylim(0, 45)
     ax.axis('off')
@@ -129,23 +187,22 @@ def make_fig1():
 
     box(2.5, 31.8, 29.0, 6.4, '#FFFFFF', '#94A3B8', title='Input: Posed RGB-D Stream + Query',
         title_size=9.1,
-        lines=['100% Training-Free, Zero GT 3D Mesh / Proposals', 'TAB-Base cost: 563.1 s/q, 68,143 VLM calls (250q)'],
+        lines=['Training-free, no GT mesh or proposals',
+               f"TAB-Base (Dev-{dev['n']}): {base_s:.1f} s/q, {base_calls:,} VLM calls"],
         line_size=7.7)
 
     box(2.5, 18.2, 29.0, 10.6, '#FEE2E2', C_RED, title='Frontend: Clutter & Viewpoint Sparsity',
         title_color='#991B1B', title_size=9.1,
-        lines=['Co-visible good frames: 3.06% (fail) vs 4.01%',
-               'Heuristic frame filters = random (~5.1%)',
-               'Intra-class clutter: 5.42 vs 3.14 masks/frame',
-               'Cross-view ID fragmentation in tracking'],
+        lines=['Sparse co-visible views of targets and anchors',
+               'Similar instances compete within each frame',
+               'Cross-view tracking can fragment object IDs'],
         line_size=7.6)
 
     box(2.5, 4.0, 29.0, 11.0, '#FEF2F2', C_RED, title='Backend: 2D Perspective Disambiguation',
         title_color='#991B1B', title_size=9.1,
-        lines=['GT 3D instances projected to 1st-person RGB:',
-               '52 hard failures = 32.7% vs 31.7% random',
-               '2D overlays lose camera-relative L/R & depth',
-               'TAB-Base multiple@0.5 = 31.65% (50/158)'],
+        lines=['Perspective overlays can obscure depth',
+               'and camera-relative left/right relations',
+               f"TAB-Base multiple@0.5: {mult['b_pct']:.2f}% ({mult['b_hits']}/{mult['n']})"],
         line_size=7.6)
 
     arrow(17.0, 31.6, 17.0, 29.1, '#64748B', 1.4)
@@ -164,11 +221,14 @@ def make_fig1():
         line_size=7.7)
     box(61.6, 25.8, 21.8, 12.2, '#FFFFFF', C_BLUE, title='Mutex View-Consensus Graph',
         title_color='#1E40AF',
-        lines=['VC graph (tau=0.55, gap<=0.45m)', 'Hard same-frame mutex constraint', 'SOR + DBSCAN + M2 monotonic slots', 'Suite A: +11.20pp Oracle@0.5 (p=0.0001)'],
+        lines=['VC graph (tau=0.55, gap<=0.45m)', 'Hard same-frame mutex constraint', 'SOR + DBSCAN + M2 monotonic slots',
+               f"[A2] Oracle@0.5 {a2['diff_pp']:+.2f}pp (p={a2['mcnemar_exact_p']:.4f})"],
         line_size=7.7)
     box(86.0, 25.8, 18.8, 12.2, '#DBEAFE', '#1E40AF', lw=1.7, title='Optional Dual-Hybrid',
         title_color='#1E3A8A',
-        lines=['Geo-Refine w/ TAB-Base B_tab', 'IoU>=0.50 -> B_e2e; [0.3,0.5) avg', 'ScanRefer 250 acc@0.5:', '41.20% -> 46.80% (p=0.0026)'],
+        lines=['Geo-Refine (v6.3) + TAB-Base', 'IoU ≥ 0.50: E2E, [0.3, 0.5): avg',
+               f"Dev-{dev['n']} Acc@0.5 vs TAB-Base",
+               f"{dev['b_pct']:.2f}% → {pct(geo['acc50']):.2f}% ({geo_p})"],
         line_size=7.7)
 
     arrow(32.0, 23.6, 38.1, 31.6, C_BLUE, 1.8)
@@ -188,12 +248,22 @@ def make_fig1():
         line_size=7.7)
     box(61.6, 4.4, 21.8, 12.2, '#FFFFFF', C_TEAL, title='Metric Table + Adaptive Dual',
         title_color='#115E59',
-        lines=['L/R & Near/Far ranks + 3D dims', 'Suite A 2x2: +7.60pp (int. +0.00pp)', 'Dual-View 4th image (+2.80pp, +7/-0)', 'Conservative Stage-3 CoreRefine'],
+        lines=['L/R and depth ranks + 3D dimensions',
+               f"[A1] Total gain {a1['diff_pp']:+.2f}pp",
+               f"Interaction {interaction_text(suite)}",
+               f"[A0] Dual view {a0['diff_pp']:+.2f}pp (+{a0['b_wins']}/-{a0['c_wins']})",
+               'Conservative Stage-3 CoreRefine'],
         line_size=7.7)
     box(86.0, 4.4, 18.8, 12.2, '#CCFBF1', '#115E59', lw=1.8, title='E2E-Frozen (Standalone)',
         title_color='#134E4A',
-        lines=['Dev: 42.40% (mult +5.70pp)', '6.40x faster, 81.7x fewer calls', 'Holdout: 38.40% @ 59.0 s/q', 'Nr3D: 58.40% (easy 72.1% tie)'],
+        lines=[f"Dev: {dev['a_pct']:.2f}% (mult {mult['diff_pp']:+.2f}pp)",
+               f'{speedup:.2f}x faster | {calls:.1f}x fewer calls',
+               f"Holdout ({holdout['n_scenes']} unseen): {pct(holdout['acc50']):.2f}%",
+               f"Nr3D: {pct(nr['overall']['official_match']):.2f}% (easy {pct(easy):.1f}%{tie})"],
         line_size=7.4)
+
+    ax.text(95.4, 3.15, f'Paired Dev: {tokens:.1f}x fewer total tokens',
+            ha='center', va='center', fontsize=7.5, fontweight='bold', color='#115E59')
 
     arrow(32.0, 9.5, 38.1, 10.5, C_TEAL, 1.8)
     arrow(59.3, 10.5, 61.3, 10.5, C_TEAL, 1.6)
@@ -209,46 +279,56 @@ def make_fig1():
 # -------------------------------------------------------------------------
 # Figure 2: Suite A Full-250 Causal Ablations (Frontend, 2x2 Backend, Dual-View)
 # -------------------------------------------------------------------------
-def make_fig2():
+def make_fig2(audit):
+    suite = audit['suite_a']
+    a2, a1, a0 = suite_contrasts(suite)
+    clustering = suite['a2_clustering']
+    methods = [clustering[key] for key in ('AABB-Union', 'View-Consensus')]
+    cells = suite['a1_backend_2x2']['cells']
+    backend = [cells[key] for key in ('world_notbl', 'hbev_notbl', 'world_tbl', 'hbev_tbl')]
+    dual = suite['a0_dual_view']
+    views = [dual[key] for key in ('single_view_pre', 'dual_view_pre', 'dual_view_core_refine')]
+
     fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(14.4, 4.9), gridspec_kw={'width_ratios': [0.92, 1.38, 1.0]})
-    fig.subplots_adjust(wspace=0.28)
+    fig.subplots_adjust(left=0.05, right=0.99, wspace=0.28)
 
     # Panel (a): Matched-Mask Frontend Clustering (A2)
     style_ax(ax1, 'y')
     labels_a = ['AABB-Union\n(IoU >= 0.25)', 'View-Consensus\n(Ours)']
     x_a = np.arange(2)
     w_a = 0.33
-    o50 = [39.20, 50.40]
-    o25 = [62.80, 72.40]
-    b1 = ax1.bar(x_a - w_a / 2, o50, w_a, label='Oracle@0.5', color=[C_SLATE, C_BLUE], edgecolor='white')
-    b2 = ax1.bar(x_a + w_a / 2, o25, w_a, label='Oracle@0.25', color=['#94A3B8', C_SKY], edgecolor='white')
+    o50 = [pct(row['oracle50']) for row in methods]
+    o25 = [pct(row['oracle25']) for row in methods]
+    b1 = ax1.bar(x_a - w_a / 2, o50, w_a, label='Oracle@0.5', color=C_BLUE, edgecolor='white')
+    b2 = ax1.bar(x_a + w_a / 2, o25, w_a, label='Oracle@0.25', color=C_SKY, edgecolor='white')
     for rect, val in list(zip(b1, o50)) + list(zip(b2, o25)):
         ax1.text(rect.get_x() + rect.get_width() / 2, val + 1.2, f'{val:.1f}%',
                  ha='center', va='bottom', fontsize=8.3, fontweight='bold', color='#0F172A')
-    ax1.annotate('+11.20pp (@0.5)\n+39/-11, p=0.0001', xy=(0.84, 56.5), xytext=(0.15, 76.0),
-                 ha='center', fontsize=7.9, fontweight='bold', color=C_NAVY,
-                 bbox=dict(boxstyle='round,pad=0.3', facecolor='#EFF6FF', edgecolor=C_BLUE),
-                 arrowprops=dict(arrowstyle='->', color=C_BLUE, lw=1.3))
+    ax1.text(0.5, 0.815, gain_text(a2) + ' @0.5', transform=ax1.transAxes,
+             ha='center', va='center', fontsize=8.0, fontweight='bold', color=C_NAVY,
+             bbox=dict(boxstyle='round,pad=0.35', facecolor='#EFF6FF', edgecolor=C_BLUE))
     ax1.set_xticks(x_a)
     ax1.set_xticklabels(labels_a, fontsize=8.8)
     ax1.set_ylim(0, 102)
     ax1.set_ylabel('Candidate Pool Oracle Recall (%)')
-    ax1.set_title('(a) [A2] Same-Mask Clustering (n=250)', fontweight='bold', pad=10)
-    ax1.legend(loc='upper right', frameon=True, facecolor='white', edgecolor='#CBD5E1')
+    ax1.set_title(f"(a) [A2] Same-Mask Clustering (n={a2['n']})", fontweight='bold', pad=10)
+    ax1.legend(loc='upper center', ncol=2, frameon=True, facecolor='white', edgecolor='#CBD5E1')
 
     # Panel (b): Matched-Pool 2x2 Backend Ablation (A1)
     style_ax(ax2, 'y')
     arms = ['World BEV\nNo Table', 'Heading-Up\nNo Table', 'World BEV\n+ 3D Table', 'Heading-Up\n+ 3D Table']
-    all50 = [30.80, 33.60, 35.60, 38.40]
-    dir50 = [29.05, 34.64, 34.64, 37.99]
+    all50 = [pct(row['acc50']) for row in backend]
+    dir50 = [pct(row['dir_acc50']) for row in backend]
     x_b = np.arange(4)
     w_b = 0.36
-    ba = ax2.bar(x_b - w_b / 2, all50, w_b, label='All Queries (n=250)', color=[C_SLATE, C_SKY, C_AMBER, C_BLUE], edgecolor='white')
-    bd = ax2.bar(x_b + w_b / 2, dir50, w_b, label='Directional (n=179)', color=['#94A3B8', '#93C5FD', '#FCD34D', C_TEAL], edgecolor='white')
+    ba = ax2.bar(x_b - w_b / 2, all50, w_b, label=f"All queries (n={a1['n']})",
+                 color=C_NAVY, edgecolor='white')
+    bd = ax2.bar(x_b + w_b / 2, dir50, w_b, label=f"Directional (n={backend[0]['n_dir']})",
+                 color=C_TEAL, edgecolor='white')
     for rect, val in list(zip(ba, all50)) + list(zip(bd, dir50)):
         ax2.text(rect.get_x() + rect.get_width() / 2, val + 0.8, f'{val:.1f}',
                  ha='center', va='bottom', fontsize=7.9, fontweight='bold', color='#1E293B')
-    ax2.text(1.5, 45.2, 'Total gain: +7.60pp (+27/-8, p=0.0019)\n2x2 Interaction = +0.00pp (Orthogonal Additive)',
+    ax2.text(1.5, 48, f'Total gain: {gain_text(a1)}\n2x2 Interaction: {interaction_text(suite)}',
              ha='center', va='center', fontsize=7.9, fontweight='bold', color='#1E3A8A',
              bbox=dict(boxstyle='round,pad=0.35', facecolor='#EFF6FF', edgecolor=C_BLUE))
     ax2.set_xticks(x_b)
@@ -261,312 +341,256 @@ def make_fig2():
     # Panel (c): Matched-Pool Adaptive Dual-View + CoreRefine (A0)
     style_ax(ax3, 'y')
     stages = ['SingleView\n(pre-core)', 'DualView\n(pre-core)', 'DualView +\nCoreRefine']
-    vals_c = [38.80, 41.60, 42.40]
-    mious_c = [0.3301, 0.3532, 0.3547]
+    vals_c = [pct(row['acc50']) for row in views]
+    mious_c = [pct(row['miou']) for row in views]
     cols_c = [C_SLATE, C_TEAL, C_BLUE]
     bc = ax3.bar(np.arange(3), vals_c, 0.52, color=cols_c, edgecolor='white')
-    for idx_c, (rect, val, mi) in enumerate(zip(bc, vals_c, mious_c)):
-        ax3.text(rect.get_x() + rect.get_width() / 2, val + 0.6, f'{val:.1f}%\n(mIoU {mi:.3f})',
+    for rect, val, mi in zip(bc, vals_c, mious_c):
+        ax3.text(rect.get_x() + rect.get_width() / 2, val + 0.6, f'{val:.1f}%\n(mIoU {mi:.2f}%)',
                  ha='center', va='bottom', fontsize=8.0, fontweight='bold', color='#0F172A')
-    ax3.annotate('+2.80pp (+7/-0)\np = 0.0156', xy=(1.0, 44.8), xytext=(0.45, 50.8),
-                 ha='center', fontsize=8.0, fontweight='bold', color=C_GREEN,
-                 bbox=dict(boxstyle='round,pad=0.3', facecolor='#F0FDF4', edgecolor=C_GREEN),
-                 arrowprops=dict(arrowstyle='->', color=C_GREEN, lw=1.3))
+    ax3.text(0.5, 0.9, gain_text(a0) + '\nDual vs single, pre-refine', transform=ax3.transAxes,
+             ha='center', va='center', fontsize=8.0, fontweight='bold', color=C_GREEN,
+             bbox=dict(boxstyle='round,pad=0.35', facecolor='#F0FDF4', edgecolor=C_GREEN))
     ax3.set_xticks(np.arange(3))
     ax3.set_xticklabels(stages, fontsize=8.6)
-    ax3.set_ylim(28, 55)
+    ax3.set_ylim(0, 62)
     ax3.set_ylabel('Acc@0.5 (%)')
-    ax3.set_title('(c) [A0] Adaptive Dual-View (n=250)', fontweight='bold', pad=10)
+    ax3.set_title(f"(c) [A0] Adaptive Dual-View (n={a0['n']})", fontweight='bold', pad=10)
 
     save_both(fig, 'fig2_suite_a_causal_ablations')
 
 
-# -------------------------------------------------------------------------
-# Figure 3: ScanRefer Dev-250 Pareto Frontier & Stage-Wise Error Decomposition
-# -------------------------------------------------------------------------
-def make_fig3():
-    base_by = load_jsonl_by_idx('tab_cloud/results_full250/results.jsonl')
-    v21_by = load_jsonl_by_idx('tab_cloud/e2e_results/results_e2e_full250_v21.jsonl')
-    v43_by = load_jsonl_by_idx('tab_cloud/e2e_results/results_e2e_full250_v43.jsonl')
-    v52_by = load_jsonl_by_idx('tab_cloud/e2e_results/results_e2e_full250_v52.jsonl')
-    v63_by = load_jsonl_by_idx('tab_cloud/e2e_results/results_e2e_full250_v63.jsonl')
+# Figure 3: ScanRefer latency and mutually exclusive pre-refinement outcomes
+def pre_refine_bar(row):
+    n = positive(row['n'], 'refinement n')
+    oracle = row['oracle50']
+    counts = [row['hit_pre'], row['be_or_ref_miss_pre'], row['topk_truncated'],
+              row['tightness_025_050'], row['frontend_miss_lt025'] + row['zero_cluster']]
+    if any(count < 0 for count in counts):
+        raise ValueError(f'Negative pre-refine count: {counts}')
+    assert sum(counts) == n, f'Pre-refine buckets {counts} do not sum to n={n}'
+    assert counts[0] + counts[1] == oracle, f'Hit and backend miss disagree with oracle50={oracle}'
+    shares = [pct(count / n) for count in counts]
+    assert math.isclose(sum(shares), 100.0, abs_tol=1e-9), shares
+    label = f'Pre {pct(counts[0] / oracle):.1f}%' if oracle else 'Pre N/A'
+    rescued = row['core_refine_cross_threshold_rescues']
+    if rescued > 0:
+        label += f'\n(+{rescued} ref)'
+    return counts, shares, label
 
-    def eval_run(by_idx, time_key='elapsed_s'):
-        hits = []
-        times = []
-        for i in range(250):
-            pb = by_idx[i].get('pred_bbox')
-            hits.append(iou_3d(base_by[i]['gt_bbox'], pb) >= 0.5)
-            t = by_idx[i].get(time_key)
-            if isinstance(t, (int, float)):
-                times.append(float(t))
-        return float(np.mean(hits) * 100.0), float(st.mean(times))
 
-    def eval_geo(e2e_by):
-        hits = []
-        for i in range(250):
-            pb = base_by[i].get('pred_bbox')
-            pe = e2e_by[i].get('pred_bbox')
-            pb = pb if (pb and len(pb) == 6) else None
-            pe = pe if (pe and len(pe) == 6) else None
-            if pb and pe:
-                ov = iou_3d(pb, pe)
-                if ov >= 0.50:
-                    pred = pe
-                elif ov >= 0.30:
-                    pred = ((np.asarray(pb) + np.asarray(pe)) / 2.0).tolist()
-                else:
-                    pred = pb
-            else:
-                pred = pb if pb else pe
-            hits.append(iou_3d(base_by[i]['gt_bbox'], pred) >= 0.5)
-        return float(np.mean(hits) * 100.0)
+def plot_pareto(ax, audit):
+    style_ax(ax, 'both')
+    paired = audit['paired_statistics']
+    base = paired['v6.3 vs TAB-Base']['acc50']
+    released = paired['v6.3 vs TAB-Official']['acc50']['b_pct']
+    base_s, runs = dev_runs(audit)
+    base_point = (base_s, base['b_pct'])
+    # The hybrid runs both pipelines. Its latency is an additive estimate.
+    hybrids = {}
+    for version in ('v2.1', 'v6.3'):
+        geo = audit['geo_refine'][version]['strategies']['standard_e2e']
+        hybrids[version] = (base_s + runs[version][0], pct(geo['acc50']))
 
-    acc_base, t_base = eval_run(base_by, 'seconds')
-    acc_v21, t_v21 = eval_run(v21_by, 'elapsed_s')
-    acc_v43, t_v43 = eval_run(v43_by, 'elapsed_s')
-    acc_v52, t_v52 = eval_run(v52_by, 'elapsed_s')
-    acc_v63, t_v63 = eval_run(v63_by, 'elapsed_s')
-    acc_geo21 = eval_geo(v21_by)
-    acc_geo63 = eval_geo(v63_by)
-    t_geo21 = t_base + t_v21
-    t_geo63 = t_base + t_v63
+    r1 = audit['r1_confound_and_profiler']
+    if not r1['coverage']['comparable_to_full250'] or r1['metrics']['n'] != base['n']:
+        raise ValueError('R1 does not cover the paired Dev split')
+    aligned = (positive(r1['token_accounting']['mean_elapsed_s'], 'R1 latency'),
+               pct(r1['metrics']['acc50']))
+    points = [*runs.values(), aligned, base_point, *hybrids.values()]
+    frontier = []
+    for point in sorted(points, key=lambda p: (p[0], -p[1])):
+        if not frontier or point[1] > frontier[-1][1]:
+            frontier.append(point)
+    ax.set_xscale('log')
+    ax.set_xlim(min(t for t, _ in points) * 0.50, max(t for t, _ in points) * 2.1)
+    # Published Table 1 reference requested separately from the audited release.
+    paper = 46.4
+    accuracies = [a for _, a in points] + [released, paper]
+    ax.set_ylim(min(accuracies) - 3, max(accuracies) + 3)
+    ax.axhline(released, color=C_RED, linestyle='--', lw=1.2,
+               label=f'TAB-Official released ({released:.2f}%)')
+    ax.axhline(paper, color='#F87171', linestyle=':', lw=1.4,
+               label=f'TAB-Official paper ({paper:.1f}%)')
+    ax.plot(*zip(*frontier), color=C_TEAL, linestyle='-.', lw=1.4, label='Pareto frontier')
+    ax.scatter(*zip(*(runs[v] for v in VERSIONS[:-1])), color=C_SKY, edgecolor=C_NAVY, s=65, zorder=4,
+               label='Standalone E2E')
 
-    # Stage breakdown of E2E-Frozen (v6.3): Dev-250 vs Holdout-250 (strictly zero-overlap)
-    ho_anno = json.load(open(os.path.join(ROOT, 'tab_cloud/holdout_data/scanrefer_holdout_250.json'), encoding='utf-8'))
-    ho_by = load_jsonl_by_idx('tab_cloud/e2e_results/suite_b_holdout/results_e2e_holdout.jsonl')
+    def mark(point, text, offset, color, marker, size):
+        ax.scatter(*point, s=size, marker=marker, color=color, edgecolor='#0F172A', zorder=5)
+        ax.annotate(text, point, xytext=offset, textcoords='offset points', ha='center',
+                    va='center', fontsize=8.2, fontweight='bold', color=color,
+                    arrowprops=dict(arrowstyle='-', color=color, lw=1, shrinkB=6),
+                    bbox=dict(facecolor='white', edgecolor='none', pad=1.0), zorder=6)
 
-    def calc_stage_split(anno_src, pred_by, target_type):
-        d = {c: 0 for c in cats}
-        o50 = 0
-        n = 0
-        for i in range(250):
-            if anno_src[i]['type'] != target_type:
-                continue
-            n += 1
-            r = pred_by[i]
-            pi = iou_3d(anno_src[i]['gt_bbox'], r.get('pred_bbox'))
-            oi = float(r.get('oracle_iou') or 0.0)
-            roi = float(r.get('raw_oracle_iou') or oi)
-            if oi >= 0.5:
-                o50 += 1
-            if pi >= 0.5:
-                d['hit_50'] += 1
-            elif r.get('n_clusters', 0) == 0:
-                d['frontend_miss'] += 1
-            elif oi >= 0.5:
-                d['be_or_ref_miss'] += 1
-            elif roi >= 0.5:
-                d['topk_truncated'] += 1
-            elif oi >= 0.25:
-                d['tightness_025_050'] += 1
-            else:
-                d['frontend_miss'] += 1
-        return [d[c] for c in cats], [d[c] / n * 100.0 for c in cats], d['hit_50'], o50, n
+    cfg = r1['config_overrides']
+    mark(aligned, f"R1 (t={cfg['TAB_THINKING']}, {cfg['TAB_IMG_MAX_SIDE']}px)\n"
+         f"{aligned[1]:.2f}%, {aligned[0]:.2f}s", (-12, 36), C_PURPLE, 'P', 110)
+    for version, offset in [('v2.1', (0, -20)), ('v4.3', (-16, 22)), ('v5.2', (0, -28))]:
+        point = runs[version]
+        ax.annotate(f'{version}\n{point[1]:.1f}%', point, xytext=offset,
+                    textcoords='offset points', ha='center', va='center', fontsize=8.2,
+                    arrowprops=dict(arrowstyle='-', color=C_SLATE, shrinkB=5))
+    t, acc = runs['v6.3']
+    mark((t, acc), f'E2E-Frozen (v6.3)\n{acc:.2f}%, {t:.1f}s\n{base_s/t:.2f}x faster',
+         (58, -32), C_BLUE, '*', 165)
+    mark(base_point, f"TAB-Base\n{base['b_pct']:.2f}%, {base_s:.1f}s",
+         (-26, -32), '#475569', 's', 95)
+    for version, offset, color in [('v2.1', (36, -23), '#B45309'), ('v6.3', (-50, 20), C_TEAL)]:
+        point = hybrids[version]
+        mark(point, f'Geo-Refine ({version})\n{point[1]:.2f}%', offset, color, 'D', 88)
 
-    cats = ['hit_50', 'be_or_ref_miss', 'topk_truncated', 'tightness_025_050', 'frontend_miss']
-    cat_labels = [
-        'Hit@0.5 (Final Success)',
-        'Backend Selection Miss (Oracle>=0.5)',
-        'Top-14 Truncated (Raw Oracle>=0.5)',
-        'Coarse Extent (0.25<=Oracle<0.5)',
-        'Frontend Miss / Zero Cl. (<0.25)',
+    ax.set_xlabel('Mean latency (s/query, log scale) · Geo-Refine uses summed latencies')
+    ax.set_ylabel('ScanRefer Acc@0.5 (%)')
+    ax.set_title(f"(a) Accuracy–Latency Pareto Frontier (Dev-{base['n']})", fontweight='bold', pad=10)
+    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.19), ncol=2, frameon=False)
+
+
+def make_fig3(audit):
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.8, 5.4))
+    fig.subplots_adjust(left=0.055, right=0.99, wspace=0.19, bottom=0.21)
+    plot_pareto(ax1, audit)
+    style_ax(ax2)
+    names, bars = [], []
+    for i, (split, key, title) in enumerate([('dev', 'dev_v63', 'Dev'), ('holdout', 'holdout_e2e', 'Holdout')]):
+        diag = audit['cluster_diagnostics'][split]
+        scenes = 'scenes' if split == 'dev' else 'unseen'
+        ax2.text(0.5 + 2*i, 116, f"{title}-{diag['n_queries']} ({diag['n_scenes']} {scenes})",
+                 ha='center', va='bottom', fontsize=8.5, fontweight='bold', color=C_NAVY if not i else C_PURPLE)
+        for group in ('unique', 'multiple'):
+            row = audit['refinement'][key][group]
+            names.append(f"{group.capitalize()}\n(n={row['n']})")
+            bars.append(pre_refine_bar(row))
+
+    categories = [
+        ('Hit@0.5 (Pre-Refine)', C_BLUE),
+        ('Backend Miss (Pre, Oracle>=0.5)', C_RED),
+        ('Top-14 Truncated (Raw>=0.5)', C_ORANGE),
+        ('Coarse Extent (0.25<=Oracle<0.5)', C_AMBER),
+        ('Frontend Miss / Zero Cl. (<0.25)', '#94A3B8'),
     ]
-    cat_colors = [C_BLUE, C_RED, C_ORANGE, C_AMBER, '#94A3B8']
-    split_specs = [
-        ('Dev\nunique\n(n=92)', base_by, v63_by, 'unique'),
-        ('Dev\nmultiple\n(n=158)', base_by, v63_by, 'multiple'),
-        ('Holdout\nunique\n(n=99)', ho_anno, ho_by, 'unique'),
-        ('Holdout\nmultiple\n(n=151)', ho_anno, ho_by, 'multiple'),
-    ]
-    cnts, pcts, cond_txts = {}, {}, {}
-    for sp_lbl, a_src, p_by, t_type in split_specs:
-        c_list, p_list, hits_c, o50_c, n_c = calc_stage_split(a_src, p_by, t_type)
-        cnts[sp_lbl] = c_list
-        pcts[sp_lbl] = p_list
-        cond_txts[sp_lbl] = f'Cond.\n{hits_c / max(o50_c, 1) * 100:.1f}%'
+    x = np.arange(len(bars))
+    bottom = np.zeros(len(bars))
+    for k, (label, color) in enumerate(categories):
+        heights = [shares[k] for _, shares, _ in bars]
+        ax2.bar(x, heights, 0.62, bottom=bottom, label=label, color=color, edgecolor='white')
+        for i, height in enumerate(heights):
+            if height >= 6:
+                ax2.text(i, bottom[i] + height / 2, f'{height:.1f}% ({bars[i][0][k]})',
+                         ha='center', va='center', fontsize=7.5, fontweight='bold',
+                         color='white' if k < 2 else '#0F172A')
+        bottom += heights
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.8, 5.4), gridspec_kw={'width_ratios': [1.20, 1.18]})
-    fig.subplots_adjust(wspace=0.24)
-
-    # Panel (a): Pareto Frontier (Log Latency vs Acc@0.5)
-    style_ax(ax1, 'both')
-    # Plot Standalone E2E Trajectory
-    e2e_ts = [t_v21, t_v43, t_v52, t_v63]
-    e2e_as = [acc_v21, acc_v43, acc_v52, acc_v63]
-    ax1.plot(e2e_ts, e2e_as, color=C_SKY, linestyle='-', linewidth=1.6, zorder=2, label='Standalone 24-Fr E2E Trajectory')
-    for lbl, tx, ay, col, mk, sz in [
-        (f'E2E-v2.1 ({acc_v21:.1f}%, {t_v21:.1f}s)', t_v21, acc_v21, C_SKY, 'o', 75),
-        (f'E2E-v4.3 ({acc_v43:.1f}%, {t_v43:.1f}s)', t_v43, acc_v43, C_SKY, 'o', 75),
-        (f'E2E-v5.2 ({acc_v52:.1f}%, {t_v52:.1f}s)', t_v52, acc_v52, C_SKY, 'o', 75),
-    ]:
-        ax1.scatter([tx], [ay], color=col, s=sz, edgecolors='#1E3A8A', linewidth=1.0, zorder=4)
-
-    ax1.scatter([t_v63], [acc_v63], color=C_BLUE, s=155, marker='*', edgecolors='#0F172A', linewidth=1.0, zorder=5,
-                label=f'E2E-Frozen (v6.3): {acc_v63:.2f}% @ {t_v63:.1f}s')
-    ax1.scatter([t_base], [acc_base], color=C_SLATE, s=110, marker='s', edgecolors='#0F172A', linewidth=1.0, zorder=5,
-                label=f'TAB-Base (Matched): {acc_base:.2f}% @ {t_base:.1f}s')
-    ax1.scatter([t_geo21], [acc_geo21], color=C_AMBER, s=95, marker='D', edgecolors='#78350F', linewidth=1.0, zorder=5,
-                label=f'Hybrid Geo-Refine (v2.1): {acc_geo21:.2f}%')
-    ax1.scatter([t_geo63], [acc_geo63], color=C_TEAL, s=130, marker='D', edgecolors='#0F172A', linewidth=1.0, zorder=5,
-                label=f'Hybrid Geo-Refine (v6.3): {acc_geo63:.2f}%')
-
-    # Pareto frontier line (non-dominated points)
-    pareto_t = [t_v21, t_v43, t_v52, t_v63, t_geo63]
-    pareto_a = [acc_v21, acc_v43, acc_v52, acc_v63, acc_geo63]
-    ax1.plot(pareto_t, pareto_a, color=C_TEAL, linestyle='-.', linewidth=1.3, alpha=0.85, zorder=3, label='Pareto Frontier')
-
-    ax1.axhline(45.20, color=C_RED, linestyle='--', linewidth=1.2, label='TAB-Official Released (45.20%, 32B-VL)')
-    ax1.axhline(46.40, color='#F87171', linestyle=':', linewidth=1.2, label='TAB-Official Paper Table 1 (46.4%)')
-
-    # Clean non-overlapping annotations
-    ax1.annotate(f'v2.1\n{acc_v21:.1f}%', (t_v21, acc_v21), xytext=(t_v21 * 0.92, acc_v21 + 1.1), fontsize=8.0, ha='center')
-    ax1.annotate(f'v4.3\n{acc_v43:.1f}%', (t_v43, acc_v43), xytext=(t_v43 * 0.85, acc_v43 + 1.1), fontsize=8.0, ha='center')
-    ax1.annotate(f'v5.2\n{acc_v52:.1f}%', (t_v52, acc_v52), xytext=(t_v52 * 1.18, acc_v52 - 2.3), fontsize=8.0, ha='center')
-    ax1.annotate(f'E2E-Frozen\n{acc_v63:.2f}%, {t_v63:.1f}s\n(6.40x faster)', (t_v63, acc_v63),
-                 xytext=(t_v63 * 1.25, acc_v63 - 4.0), fontsize=8.2, fontweight='bold', color=C_NAVY, ha='center',
-                 arrowprops=dict(arrowstyle='->', color=C_BLUE, lw=1.1))
-    ax1.annotate(f'TAB-Base\n{acc_base:.2f}%, {t_base:.1f}s', (t_base, acc_base),
-                 xytext=(t_base * 0.65, acc_base - 3.6), fontsize=8.1, fontweight='bold', color='#334155', ha='center',
-                 arrowprops=dict(arrowstyle='->', color=C_SLATE, lw=1.1))
-    ax1.annotate(f'Geo-Refine (v6.3)\n{acc_geo63:.2f}%', (t_geo63, acc_geo63),
-                 xytext=(t_geo63 * 0.66, acc_geo63 + 1.1), fontsize=8.1, fontweight='bold', color=C_TEAL, ha='center',
-                 arrowprops=dict(arrowstyle='->', color=C_TEAL, lw=1.1))
-
-    ax1.set_xscale('log')
-    ax1.set_xlim(22, 1150)
-    ax1.set_ylim(31.0, 49.5)
-    ax1.set_xlabel('Mean Inference Latency per Query (s, Log Scale)')
-    ax1.set_ylabel('ScanRefer Dev-250 Acc@0.5 (%)')
-    ax1.set_title('(a) Accuracy-Latency Pareto Frontier (Dev-250)', fontweight='bold', pad=10)
-    ax1.legend(loc='lower right', fontsize=7.3, frameon=True, facecolor='white', edgecolor='#CBD5E1')
-
-    # Panel (b): Stage Error Decomposition (Dev-250 vs Holdout-250)
-    style_ax(ax2, 'y')
-    sp_names = [s[0] for s in split_specs]
-    x2 = np.arange(len(sp_names))
-    bottoms = np.zeros(len(sp_names))
-    for k_idx, (lbl, col) in enumerate(zip(cat_labels, cat_colors)):
-        vals = [pcts[sp][k_idx] for sp in sp_names]
-        raw_c = [cnts[sp][k_idx] for sp in sp_names]
-        bars = ax2.bar(x2, vals, 0.58, bottom=bottoms, label=lbl, color=col, edgecolor='white')
-        for b_idx, (rect, p_v, c_v) in enumerate(zip(bars, vals, raw_c)):
-            if p_v >= 7.0:
-                tc = 'white' if k_idx in (0, 1) else '#0F172A'
-                ax2.text(rect.get_x() + rect.get_width() / 2, bottoms[b_idx] + p_v / 2.0,
-                         f'{p_v:.1f}%\n({c_v})', ha='center', va='center', fontsize=7.2, fontweight='bold', color=tc)
-        bottoms += np.array(vals)
-
-    ax2.axvline(1.5, color='#64748B', linestyle='--', linewidth=1.1, alpha=0.85, zorder=3)
-    ax2.text(0.5, 114.2, 'Dev-250 (115 scenes)', ha='center', va='bottom', fontsize=8.0, fontweight='bold', color='#1E293B')
-    ax2.text(2.5, 114.2, 'Holdout-250 (26 unseen)', ha='center', va='bottom', fontsize=8.0, fontweight='bold', color=C_PURPLE)
-    for b_idx, sp_lbl in enumerate(sp_names):
-        tc = C_NAVY if b_idx in (0, 2) else C_TEAL
-        ax2.text(b_idx, 101.8, cond_txts[sp_lbl], ha='center', va='bottom', fontsize=7.5, fontweight='bold', color=tc)
-    ax2.set_xticks(x2)
-    ax2.set_xticklabels(sp_names, fontsize=8.5)
-    ax2.set_ylim(0, 121)
-    ax2.set_ylabel('Share of Queries (%)')
-    ax2.set_title('(b) E2E-Frozen Stage Breakdown: Dev vs. Holdout', fontweight='bold', pad=10)
-    ax2.legend(loc='upper center', bbox_to_anchor=(0.5, -0.15), ncol=2, fontsize=7.4,
-               frameon=True, facecolor='white', edgecolor='#CBD5E1')
-
+    ax2.axvline(1.5, color=C_SLATE, linestyle='--', lw=1)
+    for i, (_, _, label) in enumerate(bars):
+        ax2.text(i, 112, label, ha='center', va='top', fontsize=8, fontweight='bold', color=C_NAVY)
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(names)
+    ax2.set_xlabel('Pre = hits / Oracle@0.5     ·     +k ref = additional hits from CoreRefine', fontsize=8.6)
+    ax2.set_yticks(np.arange(0, 101, 20))
+    ax2.set_ylim(0, 124)
+    ax2.set_ylabel('Share of queries (%)')
+    ax2.set_title('(b) E2E-Frozen Pre-Refine Outcomes and Conditional Accuracy', fontweight='bold', pad=10)
+    ax2.legend(loc='upper center', bbox_to_anchor=(0.5, -0.22), ncol=2, fontsize=7.8, frameon=False)
     save_both(fig, 'fig3_scanrefer_pareto_and_errors')
 
 
-# -------------------------------------------------------------------------
-# Figure 4: Suite C Complete Nr3D 250 & Verified Full-250 API Cost Ledger
-# -------------------------------------------------------------------------
-def make_fig4():
-    # Exact verified numbers from summary_suite_c_nr3d.txt (n=250 complete, 99 scenes)
-    subs = ['Overall\n(n=250)', 'Easy\n(n=136)', 'Hard\n(n=114)', 'View-Dep\n(n=96)',
-            'View-Indep\n(n=154)', 'Dev-Ovl.\n(n=210)', 'Unseen\n(n=40)']
-    off_vals = [68.0, 72.1, 63.2, 62.5, 71.4, 68.6, 65.0]
-    e2e_vals = [58.4, 72.1, 42.1, 56.2, 59.7, 58.1, 60.0]
+# Figure 4: Nr3D transfer and the paired Dev cost ledger
+def wilson_bar(row):
+    value = row['official_match']
+    lo, hi = row['official_match_wilson_ci95']
+    if not 0 <= lo <= value <= hi <= 1:
+        raise ValueError(f'Invalid Wilson interval [{lo}, {hi}] for {value}')
+    return pct(value), (pct(value - lo), pct(hi - value))
 
-    # Exact verified usage ledger from results_full250/usage.jsonl, run_v63.log, run_suite_c_e2e.log
-    u_base = [json.loads(l) for l in open(os.path.join(ROOT, 'tab_cloud/results_full250/usage.jsonl'), encoding='utf-8') if l.strip()]
-    base_calls = len(u_base)
-    base_in_m = sum(r.get('in', r.get('prompt_tokens', 0)) for r in u_base) / 1e6
 
-    def last_usage(log_rel):
-        txt = open(os.path.join(ROOT, log_rel), encoding='utf-8', errors='replace').read()
-        ms = re.findall(r'\[usage\] call=(\d+) in=\d+ out=\d+ \| TOTAL in=(\d+) out=(\d+)', txt)
-        c, ti, to = ms[-1]
-        return int(c), int(ti) / 1e6
+def plot_nr3d(ax, audit):
+    nr = audit['nr3d']
+    groups = [('overall', 'Overall'), ('easy', 'Easy'), ('hard', 'Hard'), ('dep', 'View-dep.'),
+              ('indep', 'View-ind.'), ('dev_overlap', 'Dev-ovl.'), ('unseen', 'Unseen')]
+    e2e = nr['E2E-Frozen']
+    labels = [f"{label}\n(n={e2e[key]['n']})" for key, label in groups]
+    style_ax(ax)
+    x = np.arange(len(groups))
+    width = 0.4
+    for model, shift, color in [('TAB-Official', -0.5, C_SLATE), ('E2E-Frozen', 0.5, C_TEAL)]:
+        rows = [nr[model][key] for key, _ in groups]
+        if any(row['n'] != e2e[key]['n'] for row, (key, _) in zip(rows, groups)):
+            raise ValueError(f'Inconsistent Nr3D group sizes for {model}')
+        values, errors = zip(*(wilson_bar(row) for row in rows))
+        yerr = np.array(errors).T
+        centers = x + shift * width
+        ax.bar(centers, values, width, label=model, color=color, edgecolor='white',
+               yerr=yerr, capsize=2.4, error_kw=dict(ecolor='#0F172A', lw=1, capthick=1))
+        for center, value, upper in zip(centers, values, yerr[1]):
+            ax.text(center, value + upper + 1.2, f'{value:.1f}', ha='center', va='bottom',
+                    fontsize=7.3, color='#0F172A')
 
-    sr_calls, sr_in_m = last_usage('tab_cloud/e2e_results/run_v63.log')
-    ho_calls, ho_in_m = last_usage('tab_cloud/e2e_results/suite_b_holdout/run_suite_b_e2e.log')
-    nr_calls, nr_in_m = last_usage('tab_cloud/e2e_results/suite_c_nr3d/run_suite_c_e2e.log')
+    unseen = e2e['unseen']
+    if unseen['official_match'] >= e2e['dev_overlap']['official_match']:
+        ax.text(0.78, 0.925, f"No Observed Drop\n(Unseen vs Dev, n={unseen['n']})",
+                transform=ax.transAxes, ha='center', va='center', fontsize=8, fontweight='bold',
+                color=C_BLUE, bbox=dict(boxstyle='round,pad=0.35', facecolor='#EFF6FF', edgecolor=C_BLUE))
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels, fontsize=8.1)
+    ax.set_ylim(0, 110)
+    ax.set_ylabel('Official match accuracy (%, Wilson 95% CI)')
+    scenes = audit['cluster_diagnostics']['dev']['n_scenes']
+    ax.set_xlabel(f'Dev overlap and unseen refer to ScanRefer Dev-{scenes} scenes', fontsize=8.8)
+    ax.set_title(f"(a) Nr3D Transfer ({e2e['overall']['n']} queries, {nr['n_scenes']} scenes)",
+                 fontweight='bold', pad=10)
+    ax.legend(loc='upper left', frameon=False)
 
-    fig = plt.figure(figsize=(14.6, 5.0))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.75, 0.95, 0.95], wspace=0.28)
-    ax1 = fig.add_subplot(gs[0, 0])
-    ax2 = fig.add_subplot(gs[0, 1])
-    ax3 = fig.add_subplot(gs[0, 2])
 
-    # Panel (a): Nr3D Complete 250
-    style_ax(ax1, 'y')
-    x = np.arange(len(subs))
-    w = 0.36
-    b_off = ax1.bar(x - w / 2, off_vals, w, label='TAB-Official (Nr3D, 32B-VL)', color=C_SLATE, edgecolor='white')
-    b_e2e = ax1.bar(x + w / 2, e2e_vals, w, label='E2E-Frozen (Zero-Tuning, a3b)', color=C_TEAL, edgecolor='white')
-    for i, (r1, r2) in enumerate(zip(b_off, b_e2e)):
-        ax1.text(r1.get_x() + r1.get_width() / 2, off_vals[i] + 1.0, f'{off_vals[i]:.1f}',
-                 ha='center', va='bottom', fontsize=7.9, color='#334155')
-        ax1.text(r2.get_x() + r2.get_width() / 2, e2e_vals[i] + 1.0, f'{e2e_vals[i]:.1f}',
-                 ha='center', va='bottom', fontsize=8.1, fontweight='bold', color='#134E4A')
-    ax1.annotate('Exact 0.0pp Tie!\n(72.1% vs 72.1%)', xy=(1.18, 78.0), xytext=(2.05, 89.5),
-                 ha='center', fontsize=7.9, fontweight='bold', color=C_GREEN,
-                 bbox=dict(boxstyle='round,pad=0.25', facecolor='#F0FDF4', edgecolor=C_GREEN),
-                 arrowprops=dict(arrowstyle='->', color=C_GREEN, lw=1.2))
-    ax1.annotate('Zero Overfitting:\nUnseen +1.9pp > Dev', xy=(6.18, 66.0), xytext=(5.25, 88.5),
-                 ha='center', fontsize=7.9, fontweight='bold', color=C_BLUE,
-                 bbox=dict(boxstyle='round,pad=0.25', facecolor='#EFF6FF', edgecolor=C_BLUE),
-                 arrowprops=dict(arrowstyle='->', color=C_BLUE, lw=1.2))
-    ax1.set_xticks(x)
-    ax1.set_xticklabels(subs, fontsize=8.4)
-    ax1.set_ylim(0, 114)
-    ax1.set_ylabel('ReferIt3D Official Match Accuracy (%)')
-    ax1.set_title('(a) Complete Nr3D 250 Transfer (99 Scenes, Zero Tuning)', fontweight='bold', pad=10)
-    ax1.legend(loc='upper center', ncol=2, fontsize=8.0, frameon=True, facecolor='white', edgecolor='#CBD5E1')
+def make_fig4(audit):
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(16.2, 5.2),
+                                         gridspec_kw={'width_ratios': [1.75, 0.95, 1.29]})
+    fig.subplots_adjust(left=0.05, right=0.99, wspace=0.26, bottom=0.19)
+    plot_nr3d(ax1, audit)
+    ledger = audit['token_accounting']
+    keys = ('dev_base', 'dev_v63', 'holdout_e2e', 'nr3d_e2e')
+    labels = ['TAB-Base\n(Dev)', 'E2E\n(Dev)', 'E2E\n(Holdout)', 'E2E\n(Nr3D)']
+    calls = [positive(ledger[key]['calls'], key) for key in keys]
+    fewer, savings, weighted, output = dev_costs(audit)
+    x = np.arange(len(keys))
+    for ax in (ax2, ax3):
+        style_ax(ax)
+        ax.set_yscale('log')
+        ax.set_xticks(x)
+        ax.set_xticklabels(labels, fontsize=7.7)
 
-    # Panel (b): Total VLM Calls across 250 Queries (Log Scale)
-    style_ax(ax2, 'y')
-    c_lbls = ['TAB-Base\n(Dev)', 'E2E\n(Dev)', 'E2E\n(Holdout)', 'E2E\n(Nr3D)']
-    c_vals = [base_calls, sr_calls, ho_calls, nr_calls]
-    c_cols = [C_SLATE, C_BLUE, C_PURPLE, C_TEAL]
-    cb = ax2.bar(np.arange(4), c_vals, 0.56, color=c_cols, edgecolor='white')
-    ax2.set_yscale('log')
-    ax2.set_ylim(100, 260000)
-    for b, v in zip(cb, c_vals):
-        ax2.text(b.get_x() + b.get_width() / 2, v * 1.18, f'{v:,}', ha='center', va='bottom',
-                 fontsize=7.6, fontweight='bold', color='#0F172A')
-    ax2.annotate(f'{base_calls/ho_calls:.1f}x fewer\n(Holdout)', xy=(2, ho_calls * 1.75), xytext=(2.2, 22000),
-                 ha='center', fontsize=7.6, fontweight='bold', color=C_PURPLE,
-                 arrowprops=dict(arrowstyle='->', color=C_PURPLE, lw=1.2))
-    ax2.set_xticks(np.arange(4))
-    ax2.set_xticklabels(c_lbls, fontsize=7.6)
-    ax2.set_ylabel('Total VLM Calls / 250 Queries (Log)')
-    ax2.set_title('(b) VLM Invocation Count', fontweight='bold', pad=10)
+    ax2.bar(x, calls, 0.55, color=[C_SLATE, C_BLUE, C_PURPLE, C_TEAL], edgecolor='white')
+    ax2.set_ylim(min(calls) / 5, max(calls) * 3)
+    for i, count in enumerate(calls):
+        ax2.text(i, count * 1.12, f'{count:,}', ha='center', va='bottom',
+                 fontsize=8, fontweight='bold', color='#0F172A')
+    ax2.annotate(f'{fewer:.1f}x fewer\n(paired Dev)', xy=(1, calls[1] * 1.65),
+                 xytext=(0.65, 0.69), textcoords='axes fraction', ha='center', va='center',
+                 fontsize=8.5, fontweight='bold', color=C_BLUE,
+                 arrowprops=dict(arrowstyle='->', color=C_BLUE, lw=1.3))
+    ax2.set_ylabel('Total VLM calls (log scale)')
+    ax2.set_title('(b) VLM Calls', fontweight='bold', pad=10)
 
-    # Panel (c): Total Input Tokens across 250 Queries (Millions, Log Scale)
-    style_ax(ax3, 'y')
-    t_vals = [base_in_m, sr_in_m, ho_in_m, nr_in_m]
-    tb = ax3.bar(np.arange(4), t_vals, 0.56, color=c_cols, edgecolor='white')
-    ax3.set_yscale('log')
-    ax3.set_ylim(0.5, 360)
-    for b, v in zip(tb, t_vals):
-        ax3.text(b.get_x() + b.get_width() / 2, v * 1.18, f'{v:.2f}M', ha='center', va='bottom',
-                 fontsize=7.6, fontweight='bold', color='#0F172A')
-    ax3.annotate(f'{base_in_m/ho_in_m:.1f}x fewer\n(Holdout)', xy=(2, ho_in_m * 1.75), xytext=(2.2, 34),
-                 ha='center', fontsize=7.6, fontweight='bold', color=C_PURPLE,
-                 arrowprops=dict(arrowstyle='->', color=C_PURPLE, lw=1.2))
-    ax3.set_xticks(np.arange(4))
-    ax3.set_xticklabels(c_lbls, fontsize=7.6)
-    ax3.set_ylabel('Total Input Tokens / 250q (M, Log)')
-    ax3.set_title('(c) Input Token Cost', fontweight='bold', pad=10)
-
+    # Side-by-side bars preserve the common baseline on the logarithmic axis.
+    width = 0.38
+    for field, title, shift, color in [('input_tokens', 'Input Tokens', -0.5, C_NAVY),
+                                       ('output_tokens', 'Output/Thinking Tokens', 0.5, C_AMBER)]:
+        values = [positive(ledger[key][field], field) / 1e6 for key in keys]
+        centers = x + shift * width
+        ax3.bar(centers, values, width, label=title, color=color, edgecolor='white')
+        for center, value in zip(centers, values):
+            ax3.text(center, value * 1.09, f'{value:.1f}M', ha='center', va='bottom',
+                     fontsize=7.3, fontweight='bold', color='#0F172A')
+    ax3.set_ylim(0.5, 450)
+    ax3.set_xlim(-0.58, len(keys) - 0.5)
+    ax3.legend(loc='upper center', ncol=2, fontsize=7.6, handlelength=1.25, frameon=False)
+    ax3.text(0.64, 0.71, f'Paired Dev: {savings:.1f}x fewer total tokens\n'
+             f'C(r=4): {weighted:.1f}x\nOutput: {output:.2f}x TAB-Base',
+             transform=ax3.transAxes, ha='center', va='center', fontsize=8.2,
+             fontweight='bold', linespacing=1.45, color=C_NAVY,
+             bbox=dict(boxstyle='round,pad=0.45', facecolor='#EFF6FF', edgecolor=C_BLUE))
+    ax3.set_ylabel('Tokens (millions, log scale)')
+    ax3.set_title('(c) Input and Output Tokens', fontweight='bold', pad=10)
     save_both(fig, 'fig4_nr3d_and_cost_ledger')
 
 
@@ -627,10 +651,177 @@ def make_fig5():
     save_both(fig, 'fig5_qualitative_heading_bev')
 
 
-if __name__ == '__main__':
-    make_fig1()
-    make_fig2()
-    make_fig3()
-    make_fig4()
+# Figure 6: Aligned inference and base-scan controls
+def plot_r1_profile(ax, r1):
+    labels = {
+        't_sam3_s': 'SAM 3', 't_reason_api_s': 'Reasoning API',
+        'unattributed_s': 'Unattributed', 't_fusion_bev_s': 'Fusion / BEV',
+        't_parse_api_s': 'Parsing API', 't_vc_cluster_s': 'VC clustering',
+        't_core_refine_s': 'CoreRefine',
+    }
+    stages = r1['stage_timings']
+    usage = r1['token_accounting']
+    total = positive(stages['query_total_s']['mean'], 'query total')
+    if set(stages) != (set(labels) | {'query_total_s'}):
+        raise ValueError('Unexpected R1 stage inventory')
+    keys = sorted(labels, key=lambda key: stages[key]['mean'], reverse=True)
+    means = [positive(stages[key]['mean'], key) for key in keys]
+    shares = [positive(stages[key]['share_pct'], key) for key in keys]
+    if not (math.isclose(total, usage['mean_elapsed_s']) and
+            math.isclose(sum(means), total) and math.isclose(sum(shares), 100.0) and
+            all(math.isclose(p, 100 * t / total) for t, p in zip(means, shares))):
+        raise ValueError('R1 exclusive times or shares disagree with query total')
+    mem = r1['peak_vram_mb']
+    vmean = positive(mem['mean'], 'mean VRAM') / 1024
+    vmax = positive(mem['max'], 'maximum VRAM') / 1024
+    if vmean > vmax:
+        raise ValueError('R1 mean peak VRAM exceeds maximum')
+    speed = positive(usage['speedup_vs_base_mean'], 'R1 speedup')
+    tokens = positive(usage['savings_factor']['1'], 'R1 token savings')
+
+    style_ax(ax, 'x')
+    y = np.arange(len(keys))
+    ax.barh(y, means, height=0.62, color=[C_SLATE if k == 'unattributed_s' else C_BLUE for k in keys])
+    ax.set_yticks(y)
+    ax.set_yticklabels([labels[key] for key in keys])
+    ax.set_ylim(len(keys) - 0.4, -2.1)
+    ax.set_xlim(0, max(means) * 1.48)
+    for i, (mean, share) in enumerate(zip(means, shares)):
+        ax.annotate(f'{mean:.2f}s ({share:.1f}%)', (mean, i), xytext=(4, 0),
+                    textcoords='offset points', va='center', fontsize=8.3, color=C_NAVY)
+    ax.text(0.98, 0.97, f'Total: {total:.2f} s/q | VRAM: {vmean:.2f} GB mean / {vmax:.2f} GB max\n'
+            f'{speed:.1f}x faster | {tokens:.1f}x fewer tokens vs TAB-Base',
+            transform=ax.transAxes, ha='right', va='top', linespacing=1.5, fontsize=8.1,
+            color=C_NAVY, bbox=dict(boxstyle='round,pad=0.45', fc='#EFF6FF', ec='#BFDBFE'))
+    ax.set_xlabel('Mean exclusive time (s/query)')
+    ax.set_title('(a) R1 Exclusive Stage Latency & Peak VRAM', fontweight='bold', pad=10)
+
+
+def plot_r7_components(ax, components, frames):
+    variants = components['variants']
+    names = {'aabb_union': 'AABB-Union', 'vc_containment': 'VC-Contain',
+             'vc_no_depth': 'VC-NoDepth', 'vc_no_mutex': 'VC-NoMutex', 'vc_full': 'VC-Full'}
+    x = np.arange(len(names))
+    width = 0.38
+    style_ax(ax)
+    contrasts = components['paired_vs_vc_full']['aabb_union']
+    if any(variants[name]['eq_min']['oracle50'] > variants[name]['top14']['oracle50']
+           for name in names):
+        raise ValueError('R7 equalized recall exceeds top-14 recall')
+    notes = []
+    peak = 0
+    for key, shift, color, label, prefix in [
+            ('top14', -0.5, C_BLUE, 'Top-14 Oracle@0.5', 'Top-14'),
+            ('eq_min', 0.5, C_TEAL, 'Equalized-k (eq_min) Oracle@0.5', 'eq_min')]:
+        values = [pct(variants[name][key]['oracle50']) for name in names]
+        stats = contrasts[key]['oracle50']
+        diff, p = stats['diff_pp'], stats['mcnemar_exact_p']
+        expected = pct(variants['vc_full'][key]['oracle50']) - pct(variants['aabb_union'][key]['oracle50'])
+        if not math.isclose(diff, expected, abs_tol=1e-9) or not 0 <= p <= 1:
+            raise ValueError(f'Invalid R7 contrast for {key}')
+        notes.append(f'{prefix}: {diff:+.2f}pp (p={p:.4f})')
+        centers = x + shift * width
+        ax.bar(centers, values, width, color=color, edgecolor='white', label=label)
+        peak = max(peak, max(values))
+        for center, value in zip(centers, values):
+            ax.annotate(f'{value:.1f}', (center, value), xytext=(0, 3), textcoords='offset points',
+                        ha='center', va='bottom', fontsize=8, color=color, fontweight='bold')
+    ax.set_ylim(0, peak * 1.45)
+    ax.text(0.5, 0.95, 'VC-Full vs AABB-Union\n' + '\n'.join(notes), transform=ax.transAxes,
+            ha='center', va='top', fontsize=8.5, linespacing=1.4, color=C_NAVY,
+            bbox=dict(boxstyle='round,pad=0.4', fc='#F0FDFA', ec='#99F6E4'))
+    ax.set_xticks(x)
+    ax.set_xticklabels(list(names.values()), fontsize=8, rotation=15, ha='right')
+    ax.set_ylabel('Oracle@0.5 (%)')
+    ax.set_title(f'(b) R7 Matched-Mask Component Ablation (k={frames})', fontweight='bold', pad=10)
+    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.19), frameon=False)
+
+
+def plot_r7_scaling(ax, by_k):
+    frames = sorted(map(int, by_k))
+    if len(frames) != 3 or frames[0] <= 0:
+        raise ValueError('Expected three positive R7 frame budgets')
+    style_ax(ax)
+    metrics = [('oracle50', 'Oracle@0.5', C_BLUE, 'o'),
+               ('oracle25', 'Oracle@0.25', C_TEAL, 's'),
+               ('multiple50', 'multiple@0.5', C_ORANGE, '^')]
+    endpoints = []
+    for variant, method, line in [('vc_full', 'VC-Full', '-'), ('aabb_union', 'AABB-Union', '--')]:
+        rows = [by_k[str(k)][variant] for k in frames]
+        for row in rows:
+            if not 0 <= row['eq_min50'] <= row['oracle50'] <= row['oracle25'] <= 1:
+                raise ValueError(f'Inconsistent R7 oracle recalls for {method}')
+        for key, metric, color, marker in metrics:
+            values = [pct(row[key]) for row in rows]
+            ax.plot(frames, values, color=color, ls=line, marker=marker, lw=1.8, ms=6,
+                    markerfacecolor=color if line == '-' else 'white',
+                    label=f'{method} · {metric}')
+            endpoints.append((values[-1], color))
+    span = frames[-1] - frames[0]
+    ax.set_xlim(frames[0] - 0.06 * span, frames[-1] + 0.22 * span)
+    ax.margins(y=0.12)
+    # Separate close endpoints in display space while keeping leaders attached.
+    low, high = ax.get_ylim()
+    points_per_unit = ax.bbox.height * 72 / ax.figure.dpi / (high - low)
+    previous = -math.inf
+    for value, color in sorted(endpoints):
+        y = (value - low) * points_per_unit
+        label_y = max(y, previous + 13)
+        ax.annotate(f'{value:.2f}%', (frames[-1], value), xytext=(12, label_y - y),
+                    textcoords='offset points', va='center', fontsize=8.2, color=color,
+                    fontweight='bold', arrowprops=dict(arrowstyle='-', color=color, lw=0.8))
+        previous = label_y
+    ax.set_xticks(frames)
+    ax.set_xlabel('Base frames per query (k)')
+    ax.set_ylabel('Oracle recall (%)')
+    ax.set_title('(c) R7 Frame Budget Scaling', fontweight='bold', pad=10)
+    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.19), ncol=2, frameon=False,
+              fontsize=7.7, columnspacing=1.1)
+
+
+def make_fig6(audit):
+    r7 = audit['r7_frontend_ablation']
+    frames = audit['configuration_diff']['identical']['k_frames']
+    if str(frames) not in r7['k_scale']['by_k']:
+        raise ValueError('R7 frame sweep omits the component base budget')
+    if not any(path.endswith(f'/components_k{frames}.jsonl') for path in audit['sources']):
+        raise ValueError('R7 component source does not match the base frame budget')
+    fig, axes = plt.subplots(1, 3, figsize=(16.8, 5.6),
+                             gridspec_kw={'width_ratios': [1, 1.12, 1.12]})
+    fig.subplots_adjust(left=0.075, right=0.99, wspace=0.25, bottom=0.26, top=0.89)
+    plot_r1_profile(axes[0], audit['r1_confound_and_profiler'])
+    plot_r7_components(axes[1], r7['components'], frames)
+    plot_r7_scaling(axes[2], r7['k_scale']['by_k'])
+    save_both(fig, 'fig6_r1_and_r7_controls')
+
+
+def main():
+    audit = load_audit()
+    # The hybrid needs its own paired test. The standalone v6.3 p-value
+    # cannot be substituted, and marginal hit counts do not determine it.
+    comparison = 'Geo-Refine (v6.3) vs TAB-Base'
+    missing = None
+    try:
+        p = audit['paired_statistics'][comparison]['acc50']['mcnemar_exact_p']
+        if not isinstance(p, (float, int)) or not 0 <= p <= 1:
+            raise ValueError(f'Invalid paired p-value for {comparison}: {p!r}')
+        geo_p = f'p={p:.4f}'
+    except KeyError as exc:
+        # Keep the other panels inspectable, but fail the publication build.
+        missing = exc
+        geo_p = 'paired p unavailable'
+        print(f'Missing paired test: {comparison} ({exc}). Figure 1 is a draft.')
+
+    make_fig1(audit, geo_p)
+    make_fig2(audit)
+    make_fig3(audit)
+    make_fig4(audit)
     make_fig5()
+    make_fig6(audit)
+    if missing is not None:
+        raise KeyError(f'paired_statistics.{comparison}.acc50.mcnemar_exact_p') from missing
     print('ALL_FIGURES_REGENERATED_OK')
+
+
+if __name__ == '__main__':
+    main()

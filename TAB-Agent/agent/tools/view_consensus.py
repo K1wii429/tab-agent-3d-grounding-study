@@ -119,6 +119,9 @@ def compute_view_consensus_matrix(
     two_sided_depth=False,
     distinct_pixels=False,
     min_vis_px=6,
+    use_mutex=True,
+    use_depth_buffer=True,
+    consensus_mode='label_map',
 ):
     """计算全部 2D 掩码节点两两之间的视角共识率矩阵。
 
@@ -141,6 +144,8 @@ def compute_view_consensus_matrix(
       vc_mat: (M, M) float32 视角共识率矩阵 [0, 1]
       covis_mat: (M, M) int32 共视帧数矩阵
     """
+    if consensus_mode not in ('label_map', 'containment'):
+        raise ValueError(f"Invalid consensus_mode: {consensus_mode!r}")
     M = len(mask_nodes)
     F = len(frames_meta)
     if M == 0:
@@ -165,18 +170,22 @@ def compute_view_consensus_matrix(
 
     # obs_label[i, f] = 节点 i 在帧 f 上归属的局部掩码 ID（>=0），-1 表示在背景中可见，-2 表示不可见/未落入
     obs_label = np.full((M, F), -2, dtype=np.int32)
+    # In containment mode a projection can meet the threshold for more
+    # than one source mask. Keep those hits even if a different label wins.
+    contained = {} if consensus_mode == 'containment' else None
 
     for f_idx, fm in enumerate(frames_meta):
         T_d2w = fm['T_d2w']
         lmap = fm['label_map']
-        depth_m = fm.get('depth_m', None)
+        depth_m = fm.get('depth_m', None) if use_depth_buffer else None
         for i in range(M):
             if mask_nodes[i]['frame_idx'] == f_idx:
                 obs_label[i, f_idx] = mask_nodes[i]['local_id']
                 continue
             pts = sample_pts[i]
             u, v, vis = project_aligned_to_frame(
-                pts, T_d2w, axis_inv, info, depth_m=depth_m, z_tol=z_tol, two_sided_depth=two_sided_depth,
+                pts, T_d2w, axis_inv, info, depth_m=depth_m, z_tol=z_tol,
+                two_sided_depth=use_depth_buffer and two_sided_depth,
             )
             if distinct_pixels:
                 if len(u) == 0:
@@ -195,7 +204,10 @@ def compute_view_consensus_matrix(
                 req = int(contain_thresh * len(vals))
             fg = vals[vals >= 0]
             if len(fg) >= req:
-                top_lbl, top_cnt = Counter(fg.tolist()).most_common(1)[0]
+                counts = Counter(fg.tolist())
+                if contained is not None:
+                    contained[i, f_idx] = {label for label, count in counts.items() if count >= req}
+                top_lbl, top_cnt = counts.most_common(1)[0]
                 if top_cnt >= req:
                     obs_label[i, f_idx] = top_lbl
                 else:
@@ -211,7 +223,7 @@ def compute_view_consensus_matrix(
         vc_mat[i, i] = 1.0
         for j in range(i + 1, M):
             # 同帧互斥约束：同一帧内的两个不同掩码绝不直接合并
-            if mask_nodes[i]['frame_idx'] == mask_nodes[j]['frame_idx']:
+            if use_mutex and mask_nodes[i]['frame_idx'] == mask_nodes[j]['frame_idx']:
                 continue
             # 3D 表面间距门控
             gap = np.maximum(0.0, np.maximum(mins[i] - maxs[j], mins[j] - maxs[i]))
@@ -224,7 +236,17 @@ def compute_view_consensus_matrix(
             n_covis = int(covis.sum())
             if n_covis == 0:
                 continue
-            agree = int(((li >= 0) & (li == lj) & covis).sum())
+            if consensus_mode == 'label_map':
+                agree = int(((li >= 0) & (li == lj) & covis).sum())
+            else:
+                # Each supporting frame gets one vote. In a source view only
+                # the other node's projection can establish containment.
+                fi, fj = mask_nodes[i]['frame_idx'], mask_nodes[j]['frame_idx']
+                mi, mj = mask_nodes[i]['local_id'], mask_nodes[j]['local_id']
+                hits = (li == mj) | (lj == mi) | ((li >= 0) & (li == lj))
+                hits[fi] = mi in contained.get((j, fi), ())
+                hits[fj] = mj in contained.get((i, fj), ())
+                agree = int((hits & covis).sum())
             rate = agree / float(n_covis)
             vc_mat[i, j] = vc_mat[j, i] = rate
             covis_mat[i, j] = covis_mat[j, i] = n_covis
@@ -1180,6 +1202,9 @@ def cluster_masks_view_consensus(
     two_sided_depth=False,
     distinct_pixels=False,
     clean_mode='strict',
+    use_mutex=True,
+    use_depth_buffer=True,
+    consensus_mode='label_map',
 ):
     """迭代平均连结 / 全连结视角共识聚类（Average-Linkage / Complete-Linkage Agglomerative Clustering）：
     - linkage='average': 原默认，要求跨簇有共视边且均值 >= tau_vc，最大共视 >= min_covis；
@@ -1187,6 +1212,8 @@ def cluster_masks_view_consensus(
     """
     M = len(mask_nodes)
     if M == 0:
+        if consensus_mode not in ('label_map', 'containment'):
+            raise ValueError(f"Invalid consensus_mode: {consensus_mode!r}")
         return []
 
     vc_mat, covis_mat = compute_view_consensus_matrix(
@@ -1195,6 +1222,9 @@ def cluster_masks_view_consensus(
         max_center_gap=max_center_gap,
         two_sided_depth=two_sided_depth,
         distinct_pixels=distinct_pixels,
+        use_mutex=use_mutex,
+        use_depth_buffer=use_depth_buffer,
+        consensus_mode=consensus_mode,
     )
 
     # 初始化每个节点为一个簇
@@ -1212,7 +1242,7 @@ def cluster_masks_view_consensus(
             na = clusters[a]
             for b in range(a + 1, n_c):
                 # 同帧互斥：若两簇在同一帧里各自包含不同掩码，禁止合并
-                if not fa.isdisjoint(cluster_frames[b]):
+                if use_mutex and not fa.isdisjoint(cluster_frames[b]):
                     continue
                 nb = clusters[b]
                 if use_complete:
@@ -1292,7 +1322,7 @@ def cluster_masks_view_consensus(
             for a in range(n_out):
                 fa = set(out[a]['frame_ids'])
                 for b in range(a + 1, n_out):
-                    if not fa.isdisjoint(out[b]['frame_ids']):
+                    if use_mutex and not fa.isdisjoint(out[b]['frame_ids']):
                         continue
                     ov = _bbox_iou_3d(out[a]['bbox'], out[b]['bbox'])
                     if ov > best_iou:

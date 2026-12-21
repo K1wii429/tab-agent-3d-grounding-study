@@ -71,10 +71,18 @@ def resolve_codex_binary(explicit: str) -> str:
 
 
 def build_prompt(mode: str, task_path: Path, task_text: str) -> str:
+    shell_hint = (
+        "Windows PowerShell 5.1 environment note: `rg`, `grep`, `head`, `tail`, `cat` flags, `&&`, and `||` "
+        "may NOT exist. Use PowerShell cmdlets (`Select-String`, `Get-Content`, `Get-ChildItem`) for reading/searching.\n"
+        "Sandbox Python note: Do NOT invoke `C:\\Users\\K1wii\\Work\\tabenv\\Scripts\\python.exe` and do NOT request "
+        "sandbox elevation — `tabenv` lies outside your sandbox ACL. Write clean code and unit tests; Antigravity "
+        "runs `tabenv` verification in Stage 5.\n"
+    )
     if mode == "review":
         header = (
             "[3-AGENT WORKFLOW ROLE: CODEX PLAN REVIEWER (READ-ONLY)]\n"
-            "Strict operational boundaries:\n"
+            + shell_hint
+            + "Strict operational boundaries:\n"
             "1. You are in READ-ONLY review mode. Do NOT edit, create, or delete any file.\n"
             "2. Do NOT run git commit or git push.\n"
             "3. Do NOT connect to AutoDL, invoke ssh_run.py, or inspect SSH passwords/keys.\n"
@@ -90,7 +98,8 @@ def build_prompt(mode: str, task_path: Path, task_text: str) -> str:
     else:
         header = (
             "[3-AGENT WORKFLOW ROLE: CODEX PRIMARY IMPLEMENTER (WORKSPACE-WRITE)]\n"
-            "Strict operational boundaries:\n"
+            + shell_hint
+            + "Strict operational boundaries:\n"
             "1. Implement ONLY what is explicitly scoped in the task spec below.\n"
             "   Do NOT touch files outside the task scope or alter frozen archived experiment results.\n"
             "2. Do NOT run git commit or git push.\n"
@@ -114,7 +123,13 @@ def main() -> int:
     ap.add_argument("--out", required=True, help="Output Markdown path for Codex final message")
     ap.add_argument("--repo", default="", help="Working root repo dir (defaults to TAB-3D-Grounding-Project)")
     ap.add_argument("--codex_bin", default="", help="Optional explicit path to codex executable")
-    ap.add_argument("--model", default="", help="Optional model name passed to codex exec -m")
+    ap.add_argument("--model", default="gpt-6.3-astra", help="Model name passed to codex exec -m")
+    ap.add_argument(
+        "--reasoning-effort",
+        default="high",
+        choices=["none", "low", "medium", "high", "xhigh", "max", "ultra"],
+        help="Reasoning effort passed to codex exec via -c model_reasoning_effort",
+    )
     ap.add_argument("--dry-run", action="store_true", help="Print resolved binary and command without running")
     args = ap.parse_args()
 
@@ -142,10 +157,15 @@ def main() -> int:
     cmd = [codex_bin, "exec", "-C", str(repo_dir), "-s", sandbox]
     if args.model:
         cmd.extend(["-m", args.model])
+    if args.reasoning_effort:
+        cmd.extend(["-c", f'model_reasoning_effort="{args.reasoning_effort}"'])
     cmd.extend(["-o", str(out_path), "-"])
 
     if args.dry_run:
-        print(f"[invoke_codex] DRY_RUN mode={args.mode} sandbox={sandbox}")
+        print(
+            f"[invoke_codex] DRY_RUN mode={args.mode} sandbox={sandbox} "
+            f"model={args.model} reasoning_effort={args.reasoning_effort}"
+        )
         print(f"[invoke_codex] CODEX_BIN={codex_bin}")
         print(f"[invoke_codex] REPO={repo_dir}")
         print(f"[invoke_codex] TASK={task_path}")
@@ -157,7 +177,11 @@ def main() -> int:
     task_text = task_path.read_text(encoding="utf-8")
     prompt = build_prompt(args.mode, task_path, task_text)
 
-    print(f"[invoke_codex] START mode={args.mode} sandbox={sandbox} task={task_path.name}", flush=True)
+    print(
+        f"[invoke_codex] START mode={args.mode} sandbox={sandbox} "
+        f"model={args.model} reasoning_effort={args.reasoning_effort} task={task_path.name}",
+        flush=True,
+    )
     with open(log_path, "w", encoding="utf-8", newline="\n") as log_f:
         proc = subprocess.run(
             cmd,

@@ -1,0 +1,30 @@
+=== R7 | mode=k_scale VLM=off idx=0,1,2,3,4,5,6,7 auto_shutdown=0 ===
+[R7] /root/autodl-tmp/e2e_results/r7_frontend_ablation/k_scale/cached_parse/smoke/k_scale_k12.jsonl run_id=900a5145c5e33ab2 completed=0/8
+[R7] /root/autodl-tmp/e2e_results/r7_frontend_ablation/k_scale/cached_parse/smoke/k_scale_k24.jsonl run_id=609e91110789d558 completed=0/8
+[R7] /root/autodl-tmp/e2e_results/r7_frontend_ablation/k_scale/cached_parse/smoke/k_scale_k48.jsonl run_id=f6d927c4ff9c2bee completed=0/8
+Loading weights:   0%|          | 0/1468 [00:00<?, ?it/s]Loading weights:  26%|██▋       | 389/1468 [00:00<00:00, 3879.76it/s]Loading weights:  53%|█████▎    | 777/1468 [00:00<00:00, 1424.28it/s]Loading weights:  68%|██████▊   | 995/1468 [00:00<00:00, 1136.88it/s]Loading weights:  78%|███████▊  | 1150/1468 [00:00<00:00, 1017.94it/s]Loading weights:  87%|████████▋ | 1275/1468 [00:01<00:00, 1024.15it/s]Loading weights:  95%|█████████▍| 1393/1468 [00:01<00:00, 912.70it/s] Loading weights: 100%|██████████| 1468/1468 [00:01<00:00, 1120.56it/s]
+[R7] k=12 idx=3 masks=5 min_c=3
+[R7] k=12 idx=0 masks=113 min_c=9
+[R7] k=12 idx=2 masks=2 min_c=2
+[R7] k=12 idx=1 masks=7 min_c=6
+[R7] k=12 idx=7 masks=3 min_c=2
+[R7] k=12 idx=4 masks=22 min_c=5
+[R7] k=12 idx=5 masks=23 min_c=4
+[R7] k=12 idx=6 masks=14 min_c=7
+[R7] k=24 idx=3 masks=7 min_c=3
+[R7] k=24 idx=0 masks=225 min_c=7
+[R7] k=24 idx=2 masks=1 min_c=1
+[R7] k=24 idx=1 masks=20 min_c=4
+[R7] k=24 idx=7 masks=2 min_c=2
+[R7] k=24 idx=4 masks=34 min_c=5
+[R7] k=24 idx=5 masks=43 min_c=5
+[R7] k=24 idx=6 masks=29 min_c=2
+[R7] k=48 idx=3 masks=13 min_c=4
+[R7] k=48 idx=0 masks=460 min_c=10
+[R7] k=48 idx=2 masks=2 min_c=2
+[R7] k=48 idx=1 masks=33 min_c=5
+[R7] k=48 idx=7 masks=12 min_c=9
+[R7] k=48 idx=4 masks=78 min_c=11
+[R7] k=48 idx=5 masks=90 min_c=6
+[R7] k=48 idx=6 masks=57 min_c=7
+R7_ABLATION_DONE

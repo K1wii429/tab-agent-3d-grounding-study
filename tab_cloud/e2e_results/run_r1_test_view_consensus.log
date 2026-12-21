@@ -1,0 +1,37 @@
+[Test 1] 聚类数=2，各簇节点=[[0, 2, 3, 5], [1, 4, 6]]
+[Test 1] PASS: 0% 体素重叠跨视角成功合并，且 0.25m 紧邻同类严格分离！
+[Test 2] SKIP: 未找到 tab_workspace/scene0050_00/*.jpg
+[Test 3] PASS: clean=1.000 (零缩框) | 2% tail hard=0.573 -> rob=1.000 | 5% detached full=1.000
+[Test 4] PASS: 单窗=12+全局=20/32, 双窗=(8,8), 漏检桥接=1窗, 零命中兜底=32
+[Test 5] PASS: 目标 #99 排名=1/10, 稳健前5全保留, 原缓存未污染
+[Test 6] PASS: mock E2E v3.0 串联正常 (q0 oracle=0.941, q1 oracle=0.943, raw=3->kept=2, cache_hit=True)
+[Test 7] PASS: 前 10 槽零回退一致，#99 在扩展槽第 11/14 位成功挽回
+[Test 8] PASS: 方位角跨度=313.3°, IoU 0.407 -> 0.897, 邻近干扰物已拒绝
+[Test 9] PASS: E2E v4.0 三阶段全流程通过 (two_pass=True, refine=True, views=28/28, pred_iou=0.937)
+[Test 10] PASS: 核心重建+腿部保留 IoU 0.097->0.913 | 局部接地 0.166->0.928 | 高台零误伤
+[Test 11] PASS: v5.0 主动视觉救援闭环通过 (prompt=pillow, views=12/12, pred_iou=0.958)
+[Test 12] PASS: P0/P1 边界精度/外参/俯仰/全词地标/无GT推理反例全部通过
+[Test 13] PASS: M1 双侧深度/防链式 complete-link + M2 互补视角帧选择全部通过
+[Test 14] PASS: strict(z_min=0.45) vs gentle(z_min=0.02, x_max=0.25) 保腿去噪通过
+[Test 15] PASS: M2 空闲槽位严格零回退保护通过 (饱和0挤占 + 未饱和优先补8槽)
+[Test 16] PASS: M2 门控过滤与封顶通过 (picked=['m_mv_best', 'm_mv_low', 'm_sv_high1'])
+[Test 17] PASS: Stage-3 抗缩轴(axis_shrink_reject) + 抗吞邻 + 合法补全(0.50m)通过
+[Test 18] PASS: render_finalist_wide_context 网格尺寸 n=2(760x610), n=3(760x900), n=4(760x1190) 正确
+[Test 19] PASS: 复数归一化、fridge freezer 同义词与 item/thing 占位词拦截通过
+[Test 20] PASS: M2 扩展帧并入 gallery_frames_meta 后可正确投影并渲染画廊特写
+[Test 21] PASS: parse_query_targets 占位词追问重试机制通过 (calls=2, tc='end table')
+[Test 22] PASS: Zero-MultiView M2 门控生效 (mv_nf=3 跳过, sv_nf=1 触发)
+[Test 23] PASS: direct_finalist_max_n=4 直通 Pass 2 与 no_tiebreak=True 防复读验证通过
+[Test 24] PASS: 确定性 4 席补全优先捞回近地标候选且准确审计 oracle_in_finalists
+[Test 25] PASS: preserve_orig_bbox 保框 (0.30m) + max_xy_ratio=2.2 防吞邻拦截 (xy=2.482) 通过
+[Test 26] PASS: select_complementary_view_frame 同半空间 55° 优选与 175° 防反转通过
+[Test 27] PASS: 自适应双视角复核 (high-conf快退 / 一致确认 / 分歧1v1救援) 全部通过
+[Test 28] PASS: 自然 shortlist_max_k=3, pad_min=2 保留 [2, 5] 零强行凑席通过
+[Test 29] PASS: dual_view_always=True 拦截 false_high 并向 1v1 终裁注入互补视角原图 alt_fp_path
+[Test 30] PASS: World BEV (x=319.0) vs Heading-Up BEV (y=81.0) 朝向几何验证通过
+[Test 31] PASS: Holdout 严格零重叠 (scenes=10, unique=7, multiple=13)
+[Test 32] PASS: 全精度 IoU 边界、2x2 交互 CI 与 Nr3D 实例匹配验证通过
+[Test 33] PASS: Suite A 聚类与 4 臂消融端到端接口验证通过
+[Test 34] PASS: TAB-Base 框解析抗路径数字污染与技能目录断言验证通过
+[Test 35] PASS: Suite B/C 脚本切目录、LF 换行与技能加载强校验静态检查通过
+ALL_VIEW_CONSENSUS_TESTS_PASSED

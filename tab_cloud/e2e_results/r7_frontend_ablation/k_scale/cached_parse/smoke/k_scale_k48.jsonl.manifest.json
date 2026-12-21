@@ -1,0 +1,35 @@
+{
+  "run_id": "f6d927c4ff9c2bee",
+  "planned_ids": [
+    3,
+    0,
+    2,
+    1,
+    7,
+    4,
+    5,
+    6
+  ],
+  "cfg": {
+    "mode": "k_scale",
+    "k_frames": 48,
+    "target_source": "cached_parse",
+    "sampling": "np.linspace",
+    "frame_ids": "zero-based positions in sorted valid RGB-D triples",
+    "sam_path": "/root/autodl-tmp/models/sam3",
+    "frames_dir": "/root/autodl-tmp/scannet-frames",
+    "scene_dir": "/root/autodl-tmp/scannet-dataset",
+    "thresh": 0.45,
+    "tau_vc": 0.55,
+    "aabb_iou_thresh": 0.25,
+    "budgets": [
+      5,
+      10,
+      14
+    ],
+    "variants": [
+      "aabb_union",
+      "vc_full"
+    ]
+  }
+}

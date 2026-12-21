@@ -1,0 +1,48 @@
+=== R1 confound check | v6.3 algorithms | TAB-Base inference ===
+model=api:qwen3.5-35b-a3b idx=0,1,2,3,4,5,6,7 thinking=0 max_side=640 max_tokens=1024 temperature=0 multi_image=1 profile_stages=1 out=/root/autodl-tmp/e2e_results/r1_confound_nothink640/smoke auto_shutdown=0
+[e2e] run_id=f06c99b599ce6ce3 目标=8 条，已完成跳过=0 条
+Loading weights:   0%|          | 0/1468 [00:00<?, ?it/s]Loading weights:  28%|██▊       | 413/1468 [00:00<00:00, 4108.93it/s]Loading weights:  56%|█████▌    | 824/1468 [00:00<00:00, 1410.96it/s]Loading weights:  72%|███████▏  | 1050/1468 [00:00<00:00, 1246.97it/s]Loading weights:  83%|████████▎ | 1219/1468 [00:01<00:00, 1013.38it/s]Loading weights:  92%|█████████▏| 1347/1468 [00:01<00:00, 996.19it/s] Loading weights: 100%|█████████▉| 1463/1468 [00:01<00:00, 906.02it/s]Loading weights: 100%|██████████| 1468/1468 [00:01<00:00, 1110.86it/s]
+[Client] API mode -> https://tokendance.space/gateway/v1 / model: qwen3.5-35b-a3b
+[usage] call=1 in=504 out=25 | TOTAL in=504 out=25
+[usage] call=2 in=1875 out=54 | TOTAL in=2379 out=79
+[e2e] 1/8 idx=  3 st=ok cls=ottoman      簇=2/3 选=1 p2=1 IoU=0.641(pre=0.641, ref=0) (神谕=0.641/raw=0.641) 25.6s
+[usage] call=3 in=475 out=19 | TOTAL in=2854 out=98
+[usage] call=4 in=3204 out=134 | TOTAL in=6058 out=232
+[usage] call=5 in=2198 out=83 | TOTAL in=8256 out=315
+[usage] call=6 in=3204 out=97 | TOTAL in=11460 out=412
+[usage] call=7 in=2225 out=73 | TOTAL in=13685 out=485
+[e2e] 2/8 idx=  0 st=ok cls=chair        簇=14/42 选=3 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.454/raw=0.454) 33.4s
+[usage] call=8 in=491 out=23 | TOTAL in=14176 out=508
+[usage] call=9 in=2859 out=124 | TOTAL in=17035 out=632
+[usage] call=10 in=2294 out=68 | TOTAL in=19329 out=700
+[usage] call=11 in=2873 out=119 | TOTAL in=22202 out=819
+[usage] call=12 in=2276 out=73 | TOTAL in=24478 out=892
+[e2e] 3/8 idx=  2 st=ok cls=nightstand   簇=11/11 选=9 p2=1 IoU=0.000(pre=0.000, ref=1) (神谕=0.000/raw=0.000) 38.8s
+[usage] call=13 in=496 out=20 | TOTAL in=24974 out=912
+[usage] call=14 in=2632 out=89 | TOTAL in=27606 out=1001
+[usage] call=15 in=1911 out=66 | TOTAL in=29517 out=1067
+[usage] call=16 in=2642 out=114 | TOTAL in=32159 out=1181
+[usage] call=17 in=2254 out=75 | TOTAL in=34413 out=1256
+[e2e] 4/8 idx=  1 st=ok cls=trash can    簇=10/10 选=4 p2=1 IoU=0.516(pre=0.406, ref=1) (神谕=0.406/raw=0.406) 27.0s
+[usage] call=18 in=486 out=24 | TOTAL in=34899 out=1280
+[usage] call=19 in=2264 out=367 | TOTAL in=37163 out=1647
+[e2e] 5/8 idx=  7 st=ok cls=towel        簇=4/4 选=1 p2=1 IoU=0.670(pre=0.670, ref=0) (神谕=0.670/raw=0.670) 22.1s
+[usage] call=20 in=478 out=21 | TOTAL in=37641 out=1668
+[usage] call=21 in=2837 out=117 | TOTAL in=40478 out=1785
+[usage] call=22 in=2220 out=62 | TOTAL in=42698 out=1847
+[usage] call=23 in=2853 out=91 | TOTAL in=45551 out=1938
+[e2e] 6/8 idx=  4 st=ok cls=pillow       簇=12/12 选=2 p2=1 IoU=0.000(pre=0.000, ref=0) (神谕=0.787/raw=0.787) 18.7s
+[usage] call=24 in=490 out=23 | TOTAL in=46041 out=1961
+[usage] call=25 in=2121 out=116 | TOTAL in=48162 out=2077
+[usage] call=26 in=1910 out=110 | TOTAL in=50072 out=2187
+[usage] call=27 in=2130 out=98 | TOTAL in=52202 out=2285
+[usage] call=28 in=2260 out=68 | TOTAL in=54462 out=2353
+[e2e] 7/8 idx=  5 st=ok cls=table        簇=6/6 选=4 p2=1 IoU=0.387(pre=0.387, ref=0) (神谕=0.387/raw=0.387) 28.8s
+[usage] call=29 in=476 out=18 | TOTAL in=54938 out=2371
+[usage] call=30 in=2235 out=112 | TOTAL in=57173 out=2483
+[usage] call=31 in=1904 out=58 | TOTAL in=59077 out=2541
+[usage] call=32 in=2244 out=96 | TOTAL in=61321 out=2637
+[e2e] 8/8 idx=  6 st=ok cls=chair        簇=7/7 选=4 p2=1 IoU=0.624(pre=0.624, ref=0) (神谕=0.624/raw=0.624) 22.5s
+[e2e] RECONCILE planned=8 present=8 new_status={'ok': 8}
+[e2e] DONE
+R1_CONFOUND_DONE

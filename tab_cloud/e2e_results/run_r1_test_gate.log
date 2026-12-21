@@ -1,0 +1,68 @@
+test_t10_confounds_reach_request_and_jpeg (test_r1_gpu_scripts.ClientTests) ... ok
+test_t11_environment_finally (test_r1_gpu_scripts.ClientTests) ... ok
+test_t12_vllm_exact_url (test_r1_gpu_scripts.ClientTests) ... ERROR
+test_t16_frozen_defaults_and_same_frame_mutex (test_r1_gpu_scripts.ConsensusTests) ... ok
+test_t17_containment_checks_source_masks_directly (test_r1_gpu_scripts.ConsensusTests) ... ok
+test_t17_depth_occlusion_and_containment (test_r1_gpu_scripts.ConsensusTests) ... ok
+test_t18_equal_budgets_and_sampling (test_r1_gpu_scripts.FrontendTests) ... ok
+test_t19_cached_parse_is_strict (test_r1_gpu_scripts.FrontendTests) ... ok
+test_t20_one_mask_pass_per_budget_and_resume (test_r1_gpu_scripts.FrontendTests) ... [Client] API mode -> https://example.invalid/v1 / model: qwen3.5-35b-a3b
+[Client] API mode -> http://127.0.0.1:8000/v1 / model: Qwen/Qwen3-VL-32B-Instruct
+[Client] 网络错误，5s 后重试 (1/5)：<urlopen error [Errno 111] Connection refused>
+[Client] 网络错误，10s 后重试 (2/5)：<urlopen error [Errno 111] Connection refused>
+[Client] 网络错误，20s 后重试 (3/5)：<urlopen error [Errno 111] Connection refused>
+[Client] 网络错误，40s 后重试 (4/5)：<urlopen error [Errno 111] Connection refused>
+[Client] 网络错误，60s 后重试 (5/5)：<urlopen error [Errno 111] Connection refused>
+[R7] /tmp/tmp_urno7kl/components/oracle_only/smoke/components_k24.jsonl run_id=f2892d6e60eee487 completed=0/1
+[R7] k=24 idx=1 masks=0 min_c=0
+[R7] /tmp/tmp_urno7kl/components/oracle_only/smoke/components_k24.jsonl run_id=f2892d6e60eee487 completed=1/1
+[R7] /tmp/tmp_urno7kl/k_scale/oracle_only/smoke/k_scale_k12.jsonl run_id=fc7f19c03ed53f0b completed=0/1
+[R7] /tmp/tmp_urno7kl/k_scale/oracle_only/smoke/k_scale_k24.jsonl run_id=c67aded3c24630c2 completed=0/1
+[R7] /tmp/tmp_urno7kl/k_scale/oracle_only/smoke/k_scale_k48.jsonl run_id=8f9b8b210aa30ca4 completed=0/1
+[R7] k=12 idx=1 masks=0 min_c=0
+[R7] k=24 idx=1 masks=0 min_c=0
+[R7] k=48 idx=1 masks=0 min_c=0
+[R7] /tmp/tmp_urno7kl/k_scale/oracle_only/smoke/k_scale_k12.jsonl run_id=fc7f19c03ed53f0b completed=1/1
+[R7] /tmp/tmp_urno7kl/k_scale/oracle_only/smoke/k_scale_k24.jsonl run_id=c67aded3c24630c2 completed=1/1
+[R7] /tmp/tmp_urno7kl/k_scale/oracle_only/smoke/k_scale_k48.jsonl run_id=8f9b8b210aa30ca4 completed=1/1
+ok
+test_t21_reject_mixing_and_recover_partial_tail (test_r1_gpu_scripts.FrontendTests) ... Removing interrupted last row from /tmp/tmp1dtunhjb/rows.jsonl
+ok
+test_t13_manifest_and_output_opt_in (test_r1_gpu_scripts.ProfileTests) ... /root/autodl-tmp/tab_cloud/e2e_harness_eval.py:2678: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpmgeqtyg4/input.json' mode='r' encoding='utf-8'>
+  anno_list = json.load(open(args.anno, encoding='utf-8'))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[e2e] run_id=4f4ee67783b54f7d 目标=1 条，已完成跳过=0 条
+[e2e] 1/1 idx=  1 st=ok cls=             簇=0/0 选=0 p2=0 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.000) 0s
+[e2e] RECONCILE planned=1 present=1 new_status={'ok': 1}
+[e2e] DONE
+/root/autodl-tmp/tab_cloud/e2e_harness_eval.py:2757: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpmgeqtyg4/out.jsonl.manifest.json' mode='r' encoding='utf-8'>
+  mf = json.load(open(manifest_path, encoding='utf-8'))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[e2e] run_id=aef6da48cda79ce9 目标=1 条，已完成跳过=1 条
+[e2e] RECONCILE planned=1 present=1 new_status={}
+[e2e] DONE
+[e2e] run_id=aef6da48cda79ce9 目标=1 条，已完成跳过=0 条
+[e2e] 1/1 idx=  1 st=ok cls=             簇=0/0 选=0 p2=0 IoU=0.000(pre=0.000, ref=0) (神谕=0.000/raw=0.000) 0s
+[e2e] RECONCILE planned=1 present=1 new_status={'ok': 1}
+[e2e] DONE
+ok
+test_t14_exclusive_nested_stage_and_exception (test_r1_gpu_scripts.ProfileTests) ... ok
+test_t15_cuda_opt_in_and_early_return (test_r1_gpu_scripts.ProfileTests) ... ok
+test_t22_shell_guards_and_frozen_parameters (test_r1_gpu_scripts.ScriptTests) ... ok
+
+======================================================================
+ERROR: test_t12_vllm_exact_url (test_r1_gpu_scripts.ClientTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/autodl-tmp/tab_cloud/test_r1_gpu_scripts.py", line 112, in test_t12_vllm_exact_url
+    url, body = self._request('http://127.0.0.1:8000/v1', 'hello', model)
+  File "/root/autodl-tmp/tab_cloud/test_r1_gpu_scripts.py", line 49, in _request
+    output = client.Client('api:' + model)._response_api([{'role': 'user', 'content': content}])
+  File "/root/autodl-tmp/TAB-Agent/agent/client.py", line 422, in _response_api
+    raise RuntimeError(f"DashScope 网络错误: {e}") from None
+RuntimeError: DashScope 网络错误: <urlopen error [Errno 111] Connection refused>
+
+----------------------------------------------------------------------
+Ran 14 tests in 135.404s
+
+FAILED (errors=1)
