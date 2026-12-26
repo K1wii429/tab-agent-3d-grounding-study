@@ -43,11 +43,11 @@ IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 _USAGE = {"calls": 0, "in": 0, "out": 0}
 
 
-def _record_usage(resp: Dict[str, Any]) -> None:
+def _record_usage(resp: Dict[str, Any], body=None, disabled_params=()) -> None:
     u = (resp or {}).get("usage") or {}
     ti, to = u.get("prompt_tokens"), u.get("completion_tokens")
-    if ti is None and to is None:
-        return
+    body = body or {}
+    finish = ((resp.get("choices") or [{}])[0] or {}).get("finish_reason")
     ti = int(ti or 0)
     to = int(to or 0)
     _USAGE["calls"] += 1
@@ -62,6 +62,10 @@ def _record_usage(resp: Dict[str, Any]) -> None:
                     "in": ti, "out": to,
                     "total_in": _USAGE["in"], "total_out": _USAGE["out"],
                     "calls": _USAGE["calls"],
+                    "finish_reason": finish, "truncated": finish == "length",
+                    "effective_thinking": body.get("enable_thinking"),
+                    "effective_thinking_budget": body.get("thinking_budget"),
+                    "stripped_params": sorted(disabled_params),
                 }, ensure_ascii=False) + "\n")
         except Exception:
             pass
@@ -321,6 +325,8 @@ class Client:
                 pass
         max_tokens = int(os.environ.get("TAB_API_MAX_TOKENS", "32768"))
 
+        disabled_params = set()
+
         def build_body(msgs, with_video):
             b = {
                 "model": self.api_model,
@@ -336,6 +342,16 @@ class Client:
             _think = os.environ.get("TAB_THINKING")
             if _think is not None:
                 b["enable_thinking"] = _think == "1"
+                _tbud = os.environ.get("TAB_THINKING_BUDGET", "").strip()
+                if _think == "1" and _tbud:
+                    try:
+                        _tb_int = int(_tbud)
+                        if _tb_int > 0:
+                            b["thinking_budget"] = _tb_int
+                    except ValueError:
+                        pass
+            for key in disabled_params:
+                b.pop(key, None)
             return b
 
         body = build_body(payload_messages, with_video=True)
@@ -361,7 +377,7 @@ class Client:
             try:
                 with urllib.request.urlopen(req, timeout=600) as r:
                     resp = json.loads(r.read().decode("utf-8"))
-                _record_usage(resp)
+                _record_usage(resp, body, disabled_params)
                 txt = self._extract_text(resp)
                 if txt is None or not str(txt).strip():
                     # 中转站偶发空响应（HTTP 200 但 content 为空）-> 短退避重试
@@ -373,10 +389,19 @@ class Client:
                 return txt
             except urllib.error.HTTPError as e:
                 err_body = e.read().decode("utf-8", errors="replace")
-                # 0) enable_thinking 不被该端点支持（中转站常见）-> 去掉重试
+                # 0) enable_thinking / thinking_budget 不被该端点支持（中转站常见）-> 去掉重试
+                if "thinking_budget" in err_body and "thinking_budget" in body:
+                    print("[Client] thinking_budget 不被该端点接受，去掉该参数重试…")
+                    disabled_params.add("thinking_budget")
+                    body.pop("thinking_budget", None)
+                    continue
                 if "enable_thinking" in err_body and "enable_thinking" in body:
                     print("[Client] enable_thinking 不被该端点接受，去掉该参数重试…")
+                    disabled_params.add("enable_thinking")
+                    if "thinking_budget" in body:
+                        disabled_params.add("thinking_budget")
                     body.pop("enable_thinking", None)
+                    body.pop("thinking_budget", None)
                     continue
                 # 1) video 输入不被接受 -> 降级为多图重试一次
                 if (not use_fallback) and ("video" in err_body.lower() or re.search(r"invalid.*video", err_body, re.I)):
@@ -387,7 +412,8 @@ class Client:
                 # 2) top_k 参数不被接受 -> 去掉重试一次
                 if "top_k" in err_body and "top_k" in body:
                     print("[Client] top_k 疑似不被接受，去掉该参数重试…")
-                    body = build_body(body["messages"], with_video=False)
+                    disabled_params.add("top_k")
+                    body.pop("top_k")
                     continue
                 # 3) max_tokens 超限 -> 按错误信息精确收缩重试（ctx 紧张的自愈）
                 m_ctx = re.search(r"maximum context length is (\d+) tokens and your request has (\d+) input tokens", err_body)

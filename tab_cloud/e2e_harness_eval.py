@@ -2604,6 +2604,173 @@ def run_single_query_e2e(
     }
 
 
+def _sanitize_parsed_override(rec):
+    """Strict allowlist sanitizer for --cached_parse entries (blocks any GT-derived fields from entering inference)."""
+    if rec is None:
+        return None
+    out = {
+        'target_cls': rec.get('target_cls'),
+        'alt_target_class': rec.get('alt_target_class', ''),
+        'anchors': list(rec.get('anchors') or []),
+    }
+    if 'explicit_anchors' in rec and rec['explicit_anchors'] is not None:
+        out['explicit_anchors'] = list(rec['explicit_anchors'])
+    if 'description_sha256' in rec:
+        out['description_sha256'] = rec['description_sha256']
+    if 'scene_id' in rec:
+        out['scene_id'] = rec['scene_id']
+    return out
+
+
+def _compute_sparf_code_sha256():
+    """Deterministic SHA-256 over canonical SPARF-3D source files (for B1 versioned SPARF run_id)."""
+    tools_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'TAB-Agent', 'agent', 'tools'))
+    h = hashlib.sha256()
+    for fname in (
+        'sparf_frustum.py', 'sparf_superpoints.py', 'sparf_factor_graph.py',
+        'sparf_canonical_view.py', 'sparf_pipeline.py', 'sparf_pool_v2.py',
+    ):
+        p = os.path.join(tools_dir, fname)
+        h.update(fname.encode('utf-8'))
+        if os.path.isfile(p):
+            with open(p, 'rb') as f:
+                h.update(f.read().replace(b'\r\n', b'\n'))
+    return h.hexdigest()[:16]
+
+
+def _classify_p2_flip(p1_iou, p2_iou, flipped):
+    if not flipped or p2_iou is None:
+        return 'none'
+    p1_ok = p1_iou >= 0.50
+    p2_ok = p2_iou >= 0.50
+    if (not p1_ok) and p2_ok:
+        return 'helpful'
+    if p1_ok and (not p2_ok):
+        return 'harmful'
+    return 'neutral_both_pass' if p1_ok else 'neutral_both_fail'
+
+
+@_profile_query
+def _run_sparf3d_query_wrapper(
+    idx, scene, desc, gt_bbox,
+    proc, model, client, scene_dir, frames_root, out_img_dir,
+    scene_cache, parsed_override=None, args=None, run_id='', sparf_code_sha256='',
+):
+    """Outer GT-isolated wrapper for --arch sparf3d: keeps run_single_query_sparf3d 100% GT-free,
+    then attaches post-hoc float64 IoU & Pass-1/Pass-2 flip metrics strictly after inference.
+    """
+    from agent.tools.diag_candidates import _load_info
+    from agent.tools.sub_tools import load_extrinsics
+    from agent.tools.sparf_pipeline import run_single_query_sparf3d
+    from datasets.scanref import read_axis_alignment
+
+    if scene not in scene_cache:
+        scene_cache.clear()
+        txt_p = os.path.join(scene_dir, scene, scene + '.txt')
+        info = _load_info(txt_p)
+        axis = np.asarray(read_axis_alignment(txt_p), dtype=np.float64)
+        jpgs = sorted(glob.glob(os.path.join(frames_root, scene, '*.jpg')))
+        all_triples = []
+        for f in jpgs:
+            ext = f.replace('.jpg', '.txt')
+            dep = f.replace('.jpg', '.png')
+            if not (os.path.exists(ext) and os.path.exists(dep)):
+                continue
+            T = load_extrinsics(ext)
+            if hasattr(T, 'cpu'):
+                T = T.cpu().numpy()
+            T = np.asarray(T, dtype=np.float64)
+            if np.isfinite(T).all():
+                all_triples.append((f, dep, T))
+        scene_cache[scene] = {
+            'info': info, 'axis': axis, 'jpgs': jpgs, 'all_triples': all_triples,
+            'fp_cache': {}, 'dep_cache': {}, 'img_cache': {}, 'cls_cache': {}, 'coarse_cache': {},
+        }
+
+    def _parse_bridge(cli, q_desc):
+        t_cls, ancs, exp_ancs = parse_query_targets(cli, q_desc, return_explicit=True)
+        last_alt = getattr(parse_query_targets, '_last_alt', None)
+        alt_c = last_alt[1] if isinstance(last_alt, tuple) and len(last_alt) == 2 and last_alt[0] == q_desc else ''
+        return t_cls, ancs, exp_ancs, alt_c
+
+    safe_override = _sanitize_parsed_override(parsed_override)
+
+    # Physical GT isolation: gt_bbox is NEVER passed into run_single_query_sparf3d!
+    rec = run_single_query_sparf3d(
+        idx=idx, scene=scene, desc=desc, proc=proc, model=model, client=client,
+        sc_data=scene_cache[scene], out_img_dir=out_img_dir, parse_fn=_parse_bridge,
+        parsed_override=safe_override, stage_call_fn=_stage_call,
+        k_frames=int(args.k_frames), anchor_frames=int(args.anchor_frames),
+        soft_thresh=float(args.sparf_soft_thresh), seed_thresh=float(args.sparf_seed_thresh),
+        support_thresh=float(args.sparf_support_thresh), tau_fine=float(args.sparf_tau_fine),
+        top_m=int(args.sparf_top_m), nms_iou=float(args.sparf_nms_iou),
+        ext_min_gain=float(args.sparf_ext_min_gain), pass2_mode=str(args.sparf_pass2_mode),
+        oracle_only=bool(args.oracle_only),
+        dump_pool_dir=str(args.dump_pool_dir or ''), dump_pool_only=bool(args.dump_pool_only),
+        enable_pillar4=(not bool(args.no_sparf_pillar4)), k_zoom=int(args.sparf_k_zoom),
+        enable_winner_zoom=bool(args.sparf_winner_zoom),
+        run_id=str(run_id or ''), sparf_code_sha256=str(sparf_code_sha256 or ''),
+    )
+
+    # Post-hoc metric logging ONLY after inference is complete (compatible with offline_eval_audit.py)
+    cand_boxes = rec.pop('candidate_bboxes', [])
+    atom_boxes = rec.pop('atomic_bboxes', [])
+    comp_boxes = rec.pop('complete_bboxes', [])
+    pre_zoom_b = rec.pop('pred_bbox_pre_zoom', None)
+    win_ext = rec.pop('winner_extents', None) or {}
+    has_gt = gt_bbox is not None
+    if has_gt:
+        pred_b = rec.get('pred_bbox')
+        p_iou = iou_3d(gt_bbox, pred_b) if pred_b is not None else 0.0
+        p_pre = iou_3d(gt_bbox, pre_zoom_b) if pre_zoom_b is not None else p_iou
+        c_ious = [iou_3d(gt_bbox, cb) for cb in cand_boxes]
+        a_ious = [iou_3d(gt_bbox, cb) for cb in atom_boxes]
+        k_ious = [iou_3d(gt_bbox, cb) for cb in comp_boxes]
+        ora_iou = max(c_ious, default=0.0)
+        at_ora = max(a_ious, default=ora_iou)
+        multi_ora = max(c_ious + a_ious + k_ious, default=ora_iou)
+        fids = rec.get('finalists') or []
+        rk_ids = rec.get('ranked_ids') or fids
+        top5_iou = max((c_ious[int(f) - 1] for f in fids if 1 <= int(f) <= len(c_ious)), default=0.0)
+        top7_iou = max((c_ious[int(f) - 1] for f in rk_ids[:7] if 1 <= int(f) <= len(c_ious)), default=top5_iou)
+        p1_r = rec.get('p1_record')
+        p2_r = rec.get('p2_record')
+        p1_iou = iou_3d(gt_bbox, p1_r['pred_bbox']) if (isinstance(p1_r, dict) and p1_r.get('pred_bbox') is not None) else p_iou
+        p2_iou = iou_3d(gt_bbox, p2_r['pred_bbox']) if (isinstance(p2_r, dict) and p2_r.get('pred_bbox') is not None) else None
+        rec['pred_iou'] = round(p_iou, 4)
+        rec['pred_iou_raw'] = round(p_iou, 4)
+        rec['pred_iou_pre_refine'] = round(p_pre, 4)
+        rec['oracle_iou'] = round(ora_iou, 4)
+        rec['raw_oracle_iou'] = round(ora_iou, 4)
+        rec['atomic_oracle_iou'] = round(at_ora, 4)
+        rec['multi_extent_oracle_iou'] = round(multi_ora, 4)
+        rec['top5_oracle_iou'] = round(top5_iou, 4)
+        rec['top7_oracle_iou'] = round(top7_iou, 4)
+        rec['p1_pick_iou'] = round(p1_iou, 4)
+        rec['p2_pick_iou'] = round(p2_iou, 4) if p2_iou is not None else None
+        rec['p2_flip_class'] = _classify_p2_flip(p1_iou, p2_iou, bool(isinstance(p2_r, dict) and p2_r.get('flipped')))
+        rec['winner_atomic_iou'] = round(iou_3d(gt_bbox, win_ext['atomic']), 4) if win_ext.get('atomic') else round(p_iou, 4)
+        rec['winner_complete_iou'] = round(iou_3d(gt_bbox, win_ext['complete']), 4) if win_ext.get('complete') else round(p_iou, 4)
+        rec['oracle_in_finalists'] = bool(any(1 <= int(f) <= len(c_ious) and c_ious[int(f) - 1] >= 0.50 for f in fids))
+    else:
+        rec['pred_iou'] = None
+        rec['pred_iou_raw'] = None
+        rec['pred_iou_pre_refine'] = None
+        rec['oracle_iou'] = None
+        rec['raw_oracle_iou'] = None
+        rec['atomic_oracle_iou'] = None
+        rec['multi_extent_oracle_iou'] = None
+        rec['top5_oracle_iou'] = None
+        rec['top7_oracle_iou'] = None
+        rec['p1_pick_iou'] = None
+        rec['p2_pick_iou'] = None
+        rec['p2_flip_class'] = None
+        rec['winner_atomic_iou'] = None
+        rec['winner_complete_iou'] = None
+        rec['oracle_in_finalists'] = None
+    return rec
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--anno', default='/root/anno_250_with_gt.json')
@@ -2673,6 +2840,19 @@ def main():
     ap.add_argument('--dump_pool_only', action='store_true')
     ap.add_argument('--allow_legacy_resume', action='store_true')
     ap.add_argument('--profile_stages', action='store_true')
+    ap.add_argument('--arch', default='legacy', choices=['legacy', 'sparf3d'])
+    ap.add_argument('--sparf_top_m', type=int, default=5)
+    ap.add_argument('--sparf_soft_thresh', type=float, default=0.22)
+    ap.add_argument('--sparf_seed_thresh', type=float, default=0.42)
+    ap.add_argument('--sparf_support_thresh', type=float, default=0.20)
+    ap.add_argument('--sparf_tau_fine', type=float, default=0.55)
+    ap.add_argument('--sparf_nms_iou', type=float, default=0.45)
+    ap.add_argument('--sparf_ext_min_gain', type=float, default=0.035)
+    ap.add_argument('--sparf_pass2_mode', default='binary_v1', choices=['binary_v1', 'off'])
+    ap.add_argument('--sparf_winner_zoom', action='store_true')
+    ap.add_argument('--no_sparf_pillar4', action='store_true')
+    ap.add_argument('--sparf_k_zoom', type=int, default=8)
+    ap.add_argument('--require_zero_api', action='store_true')
     args = ap.parse_args()
 
     anno_list = json.load(open(args.anno, encoding='utf-8'))
@@ -2690,30 +2870,51 @@ def main():
     anno_list.sort(key=lambda a: (a['scene_id'], int(a['idx'])))
 
     parsed_map = {}
+    cached_parse_sha256 = ''
     if args.cached_parse:
         if not os.path.exists(args.cached_parse):
             raise FileNotFoundError(f"--cached_parse 文件不存在: {args.cached_parse}")
+        with open(args.cached_parse, 'rb') as fcb:
+            cached_parse_sha256 = hashlib.sha256(fcb.read()).hexdigest()[:16]
         with open(args.cached_parse, encoding='utf-8') as f:
-            for line in f:
+            for l_no, line in enumerate(f, 1):
                 if line.strip():
                     rec_c = json.loads(line)
-                    parsed_map[int(rec_c['idx'])] = rec_c
+                    ci = int(rec_c['idx'])
+                    if ci in parsed_map:
+                        raise ValueError(f"--cached_parse 第 {l_no} 行存在重复 idx={ci}")
+                    parsed_map[ci] = rec_c
         planned_ids = [int(a['idx']) for a in anno_list]
         missing_cache = [i for i in planned_ids if i not in parsed_map]
         if missing_cache:
             raise ValueError(f"--cached_parse 缺少 {len(missing_cache)} 条计划样本: {missing_cache[:10]}")
         for a in anno_list:
             rec_c = parsed_map[int(a['idx'])]
+            if 'scene_id' in rec_c and str(rec_c['scene_id']) != str(a['scene_id']):
+                raise ValueError(f"--cached_parse idx={a['idx']} scene_id 不匹配 ({rec_c['scene_id']} vs {a['scene_id']})")
+            exp_sha = hashlib.sha256(str(a['description']).encode('utf-8')).hexdigest()
             if 'description_sha256' in rec_c:
-                exp_sha = hashlib.sha256(str(a['description']).encode('utf-8')).hexdigest()
                 if rec_c['description_sha256'] != exp_sha:
                     raise ValueError(f"--cached_parse idx={a['idx']} description_sha256 不匹配")
-        print(f"[e2e] 已加载并校验缓存 Query 解析={len(parsed_map)} 条", flush=True)
+            elif args.arch != 'legacy':
+                raise ValueError(f"--cached_parse idx={a['idx']} 缺少必需字段 description_sha256")
+        print(f"[e2e] 已加载并校验缓存 Query 解析={len(parsed_map)} 条 (sha={cached_parse_sha256})", flush=True)
+    elif args.require_zero_api:
+        raise ValueError("--require_zero_api 要求必须提供完整校验通过的 --cached_parse")
 
-    planned_sig = [
-        [int(a['idx']), hashlib.sha256(str(a['description']).encode('utf-8')).hexdigest()]
-        for a in anno_list
-    ]
+    if args.require_zero_api and not (args.oracle_only or args.dump_pool_only):
+        raise ValueError("--require_zero_api 仅允许配合 --oracle_only 或 --dump_pool_only 使用")
+
+    if args.arch == 'legacy':
+        planned_sig = [
+            [int(a['idx']), hashlib.sha256(str(a['description']).encode('utf-8')).hexdigest()]
+            for a in anno_list
+        ]
+    else:
+        planned_sig = [
+            [int(a['idx']), str(a['scene_id']), hashlib.sha256(str(a['description']).encode('utf-8')).hexdigest()]
+            for a in anno_list
+        ]
     cfg_sig = {
         'model': args.model, 'k_frames': args.k_frames, 'thresh': args.thresh, 'tau_vc': args.tau_vc,
         'max_clusters': args.max_clusters, 'base_keep': args.base_keep, 'no_gallery': args.no_gallery,
@@ -2745,12 +2946,39 @@ def main():
         cfg_sig['dump_pool_only'] = True
     if args.profile_stages:
         cfg_sig['profile_stages'] = True
+    # Backward compatibility guard: NEVER mutate 52-key legacy cfg_sig when --arch legacy!
+    sparf_code_sha = ''
+    if args.arch != 'legacy':
+        sparf_code_sha = _compute_sparf_code_sha256()
+        cfg_sig['arch'] = args.arch
+        cfg_sig['sparf_schema_rev'] = 'sparf3d_v2.1'
+        cfg_sig['sparf_code_sha256'] = sparf_code_sha
+        cfg_sig['sparf_top_m'] = int(args.sparf_top_m)
+        cfg_sig['sparf_soft_thresh'] = float(args.sparf_soft_thresh)
+        cfg_sig['sparf_seed_thresh'] = float(args.sparf_seed_thresh)
+        cfg_sig['sparf_support_thresh'] = float(args.sparf_support_thresh)
+        cfg_sig['sparf_tau_fine'] = float(args.sparf_tau_fine)
+        cfg_sig['sparf_nms_iou'] = float(args.sparf_nms_iou)
+        cfg_sig['sparf_ext_min_gain'] = float(args.sparf_ext_min_gain)
+        cfg_sig['sparf_pass2_mode'] = str(args.sparf_pass2_mode)
+        cfg_sig['sparf_winner_zoom'] = bool(args.sparf_winner_zoom)
+        cfg_sig['sparf_pillar4'] = (not bool(args.no_sparf_pillar4))
+        cfg_sig['sparf_k_zoom'] = int(args.sparf_k_zoom)
+        cfg_sig['env_thinking'] = os.environ.get('TAB_THINKING', '')
+        cfg_sig['env_thinking_budget'] = os.environ.get('TAB_THINKING_BUDGET', '')
+        cfg_sig['env_max_tokens'] = os.environ.get('TAB_API_MAX_TOKENS', '')
+        cfg_sig['env_img_max_side'] = os.environ.get('TAB_IMG_MAX_SIDE', '')
+        cfg_sig['env_temperature'] = os.environ.get('TAB_GEN_TEMPERATURE', '')
+        cfg_sig['cached_parse_sha256'] = cached_parse_sha256
+        cfg_sig['dump_pool_schema'] = 'sparf_pool_v2' if args.dump_pool_dir else ''
+        cfg_sig['rescue_policy'] = 'frozen_pre_vlm' if args.dump_pool_only else 'live_falsification'
     run_id = hashlib.sha256(
         json.dumps({'planned': planned_sig, 'cfg': cfg_sig}, sort_keys=True).encode('utf-8')
     ).hexdigest()[:16]
 
     # 严格 Run Manifest 隔离与断点续跑校验
     done = set()
+    planned_id_set = {int(a['idx']) for a in anno_list}
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     manifest_path = args.out + '.manifest.json'
     if os.path.exists(manifest_path):
@@ -2766,6 +2994,17 @@ def main():
         with open(manifest_path, 'w', encoding='utf-8') as fmf:
             json.dump({'run_id': run_id, 'planned_ids': [int(a['idx']) for a in anno_list], 'cfg': cfg_sig}, fmf, ensure_ascii=False, indent=2)
 
+    if args.arch != 'legacy' and args.dump_pool_dir:
+        from agent.tools.sparf_pool_v2 import write_sparf_pool_v2_manifest
+        write_sparf_pool_v2_manifest(
+            args.dump_pool_dir,
+            run_id=run_id,
+            planned_ids=[int(a['idx']) for a in anno_list],
+            cfg=cfg_sig,
+            rescue_policy='frozen_pre_vlm' if args.dump_pool_only else 'live_falsification',
+            sparf_code_sha256=sparf_code_sha,
+        )
+
     if os.path.exists(args.out):
         with open(args.out, encoding='utf-8') as f:
             for l_no, line in enumerate(f, 1):
@@ -2778,7 +3017,13 @@ def main():
                     continue
                 if not args.allow_legacy_resume and rec_old.get('run_id') != run_id:
                     raise RuntimeError(f"{args.out} 第 {l_no} 行 run_id={rec_old.get('run_id')} 与当前 {run_id} 不一致")
-                done.add(int(rec_old['idx']))
+                old_i = int(rec_old['idx'])
+                if not args.allow_legacy_resume:
+                    if old_i in done:
+                        raise RuntimeError(f"{args.out} 第 {l_no} 行存在重复 idx={old_i}")
+                    if old_i not in planned_id_set:
+                        raise RuntimeError(f"{args.out} 第 {l_no} 行包含计划外 idx={old_i}")
+                done.add(old_i)
     print(f"[e2e] run_id={run_id} 目标={len(anno_list)} 条，已完成跳过={len(done)} 条", flush=True)
 
     import torch
@@ -2787,7 +3032,10 @@ def main():
 
     proc = Sam3Processor.from_pretrained(args.sam_path)
     model = Sam3Model.from_pretrained(args.sam_path, dtype=torch.float16).to('cuda:0').eval()
-    client = None if (args.oracle_only and args.cached_parse) else Client(args.model)
+    zero_api_mode = bool((args.oracle_only or args.dump_pool_only) and args.cached_parse)
+    if args.require_zero_api and not zero_api_mode:
+        raise RuntimeError("--require_zero_api 拒绝实例化远程 API Client")
+    client = None if zero_api_mode else Client(args.model)
 
     scene_cache = {}
     status_counts = {}
@@ -2803,62 +3051,70 @@ def main():
         last_err = None
         for _attempt in range(3):
             try:
-                rec = run_single_query_e2e(
-                    idx, a['scene_id'], a['description'], a.get('gt_bbox'),
-                    proc, model, client,
-                    args.scene_dir, args.frames_dir, args.img_dir,
-                    scene_cache, k_frames=args.k_frames, thresh=args.thresh, tau_vc=args.tau_vc,
-                    max_clusters=args.max_clusters, base_keep=args.base_keep, use_gallery=(not args.no_gallery),
-                    coarse_frames=args.coarse_frames, coarse_res=args.coarse_res,
-                    coarse_batch=args.coarse_batch,
-                    fallback_coarse_frames=args.fallback_coarse_frames,
-                    bbox_q_low=args.bbox_q_low, bbox_q_high=args.bbox_q_high,
-                    bbox_tail_jump=args.bbox_tail_jump, erode_mask_px=args.erode_mask_px,
-                    use_landmark_rank=(not args.no_landmark_rank),
-                    landmark_weight=args.landmark_weight,
-                    anchor_frames=args.anchor_frames,
-                    reserve_robust=args.reserve_robust,
-                    oracle_only=args.oracle_only,
-                    parsed_override=parsed_map.get(idx),
-                    use_two_pass=(not args.no_two_pass),
-                    use_target_refine=(not args.no_target_refine),
-                    refine_views=args.refine_views,
-                    refine_thresh=args.refine_thresh,
-                    refine_max_orig_frames=args.refine_max_orig_frames,
-                    use_core_complete=(not args.no_core_complete),
-                    core_views=args.core_views,
-                    core_max_orig_frames=args.core_max_orig_frames,
-                    use_floor_grounding=(not args.no_floor_ground),
-                    use_active_rescue=(not args.no_active_rescue),
-                    use_verifier_rescue=args.enable_verifier_rescue,
-                    vc_linkage=args.vc_linkage,
-                    vc_strict_depth=args.vc_strict_depth,
-                    preserve_single_frame=args.preserve_single_frame,
-                    expand_extra_frames=args.expand_extra_frames,
-                    expand_alias=args.expand_alias,
-                    joint_expand_frames=args.joint_expand_frames,
-                    clean_mode=args.clean_mode,
-                    dedup_iou=args.dedup_iou,
-                    m2_trigger_max_base=args.m2_trigger_max_base,
-                    m2_max_add=args.m2_max_add,
-                    m2_min_score=args.m2_min_score,
-                    m2_require_no_multiview=args.m2_require_no_multiview,
-                    direct_finalist_max_n=args.direct_finalist_max_n,
-                    no_tiebreak=args.no_tiebreak,
-                    subtype_broad_union=args.subtype_broad_union,
-                    core_min_vol_ratio=args.core_min_vol_ratio,
-                    core_max_vol_ratio=args.core_max_vol_ratio,
-                    core_preserve_orig=args.core_preserve_orig,
-                    core_max_xy_ratio=args.core_max_xy_ratio,
-                    shortlist_max_k=args.shortlist_max_k,
-                    shortlist_pad_min=args.shortlist_pad_min,
-                    dual_view_verify=args.dual_view_verify,
-                    dual_view_min_clusters=args.dual_view_min_clusters,
-                    dual_view_always=args.dual_view_always,
-                    dump_pool_dir=args.dump_pool_dir,
-                    dump_pool_only=args.dump_pool_only,
-                    _profiler=profiler,
-                )
+                if args.arch == 'sparf3d':
+                    rec = _run_sparf3d_query_wrapper(
+                        idx, a['scene_id'], a['description'], a.get('gt_bbox'),
+                        proc, model, client, args.scene_dir, args.frames_dir, args.img_dir,
+                        scene_cache, parsed_override=parsed_map.get(idx), args=args,
+                        run_id=run_id, sparf_code_sha256=sparf_code_sha, _profiler=profiler,
+                    )
+                else:
+                    rec = run_single_query_e2e(
+                        idx, a['scene_id'], a['description'], a.get('gt_bbox'),
+                        proc, model, client,
+                        args.scene_dir, args.frames_dir, args.img_dir,
+                        scene_cache, k_frames=args.k_frames, thresh=args.thresh, tau_vc=args.tau_vc,
+                        max_clusters=args.max_clusters, base_keep=args.base_keep, use_gallery=(not args.no_gallery),
+                        coarse_frames=args.coarse_frames, coarse_res=args.coarse_res,
+                        coarse_batch=args.coarse_batch,
+                        fallback_coarse_frames=args.fallback_coarse_frames,
+                        bbox_q_low=args.bbox_q_low, bbox_q_high=args.bbox_q_high,
+                        bbox_tail_jump=args.bbox_tail_jump, erode_mask_px=args.erode_mask_px,
+                        use_landmark_rank=(not args.no_landmark_rank),
+                        landmark_weight=args.landmark_weight,
+                        anchor_frames=args.anchor_frames,
+                        reserve_robust=args.reserve_robust,
+                        oracle_only=args.oracle_only,
+                        parsed_override=parsed_map.get(idx),
+                        use_two_pass=(not args.no_two_pass),
+                        use_target_refine=(not args.no_target_refine),
+                        refine_views=args.refine_views,
+                        refine_thresh=args.refine_thresh,
+                        refine_max_orig_frames=args.refine_max_orig_frames,
+                        use_core_complete=(not args.no_core_complete),
+                        core_views=args.core_views,
+                        core_max_orig_frames=args.core_max_orig_frames,
+                        use_floor_grounding=(not args.no_floor_ground),
+                        use_active_rescue=(not args.no_active_rescue),
+                        use_verifier_rescue=args.enable_verifier_rescue,
+                        vc_linkage=args.vc_linkage,
+                        vc_strict_depth=args.vc_strict_depth,
+                        preserve_single_frame=args.preserve_single_frame,
+                        expand_extra_frames=args.expand_extra_frames,
+                        expand_alias=args.expand_alias,
+                        joint_expand_frames=args.joint_expand_frames,
+                        clean_mode=args.clean_mode,
+                        dedup_iou=args.dedup_iou,
+                        m2_trigger_max_base=args.m2_trigger_max_base,
+                        m2_max_add=args.m2_max_add,
+                        m2_min_score=args.m2_min_score,
+                        m2_require_no_multiview=args.m2_require_no_multiview,
+                        direct_finalist_max_n=args.direct_finalist_max_n,
+                        no_tiebreak=args.no_tiebreak,
+                        subtype_broad_union=args.subtype_broad_union,
+                        core_min_vol_ratio=args.core_min_vol_ratio,
+                        core_max_vol_ratio=args.core_max_vol_ratio,
+                        core_preserve_orig=args.core_preserve_orig,
+                        core_max_xy_ratio=args.core_max_xy_ratio,
+                        shortlist_max_k=args.shortlist_max_k,
+                        shortlist_pad_min=args.shortlist_pad_min,
+                        dual_view_verify=args.dual_view_verify,
+                        dual_view_min_clusters=args.dual_view_min_clusters,
+                        dual_view_always=args.dual_view_always,
+                        dump_pool_dir=args.dump_pool_dir,
+                        dump_pool_only=args.dump_pool_only,
+                        _profiler=profiler,
+                    )
                 break
             except Exception as e:
                 import traceback
@@ -2907,6 +3163,13 @@ def main():
         if n > 12:
             for suf in ('_fp.jpg', '_hbev.jpg', '_gal.jpg', '_wctx.jpg', '_fbv.jpg', '_tb_wctx.jpg', '_tb_fbv.jpg', '_fp_vb.jpg', '_hbev_vb.jpg', '_dv_wctx.jpg', '_dv_fbv.jpg', '_verify.jpg', '_cs.jpg', '_rbox0.jpg', '_rbox1.jpg'):
                 p_rm = os.path.join(args.img_dir, f'e2e_q{idx:03d}{suf}')
+                if os.path.exists(p_rm):
+                    try:
+                        os.remove(p_rm)
+                    except Exception:
+                        pass
+            for suf in ('_canon_bev.jpg', '_wide_rgb.jpg', '_strip3d.jpg', '_rgb_strip.jpg', '_r2_canon_bev.jpg', '_r2_wide_rgb.jpg', '_r2_strip3d.jpg', '_r2_rgb_strip.jpg', '_pair_bev.jpg', '_pair_rgb.jpg'):
+                p_rm = os.path.join(args.img_dir, f'sparf_q{idx:03d}{suf}')
                 if os.path.exists(p_rm):
                     try:
                         os.remove(p_rm)
