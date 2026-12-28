@@ -429,9 +429,9 @@ def select_anchor_frustum_zoom_frames(
     except np.linalg.LinAlgError:
         return []
 
-    # Optional colorToDepthExtrinsics alignment
+    # Optional colorToDepthExtrinsics alignment (supports both 16-list and (4,4) ndarray)
     c2d = info.get('colorToDepthExtrinsics')
-    if c2d is not None and len(c2d) == 16:
+    if c2d is not None and np.asarray(c2d).size == 16:
         T_c2d = np.asarray(c2d, dtype=np.float64).reshape(4, 4)
         try:
             T_d2c = np.linalg.inv(T_c2d) if np.isfinite(T_c2d).all() else np.eye(4)

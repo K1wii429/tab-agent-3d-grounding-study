@@ -182,11 +182,14 @@ def run_stage_e_eval(args: argparse.Namespace, client: Any = None) -> Dict[str, 
 
     env_cfg = configure_stage_e_env(args) if not args.dry_run_geometry else {'dry_run_geometry': True}
     cfg = {
-        'schema': 'stage_e2_v2',
+        'schema': 'stage_e2_v3.1',
         'pool_dir': str(pool_dir.name),
+        'model': str(args.model),
         'e2a': e2a, 'e2b': e2b, 'e2c': e2c, 'e2d': e2d,
         'top_m_base': int(args.top_m_base),
         'top_m_dense': int(args.top_m_dense),
+        'dense_n_thresh': int(args.dense_n_thresh),
+        'mmr_lambda': float(args.mmr_lambda),
         'nms_iou': float(args.nms_iou),
         'dry_run_geometry': bool(args.dry_run_geometry),
         'env': env_cfg,
@@ -209,8 +212,8 @@ def run_stage_e_eval(args: argparse.Namespace, client: Any = None) -> Dict[str, 
         )
 
     if not args.dry_run_geometry and client is None:
-        from agent.client import QwenClient
-        client = QwenClient()
+        from agent.client import Client
+        client = Client(model_id=args.model)
 
     img_dir = Path(args.img_dir)
     img_dir.mkdir(parents=True, exist_ok=True)
@@ -239,7 +242,8 @@ def run_stage_e_eval(args: argparse.Namespace, client: Any = None) -> Dict[str, 
         if args.dry_run_geometry:
             fins, mmr_meta = (
                 select_finalists_adaptive_mmr(
-                    fg, top_m_base=args.top_m_base, top_m_dense=args.top_m_dense, nms_iou=args.nms_iou,
+                    fg, top_m_base=args.top_m_base, top_m_dense=args.top_m_dense,
+                    dense_n_thresh=args.dense_n_thresh, mmr_lambda=args.mmr_lambda, nms_iou=args.nms_iou,
                 )
                 if e2a
                 else (
@@ -270,6 +274,7 @@ def run_stage_e_eval(args: argparse.Namespace, client: Any = None) -> Dict[str, 
             })
             continue
 
+        t_q = time.perf_counter()
         try:
             res = adjudicate_sparf_v3_from_state(
                 idx=q_idx,
@@ -294,6 +299,8 @@ def run_stage_e_eval(args: argparse.Namespace, client: Any = None) -> Dict[str, 
                 enable_e2d=e2d,
                 top_m_base=args.top_m_base,
                 top_m_dense=args.top_m_dense,
+                dense_n_thresh=args.dense_n_thresh,
+                mmr_lambda=args.mmr_lambda,
                 nms_iou=args.nms_iou,
                 tag=f'e2_{run_id[:6]}',
             )
@@ -308,6 +315,7 @@ def run_stage_e_eval(args: argparse.Namespace, client: Any = None) -> Dict[str, 
                 'pred_iou': 0.0,
                 'run_id': run_id,
             })
+            print(f"[stage_e] {len(out_rows)}/{len(q_ids)} idx={q_idx:3d} ERROR: {str(exc)[:120]}", flush=True)
             continue
 
         pred_iou = box_iou_3d(res.get('pred_bbox'), gt) if gt else 0.0
@@ -347,9 +355,18 @@ def run_stage_e_eval(args: argparse.Namespace, client: Any = None) -> Dict[str, 
             'p2_pick_iou': round(p2_iou, 4),
             'p2_flip_class': p2_flip,
             'extent_flip_class': ext_flip,
+            'elapsed_s': round(time.perf_counter() - t_q, 2),
             'run_id': run_id,
             **res,
         })
+        if not args.quiet:
+            print(
+                f"[stage_e] {len(out_rows):3d}/{len(q_ids)} idx={q_idx:3d} [{q_type[:4]}] "
+                f"M={len(res.get('finalists') or [])} p1={p1_id} p2={p2_id}({p2_flip[:4]}) "
+                f"ext={res.get('extent_selected','atom')[:4]}({ext_flip[:4]}) "
+                f"IoU={pred_iou:.3f} {time.perf_counter() - t_q:.1f}s",
+                flush=True,
+            )
 
     elapsed = round(time.perf_counter() - t_start, 2)
     if out_p is not None:
@@ -389,17 +406,21 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument('--e2c', action='store_true')
     p.add_argument('--e2d', action='store_true')
     p.add_argument('--all_e2', action='store_true')
+    p.add_argument('--model', default='api:qwen3.5-35b-a3b')
     p.add_argument('--top_m_base', type=int, default=5)
-    p.add_argument('--top_m_dense', type=int, default=7)
+    p.add_argument('--top_m_dense', type=int, default=8)
+    p.add_argument('--dense_n_thresh', type=int, default=8)
+    p.add_argument('--mmr_lambda', type=float, default=0.10)
     p.add_argument('--nms_iou', type=float, default=0.45)
     p.add_argument('--thinking', type=int, default=1)
     p.add_argument('--thinking_budget', type=int, default=1024)
-    p.add_argument('--max_tokens', type=int, default=2048)
+    p.add_argument('--max_tokens', type=int, default=1536)
     p.add_argument('--img_max_side', type=int, default=1280)
     p.add_argument('--temperature', type=float, default=0.0)
     p.add_argument('--usage_log', default='')
     p.add_argument('--dry_run_geometry', action='store_true')
     p.add_argument('--skip_sha256', action='store_true')
+    p.add_argument('--quiet', action='store_true')
     return p
 
 

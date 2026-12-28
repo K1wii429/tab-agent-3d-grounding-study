@@ -105,12 +105,14 @@ def _extract_ranked_list(fg_result: Dict[str, Any]) -> List[Dict[str, Any]]:
             item['orig_id'] = int(item.get('orig_id', cid))
             if 'total_score' not in item:
                 item['total_score'] = float(item.get('score', 0.0))
-            if 'dx' not in item and 'u_right' in item:
-                item['dx'] = float(item['u_right'])
-            if 'dy' not in item and 'v_fwd' in item:
-                item['dy'] = float(item['v_fwd'])
-            if 'anchor_dist' not in item and 'dist_primary_anchor' in item:
-                item['anchor_dist'] = item['dist_primary_anchor']
+            if 'dx' not in item:
+                item['dx'] = float(item.get('canon_right_m', item.get('u_right', 0.0)))
+            if 'dy' not in item:
+                item['dy'] = float(item.get('canon_fwd_m', item.get('v_fwd', 0.0)))
+            if 'anchor_dist' not in item:
+                item['anchor_dist'] = item.get('primary_anchor_dist_m', item.get('dist_primary_anchor'))
+            if 'n_views' not in item:
+                item['n_views'] = int(item.get('n_frames', 0))
             out.append(item)
         return out
     out2: List[Dict[str, Any]] = []
@@ -145,12 +147,12 @@ def _get_locus_pts(locus: Dict[str, Any]) -> np.ndarray:
 def select_finalists_adaptive_mmr(
     fg_result: Dict[str, Any],
     top_m_base: int = 5,
-    top_m_dense: int = 7,
-    dense_n_thresh: int = 10,
+    top_m_dense: int = 8,
+    dense_n_thresh: int = 8,
     mmr_n_thresh: int = 12,
     mmr_start_slot: int = 4,
     mmr_flat_margin: float = 0.25,
-    mmr_lambda: float = 0.20,
+    mmr_lambda: float = 0.10,
     nms_iou: float = 0.45,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """Select Top-M finalists with dense-room expansion + spatial-diversity MMR (zero GT).
@@ -451,15 +453,18 @@ def compute_dual_frame_diagnostics(
 
     out['has_wide_cam'] = True
     out['frame_disagreement_deg'] = round(ang_deg, 1)
-    warn = (ang_deg >= float(disagreement_thresh_deg)) or (
-        out['anchor_near_center'] and ref_frame.get('mode') == 'ANCHOR_FACING'
+    # Only warn on viewpoint reversal/rotation in ANCHOR_FACING mode; in PROXIMITY_ONLY the
+    # wide camera is an arbitrary ScanNet pose and must NOT override canonical/table ordering.
+    is_af = (str(ref_frame.get('mode', '')) == 'ANCHOR_FACING')
+    warn = is_af and (
+        (ang_deg >= float(disagreement_thresh_deg)) or bool(out['anchor_near_center'])
     )
     out['needs_frame_warning'] = bool(warn)
     if warn:
-        flip_hint = 'OPPOSITE (~180 deg: BEV left/right is reversed vs Wide RGB!)' if ang_deg >= 135.0 else f'rotated {ang_deg:.0f} deg vs Wide RGB'
+        flip_hint = 'OPPOSITE (~180 deg vs Wide RGB)' if ang_deg >= 135.0 else f'rotated {ang_deg:.0f} deg vs Wide RGB'
         out['warning_text'] = (
             f"VIEWPOINT CHECK: Canonical BEV is {flip_hint}. "
-            f"Compare both BEV (dx,dy) and Real-Camera (cam_dx,cam_dy) + Wide RGB photo before deciding LEFT/RIGHT."
+            f"Cross-check BEV anchor adjacency/distances and Wide RGB visual context before deciding LEFT/RIGHT."
         )
     return out
 
@@ -842,6 +847,64 @@ def render_rgb_strip_v3(
 # E2-B & E2-C: Metric Table Formatter (Global Ordinal + Dual-Frame Coords)
 # ---------------------------------------------------------------------------
 
+def _aabb_surface_dist_3d(b1: Sequence[float], b2: Sequence[float]) -> float:
+    """Exact 3D surface-to-surface Euclidean distance between two [cx,cy,cz,dx,dy,dz] AABBs (0.0 if touching)."""
+    if not b1 or not b2 or len(b1) != 6 or len(b2) != 6:
+        return 99.0
+    gaps = []
+    for k in range(3):
+        c1, h1 = float(b1[k]), 0.5 * abs(float(b1[k + 3]))
+        c2, h2 = float(b2[k]), 0.5 * abs(float(b2[k + 3]))
+        g = max(0.0, abs(c1 - c2) - (h1 + h2))
+        gaps.append(g)
+    return float(math.sqrt(gaps[0] * gaps[0] + gaps[1] * gaps[1] + gaps[2] * gaps[2]))
+
+
+def _format_multi_anchor_cell(
+    fin_bbox: Sequence[float],
+    anchors_meta: Optional[Sequence[Dict[str, Any]]],
+    prim_anchor_idx: Optional[int],
+    fallback_ad: Any,
+    max_labels: int = 3,
+    near_count_thresh_m: float = 1.8,
+) -> str:
+    """Summarize nearest surface distance per distinct anchor label (+ plural instance count within 1.8m)."""
+    if not anchors_meta:
+        return f'{float(fallback_ad):.2f}m' if fallback_ad is not None else '  -  '
+    # Group anchor bboxes by cleaned label, putting primary anchor label first
+    ordered_labels: List[str] = []
+    by_label: Dict[str, List[List[float]]] = {}
+    if prim_anchor_idx is not None and 0 <= int(prim_anchor_idx) < len(anchors_meta):
+        plbl = str(anchors_meta[int(prim_anchor_idx)].get('label', '')).strip().lower()
+        if plbl:
+            ordered_labels.append(plbl)
+    for am in anchors_meta:
+        lbl = str(am.get('label', '')).strip().lower()
+        bb = am.get('bbox')
+        if not lbl or not bb or len(bb) != 6:
+            continue
+        if lbl not in by_label:
+            by_label[lbl] = []
+            if lbl not in ordered_labels:
+                ordered_labels.append(lbl)
+        by_label[lbl].append([float(x) for x in bb])
+    parts: List[str] = []
+    for lbl in ordered_labels:
+        bbs = by_label.get(lbl)
+        if not bbs:
+            continue
+        dists = [_aabb_surface_dist_3d(fin_bbox, ab) for ab in bbs]
+        dmin = min(dists)
+        n_near = sum(1 for d in dists if d <= float(near_count_thresh_m))
+        cnt_tag = f'(x{n_near})' if (len(bbs) >= 2 and n_near >= 2) else ''
+        parts.append(f'{lbl[:8]}:{dmin:.2f}m{cnt_tag}')
+        if len(parts) >= int(max_labels):
+            break
+    if not parts:
+        return f'{float(fallback_ad):.2f}m' if fallback_ad is not None else '  -  '
+    return ','.join(parts)
+
+
 def format_v3_metric_table(
     fg_result: Dict[str, Any],
     selected_finalists: Sequence[Dict[str, Any]],
@@ -849,10 +912,14 @@ def format_v3_metric_table(
     ref_frame: Dict[str, Any],
     dual_frame_diag: Optional[Dict[str, Any]] = None,
     slot_map: Optional[Dict[int, int]] = None,
+    anchors_meta: Optional[Sequence[Dict[str, Any]]] = None,
 ) -> str:
-    """Format canonical 3D metric table with global L->R ordinal ranks + optional camera coords."""
+    """Format canonical 3D metric table with global L->R ordinal ranks, multi-anchor distances, & optional camera coords."""
     n_total = len(_extract_ranked_list(fg_result))
     has_cam = bool(dual_frame_diag and dual_frame_diag.get('has_wide_cam'))
+    prim_idx = ref_frame.get('primary_anchor_idx')
+    has_multi_anc = bool(anchors_meta and len(anchors_meta) >= 1)
+    anc_hdr = 'AnchorsDist' if has_multi_anc else 'AncDist'
     lines: List[str] = []
     lines.append(f"Reference Frame: {ref_frame.get('mode', 'PROXIMITY_ONLY')} | {ref_frame.get('legend', '')}")
     if dual_frame_diag and dual_frame_diag.get('needs_frame_warning') and dual_frame_diag.get('warning_text'):
@@ -860,11 +927,11 @@ def format_v3_metric_table(
 
     if has_cam:
         lines.append(
-            "ID  | Color   | FG   | Global_L->R | Canon(dx,dy)   | Cam(dx,dy,LR)     | AncDist | WxDxH(m)       | zMin | Views"
+            f"ID  | Color   | FG   | Global_L->R | Canon(dx,dy)   | Cam(dx,dy,LR)     | {anc_hdr:<16s} | WxDxH(m)       | zMin | Views"
         )
     else:
         lines.append(
-            "ID  | Color   | FG   | Global_L->R | Canon(dx,dy)   | AncDist | WxDxH(m)       | zMin | Views"
+            f"ID  | Color   | FG   | Global_L->R | Canon(dx,dy)   | {anc_hdr:<16s} | WxDxH(m)       | zMin | Views"
         )
 
     cam_map = (dual_frame_diag or {}).get('cam_coords_by_id') or {}
@@ -876,9 +943,8 @@ def format_v3_metric_table(
         glr = fin.get('global_lr_rank', fin.get('lr_rank', '-'))
         dx = float(fin.get('dx', 0.0))
         dy = float(fin.get('dy', 0.0))
-        ad = fin.get('anchor_dist')
-        ad_str = f'{float(ad):.2f}m' if ad is not None else '  -  '
         bb = fin.get('bbox') or [0, 0, 0, 0, 0, 0]
+        ad_str = _format_multi_anchor_cell(bb, anchors_meta, prim_idx, fin.get('anchor_dist'))
         wxh = f'{bb[3]:.2f}x{bb[4]:.2f}x{bb[5]:.2f}'
         zmin = float(bb[2] - 0.5 * bb[5])
         nv = int(fin.get('n_views', 0))
@@ -886,11 +952,11 @@ def format_v3_metric_table(
             cm = cam_map[oid]
             c_str = f"({cm['cam_dx']:+.2f},{cm['cam_dy']:+.2f} #{cm['cam_lr_rank']})"
             lines.append(
-                f"#{oid:<2d} | {cname:<7s} | {sc:+.2f} | #{glr}/{n_total:<2d}     | ({dx:+.2f},{dy:+.2f}) | {c_str:<17s} | {ad_str:<7s} | {wxh:<14s} | {zmin:+.2f} | {nv}"
+                f"#{oid:<2d} | {cname:<7s} | {sc:+.2f} | #{glr}/{n_total:<2d}     | ({dx:+.2f},{dy:+.2f}) | {c_str:<17s} | {ad_str:<16s} | {wxh:<14s} | {zmin:+.2f} | {nv}"
             )
         else:
             lines.append(
-                f"#{oid:<2d} | {cname:<7s} | {sc:+.2f} | #{glr}/{n_total:<2d}     | ({dx:+.2f},{dy:+.2f}) | {ad_str:<7s} | {wxh:<14s} | {zmin:+.2f} | {nv}"
+                f"#{oid:<2d} | {cname:<7s} | {sc:+.2f} | #{glr}/{n_total:<2d}     | ({dx:+.2f},{dy:+.2f}) | {ad_str:<16s} | {wxh:<14s} | {zmin:+.2f} | {nv}"
             )
     return '\n'.join(lines)
 
@@ -974,7 +1040,7 @@ def should_trigger_pass2_gated(
     p1 = int(p1_pick)
     attr_v = str(p1_parsed.get('attr_verdict', 'match')).lower()
     rel_v = str(p1_parsed.get('rel_verdict', 'match')).lower()
-    conf_v = str(p1_parsed.get('confidence', 'medium')).lower()
+    conf_v = str(p1_parsed.get('confidence', 'high')).lower()
     vlm_ru = p1_parsed.get('runner_up')
     has_vlm_ru = (isinstance(vlm_ru, int) and not isinstance(vlm_ru, bool) and vlm_ru in fids and vlm_ru != p1)
     margin = float(fg_result.get('margin_top1_top2', 0.0))
@@ -992,14 +1058,14 @@ def should_trigger_pass2_gated(
     max_k = 3 if (int(n_clusters) >= int(dense_top3_thresh) and len(contenders) >= 3) else 2
     contenders = contenders[:max_k]
 
-    # Gate decision
+    # Gate decision (do NOT trigger on standalone vlm_runner_up, which VLM fills on ~97% of queries!)
     reasons: List[str] = []
     if attr_v != 'match' or rel_v != 'match':
         reasons.append(f'verdict_{attr_v}_{rel_v}')
     if conf_v == 'low':
         reasons.append('low_p1_confidence')
-    if has_vlm_ru:
-        reasons.append('vlm_runner_up')
+    elif conf_v == 'medium':
+        reasons.append('med_p1_confidence')
     if margin < float(margin_thresh):
         reasons.append(f'low_margin_{margin:.2f}')
     if frame_warn and has_dir_or_ord:
@@ -1059,16 +1125,24 @@ def build_context_preserving_pass2_prompt(
 # ---------------------------------------------------------------------------
 
 def _get_dual_bboxes(locus: Dict[str, Any]) -> Tuple[Optional[List[float]], Optional[List[float]], str]:
-    """Extract (atomic_bbox, complete_bbox, selected_extent) from either native sparf extents dict or flat keys."""
+    """Extract (atomic_bbox, complete_bbox, selected_extent) from native sparf_pool_v2 or flat keys."""
     exts = locus.get('extents')
     atom = locus.get('atomic_bbox')
     comp = locus.get('complete_bbox')
     sel = str(locus.get('extent_selected', 'atomic'))
     if isinstance(exts, dict):
-        if atom is None and isinstance(exts.get('atomic'), dict):
-            atom = exts['atomic'].get('bbox')
-        if comp is None and isinstance(exts.get('complete'), dict):
-            comp = exts['complete'].get('bbox')
+        if atom is None:
+            raw_a = exts.get('atomic')
+            if isinstance(raw_a, (list, tuple)) and len(raw_a) == 6:
+                atom = [float(x) for x in raw_a]
+            elif isinstance(raw_a, dict) and raw_a.get('bbox'):
+                atom = [float(x) for x in raw_a['bbox']]
+        if comp is None:
+            raw_c = exts.get('complete')
+            if isinstance(raw_c, (list, tuple)) and len(raw_c) == 6:
+                comp = [float(x) for x in raw_c]
+            elif isinstance(raw_c, dict) and raw_c.get('bbox'):
+                comp = [float(x) for x in raw_c['bbox']]
         if exts.get('selected'):
             sel = str(exts['selected'])
     return atom, comp, sel
@@ -1077,10 +1151,14 @@ def _get_dual_bboxes(locus: Dict[str, Any]) -> Tuple[Optional[List[float]], Opti
 def should_trigger_extent_selector(
     winner_locus: Dict[str, Any],
     iou_thresh: float = 0.85,
-    min_vol_ratio: float = 1.05,
+    min_vol_ratio: float = 0.28,
     max_vol_ratio: float = 3.50,
 ) -> Tuple[bool, Dict[str, Any]]:
-    """Decide whether to invoke the decoupled atomic-vs-complete visual extent selector."""
+    """Decide whether to invoke the decoupled atomic-vs-complete visual extent selector.
+
+    Symmetric volume ratio bounds [0.28, 3.50] allow BOTH expanded complete boxes (vol_ratio > 1)
+    AND outlier-trimmed tighter complete boxes (vol_ratio < 1, 8/9 of Dev-250 multiExt@0.5 opps).
+    """
     atom, comp, _ = _get_dual_bboxes(winner_locus)
     if not atom or not comp or len(atom) != 6 or len(comp) != 6:
         return False, {'reason': 'missing_dual_bbox', 'iou': 1.0, 'vol_ratio': 1.0}
@@ -1231,14 +1309,18 @@ def parse_extent_response(text: str) -> Dict[str, Any]:
 
 def build_dual_extent_prompt(target_cls: str, description: str, winner_locus: Dict[str, Any]) -> str:
     a, c, _ = _get_dual_bboxes(winner_locus)
+    va = box_volume_3d(a)
+    vc = box_volume_3d(c)
+    a_role = 'WIDER box' if va > vc * 1.03 else ('TIGHTER box' if vc > va * 1.03 else 'box A')
+    c_role = 'TIGHTER trimmed box' if va > vc * 1.03 else ('WIDER complete box' if vc > va * 1.03 else 'box B')
     return (
-        f"TASK: Choose which 3D bounding box fits the WHOLE '{target_cls}' better (without spilling into walls/neighbors).\n"
+        f"TASK: Choose which 3D bounding box fits the WHOLE '{target_cls}' accurately (neither cutting off major parts nor spilling into adjacent walls/furniture/depth noise).\n"
         f"QUERY: \"{description}\"\n"
-        f"Panel A (CYAN = atomic/tight): {a[3]:.2f}x{a[4]:.2f}x{a[5]:.2f}m, z=[{a[2]-0.5*a[5]:.2f}, {a[2]+0.5*a[5]:.2f}]m\n"
-        f"Panel B (MAGENTA = complete/full): {c[3]:.2f}x{c[4]:.2f}x{c[5]:.2f}m, z=[{c[2]-0.5*c[5]:.2f}, {c[2]+0.5*c[5]:.2f}]m\n"
-        f"Pick 'complete' ONLY if Panel A visibly cuts off part of the object AND Panel B covers the full object cleanly "
-        f"without swallowing adjacent furniture/walls. Otherwise pick 'atomic'.\n"
-        f"Output STRICT JSON ONLY: {{\"reason\": \"<1 sentence>\", \"extent\": \"atomic|complete\"}}"
+        f"Panel A (CYAN = atomic, {a_role}): {a[3]:.2f}x{a[4]:.2f}x{a[5]:.2f}m, z=[{a[2]-0.5*a[5]:.2f}, {a[2]+0.5*a[5]:.2f}]m\n"
+        f"Panel B (MAGENTA = complete, {c_role}): {c[3]:.2f}x{c[4]:.2f}x{c[5]:.2f}m, z=[{c[2]-0.5*c[5]:.2f}, {c[2]+0.5*c[5]:.2f}]m\n"
+        f"Compare how tightly and completely each projected box wraps the true '{target_cls}' in the RGB image. "
+        f"Pick 'complete' if Panel B fits the object boundary strictly cleaner (removing stray noise/spillage OR recovering a cut-off part); otherwise pick 'atomic'.\n"
+        f"Output STRICT JSON ONLY: {{\"reason\": \"<1 concise sentence>\", \"extent\": \"atomic|complete\"}}"
     )
 
 
@@ -1268,7 +1350,9 @@ def adjudicate_sparf_v3_from_state(
     enable_e2c: bool = True,
     enable_e2d: bool = True,
     top_m_base: int = 5,
-    top_m_dense: int = 7,
+    top_m_dense: int = 8,
+    dense_n_thresh: int = 8,
+    mmr_lambda: float = 0.10,
     nms_iou: float = 0.45,
     dep_cache: Optional[Dict[str, Optional[np.ndarray]]] = None,
     img_cache: Optional[Dict[str, Image.Image]] = None,
@@ -1286,6 +1370,8 @@ def adjudicate_sparf_v3_from_state(
             fg,
             top_m_base=top_m_base,
             top_m_dense=top_m_dense,
+            dense_n_thresh=dense_n_thresh,
+            mmr_lambda=mmr_lambda,
             nms_iou=nms_iou,
         )
     else:
@@ -1363,6 +1449,7 @@ def adjudicate_sparf_v3_from_state(
         fg, finalists, cues, ref_frame,
         dual_frame_diag=dual_diag if enable_e2b else None,
         slot_map=slot_map,
+        anchors_meta=anchors_meta,
     )
     prompt_p1 = build_v3_pass1_prompt(
         desc, target_cls, metric_table, finalist_ids,
@@ -1439,6 +1526,7 @@ def adjudicate_sparf_v3_from_state(
                     fg, p2_fins, cues, ref_frame,
                     dual_frame_diag=dual_diag if enable_e2b else None,
                     slot_map=slot_map,
+                    anchors_meta=anchors_meta,
                 )
                 p2_prompt = build_context_preserving_pass2_prompt(
                     desc, target_cls, p1_pick, p1_record['why'], contenders,

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>论文项目全景汇报：第一性原理剖析与新一代架构 SPARF-3D（TAB-3D-Grounding）</title>
+  <title>论文项目全景汇报：第一性原理剖析、SPARF-3D 证伪与统一架构 E2E-v7.1（TAB-3D-Grounding）</title>
   <style>
     :root {
       --bg-page: #f8fafc;
@@ -1389,8 +1389,8 @@
       <a href="#sec-method">阶段一基线</a>
       <a href="#sec-results">阶段一结果</a>
       <a href="#sec-autopsy">第一性原理剖析</a>
-      <a href="#sec-sparf3d">SPARF-3D 架构</a>
-      <a href="#sec-progress">进度与防过拟合</a>
+      <a href="#sec-sparf3d">SPARF 证伪与 E2E-v7.1</a>
+      <a href="#sec-progress">进度与数据隔离</a>
       <a href="#sec-plan">后续计划</a>
     </nav>
     <button class="toc-toggle" id="tocToggle" type="button" aria-expanded="false" aria-controls="sidebar">目录导航</button>
@@ -1408,7 +1408,7 @@
         <li><a href="#sec-experiments">四、阶段一实验设计与过程</a></li>
         <li><a href="#sec-results">五、阶段一关键数据与对照</a></li>
         <li><a href="#sec-autopsy">六、第一性原理法医级解剖</a></li>
-        <li><a href="#sec-sparf3d">七、新一代架构 SPARF-3D 与实证</a></li>
+        <li><a href="#sec-sparf3d">七、SPARF-3D 实证、D0–D3 归因与统一架构 E2E-v7.1</a></li>
         <li><a href="#sec-contributions">八、核心创新点分级评估</a></li>
         <li><a href="#sec-progress">九、当前进度、瓶颈与数据隔离</a></li>
         <li><a href="#sec-proscons">十、项目优点与不足对照</a></li>
@@ -1416,9 +1416,9 @@
         <li><a href="#sec-glossary">附录：核心术语速查字典</a></li>
       </ul>
       <div class="sidebar-foot">
-        <div><strong>审计基准</strong>：Git #020 (ca1a4ed) · 54/54 单测全绿</div>
-        <div><strong>最新同步</strong>：2026 年 12 月 26 日</div>
-        <div><strong>主数据来源</strong>：audit_r1_revision.json、892 题真机审计与 Codex 评审</div>
+        <div><strong>审计基准</strong>：Git #022 (3cddaf0) + E2E-v7.1 本地就绪 · 42/42 单测全绿</div>
+        <div><strong>最新同步</strong>：2026 年 12 月 28 日</div>
+        <div><strong>主数据来源</strong>：audit_r1_revision.json、Stage E-2/D3 因果实验与 E2E-v7 Stage 1 云端审计</div>
         <div class="sidebar-legend">
           <div><span class="lg-term">蓝色虚线</span>：概念首次提及（悬停释义，点击跳字典）</div>
           <div><span class="lg-xref">青色点线↗</span>：跨段数据回顾（悬停摘要，点击跳转并可一键返回）</div>
@@ -1429,18 +1429,19 @@
     <main class="main-doc">
       <div class="doc-inner">
         <div class="doc-opening">
-          <h1>从解耦共识基线到第一性原理重构：零真值网格三维视觉定位剖析与 SPARF-3D 真机进展</h1>
-          <p class="doc-subtitle">面向导师与课题组学长的完整研究项目汇报。本版同步至 2026 年 12 月 26 日（Git #020）：完整保留阶段一（E2E-Frozen v6.3）冻结档案与第一性原理剖析，并新增 <strong>SPARF-3D（M1–M4）在单张 12 GB RTX 3080 Ti 上 892 题真机 E2E 全量实测（Dev-250 + 盲测无 GT 输入的 Split-V Locked-Val-300）</strong>、<strong>Codex 独立对抗评审与 B1–B5 工程加固闭环</strong>，以及 100% 纯 CPU 可复现的无损离线池架构 <a class="term-link" href="#gloss-sparf-pool-v2" data-gloss-id="gloss-sparf-pool-v2">sparf_pool_v2</a> 与 Stage D 试点计划。</p>
+          <h1>从解耦共识基线、SPARF-3D 因果证伪到统一架构 E2E-v7.1：零真值网格三维视觉定位全景汇报</h1>
+          <p class="doc-subtitle">面向导师与课题组学长的完整研究项目汇报。本版同步至 2026 年 12 月 28 日（Git #022 基准 + E2E-v7.1 本地就绪）：完整保留阶段一（E2E-Frozen v6.3）冻结档案与第一性原理剖析，系统记录阶段二 <strong>SPARF-3D 真机实测与 Stage E-2 离线池证伪（38.00% → 37.60%）</strong>、<strong>Codex 路线裁决与零 GPU 的 D0–D3 因果归因突破（D3 40 题难例从 25.00% 跃升至 45.00%，+8/-0，p = 0.0078）</strong>，以及由此收敛出的单管线统一架构 <a class="term-link" href="#gloss-e2e-v7" data-gloss-id="gloss-e2e-v7">E2E-v7 / v7.1</a>（Stage 1 云端零 API 门禁已实测将保留上限推至 <strong>142/250 = 56.80%</strong>、原始上限 <strong>145/250 = 58.00%</strong>，较 v6.3 净增 +10 题；v7.1 微调已过 42/42 单测，Stage 2 全量工单已就绪）。</p>
           <div class="doc-meta-line">
             <span><strong>核心范式</strong>：免训练、零 GT 网格、零 3D 预训练候选框的 RGB-D 3D Visual Grounding</span>
             <span><strong>阶段一冻结基线</strong>：E2E-Frozen v6.3 (<a class="xref" href="#row-v63" data-xref-title="表 2 · E2E-Frozen (v6.3) 主结果" data-xref-desc="Dev-250 严格精度 42.40% (106/250)，Acc@0.25 58.00%，mIoU 0.3547，unique 51.09%，multiple 37.34%，均时 88.0 秒。">42.40%</a> / 88.0s)</span>
-            <span><strong>阶段二真机初版</strong>：SPARF-3D v2 (<a class="xref" href="#tab-5a-e2e" data-xref-title="表 5A · SPARF-3D v2 真机实测" data-xref-desc="Dev-250 38.00% (unique 55.43% 反超 v6.3 +4.35pp，Ora@0.5 54.80% / mExt 58.40%，25.36s/q 提速 3.47x，均值显存 2.00 GB)；Split-V 32.33%（未见场景仅差 -1.22pp）。">Dev 38.00% / Val300 32.33%</a> / 25.4s)</span>
-            <span><strong>当前状态</strong>：892 题真机已跑完关机停费；Codex B1–B5 加固与 54/54 单测已提交 #020，待跑 Stage D 16 题离线池试点</span>
+            <span><strong>阶段二实证与因果证伪</strong>：SPARF-3D v2 (<a class="xref" href="#tab-5a-e2e" data-xref-title="表 5A · SPARF-3D 与 D3 因果对照" data-xref-desc="SPARF-3D v2 38.00% / Stage E-2 v3.1 37.60%；D3 将 v6.3 Heading-Up BEV 后端移植到 SPARF 池，40 难例从 25.00% 跳涨至 45.00% (+8/-0, p=0.0078)。">Dev 38.00% / D3 +20.0pp</a>)</span>
+            <span><strong>阶段三统一架构</strong>：E2E-v7 Stage 1 (<a class="xref" href="#sub-e2e-v7" data-xref-title="7.2 · E2E-v7 Stage 1 云端零 API 实测" data-xref-desc="RTX 3080 Ti 零 API 实测 250/250 零报错：raw_ora@0.5 = 145 (58.00%)，kept_ora@0.5 = 142 (56.80%，较 v6.3 +10)，@0.25 = 79.20%，avg_n = 8.44。">raw 58.0% / kept 56.8%</a>) · v7.1 待跑 Stage 2</span>
           </div>
           <p class="reading-guide"><span>阅读提示：</span><span><span class="sample-term">蓝色虚线术语</span> 首次出现时可悬停看释义、点击直达底部字典</span><span><span class="sample-xref">青色点线回链</span> 可悬停回顾上文数据、点击跳转原处并随时一键返回</span></p>
           <div class="exec-summary" id="blk-exec-summary" style="margin-top: 14px;">
-            <p><strong>阶段一冻结基线与法医剖析：</strong>在不读取任何 <a class="term-link" href="#gloss-zero-gt-mesh" data-gloss-id="gloss-zero-gt-mesh">GT 3D 网格</a>的前提下，阶段一 E2E-Frozen v6.3 将 <a class="term-link" href="#gloss-tab" data-gloss-id="gloss-tab">TAB-Base</a> 的调用次数压缩 <a class="xref" href="#fig-3-dev" data-tab="c1-cost" data-xref-title="图 3 · 时延与 Token 对比" data-xref-desc="全量 250 题 API 调用从 TAB-Base 的 68,143 次压缩至 E2E-Frozen v6.3 的 834 次（降 81.7 倍），总 token 降 21.52 倍。">81.7 倍</a>、单题时延提速 6.40 倍（563.1 → 88.0 秒/题），但精度卡在 <strong>42.40%</strong>（较 TAB-Official 45.20% 差 -2.80pp），Holdout-250 <a class="xref" href="#row-holdout" data-xref-title="表 3 · Holdout-250 跨场景盲测" data-xref-desc="26 个与 Dev 零重叠的新场景盲测：@0.5 38.40%，@0.25 58.40%，mIoU 0.3477，ICC 0.158，有效样本量 N_eff 106。">38.40%</a>，<a class="term-link" href="#gloss-scanrefer-nr3d" data-gloss-id="gloss-scanrefer-nr3d">Nr3D</a> Hard 掉至 <a class="xref" href="#row-nr3d-eh" data-xref-title="表 3 · Nr3D Easy vs Hard 分层" data-xref-desc="Nr3D Easy 达 72.06% 完全追平官方；Hard 跌至 42.11%（官方 63.16%），主因是后端序数与房间参考系条件选择暴跌 17.4pp。">42.11%</a>。法医剖析锁定了四道不可逆截断：<a class="xref" href="#law-1-surface" data-xref-title="定律一 · 观测表面连续性定律" data-xref-desc="62 个粗命中残缺簇中，59/62（95.2%）在内存已融合的 24 帧点云 pts_scene 真值体积内已达 IoU &gt;= 0.50（中位 0.977）。">95.2%</a> 残缺目标的完整点云早已躺在内存中、<a class="xref" href="#law-3-frame" data-xref-title="定律三 · 自我中心相机参考系错位" data-xref-desc="121 道带锚点方位题中，主相机 T_best 与自然视线中位偏差 67.0°，39.7% (48/121) 处于相反半球导致左右 180° 颠倒。">39.7%</a> 方位题被随机主相机 180° 颠倒左右、<a class="term-link" href="#gloss-pass12" data-gloss-id="gloss-pass12">Pass 1</a> 误杀 21 个高精真值。我们据此提出可在单张消费级显卡运行的四支柱架构 <a class="term-link" href="#gloss-sparf3d" data-gloss-id="gloss-sparf3d">SPARF-3D</a>。</p>
-            <p><strong>阶段二最新真机实测与独立审计（2026-12-26）：</strong>SPARF-3D（M1–M4）已在单张 12 GB RTX 3080 Ti 上完成 <strong>892 题真机 E2E 实测</strong>（0 崩溃，已确认关机停费）。在 Dev-250 上，<strong>三维前端与效率已全面反超 v6.3</strong>：SPARF-3D v2 (M4) 仅用 24.99 帧、<strong>2.00 GB 均值 / 3.76 GB 峰值显存</strong>与 <strong>25.36 秒/题（提速 3.47×；单轮 M3 仅 17.59 秒/题提速 5.00×）</strong>，将三维池神谕上限推至 <strong><a class="xref" href="#tab-5a-e2e" data-xref-title="表 5A · SPARF-3D 前端几何反超" data-xref-desc="SPARF-3D v2 Dev-250 Ora@0.5 达 54.80% (+2.00pp vs v6.3)，multiExt@0.5 达 58.40% (+5.60pp)，mean_OraIoU 0.4994 (+0.0417)，零 VLM Top-5 召回 89.78% (123/137)。">Ora@0.5 = 54.80% / multiExt@0.5 = 58.40%</a></strong>（零 <a class="term-link" href="#gloss-vlm" data-gloss-id="gloss-vlm">VLM</a> <a class="term-link" href="#gloss-factor-graph" data-gloss-id="gloss-factor-graph">因子图</a> Top-5 召回 89.78%），单目标 <strong>unique@0.5 升至 55.43%</strong>（反超 v6.3 +4.35pp，距官方 56.52% 仅差 -1.09pp）；盲测无 GT 的 <strong>Split-V (Locked-Val-300)</strong> 实测 <strong>32.33%</strong>，21 个完全未见场景（31.58%）较已见场景（32.80%）仅差 <strong>-1.22pp</strong>，证明零场景过拟合。但端到端总分目前为 <strong>38.00%</strong>（较官方 45.20% 差 -7.20pp、较 v6.3 差 -4.40pp），差距几乎全部集中在 <strong>multiple 后端转化（27.85% vs v6.3 37.34%，p = 0.0275）</strong>。经 Codex 独立对抗评审后，我们已完成全部 B1–B5 工程加固与无损离线池 <strong>sparf_pool_v2</strong>（54/54 单测全绿，提交 Git #020），下一步经 16 题真机试点核验后即可零 GPU 成本在本地 CPU 集中攻破 multiple 转化瓶颈，达标前 <strong>Split-T1 (Holdout-250) 与 Split-T2 (Nr3D-250) 保持 100% 密封</strong>。</p>
+            <p><strong>阶段一冻结基线与法医剖析：</strong>在不读取任何 <a class="term-link" href="#gloss-zero-gt-mesh" data-gloss-id="gloss-zero-gt-mesh">GT 3D 网格</a>的前提下，阶段一 E2E-Frozen v6.3 将 <a class="term-link" href="#gloss-tab" data-gloss-id="gloss-tab">TAB-Base</a> 的调用次数压缩 <a class="xref" href="#fig-3-dev" data-tab="c1-cost" data-xref-title="图 3 · 时延与 Token 对比" data-xref-desc="全量 250 题 API 调用从 TAB-Base 的 68,143 次压缩至 E2E-Frozen v6.3 的 834 次（降 81.7 倍），总 token 降 21.52 倍。">81.7 倍</a>、单题时延提速 6.40 倍（563.1 → 88.0 秒/题），但精度卡在 <strong>42.40%</strong>（较 TAB-Official 45.20% 差 -2.80pp），Holdout-250 <a class="xref" href="#row-holdout" data-xref-title="表 3 · Holdout-250 跨场景盲测" data-xref-desc="26 个与 Dev 零重叠的新场景盲测：@0.5 38.40%，@0.25 58.40%，mIoU 0.3477，ICC 0.158，有效样本量 N_eff 106。">38.40%</a>，<a class="term-link" href="#gloss-scanrefer-nr3d" data-gloss-id="gloss-scanrefer-nr3d">Nr3D</a> Hard 掉至 <a class="xref" href="#row-nr3d-eh" data-xref-title="表 3 · Nr3D Easy vs Hard 分层" data-xref-desc="Nr3D Easy 达 72.06% 完全追平官方；Hard 跌至 42.11%（官方 63.16%），主因是后端序数与房间参考系条件选择暴跌 17.4pp。">42.11%</a>。法医剖析锁定了四道不可逆截断：<a class="xref" href="#law-1-surface" data-xref-title="定律一 · 观测表面连续性定律" data-xref-desc="62 个粗命中残缺簇中，59/62（95.2%）在内存已融合的 24 帧点云 pts_scene 真值体积内已达 IoU &gt;= 0.50（中位 0.977）。">95.2%</a> 残缺目标的完整点云早已躺在内存中、<a class="xref" href="#law-3-frame" data-xref-title="定律三 · 自我中心相机参考系错位" data-xref-desc="121 道带锚点方位题中，主相机 T_best 与自然视线中位偏差 67.0°，39.7% (48/121) 处于相反半球导致左右 180° 颠倒。">39.7%</a> 方位题被随机主相机 180° 颠倒左右、<a class="term-link" href="#gloss-pass12" data-gloss-id="gloss-pass12">Pass 1</a> 误杀 21 个高精真值。我们据此构建并实测了第二代四支柱架构 <a class="term-link" href="#gloss-sparf3d" data-gloss-id="gloss-sparf3d">SPARF-3D</a>。</p>
+            <p><strong>阶段二 SPARF-3D 真机实测、离线证伪与 D0–D3 因果突破（2026-12-26 至 12-27）：</strong>SPARF-3D（M1–M4）在单张 12 GB RTX 3080 Ti 上跑通 892 题真机 E2E 与全量 <a class="term-link" href="#gloss-sparf-pool-v2" data-gloss-id="gloss-sparf-pool-v2">sparf_pool_v2</a> 离线池，虽然将前端上限推至 <strong>Ora@0.5 = 54.80%</strong>、单目标 <strong>unique = 55.43%</strong>、单题提速至 <strong>25.36 秒（3.47×）</strong>且在 Split-V 未见场景仅差 -1.22pp，但端到端总分仅 <strong>38.00%</strong>，随后全量零 GPU 离线实验 Stage E-2 v3.1 仍卡在 <strong>37.60%（94/250，multiple 27.85%）</strong>，并证伪了无条件双尺度切换（atomic 137 vs complete 113）与 Pass-2 翻转门控（+0/-1）。经 Codex 路线评审与零 GPU 的 <strong>D0–D3 法医因果验证</strong>，我们彻底查明了两套系统的物理互补机制：① SPARF 4 cm 粗超点网格造成了 21/24 的几何收缩/膨胀损失，而 v6.3 丢失的 29 题来自 Top-14 硬截断（10/29）与 0.45 单高阈值（9/29）；② <a class="term-link" href="#gloss-d3-causal" data-gloss-id="gloss-d3-causal">D3 因果反事实移植</a>将 v6.3 的相机朝上 Heading-Up BEV 与双视角核验直接装在 SPARF 离线池上，在 40 道难例上瞬间把命中率从 <strong>25.00% (10/40)</strong> 拉升至 <strong>45.00% (18/40，+8/-0，精确 McNemar p = 0.0078，10/10 控题零回退)</strong>，单视角达 <strong>47.50% (19/40，+10/-1，p = 0.0117)</strong>，因果证明后端转化胜负由相机朝上对齐视图主导。</p>
+            <p><strong>阶段三统一单管线架构 E2E-v7 / v7.1 与云端 Stage 1 实测（2026-12-27 至 12-28）：</strong>遵循 Codex 否决双池拼接、坚持单一干净管线的原则，我们将两代优势合一构建 <strong>E2E-v7</strong>：保留 v6.3 的全像素视角共识（彻底规避 4 cm 超点收缩）与高转化 Heading-Up BEV + 双视角 + CoreRefine 后端，仅用四个零侵入前端插件吸收 SPARF 精华（<a class="term-link" href="#gloss-soft-tier" data-gloss-id="gloss-soft-tier">双标签图软阈值救援</a>、多锚点视锥变焦、子类宽词并集与空间因子图密集排序）。经 7 项阻断级对抗审查（B1–B7）清零后，运维 DSH 于 12 月 27 日晚完成 RTX 3080 Ti 云端零 API 门禁（Stage 1，250/250 零报错，已确认关机停费）：<strong>raw_ora@0.5 = 145/250 (58.00%)</strong>、<strong>kept_ora@0.5 = 142/250 (56.80%，较 v6.3 132 净增 +10 题，配对 +14/-4；unique 57.61% / multiple 56.33%)</strong>、<strong>ora@0.25 = 79.20% (198/250)</strong>、平均候选仅 <strong>8.44</strong> 个。因严格遵守 145 止损门禁未盲目燃烧 API 费，随后法医诊断锁定仅 3 间密集椅房在 145→142 间被截断且有 19 题落在 0.450–0.498 临界带。目前 <strong>E2E-v7.1</strong> 三项微调（上限 16 + 2 个纯地标保底槽位、软阈值 0.42、核心精修 4 帧）已完成本地 <strong>42/42 全量单测通过</strong>，Stage 2 全量 Dev-250 云端工单已备妥待跑。</p>
           </div>
         </div>
 
@@ -1520,13 +1521,21 @@
                   <td>是</td>
                   <td>24 帧均匀采样<a class="term-link" href="#gloss-vc-mutex" data-gloss-id="gloss-vc-mutex">全局视角共识聚类</a> + <a class="term-link" href="#gloss-hbev" data-gloss-id="gloss-hbev">相机朝上空间支架</a>，Dev 42.40% / Holdout 38.40% / Nr3D 58.40%，已完成全量审计。</td>
                 </tr>
+                <tr>
+                  <td>本项目阶段二探索架构</td>
+                  <td>SPARF-3D（M1–M4 真机 + Stage E-2 离线池证伪）</td>
+                  <td>是</td>
+                  <td>是</td>
+                  <td>是</td>
+                  <td><a class="term-link" href="#gloss-submodular" data-gloss-id="gloss-submodular">SE(3) 次模视锥选帧</a> + 观测表面超点森林 + <a class="term-link" href="#gloss-three-frames" data-gloss-id="gloss-three-frames">解耦三参考系</a>因子图 + <a class="term-link" href="#gloss-falsification" data-gloss-id="gloss-falsification">证伪门控</a>；实测 25.36s/q、Ora 54.80%、unique 55.43%，但总分卡在 38.00% / E-2 37.60%，D0–D3 证伪了 4cm 超点收缩与非对齐 BEV 短板。</td>
+                </tr>
                 <tr class="highlight-row">
-                  <td>本项目阶段二新一代架构</td>
-                  <td>SPARF-3D（M1–M4 已跑完 892 题真机 + Codex 加固）</td>
+                  <td>本项目阶段三统一架构</td>
+                  <td>E2E-v7 / E2E-v7.1（单管线融合，Stage 1 已测、Stage 2 待跑）</td>
                   <td>是</td>
                   <td>是</td>
                   <td>是</td>
-                  <td><a class="term-link" href="#gloss-submodular" data-gloss-id="gloss-submodular">SE(3) 次模视锥选帧</a> + 观测表面超点位置包络森林 + <a class="term-link" href="#gloss-three-frames" data-gloss-id="gloss-three-frames">解耦三参考系</a>三维因子图 + <a class="term-link" href="#gloss-falsification" data-gloss-id="gloss-falsification">证伪门控闭环</a>；单张 12 GB 卡实测 25.36s/q、Ora 54.80% / mExt 58.40%、unique 55.43%、Dev 38.00% / Val300 32.33%（正攻关 multiple 后端转化）。</td>
+                  <td>融合 v6.3 全像素视角共识与高转化 Heading-Up BEV/双视角后端 + SPARF 软阈值救援、多锚点变焦与因子图密集排序；Stage 1 零 API 实测 raw Ora 58.00% / kept 56.80% (+10 vs v6.3)，v7.1 已过 42/42 单测。</td>
                 </tr>
               </tbody>
             </table>
@@ -2412,10 +2421,10 @@
           </div>
         </section>
 
-        <!-- Chapter 7 (NEW): SPARF-3D Next-Gen Architecture & Offline Proofs -->
+        <!-- Chapter 7: SPARF-3D Empirical Falsification, D0-D3 Causal Audit & Unified E2E-v7.1 -->
         <section class="chapter" id="sec-sparf3d">
-          <h2>七、新一代统一架构 SPARF-3D 与本地零 GPU 实证</h2>
-          <p>针对<a class="xref" href="#law-1-surface" data-xref-title="第六章 · 6.2 五大物理与认知定律" data-xref-desc="回看观测表面连续性、单阈值切分损耗、67.0° 视角错位、序数坍塌与过早初筛损耗。">上述五大定律</a>，融合机器人次模主动感知、三维在线超点分割（SAI3D / EmbodiedSAM）、认知语言学 Levinson 三参考系理论与概率因子图，我们提出新一代统一分解贝叶斯定位架构 <strong>SPARF-3D</strong>（Superpoint Part-Whole Affinity &amp; Reference-Frame Factor-Graph 3D Visual Grounding），将定位建模为物理位置簇 L 与局部包络态 H(k) 上的联合最大后验推断：</p>
+          <h2>七、SPARF-3D 实证、D0–D3 因果归因与统一单管线架构 E2E-v7.1</h2>
+          <p>针对<a class="xref" href="#law-1-surface" data-xref-title="第六章 · 6.2 五大物理与认知定律" data-xref-desc="回看观测表面连续性、单阈值切分损耗、67.0° 视角错位、序数坍塌与过早初筛损耗。">上述五大定律</a>，我们在阶段二首先落地并全量实测了四支柱解耦架构 <strong>SPARF-3D</strong>（Superpoint Part-Whole Affinity &amp; Reference-Frame Factor-Graph 3D Visual Grounding）；随后通过零 GPU 的 Stage E-2 离线池证伪与 <strong>D0–D3 因果反事实实验</strong>，精确定位了 SPARF-3D 与 E2E-v6.3 各自不可替代的真实收益来源，最终在阶段三收敛为单一、干净且无双池拼接的统一架构 <strong>E2E-v7 / E2E-v7.1</strong>。</p>
 
           <div class="formula-block" id="blk-sparf-formula">
             <strong>SPARF-3D 统一分解贝叶斯目标函数：</strong><br />
@@ -2496,13 +2505,13 @@
             <p class="figure-caption">图注：SPARF-3D 四大支柱严格一一对应<a class="xref" href="#fig-5-waterfall" data-xref-title="图 5 · 250 题互斥根因瀑布流" data-xref-desc="对照核验四大支柱与 Bucket 1-6（4B 44题、6 32题、4A 20题、1 15题净损、5 15题、2 12题、3 6题）的一一映射。">第六章解剖出的互斥失败桶</a>，且全部前端超点与三维因子图计算在 CPU 上毫秒级完成，GPU 仅需承载 3.06 GB 峰值的 SAM 3。</p>
           </div>
 
-          <!-- Interactive Chart 3: Real-GPU M3/M4 E2E Results + Offline Proofs + Budget -->
+          <!-- Interactive Chart 3: Full Progression, D3 Counterfactual, E2E-v7 Stage 1 & Budget -->
           <div class="figure-box" id="fig-7-proof">
             <div class="figure-header">
-              <p class="figure-title">图 7：SPARF-3D 真机 E2E 实测（892 题）、离线机制验证与轻量化算力预算</p>
-              <div class="seg-control" role="radiogroup" aria-label="切换 SPARF-3D 实证图">
+              <p class="figure-title">图 7：跨路线真机实测、D3 因果反事实对照与 E2E-v7 Stage 1 云端上限跃升</p>
+              <div class="seg-control" role="radiogroup" aria-label="切换阶段二三实证图">
                 <input type="radio" name="chart3" id="c3-e2e" value="e2e" checked />
-                <label for="c3-e2e">真机 E2E 实测 (M3/M4/Val300)</label>
+                <label for="c3-e2e">全路线实测与 D3 / v7 突破</label>
                 <input type="radio" name="chart3" id="c3-fg" value="fg" />
                 <label for="c3-fg">零 VLM 因子图 vs Pass-1</label>
                 <input type="radio" name="chart3" id="c3-dag" value="dag" />
@@ -2512,102 +2521,95 @@
               </div>
             </div>
 
-            <!-- Panel 3D (NEW DEFAULT): Real-GPU M3/M4 & Split-V Results -->
+            <!-- Panel 3D (DEFAULT): Full Dev-250 Progression + D3 Counterfactual + E2E-v7 Stage 1 -->
             <div class="chart-panel active" id="panel-c3-e2e">
               <div class="svg-stage">
-                <svg viewBox="0 0 900 315" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SPARF-3D 真机 E2E 全量实测对比图">
-                  <text x="24" y="24" font-size="13" font-weight="700" fill="#0f172a">Dev-250 真机对照（RTX 3080 Ti 12 GB，独立 float64 审计）与 Split-V 零调参跨场景泛化</text>
+                <svg viewBox="0 0 900 325" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dev-250 全路线实测、D3 因果移植与 E2E-v7 Stage 1 对比图">
+                  <text x="24" y="24" font-size="13" font-weight="700" fill="#0f172a">Dev-250 前端上限与端到端精度演进（左）及 D3 难例因果反事实移植实证（右）</text>
                   <!-- Legend -->
                   <rect x="24" y="38" width="12" height="12" rx="2" fill="#0f766e" />
-                  <text x="42" y="48" font-size="11.5" fill="#0f172a">前端 Ora@0.5 / mExt@0.5</text>
-                  <rect x="206" y="38" width="12" height="12" rx="2" fill="#3b82f6" />
-                  <text x="224" y="48" font-size="11.5" fill="#0f172a">unique@0.5</text>
-                  <rect x="314" y="38" width="12" height="12" rx="2" fill="#1d4ed8" />
-                  <text x="332" y="48" font-size="11.5" fill="#0f172a">总 Acc@0.5</text>
-                  <rect x="424" y="38" width="12" height="12" rx="2" fill="#be123c" />
-                  <text x="442" y="48" font-size="11.5" fill="#0f172a">multiple@0.5（主攻瓶颈）</text>
+                  <text x="42" y="48" font-size="11.5" fill="#0f172a">保留 Ora@0.5（虚顶为 raw/mExt）</text>
+                  <rect x="248" y="38" width="12" height="12" rx="2" fill="#1d4ed8" />
+                  <text x="266" y="48" font-size="11.5" fill="#0f172a">实测总 Acc@0.5</text>
+                  <rect x="382" y="38" width="12" height="12" rx="2" fill="#dbeafe" stroke="#1d4ed8" stroke-dasharray="3 2" />
+                  <text x="400" y="48" font-size="11.5" fill="#1d4ed8">v7.1 Stage 2 目标区间</text>
+                  <line x1="554" y1="44" x2="578" y2="44" stroke="#b45309" stroke-width="1.8" stroke-dasharray="5 3" />
+                  <text x="584" y="48" font-size="11.5" font-weight="600" fill="#b45309">TAB-Official 45.2% 参考线</text>
 
-                  <!-- Left Plot: Dev-250 bars (y base 252, scale 2.8px per 1%, 0 to 65%) -->
-                  <line x1="60" y1="252" x2="555" y2="252" stroke="#cbd5e1" />
-                  <line x1="60" y1="196" x2="555" y2="196" stroke="#e2e8f0" stroke-dasharray="3 3" />
-                  <line x1="60" y1="140" x2="555" y2="140" stroke="#e2e8f0" stroke-dasharray="3 3" />
-                  <line x1="60" y1="84" x2="555" y2="84" stroke="#e2e8f0" stroke-dasharray="3 3" />
-                  <text x="52" y="256" text-anchor="end" font-size="11" fill="#475569">0%</text>
-                  <text x="52" y="200" text-anchor="end" font-size="11" fill="#475569">20%</text>
-                  <text x="52" y="144" text-anchor="end" font-size="11" fill="#475569">40%</text>
-                  <text x="52" y="88" text-anchor="end" font-size="11" fill="#475569">60%</text>
-                  <!-- Official 45.2% ref line: 252 - 45.2*2.8 = 125.44 -->
-                  <line x1="60" y1="125.4" x2="555" y2="125.4" stroke="#b45309" stroke-width="1.2" stroke-dasharray="5 3" />
-                  <text x="553" y="121" text-anchor="end" font-size="10.5" fill="#b45309">TAB-Official 45.2%</text>
+                  <!-- Left Plot: Dev-250 bars (y base 256, scale 2.8px per 1%, 0 to 60%) -->
+                  <line x1="56" y1="256" x2="538" y2="256" stroke="#cbd5e1" />
+                  <line x1="56" y1="200" x2="538" y2="200" stroke="#e2e8f0" stroke-dasharray="3 3" />
+                  <line x1="56" y1="144" x2="538" y2="144" stroke="#e2e8f0" stroke-dasharray="3 3" />
+                  <line x1="56" y1="88" x2="538" y2="88" stroke="#e2e8f0" stroke-dasharray="3 3" />
+                  <text x="48" y="260" text-anchor="end" font-size="11" fill="#475569">0%</text>
+                  <text x="48" y="204" text-anchor="end" font-size="11" fill="#475569">20%</text>
+                  <text x="48" y="148" text-anchor="end" font-size="11" fill="#475569">40%</text>
+                  <text x="48" y="92" text-anchor="end" font-size="11" fill="#475569">60%</text>
+                  <!-- Official 45.2% ref line: 256 - 45.2*2.8 = 129.44 -->
+                  <line x1="56" y1="129.4" x2="538" y2="129.4" stroke="#b45309" stroke-width="1.3" stroke-dasharray="5 3" />
 
-                  <!-- Group 1: E2E-v6.3 (Ora 52.8, Uniq 51.1, All 42.4, Mult 37.3) -->
-                  <rect x="82" y="104.2" width="26" height="147.8" rx="3" fill="#0f766e" />
-                  <text class="svg-halo" x="95" y="99" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">52.8</text>
-                  <rect x="111" y="108.9" width="26" height="143.1" rx="3" fill="#3b82f6" />
-                  <text class="svg-halo" x="124" y="104" text-anchor="middle" font-size="10.5" font-weight="600" fill="#3b82f6">51.1</text>
-                  <rect x="140" y="133.3" width="26" height="118.7" rx="3" fill="#1d4ed8" />
-                  <text class="svg-halo" x="153" y="128" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">42.4</text>
-                  <rect x="169" y="147.4" width="26" height="104.6" rx="3" fill="#be123c" />
-                  <text class="svg-halo" x="182" y="142" text-anchor="middle" font-size="10.5" font-weight="600" fill="#be123c">37.3</text>
-                  <text x="138" y="272" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">E2E-v6.3</text>
-                  <text x="138" y="288" text-anchor="middle" font-size="10.5" fill="#64748b">88.0 s/q (1.0×)</text>
+                  <!-- Group 1: E2E-v6.3 (kept 52.8 / raw 55.2, Acc 42.4) -->
+                  <rect x="78" y="101.4" width="34" height="154.6" rx="3" fill="#0f766e" opacity="0.24" stroke="#0f766e" stroke-dasharray="3 2" />
+                  <rect x="78" y="108.2" width="34" height="147.8" rx="3" fill="#0f766e" />
+                  <text class="svg-halo" x="95" y="96" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">52.8</text>
+                  <rect x="116" y="137.3" width="34" height="118.7" rx="3" fill="#1d4ed8" />
+                  <text class="svg-halo" x="133" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">42.4</text>
+                  <text x="114" y="276" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">E2E-v6.3</text>
+                  <text x="114" y="292" text-anchor="middle" font-size="10.5" fill="#64748b">基线 (88s/q)</text>
 
-                  <!-- Group 2: SPARF-3D M3 (Ora 54.4/58.0, Uniq 51.1, All 34.0, Mult 24.1) -->
-                  <rect x="234" y="89.6" width="26" height="162.4" rx="3" fill="#0f766e" opacity="0.32" stroke="#0f766e" stroke-dasharray="3 2" />
-                  <rect x="234" y="99.7" width="26" height="152.3" rx="3" fill="#0f766e" />
-                  <text class="svg-halo" x="245" y="83" text-anchor="middle" font-size="10" font-weight="600" fill="#0f766e">54.4/58</text>
-                  <rect x="263" y="108.9" width="26" height="143.1" rx="3" fill="#3b82f6" />
-                  <text class="svg-halo" x="276" y="104" text-anchor="middle" font-size="10.5" font-weight="600" fill="#3b82f6">51.1</text>
-                  <rect x="292" y="156.8" width="26" height="95.2" rx="3" fill="#1d4ed8" />
-                  <text class="svg-halo" x="305" y="152" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">34.0</text>
-                  <rect x="321" y="184.7" width="26" height="67.3" rx="3" fill="#be123c" />
-                  <text class="svg-halo" x="334" y="180" text-anchor="middle" font-size="10.5" font-weight="600" fill="#be123c">24.1</text>
-                  <text x="290" y="272" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">SPARF-3D M3</text>
-                  <text x="290" y="288" text-anchor="middle" font-size="10.5" fill="#0f766e">17.59 s/q (5.0×)</text>
+                  <!-- Group 2: SPARF-3D v2 M4 (Ora 54.8 / mExt 58.4, Acc 38.0) -->
+                  <rect x="192" y="92.5" width="34" height="163.5" rx="3" fill="#0f766e" opacity="0.24" stroke="#0f766e" stroke-dasharray="3 2" />
+                  <rect x="192" y="102.6" width="34" height="153.4" rx="3" fill="#0f766e" />
+                  <text class="svg-halo" x="209" y="87" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">54.8</text>
+                  <rect x="230" y="149.6" width="34" height="106.4" rx="3" fill="#64748b" />
+                  <text class="svg-halo" x="247" y="144" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">38.0</text>
+                  <text x="228" y="276" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">SPARF M4</text>
+                  <text x="228" y="292" text-anchor="middle" font-size="10.5" fill="#64748b">真机 (25.4s/q)</text>
 
-                  <!-- Group 3: SPARF-3D v2 M4 (Ora 54.8/58.4, Uniq 55.4, All 38.0, Mult 27.9) -->
-                  <rect x="390" y="88.5" width="26" height="163.5" rx="3" fill="#0f766e" opacity="0.32" stroke="#0f766e" stroke-dasharray="3 2" />
-                  <rect x="390" y="98.6" width="26" height="153.4" rx="3" fill="#0f766e" />
-                  <text class="svg-halo" x="400" y="82" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">54.8/58.4</text>
-                  <rect x="421" y="96.8" width="26" height="155.2" rx="3" fill="#3b82f6" />
-                  <text class="svg-halo" x="434" y="92" text-anchor="middle" font-size="10.5" font-weight="700" fill="#3b82f6">55.4</text>
-                  <rect x="450" y="145.6" width="26" height="106.4" rx="3" fill="#1d4ed8" />
-                  <text class="svg-halo" x="463" y="141" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">38.0</text>
-                  <rect x="479" y="174.0" width="26" height="78.0" rx="3" fill="#be123c" />
-                  <text class="svg-halo" x="492" y="169" text-anchor="middle" font-size="10.5" font-weight="700" fill="#be123c">27.9</text>
-                  <text x="448" y="272" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">SPARF-3D v2 (M4)</text>
-                  <text x="448" y="288" text-anchor="middle" font-size="10.5" fill="#1d4ed8">25.36 s/q (3.47×)</text>
+                  <!-- Group 3: Stage E-2 v3.1 (Ora 54.8, Acc 37.6) -->
+                  <rect x="306" y="102.6" width="34" height="153.4" rx="3" fill="#0f766e" opacity="0.82" />
+                  <text class="svg-halo" x="323" y="97" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">54.8</text>
+                  <rect x="344" y="150.7" width="34" height="105.3" rx="3" fill="#be123c" opacity="0.85" />
+                  <text class="svg-halo" x="361" y="145" text-anchor="middle" font-size="10.5" font-weight="700" fill="#be123c">37.6</text>
+                  <text x="342" y="276" text-anchor="middle" font-size="11.5" font-weight="700" fill="#be123c">Stage E-2</text>
+                  <text x="342" y="292" text-anchor="middle" font-size="10.5" fill="#64748b">离线池证伪</text>
 
-                  <!-- Right Panel: Split-V Blind Generalization Box -->
-                  <rect x="568" y="64" width="320" height="232" rx="9" fill="#f8fafc" stroke="#cbd5e1" />
-                  <text x="582" y="88" font-size="12.5" font-weight="700" fill="#0f172a">Split-V (Locked-Val-300) 盲测泛化</text>
-                  <text x="582" y="106" font-size="11" fill="#475569">无 GT 输入 · 134 场景 · 27.33 s/q · 2.02 GB 均显存</text>
+                  <!-- Group 4: E2E-v7 Stage 1 + v7.1 Target (raw 58.0 / kept 56.8, Target 46-48) -->
+                  <rect x="420" y="93.6" width="34" height="162.4" rx="3" fill="#0f766e" opacity="0.28" stroke="#0f766e" stroke-dasharray="3 2" />
+                  <rect x="420" y="97.0" width="34" height="159.0" rx="3" fill="#0f766e" />
+                  <text class="svg-halo" x="437" y="88" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">56.8/58</text>
+                  <rect x="458" y="124.4" width="34" height="131.6" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4" stroke-dasharray="4 2" />
+                  <text class="svg-halo" x="475" y="118" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">46–48?</text>
+                  <text x="456" y="276" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">E2E-v7 / v7.1</text>
+                  <text x="456" y="292" text-anchor="middle" font-size="10.5" fill="#1d4ed8">Stg1 已测 · Stg2 待跑</text>
 
-                  <text x="582" y="134" font-size="11.5" font-weight="600" fill="#334155">全部 300 题</text>
-                  <rect x="708" y="121" width="84.1" height="16" rx="3" fill="#1d4ed8" />
-                  <text x="798" y="133" font-size="11.5" font-weight="700" fill="#1d4ed8">32.33%</text>
+                  <!-- Right Panel: D3 Counterfactual Causal Proof + Stage 1 Summary -->
+                  <rect x="554" y="62" width="332" height="248" rx="9" fill="#f8fafc" stroke="#cbd5e1" />
+                  <text x="568" y="85" font-size="12.5" font-weight="700" fill="#0f172a">D3 因果反事实：同 SPARF 池换 v6.3 后端</text>
+                  <text x="568" y="102" font-size="11" fill="#475569">40 题难例（30 失败 + 10 控题）· 固定候选池零新增帧</text>
 
-                  <text x="582" y="162" font-size="11.5" fill="#334155">未见场景 (n=114)</text>
-                  <rect x="708" y="149" width="82.1" height="16" rx="3" fill="#0f766e" />
-                  <text x="796" y="161" font-size="11.5" font-weight="700" fill="#0f766e">31.58%</text>
+                  <text x="568" y="129" font-size="11.5" font-weight="600" fill="#be123c">SPARF-E2 后端</text>
+                  <rect x="674" y="116" width="55" height="16" rx="3" fill="#be123c" />
+                  <text x="735" y="128" font-size="11.5" font-weight="700" fill="#be123c">25.0% (10/40)</text>
 
-                  <text x="582" y="190" font-size="11.5" fill="#334155">已见新物 (n=186)</text>
-                  <rect x="708" y="177" width="85.3" height="16" rx="3" fill="#0f766e" opacity="0.58" />
-                  <text x="799" y="189" font-size="11.5" fill="#0f766e">32.80%</text>
+                  <text x="568" y="157" font-size="11.5" font-weight="600" fill="#1d4ed8">D3 单视角 v6.3</text>
+                  <rect x="674" y="144" width="104.5" height="16" rx="3" fill="#1d4ed8" />
+                  <text x="784" y="156" font-size="11.5" font-weight="700" fill="#1d4ed8">47.5% (+10/-1)</text>
 
-                  <text x="582" y="218" font-size="11.5" fill="#334155">Unique (n=98)</text>
-                  <rect x="708" y="205" width="116.7" height="16" rx="3" fill="#3b82f6" />
-                  <text x="831" y="217" font-size="11.5" font-weight="600" fill="#3b82f6">44.90%</text>
+                  <text x="568" y="185" font-size="11.5" font-weight="700" fill="#0f766e">D3 双视角 v6.3</text>
+                  <rect x="674" y="172" width="99" height="16" rx="3" fill="#0f766e" />
+                  <text x="779" y="184" font-size="11.5" font-weight="700" fill="#0f766e">45.0% (+8/-0)</text>
 
-                  <text x="582" y="246" font-size="11.5" fill="#be123c">Multiple (n=202)</text>
-                  <rect x="708" y="233" width="68.2" height="16" rx="3" fill="#be123c" />
-                  <text x="782" y="245" font-size="11.5" font-weight="700" fill="#be123c">26.24%</text>
+                  <text x="568" y="209" font-size="11" font-weight="700" fill="#0f766e">精确 McNemar p = 0.0078 · 10/10 控题零回退</text>
 
-                  <text x="582" y="274" font-size="11" font-weight="700" fill="#0f766e">未见场景落差仅 -1.22pp（mIoU 0.3047 vs 0.3133）</text>
-                  <text x="582" y="289" font-size="10.5" fill="#64748b">场景自助 95% CI [-14.12, +12.89]pp，无场景记忆</text>
+                  <line x1="568" y1="222" x2="872" y2="222" stroke="#cbd5e1" stroke-dasharray="3 3" />
+                  <text x="568" y="242" font-size="12" font-weight="700" fill="#0f172a">E2E-v7 Stage 1 零 API 云端实测（250 题）</text>
+                  <text x="568" y="261" font-size="11" fill="#334155">raw Ora 58.0% (145) · kept 56.8% (142, +10 vs v6.3)</text>
+                  <text x="568" y="279" font-size="11" fill="#334155">Ora@0.25 79.2% (198) · 均候选 8.44 · 0 报错</text>
+                  <text x="568" y="297" font-size="10.5" fill="#475569">另：Split-V Val-300 盲测未见场景落差仅 -1.22pp</text>
                 </svg>
               </div>
-              <p class="figure-caption">图注：SPARF-3D v2 (M4) 在 3D 前端上界（Ora@0.5 54.80% / mExt 58.40%）、unique 精度（55.43%）与速度（3.47×）均已真机超越 E2E-v6.3，但在 multiple（27.85% vs 37.34%，p = 0.0275）存在 9.49pp 转化缺口，成为下一阶段纯 CPU 离线池主攻靶点。</p>
+              <p class="figure-caption">图注：左图展示 Dev-250 从 v6.3 → SPARF M4 → Stage E-2 证伪 → E2E-v7 Stage 1 前端上限跃升至 56.80% / 58.00% 的完整轨迹；右图展示决定性的 D3 因果移植结果——在完全相同的 sparf_pool_v2 池上仅替换后端，40 道难例双视角净胜 +8/-0（p = 0.0078），彻底锁定单一融合路线。</p>
             </div>
 
             <!-- Panel 3A: Zero-VLM Factor Graph vs Pass-1 -->
@@ -2703,13 +2705,13 @@
                   <text x="478" y="212" font-size="11.5" fill="#475569">分阶段串行卸载使 24 GB 卡稳定留出充足 KV Cache 余量</text>
                 </svg>
               </div>
-              <p class="figure-caption">图注：SAM 3 峰值显存 <a class="xref" href="#fig-3-dev" data-tab="c1-stage" data-xref-title="图 3 · R1 独占剖析与显存" data-xref-desc="RTX 3090 实测 SAM 3 峰值显存均值 2,063.9 MB、最大 3,057.7 MB（约 3.06 GB）。">3,057.7 MB</a> 直接来自 R1 实测探针；模式 A 与模式 B 的端到端运行耗时与开源模型占用为基于阶段实测的工程预算，将在 M2/M4 上卡实测核验。</p>
+              <p class="figure-caption">图注：SAM 3 峰值显存 <a class="xref" href="#fig-3-dev" data-tab="c1-stage" data-xref-title="图 3 · R1 独占剖析与显存" data-xref-desc="RTX 3090 实测 SAM 3 峰值显存均值 2,063.9 MB、最大 3,057.7 MB（约 3.06 GB）。">3,057.7 MB</a> 来自 R1 实测；模式 A 已在 RTX 3080 Ti (12 GB) 892 题与 E2E-v7 Stage 1 真机验证（PyTorch 均值 2.00 GB / 峰值 3.76 GB，零 OOM）；模式 B 单卡 24 GB 本地开源权重控制组待 Stage 4 补跑核验。</p>
             </div>
           </div>
 
           <div class="table-wrap" id="tab-5a-e2e">
             <table class="dense-table">
-              <caption>表 5A：SPARF-3D 真机 E2E 全量实测主对照（2026-12-26，RTX 3080 Ti 12 GB，独立 float64 审计）<span>含与 TAB-Official / TAB-Base / E2E-v6.3 逐项百分点差值</span></caption>
+              <caption>表 5A：阶段二至阶段三全路线真机与因果实测对照（2026-12-26 至 12-27，RTX 3080 Ti 12 GB，独立 float64 审计）<span>含与 TAB-Official / TAB-Base / E2E-v6.3 逐项百分点差值</span></caption>
               <thead>
                 <tr>
                   <th>评测集与系统</th>
@@ -2719,8 +2721,8 @@
                   <th class="num-col">mIoU</th>
                   <th class="num-col">Unique</th>
                   <th class="num-col">Multiple</th>
-                  <th class="num-col">Ora / mExt@0.5</th>
-                  <th class="num-col">均时 / 峰值显存</th>
+                  <th class="num-col">Ora / raw@0.5</th>
+                  <th class="num-col">耗时 / 备注</th>
                 </tr>
               </thead>
               <tbody>
@@ -2747,14 +2749,14 @@
                   <td class="num-col">563s / API</td>
                 </tr>
                 <tr>
-                  <td>Dev · E2E-v6.3（冻结）</td>
+                  <td>Dev · E2E-v6.3（冻结基线）</td>
                   <td class="num-col">42.40% (106)</td>
                   <td class="num-col">-2.80 / +1.20</td>
                   <td class="num-col">58.00%</td>
                   <td class="num-col">0.3547</td>
                   <td class="num-col">51.09%</td>
                   <td class="num-col">37.34%</td>
-                  <td class="num-col">52.8 / 52.8%</td>
+                  <td class="num-col">52.8 / 55.2%</td>
                   <td class="num-col">88.0s / 3.1G</td>
                 </tr>
                 <tr>
@@ -2768,19 +2770,30 @@
                   <td class="num-col"><span class="delta-pos">54.4 / 58.0%</span></td>
                   <td class="num-col"><span class="delta-pos">17.6s / 3.8G</span></td>
                 </tr>
-                <tr class="highlight-row">
+                <tr>
                   <td>Dev · SPARF-3D v2 (M4)</td>
                   <td class="num-col">38.00% (95)</td>
                   <td class="num-col"><span class="delta-neg">-7.20 / -3.20</span></td>
-                  <td class="num-col"><span class="delta-neg">53.20%</span></td>
+                  <td class="num-col">53.20%</td>
                   <td class="num-col">0.3415</td>
-                  <td class="num-col"><span class="delta-pos">55.43% (+4.4)</span></td>
-                  <td class="num-col"><span class="delta-neg">27.85% (-9.5)</span></td>
+                  <td class="num-col"><span class="delta-pos">55.43%</span></td>
+                  <td class="num-col"><span class="delta-neg">27.85%</span></td>
                   <td class="num-col"><span class="delta-pos">54.8 / 58.4%</span></td>
                   <td class="num-col"><span class="delta-pos">25.4s / 3.8G</span></td>
                 </tr>
                 <tr class="warn-row">
-                  <td>Split-V · Val-300（无 GT）</td>
+                  <td>Dev · Stage E-2 v3.1（离线池）</td>
+                  <td class="num-col">37.60% (94)</td>
+                  <td class="num-col"><span class="delta-neg">-7.60 / -3.60</span></td>
+                  <td class="num-col">54.00%</td>
+                  <td class="num-col">0.3396</td>
+                  <td class="num-col">54.35%</td>
+                  <td class="num-col"><span class="delta-neg">27.85%</span></td>
+                  <td class="num-col">54.8% (池)</td>
+                  <td class="num-col">零 GPU / 418 次</td>
+                </tr>
+                <tr>
+                  <td>Split-V · Val-300（M4 盲测）</td>
                   <td class="num-col">32.33% (97)</td>
                   <td class="num-col">未见 -1.22pp</td>
                   <td class="num-col">52.67%</td>
@@ -2790,65 +2803,98 @@
                   <td class="num-col">25.2 均帧</td>
                   <td class="num-col">27.3s / 3.7G</td>
                 </tr>
+                <tr class="highlight-row">
+                  <td>D3 · 40 难例移植（同 SPARF 池）</td>
+                  <td class="num-col"><span class="delta-pos">45.00% (18/40)</span></td>
+                  <td class="num-col"><span class="delta-pos">+20.0pp vs E-2</span></td>
+                  <td class="num-col">单视角 47.5%</td>
+                  <td class="num-col">p = 0.0078</td>
+                  <td class="num-col">控题 10/10</td>
+                  <td class="num-col">净胜 +8/-0</td>
+                  <td class="num-col">K=12 池</td>
+                  <td class="num-col">因果锁胜后端</td>
+                </tr>
+                <tr class="highlight-row">
+                  <td>Dev · E2E-v7 Stage 1（零 API）</td>
+                  <td class="num-col">待 Stage 2</td>
+                  <td class="num-col">保留 Ora +4.0pp</td>
+                  <td class="num-col"><span class="delta-pos">Ora@0.25 79.2%</span></td>
+                  <td class="num-col">Ora 0.4870</td>
+                  <td class="num-col"><span class="delta-pos">Ora 57.61%</span></td>
+                  <td class="num-col"><span class="delta-pos">Ora 56.33%</span></td>
+                  <td class="num-col"><span class="delta-pos">56.8 / 58.0%</span></td>
+                  <td class="num-col">均候选 8.44 / 0错</td>
+                </tr>
               </tbody>
             </table>
           </div>
 
           <div class="callout info" id="blk-codex-audit">
-            <p class="callout-title">真机失败解剖与 Codex 独立对抗评审关键发现（2026-12-26）</p>
+            <p class="callout-title">Stage D/E-2 证伪、Codex 路线裁决与 D0–D3 法医因果归因（2026-12-26 至 12-27）</p>
             <ul>
-              <li><strong>为什么 Dev-250 multiple 落后 v6.3 达 -9.49pp（13 胜 / 28 负，p = 0.0275）？</strong>拆解 28 道 v6.3 胜而 M4 负的 multiple 样本发现三类确切原因：11 题框紧致度落在 0.25–0.50、9 题已在 Top-5 内但 VLM 选错、6 题在 Top-5 前被截断、仅 2 题前端无候选（Ora &lt; 0.25）。同时发现 M4 的 Pass-2 丢弃了全局序数排名与广角上下文并存在确认破坏性翻转（如 idx=42），且 9 条 multiExt 达标机会中有 4 条未进入 Pass-2（因此未来双尺度选择必须与 Pass-2 解耦）。</li>
-              <li><strong>Codex 独立只读评审裁决（APPROVE WITH REVISIONS）：</strong>完整核验上述全部指标与代码后，指出 5 项阻断性工程隐患（B1 签名漏版本与思考预算、B2 旧离线池截断点云与缺无损深度、B3 空显式锚点列表被覆盖、B4 SAM 3 缓存受阈值顺序污染、B5 一二轮状态混写与解析器接收布尔值）。这 5 项已全部闭环并通过 <strong>54/54 本地单测</strong>（提交 Git #020 ca1a4ed），并按建议先跑 16 题真机试点（pilot16）校验磁盘体积与 100% 在线/离线一致性，再导全量 Dev-250 离线池。</li>
+              <li><strong>Stage D 与 Stage E-2 离线池证伪：</strong>12 月 26 日云端顺利导出全量 250 题无损离线池 sparf_pool_v2_dev250（Ora@0.5 = 137/250 = 54.80%），但在本地零 GPU 实测 Stage E-2 v3.1 后总分仅 <strong>37.60% (94/250，multiple 27.85%，418 次 API 调用)</strong>。数据直接证伪了两项旧假设：① 无条件切换完整态反而有害（atomic 上限 137/250 vs complete 113/250，配对 33 胜 9 负）；② Pass-2 翻转门控在 161 次触发中净贡献 <strong>+0/-1</strong>（仅 Pass-1 为 38.00%）。</li>
+              <li><strong>Codex 路线评审与 D0–D2 互补解构：</strong>Codex 评审（CODEX_REVIEW_post_e2_route_selection.md）明确否决双池拼接方案，裁决执行 <strong>Route C → Route B</strong>（以 E2E-v6.3 为唯一主干，在单一管线内抬升前端上限）。随后零 GPU 的 D0–D2 审计对齐 250/250 样本，查明两池并集高达 <strong>161/250 (64.40%)</strong>（共中 108、仅 v6.3 中 24、仅 SPARF 中 29）：仅 v6.3 命中的 24 题中，<strong>21/24</strong> 是被 SPARF 的 4 cm 粗超点网格收缩或膨胀损毁；仅 SPARF 命中的 29 题中（全部零合成零救援），源于 v6.3 的 Top-14 密集房截断（<strong>10/29</strong>）、0.45 单高阈值漏检遮挡物（<strong>9/29</strong>）与聚类切分边界（<strong>10/29</strong>）。</li>
+              <li><strong>D3 因果反事实决定性胜负：</strong>在完全相同的 sparf_pool_v2_dev250 候选池上抽取 40 道难例（SPARF-E2 v3.1 仅 10/40 = 25.00%），仅将后端替换为 v6.3 的相机朝上 Heading-Up BEV + K=12 短名单 + 宽视野双视角核验，瞬间跃升至 <strong>18/40 = 45.00%（+8/-0，精确 McNemar p = 0.0078，10/10 控题全保）</strong>，单视角达 <strong>19/40 = 47.50%（+10/-1，p = 0.0117）</strong>，因果锁定了“v6.3 全像素前端与 Heading-Up BEV 后端 + SPARF 增量召回/因子图排序”的统一架构。</li>
+            </ul>
+          </div>
+
+          <h3 id="sub-e2e-v7">7.2 统一单管线架构 E2E-v7 / E2E-v7.1 与 Stage 1 云端门禁实测</h3>
+          <p>基于 D0–D3 因果证据，我们构建了完全单管线的统一系统 <strong>E2E-v7</strong>：底层继续沿用 E2E-v6.3 的全像素视角共识（彻底避免 4 cm 超点几何收缩）与高转化 Heading-Up BEV + 双视角核验 + CoreRefine 后端，并在前端精准植入四项零侵入增量模块（经独立对抗审查清零全部 <strong>B1–B7</strong> 阻断项）：① <strong>V7-1 双标签图软阈值救援</strong>（在独立标签图与隔离缓存中挖掘 [0.32, 0.45) 遮挡目标，绝不污染主簇）；② <strong>V7-2 多锚点视锥变焦</strong>（利用显式锚点中心轮转补充高信息量近景帧）；③ <strong>V7-3 子类宽词并集</strong>；④ <strong>V7-4 空间因子图密集排序器</strong>（仅在密集场景且含空间线索时接管 Top-K，保留 DOOR 进门地标，纯外观题自动回退原生鲁棒序）。</p>
+          <div class="callout good" id="blk-v7-stage1">
+            <p class="callout-title">E2E-v7 Stage 1 云端零 API 实测与 E2E-v7.1 三项外科微调（2026-12-27 至 12-28）</p>
+            <ul>
+              <li><strong>Stage 1 云端零 API 门禁（RTX 3080 Ti，250/250 零报错，已关机停费）：</strong>远端 10/10 专项单测全绿后跑通全量 Dev-250 零 API 前端实测：基础主池 primary_ora@0.5 = <strong>135 (54.00%)</strong>，原始未截断池 raw_ora@0.5 = <strong>145 (58.00%)</strong>（较 v6.3 原始 138 涨 +7、反超 SPARF 137），最终保留池 kept_ora@0.5 = <strong>142/250 (56.80%，较 v6.3 132 净增 +10 题，配对 +14/-4)</strong>，<strong>ora@0.25 = 79.20% (198/250)</strong>，平均候选仅 <strong>8.44</strong> 个。命中归因干净可溯：primary 134 + soft_tier 5（0 损失）+ m2_zoom 2（0 损失）+ subtype_union 1 + 因子图密集排序净胜 +3（+4/-1）。</li>
+              <li><strong>严格止损与 E2E-v7.1 微调闭环：</strong>因 142 距预设 145 门禁差 3 题，运维 DSH 严守工单未盲目烧 API 费并立即关机。法医核查显示 145→142 仅在 3 间密集椅房（idx=68, 93, 122）被 14 上限裁掉，且有 <strong>19 题</strong>落在 0.450–0.498 临界区（其中 <strong>11 题</strong>在 0.480–0.498）。据此完成的 <strong>E2E-v7.1</strong> 三项微调——候选上限升至 16 并新增 2 个纯地标保底槽位、软阈值收紧至 0.42 减少稀疏房推高、CoreRefine 原始帧数升至 4 攻坚 19 道临界题——已通过本地 <strong>42/42 全量回归单测</strong>（7.967s，6/6 文件纯 LF 与 MD5 锁定），Stage 2 全量 Dev-250 工单（先跑 10 题 5 分钟冒烟门禁再跑全量）已备妥待跑。</li>
             </ul>
           </div>
 
           <div class="table-wrap" id="tab-5-gain">
             <table>
-              <caption>表 5B：SPARF-3D 各支柱机制归因、当前实测进展与下一阶段目标区间 <span>（明确区分“已跑出真机指标”与“待离线池攻关转化区间”）</span></caption>
+              <caption>表 5B：E2E-v7 / v7.1 各增量模块在 Stage 1 真机实测的精确归因与 Stage 2 目标区间 <span>（严格区分“已实测前端增益”与“待 Stage 2 验证的端到端转化”）</span></caption>
               <thead>
                 <tr>
-                  <th>瀑布流根因桶</th>
-                  <th class="num-col">v6.3 当前损失</th>
-                  <th>SPARF-3D 对应物理机制</th>
-                  <th>已有离线实证支撑</th>
-                  <th class="num-col">预期净转化区间（假设标注）</th>
+                  <th>根因桶 / 短板来源</th>
+                  <th class="num-col">v6.3 损失</th>
+                  <th>E2E-v7 / v7.1 对应干净机制</th>
+                  <th>Stage 1 / D3 真机实证归因</th>
+                  <th class="num-col">Stage 2 预期转化区间</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><a class="xref" href="#fig-5-waterfall" data-xref-title="图 5 · Bucket 1 与 Bucket 3" data-xref-desc="合计 21 题（Pass-1 净损 15 题 + Top-14 截断 6 题）均发生在进入终选之前。">Bucket 1 + 3</a>（初筛与 Top-14 误杀）</td>
-                  <td class="num-col">21 题 (8.4pp)</td>
-                  <td>支柱 III-A 零 VLM 全池三维空间因子图 Top-5</td>
-                  <td>离线已救回 16/21 (90.2% 召回)；入池后条件胜率 <a class="xref" href="#law-4-ordinal" data-xref-title="定律四与五 · 入池后高条件胜率" data-xref-desc="回看一旦高精真值进入决胜池，后端终选命中率已达 99/111 = 89.2%。">89.2%</a></td>
-                  <td class="num-col">+3.5pp 至 +5.5pp</td>
+                  <td><a class="xref" href="#fig-5-waterfall" data-xref-title="图 5 · Bucket 3 截断" data-xref-desc="密集椅房中按帧数保留 Top-14 截杀了多个高精真值。">Bucket 3</a>（密集房 Top-14 截断）</td>
+                  <td class="num-col">6 题 (2.4pp)</td>
+                  <td>V7-4 因子图密集排序 + v7.1 上限 16 与 2 纯地标保底槽</td>
+                  <td>Stage 1 净胜 +3（+4/-1）；v7.1 密集房复核 25/28 (89.3%)，补齐 3 间椅房</td>
+                  <td class="num-col">保留上限 +5 至 +6 题</td>
                 </tr>
                 <tr>
-                  <td><a class="xref" href="#fig-5-waterfall" data-xref-title="图 5 · Bucket 2 终选混淆" data-xref-desc="12 题高精真值已进决胜池，但因参考系颠倒与序数混淆选错干扰物。">Bucket 2</a> + Nr3D Hard（参考系/序数）</td>
-                  <td class="num-col">12 题 (4.8pp)</td>
-                  <td>支柱 III-B 三参考系解耦 + 精确序数势 + 100% 专属可见面板</td>
-                  <td>消除 <a class="xref" href="#law-3-frame" data-xref-title="定律三 · 主相机左右 180° 颠倒" data-xref-desc="回看 121 道方位题上 T_best 与自然视线的 67.0° 中位偏差分布（正交 28.1%、相反半球 39.7%）。">39.7%</a> 左右反转、<a class="xref" href="#law-3-frame" data-xref-title="定律三 · 主图不可见与撞色" data-xref-desc="回看共享主图中 15.9% 高精真值不足 25 像素完全不可见，及 30.8% 候选池的 8 色循环撞色。">15.9%</a> 主图盲区与 30.8% 撞色</td>
-                  <td class="num-col">SR +2.0 至 +3.5pp；Nr3D +12 至 +18pp</td>
-                </tr>
-                <tr>
-                  <td><a class="xref" href="#fig-5-waterfall" data-xref-title="图 5 · Bucket 4A 与 4B" data-xref-desc="合计 64 题 (25.6pp)：欠包络与碎片化 44 题（第一大损失）+ 过合并与渗漏 20 题。">Bucket 4A + 4B</a>（三维欠包络/过合并）</td>
-                  <td class="num-col">64 题 (25.6pp)</td>
-                  <td>支柱 II 观测表面超点软亲和度 + 自由空间雕刻 + 位置包络森林</td>
-                  <td>pts_scene 含 <a class="xref" href="#law-1-surface" data-xref-title="定律一 · 内存点云完整度证据" data-xref-desc="回看 62 个粗命中残缺簇在 pts_scene 中位 IoU 0.977、59/62 达 &gt;=0.50 的实测结果。">95.2%</a> 几何；同 24 帧 DAG 上限 +10.00pp</td>
-                  <td class="num-col">+4.5pp 至 +7.5pp</td>
-                </tr>
-                <tr>
-                  <td><a class="xref" href="#fig-5-waterfall" data-xref-title="图 5 · Bucket 5 与 6" data-xref-desc="合计 47 题 (18.8pp)：均匀采样视角盲区 15 题 + 复合词失配与重遮挡 32 题。">Bucket 5 + 6</a>（视角稀疏/复合词/N=1）</td>
+                  <td>遮挡漏检与视角盲区（Bucket 5+6）</td>
                   <td class="num-col">47 题 (18.8pp)</td>
-                  <td>支柱 I 次模选帧 + 双层词法并集 + 支柱 IV 锚点引导 8 帧变焦</td>
-                  <td><a class="xref" href="#fig-4-ablation" data-tab="c2-scale" data-xref-title="图 4 · R7 帧数缩放曲线" data-xref-desc="帧数翻倍至 48 帧时 VC-Full 的 Oracle@0.5 从 46.8% 跃至 54.8%，@0.25 达 79.2%。">k=48 可找回 15 题</a>；25% 漏检为复合词且曾遭破坏覆盖</td>
-                  <td class="num-col">+2.5pp 至 +4.5pp</td>
+                  <td>V7-1 双标签图软阈值救援 (0.42) + V7-2 多锚点变焦 + V7-3 宽词并集</td>
+                  <td>Stage 1 零损失净增 +8 题（soft_tier +5、m2_zoom +2、subtype +1）</td>
+                  <td class="num-col">保留上限 +7 至 +8 题</td>
+                </tr>
+                <tr>
+                  <td>临界残缺框（0.450–0.498 近失）</td>
+                  <td class="num-col">19 题 (7.6pp)</td>
+                  <td>v7.1 CoreRefine 原始帧数上限扩至 4（专攻 11 题 0.480–0.498）</td>
+                  <td>Stage 1 查明 19 题落在 [0.450, 0.498)，v6.3 原版仅覆盖 ≤2 帧</td>
+                  <td class="num-col">终局 +2 至 +4 题</td>
+                </tr>
+                <tr>
+                  <td>后端 Multiple 转化率（因果锁定）</td>
+                  <td class="num-col">SPARF 丢 9.5pp</td>
+                  <td>完整保留 v6.3 相机朝上 Heading-Up BEV + 宽视野双视角核验</td>
+                  <td>D3 40 难例因果实测 +20.0pp (+8/-0, p=0.0078)；v6.3 转化率 ~79.6%</td>
+                  <td class="num-col">维持 ~78%–80% 高转化</td>
                 </tr>
                 <tr class="highlight-row">
-                  <td>端到端综合目标形态（单卡 24 GB）</td>
-                  <td class="num-col"><a class="xref" href="#row-v63" data-xref-title="表 2 &amp; 表 3 · 阶段一冻结成绩" data-xref-desc="Dev-250 42.40% (106/250)，Holdout-250 38.40% (96/250)，Nr3D-250 实例匹配 58.40%。">v6.3 42.40% / 38.40%</a></td>
-                  <td>四支柱统一分解贝叶斯闭环架构 SPARF-3D</td>
-                  <td>四大根因均获物理因果定位与本地离线机制验证</td>
-                  <td class="num-col">具备冲击 52%-56% (SR) 与 69%-73% (Nr3D) 潜力</td>
+                  <td>E2E-v7.1 Stage 2 全量目标（单卡 12–24 GB）</td>
+                  <td class="num-col"><a class="xref" href="#row-v63" data-xref-title="表 2 · 阶段一基线" data-xref-desc="Dev-250 42.40% (106/250)，TAB-Official 释放 45.20% (113/250) / 正文 46.4%。">v6.3 42.40%</a></td>
+                  <td>单一干净管线（零超点收缩 + 零双池拼接 + 等量 VLM 预算）</td>
+                  <td>Stage 1 kept Ora 56.80% (142) / raw 58.00% (145)，v7.1 预估 144–145</td>
+                  <td class="num-col">目标 46.0%–48.0%（反超官方 45.2% / 冲击 46.4%）</td>
                 </tr>
               </tbody>
             </table>
@@ -2885,28 +2931,22 @@
                   <td><span class="st st-done">强实证已闭环</span></td>
                 </tr>
                 <tr>
-                  <td>观测表面超点与位置包络森林（SPARF 支柱 I+II）</td>
-                  <td>SE(3) 次模视锥选帧 + 共享特征双层词法 + 观测表面超点软亲和度与双尺度候选森林替代均匀采样与单阈值切分。</td>
-                  <td>真机 Dev-250 已实测 Ora@0.5 54.80% (+2.00pp vs v6.3)、mExt@0.5 58.40% (+5.60pp)、mean OraIoU 0.4994，3.47×–5.00× 提速，均值显存 2.00 GB。</td>
-                  <td><span class="st st-done">前端与速度已真机超越</span></td>
+                  <td>D0–D3 因果反事实归因（阶段二收官）</td>
+                  <td>零 GPU 解构全像素视图共识与 4 cm 超点网格的互补物理边界，并用同池换后端反事实实验因果证伪非对齐视图。</td>
+                  <td>查明 21/24 超点收缩损耗与 10/29 Top-14 截断；D3 在 40 难例上实现 25.0% → 45.0%（+8/-0，精确 McNemar p = 0.0078，控题 10/10 全保）。</td>
+                  <td><span class="st st-done">强因果实证已闭环</span></td>
                 </tr>
                 <tr>
-                  <td>解耦三参考系零 VLM 因子图（SPARF 支柱 III）</td>
-                  <td>显式构建三参考系正交基，零 VLM 毫秒级完成全池排序与序数计算，配合 100% 专属可见规范面板与条件双轮验证。</td>
-                  <td>真机 Dev-250 零 VLM Top-5 召回 89.78% (123/137)，unique 55.43% (+4.35pp vs v6.3)；但 multiple 27.85% 落后 v6.3 (-9.49pp, p=0.0275)。</td>
-                  <td><span class="st st-info">Unique 与召回已证，Multiple 攻关中</span></td>
+                  <td>单管线统一架构 E2E-v7 / v7.1（阶段三前端）</td>
+                  <td>融合全像素共识与双标签图软阈值救援、多锚点视锥变焦、子类并集与因子图密集排序，清零 B1–B7 对抗审查项。</td>
+                  <td>Stage 1 云端零 API 250/250 实测 kept Ora@0.5 56.80% (+10 vs v6.3)、raw 58.00% (145)、@0.25 79.20%、均候选 8.44；v7.1 本地 42/42 单测全绿。</td>
+                  <td><span class="st st-done">前端上限已真机超越</span></td>
                 </tr>
                 <tr>
-                  <td>工程审计与无损离线池基建（B1–B5 + sparf_pool_v2）</td>
-                  <td>经 Codex 对抗审计修复 5 项阻断隐患，构建场景去重无损 RGB-D 离线池与线上/离线共用裁决器，支持纯 CPU 零 GPU 极速迭代。</td>
-                  <td>54/54 本地单测全绿、16/16 待传文件纯 LF、250 条纯净解析缓存 SHA-256 校验通过、提交 Git #020 (ca1a4ed)。</td>
-                  <td><span class="st st-done">工程基建已验收闭环</span></td>
-                </tr>
-                <tr>
-                  <td>后端 Multiple 转化与双尺度独立裁决（Stage E）</td>
-                  <td>基于 sparf_pool_v2 零 GPU 离线池推进密集群 Top-7、保留全局序数与广角上下文的 Pass-2 门控、反事实双视角方位核验与解耦双尺度裁决。</td>
-                  <td>28 题 v6.3 胜 / M4 负归因与 9 题 multiExt 分布已精确定位（4 题未入 Pass-2）。</td>
-                  <td><span class="st st-pending">待 Stage D 试点后纯 CPU 消融</span></td>
+                  <td>E2E-v7.1 端到端验证与跨集确认（Stage 2 → 3）</td>
+                  <td>结合高转化 Heading-Up BEV 双视角后端与 4 帧 CoreRefine 攻坚 19 道临界题，达标后以冻结超参验证 Holdout-250 / Val-300 / Nr3D-250。</td>
+                  <td>RUN_TICKET_e2e_v71_stage2_dev250.md（含 6/6 MD5 与 10 题冒烟门禁）已就绪；单张 12–24 GB 卡 2.5–3.5 小时可出全量结果。</td>
+                  <td><span class="st st-pending">待 DSH 执行 Stage 2</span></td>
                 </tr>
               </tbody>
             </table>
@@ -2916,99 +2956,99 @@
         <!-- Chapter 9 -->
         <section class="chapter" id="sec-progress">
           <h2>九、当前进度、现存瓶颈与零额外下载防过拟合宪章</h2>
-          <p>截至 <strong>2026 年 12 月 26 日（Git #020）</strong>，项目已按四层防过拟合协议完成 SPARF-3D（M1–M4）全部核心模块落地与 <strong>892 题真机全量实测</strong>（Dev-250 与盲测无 GT 的 Split-V Locked-Val-300，GPU 已确认关机停费），并通过了 Codex 独立对抗评审与 B1–B5 工程加固闭环（54/54 本地单测通过）。所有 141 个 ScanNet 验证场景（9,508 条查询）均位于现有数据包中（零额外下载），<strong>Split-T1 (Holdout-250) 与 Split-T2 (Nr3D-250) 依然保持 100% 绝对密封</strong>。</p>
+          <p>截至 <strong>2026 年 12 月 28 日</strong>，项目已完整走通“阶段一基线冻结 → 阶段二 SPARF-3D 892 题真机与 Stage E-2 离线池证伪 → D0–D3 因果归因 → 阶段三统一单管线 E2E-v7 云端零 API 实测与 E2E-v7.1 本地 42/42 回归验收”全链路（当前 AutoDL GPU 已确认离线停费）。同时，我们在 D2 审计中逐场景核对了全部 4 个数据集的场景重叠与历史暴露台账，确保 <strong>Suite-B (Holdout-250，26 场景与 Dev 零重叠) 在阶段二、三开发全程保持绝对零接触</strong>。</p>
 
           <div class="timeline">
             <div class="tl-node">
               <div class="tl-date">已完成 · 阶段一（基线复现、v6.3 冻结、R1/R7 与两轮盲审）</div>
               <p class="tl-title">跑通 Dev / Holdout / Nr3D 与受控消融，通过 65/65 离线审计单测</p>
-              <p class="tl-desc">建立完整单源头 float64 审计体系，确定 v6.3 处于 <a class="xref" href="#tab-2-dev" data-xref-title="表 2 &amp; 表 3 · 阶段一全集基准" data-xref-desc="回顾阶段一在 Dev-250、Holdout-250、Nr3D-250 上的冻结实绩。">42.40% / 38.40% / 58.40%</a> 平台期并定位全部边界。</p>
-            </div>
-            <div class="tl-node" id="tl-r2-phase0">
-              <div class="tl-date">已完成 · 2026-12-22 至 12-25（暂缓 80 GB R2 + 法医剖析与 SPARF-3D 原型）</div>
-              <p class="tl-title">战略性暂缓高成本 80 GB 旧版评测；完成 250 题互斥瀑布流与 SPARF-3D 蓝图</p>
-              <p class="tl-desc">锁定观测表面连续性与 67.0° 视角错位五大定律，证明零 VLM 因子图 Top-5 达 90.2%、同 24 帧多粒度图达 62.80%。</p>
+              <p class="tl-desc">建立单源头 float64 审计体系，确定 v6.3 处于 <a class="xref" href="#tab-2-dev" data-xref-title="表 2 &amp; 表 3 · 阶段一全集基准" data-xref-desc="回顾阶段一在 Dev-250、Holdout-250、Nr3D-250 上的冻结实绩。">42.40% / 38.40% / 58.40%</a> 平台期并定位五大物理与认知定律。</p>
             </div>
             <div class="tl-node" id="tl-m4-overnight">
-              <div class="tl-date">已完成 · 2026-12-26 凌晨（M1–M4 真机 892 题全量实测并关机停费）</div>
-              <p class="tl-title">单张 12 GB RTX 3080 Ti 零崩溃跑通 Dev-250（M3/M4）与 Split-V Locked-Val-300</p>
-              <p class="tl-desc">Dev-250 实测 M4 达 <a class="xref" href="#tab-5a-e2e" data-xref-title="表 5A · SPARF-3D v2 真机实测" data-xref-desc="Dev-250 Acc@0.5 38.00%，unique 55.43%，Ora@0.5 54.80% / mExt 58.40%，25.36s/q（3.47x 提速），峰值显存 3.76 GB。">38.00%</a>（unique 55.43%、Ora 54.80% / mExt 58.40%、25.36s/q 提速 3.47×）；盲测无 GT 的 Split-V 达 32.33%，21 个未见场景（31.58%）较已见场景（32.80%）仅差 -1.22pp，已于 08:47 确认离线停费。</p>
+              <div class="tl-date">已完成 · 2026-12-26（SPARF-3D 892 题真机、Stage D 离线池与 Stage E-2 证伪）</div>
+              <p class="tl-title">真机验证前端提速 3.47×，全量离线池证伪 E2-D 切换与 Pass-2 翻转（37.60%）</p>
+              <p class="tl-desc">完成 M3/M4、Split-V Val-300（未见场景落差仅 -1.22pp）、全量 sparf_pool_v2_dev250 导出与 Stage E-2 v3.1（37.60%，+0/-1），排除无效假设。</p>
             </div>
             <div class="tl-node" id="tl-codex-b1b5">
-              <div class="tl-date">已完成 · 2026-12-26 日间（Codex 独立评审、B1–B5 加固与 Git #020）</div>
-              <p class="tl-title">闭环全部 5 项工程阻断项，建成无损离线池 sparf_pool_v2 并通过 54/54 单测</p>
-              <p class="tl-desc">完成签名版本化、场景去重无损 RGB-D 资产库、纯净 250 题解析缓存（保留 58 条空显式锚点）、顺序无关 SAM 3 缓存与双轮状态分离，提交 Git #020 (ca1a4ed)，备妥 Stage D 16 题工单。</p>
+              <div class="tl-date">已完成 · 2026-12-26 晚至 12-27 晨（Codex 路线裁决与零 GPU D0–D3 因果突破）</div>
+              <p class="tl-title">D0–D2 查明 4 cm 超点 21/24 收缩损耗；D3 同池换后端 40 难例净胜 +8/-0 (p = 0.0078)</p>
+              <p class="tl-desc">Codex 否决双池拼接并裁决单一管线融合路线（Route C → Route B）；D3 因果证明 v6.3 的 Heading-Up BEV 与双视角是决定 multiple 转化的核心引擎。</p>
+            </div>
+            <div class="tl-node" id="tl-e2e-v7-stage1">
+              <div class="tl-date">已完成 · 2026-12-27 晚至 12-28（E2E-v7 Stage 1 云端零 API 实测与 v7.1 本地验收）</div>
+              <p class="tl-title">E2E-v7 清零 B1–B7 并在云端实测 kept Ora 142 / raw 145（+10 vs v6.3）；v7.1 过 42/42 单测</p>
+              <p class="tl-desc">Stage 1 250/250 零报错并严守 145 门禁止损关机；法医定位仅 3 间密集椅房与 19 题临界近失，完成 v7.1 三项微调与 Stage 2 DSH 工单落盘。</p>
             </div>
             <div class="tl-node pending">
-              <div class="tl-date">下一步核心节点 · Stage D（3–5 分钟试点）→ Stage E（零 GPU 攻破 multiple）→ 终局盲测</div>
-              <p class="tl-title">先跑 16 题真机离线池试点校验，再导全量 Dev-250 离线池并在本地 CPU 集中提分至 45%–48%+</p>
-              <p class="tl-desc">待 Dev 与 Split-V 同步验证过硬增益后，再一次性开封密封的 Holdout-250 与 Nr3D-250。</p>
+              <div class="tl-date">下一步核心节点 · E2E-v7.1 Stage 2 全量 Dev-250 → Stage 3 冻结跨集确认</div>
+              <p class="tl-title">运维 DSH 执行 10 题冒烟门禁（5 分钟）与全量 Dev-250（2.5–3.5 小时），达标后一次开封跨集确认</p>
+              <p class="tl-desc">若 Dev-250 稳定反超 TAB-Official 45.20%（冲击 46.4%+），立即冻结全部超参跑 Holdout-250、Val-300 与 Nr3D-250 并执行 Git 归档。</p>
             </div>
           </div>
 
-          <h3>9.1 四层零泄漏防过拟合数据隔离协议（零额外下载）</h3>
+          <h3>9.1 D2 审计透明台账：四层数据隔离与场景重叠核验</h3>
           <div class="table-wrap" id="tab-7-splits">
             <table>
-              <caption>表 7：基于现有 141 个已下载场景的四层防过拟合数据隔离宪章</caption>
+              <caption>表 7：基于 D2 逐场景核验的数据暴露与零泄漏控制台账（遵循 Codex B3 透明披露规范）</caption>
               <thead>
                 <tr>
                   <th>数据层</th>
-                  <th>精确构成与隔离性</th>
+                  <th>精确构成与 Dev 场景重叠（D2 核验）</th>
                   <th class="num-col">规模</th>
-                  <th>合法用途</th>
-                  <th>严禁越界红线</th>
+                  <th>历史暴露与合法用途</th>
+                  <th>阶段三严格红线</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>Split-D (Dev-250)</td>
-                  <td>既有 anno_250_with_gt.json（115 场景）</td>
+                  <td>anno_250_with_gt.json（115 场景，基准集）</td>
                   <td class="num-col">250 题</td>
-                  <td>失败诊断、单测回归及与 <a class="xref" href="#row-tab-official" data-xref-title="表 2 · TAB-Official 基准" data-xref-desc="官方释放预测 45.20% (113/250)，论文表 1 正文 46.4%。">TAB-Official</a> / Base / v6.3 配对对照</td>
-                  <td>严禁仅凭 Dev 涨分宣布模块有效或锁死超参数</td>
+                  <td>诊断、因果消融及与 <a class="xref" href="#row-tab-official" data-xref-title="表 2 · TAB-Official 基准" data-xref-desc="官方释放预测 45.20% (113/250)，论文表 1 正文 46.4%。">TAB-Official</a> / Base / v6.3 配对对照</td>
+                  <td>严禁仅凭 Dev 涨分宣布跨场景泛化成立</td>
                 </tr>
                 <tr class="highlight-row">
+                  <td>Split-T1 (Suite-B Holdout)</td>
+                  <td>scanrefer_holdout_250.json（26 场景，<strong>与 Dev 0 场景重叠</strong>）</td>
+                  <td class="num-col">250 题</td>
+                  <td>仅阶段一冻结基线 v6.3 曾盲测 (38.40%)；阶段二、三（SPARF / E2E-v7）<strong>零接触</strong></td>
+                  <td>E2E-v7.1 达标并冻结全部超参后，一次性确认零重叠场景泛化</td>
+                </tr>
+                <tr>
                   <td>Split-V (Locked-Val-300)</td>
-                  <td>26 非 Dev 独立场景未用 1,012 题分层抽 150 题 + 零目标重叠高干扰池抽 150 题（SHA-256 锁定）</td>
+                  <td>134 场景（其中 113 场景与 Dev 重叠，21 场景 114 题完全未见）</td>
                   <td class="num-col">300 题</td>
-                  <td>SPARF-3D 四大支柱受控消融与少量物理温度系数标定</td>
-                  <td>与 Dev 及 Holdout 100% 零目标重叠；标定后即冻结</td>
+                  <td>SPARF M4 曾无 GT 盲测 (32.33%，未见差 -1.22pp)；E2E-v7 <strong>零接触</strong></td>
+                  <td>作为大样本补充确认集，分列“未见场景”与“已见场景新目标”</td>
                 </tr>
                 <tr>
-                  <td>Split-T1 (Sealed Holdout)</td>
-                  <td>既有 scanrefer_holdout_250.json（26 独立场景）</td>
+                  <td>Split-T2 (Suite-C Nr3D)</td>
+                  <td>nr3d_250_with_gt.json（99 场景，81 场景与 Dev 重叠，18 场景未见）</td>
                   <td class="num-col">250 题</td>
-                  <td>论文主表未见场景泛化最终盲测</td>
-                  <td>仅在 SPARF-3D 里程碑完全冻结后一次性开封</td>
-                </tr>
-                <tr>
-                  <td>Split-T2 (Nr3D-250)</td>
-                  <td>既有 nr3d_250_with_gt.json（99 场景，含 114 Hard 与 53 序数题）</td>
-                  <td class="num-col">250 题</td>
-                  <td>跨数据集细粒度空间与序数零调参迁移测试</td>
-                  <td>严禁针对 Nr3D 单独修改任何阈值或提示词</td>
+                  <td>仅阶段一基线 v6.3 曾盲测 (58.40%)；阶段二、三<strong>零接触</strong></td>
+                  <td>零调参迁移测试，严禁针对 Nr3D 修改任何阈值或提示词</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
           <div class="callout warn" id="sec-risks">
-            <p class="callout-title">当前实测暴露的核心瓶颈与“待验证 / 待确认”清单</p>
+            <p class="callout-title">当前真实瓶颈与“待验证 / 待确认”清单（2026-12-28）</p>
             <ul>
-              <li><strong>头号瓶颈已精准锁定为 multiple 后端转化（真机实测）：</strong>Dev-250 上 SPARF-3D v2 的 multiple 仅 27.85%，显著落后 v6.3 的 37.34%（-9.49pp，p = 0.0275）；28 道落后样本中 11 题为框紧致度 0.25–0.50、9 题已在 Top-5 选错、6 题在 Top-5 前被截断。</li>
-              <li><strong>Pass-2 上下文丢失与破坏性翻转风险（已实证）：</strong>现行 Pass-2 丢弃了全局序数排名与广角上下文并触发了破坏性翻转（如 idx=42）；且 9 条 multiExt 达标机会中有 4 条未进入 Pass-2，下一轮必须将双尺度裁决与 Pass-2 解耦。</li>
-              <li><strong>sparf_pool_v2 真实磁盘体积与耗时（待 Stage D 实测）：</strong>需先经 16 题真机试点（pilot16）实测场景去重后的真实硬盘占用与 100% 线上/离线回放一致性，再启动约 40 分钟的全量 Dev-250 离线池导出。</li>
-              <li><strong>Split-V 场景置信区间偏宽与外部强竞品对照（待补齐）：</strong>Split-V 未见场景与已见场景差值仅 -1.22pp，但场景自助 95% CI 为 [-14.12, +12.89]pp；须在后端转化突破后再验证 Split-V 增益并补齐 Z3D / DACA 同协议边界说明。</li>
+              <li><strong>E2E-v7.1 Stage 2 端到端全量精度尚未出分（头号待验证）：</strong>Stage 1 已证实前端保留上限从 132 跃升至 142（原始 145），但 E2E-v7.1 在满载 VLM 后端下的真实 Acc@0.5、mIoU 与 API Token 消耗仍需 Stage 2 实测确认。</li>
+              <li><strong>临界区 19 题与候选膨胀权衡（待 Stage 2 核验）：</strong>候选上限从 14 扩至 16 并收紧软阈值至 0.42 后，需验证是否稳定保住 3 间密集椅房且不拉低后端平均选对率（同时关注 CoreRefine 扩至 4 帧对 11 道 0.480–0.498 题的实际净转化）。</li>
+              <li><strong>零重叠场景泛化与 Nr3D Hard 提升幅度（待 Stage 3 确认）：</strong>Holdout-250（与 Dev 零场景重叠）与 Nr3D-250 在 E2E-v7.1 上尚未开封，能否将 Dev 增益稳定传导至未见房间与高难度序数题，是决定顶会成色的最终检验。</li>
+              <li><strong>单卡 24 GB 开源 VLM 控制组与本地未提交改动整理：</strong>当前本地工作区包含自 #022 以来的 Stage D/E-2/D3/E2E-v7.1 全部增量文件（尚未提交 Git），待 Stage 2 复核过关后再统一规范归档，并在 Stage 3 后补跑开源权重复现控制组。</li>
             </ul>
           </div>
         </section>
 
         <!-- Chapter 10 -->
         <section class="chapter" id="sec-proscons">
-          <h2>十、项目优点与不足对照（阶段一现状 vs 阶段二目标）</h2>
+          <h2>十、项目优点与不足对照（三阶段演进全景评估）</h2>
           <div class="table-wrap" id="tab-8-proscons">
             <table>
-              <caption>表 8：阶段一基线与阶段二 SPARF-3D 方案的客观优缺点对照</caption>
+              <caption>表 8：当前统一架构 E2E-v7.1 与全项目研究的客观优缺点对照</caption>
               <thead>
                 <tr>
                   <th>评估维度</th>
@@ -3018,24 +3058,24 @@
               </thead>
               <tbody>
                 <tr>
+                  <td>架构纯度与工程纪律</td>
+                  <td>拒绝双池拼接等投机做法，收敛为单一干净管线 E2E-v7.1；通过 B1–B7 独立对抗审查与 <strong>42/42 回归单测</strong>；Stage 1 严守 145 止损门禁零浪费停费。</td>
+                  <td>Stage 2 端到端单题耗时预计仍在 70–95 秒量级（慢于 SPARF-3D 的 25 秒），后续需通过思考预算与缓存进一步压缩推理延迟。</td>
+                </tr>
+                <tr>
+                  <td>因果证伪与科学叙事</td>
+                  <td>形成极具说服力的科学闭环：真机测 SPARF → 离线证伪 → D0–D2 量化 4 cm 超点 21/24 收缩 → D3 反事实 <strong>p = 0.0078</strong> 锁定 Heading-Up BEV → 融合突破前端上限 +10 题。</td>
+                  <td>目前前端 +10 题（132→142/145）尚未经 Stage 2 全量端到端闭环转化为最终 Acc@0.5 分数。</td>
+                </tr>
+                <tr>
                   <td>硬件与部署门槛</td>
-                  <td>100% 免 3D 训练、零 GT 网格；已在 <strong>12 GB RTX 3080 Ti</strong> 实测 892 题零崩溃，PyTorch 显存均值仅 <strong>2.00 GB</strong>（峰值 3.76 GB），速度较 v6.3 提速 <strong>3.47×–5.00×</strong>。</td>
-                  <td>单卡 24 GB 本地开源 VLM 分阶段控制组尚未在最终版上补跑；sparf_pool_v2 全量 250 题磁盘占用需先由 16 题试点实测确认。</td>
+                  <td>100% 免 3D 训练、零 GT 网格、零 80 GB 大卡依赖；全程在单张 <strong>12 GB RTX 3080 Ti</strong> 上零 OOM 稳定运行，极易被学术界低成本复现。</td>
+                  <td>单卡 24 GB 本地开源权重（Qwen3-VL-8B/32B-AWQ）同骨干对照尚未在最终冻结版上补齐。</td>
                 </tr>
                 <tr>
-                  <td>科学问题与方法原创度</td>
-                  <td>从工程调参跃升为物理定律（观测表面连续性）与认知理论（三参考系解耦因子图）的统一建模，且已通过 Codex 独立对抗审计与 B1–B5 加固。</td>
-                  <td>须在 sparf_pool_v2 离线池与 Split-V 上产出清晰的逐支柱受控消融表，证明后端升级在严格同前端下稳定转化为端到端净胜。</td>
-                </tr>
-                <tr>
-                  <td>精度潜力与当前实绩</td>
-                  <td>真机 Dev-250 前端几何上限（Ora 54.80% / mExt 58.40%）、零 VLM Top-5 召回（89.78%）与 unique（55.43%）均已超越 v6.3，Split-V 未见场景仅差 -1.22pp。</td>
-                  <td>端到端总分目前为 <strong>38.00% (Dev) / 32.33% (Split-V)</strong>，仍低于阶段一 v6.3（42.40%）与官方（45.20%），核心缺口集中于 multiple 后端转化（27.85%）。</td>
-                </tr>
-                <tr>
-                  <td>实验严谨性与可复现性</td>
-                  <td>单源头 float64 审计、54/54 最新单测全绿、Codex 阻断项全清零、四层零泄漏数据隔离协议与无损离线池基建均已落地提交 Git #020。</td>
-                  <td>Holdout-250 与 Nr3D-250 尚未开封；需在 Dev 突破 45%–48% 且 Split-V 确认增益后再一次性开封并核对 Z3D / DACA 同协议边界。</td>
+                  <td>实验严谨性与防泄漏</td>
+                  <td>单源头 float64 审计、逐场景 D2 重叠台账（明确区分 0 重叠 Holdout-250 与部分重叠 Val-300/Nr3D）、三 Agent 严格边界与 MD5/LF 全流程校验。</td>
+                  <td>Stage 3 跨集确认（Holdout-250 / Val-300 / Nr3D-250）尚未启动，且论文正文尚需在结果出炉后同步重写方法与主表。</td>
                 </tr>
               </tbody>
             </table>
@@ -3046,10 +3086,10 @@
         <section class="chapter" id="sec-plan">
           <h2>十一、分阶段执行里程碑、导师决策点与总结</h2>
 
-          <h3>11.1 当前落地状态与下一阶段执行路线图（Git #020 基准）</h3>
+          <h3>11.1 当前落地状态与下一阶段执行路线图（2026-12-28 基准）</h3>
           <div class="table-wrap" id="tab-9-roadmap">
             <table>
-              <caption>表 9：从已完成真机基建到零 GPU 离线池提分与终局盲测的执行路线</caption>
+              <caption>表 9：从已完成 Stage 1 前端验证到 Stage 2 全量突破与 Stage 3 冻结跨集确认的执行路线</caption>
               <thead>
                 <tr>
                   <th>阶段与状态</th>
@@ -3060,34 +3100,34 @@
               </thead>
               <tbody>
                 <tr>
-                  <td><span class="st st-done">已完成</span> M1–M4 真机初版 + B1–B5 加固</td>
-                  <td>完成四支柱实现、892 题真机实测（Dev-250 + Split-V 300）、Codex 独立评审 B1–B5 修复、无损离线池 sparf_pool_v2 与纯净缓存（提交 Git #020 ca1a4ed）。</td>
-                  <td>已完成并关机停费（RTX 3080 Ti 12 GB）</td>
-                  <td>54/54 本地单测全绿、16/16 文件纯 LF、前端 Ora 54.80% / mExt 58.40%、unique 55.43%、Split-V 未见场景仅差 -1.22pp。</td>
+                  <td><span class="st st-done">已完成</span> 阶段二实测与 D0–D3 因果归因</td>
+                  <td>完成 SPARF-3D 892 题真机、sparf_pool_v2 导出、Stage E-2 v3.1 证伪（37.60%）、Codex 路线裁决与 D0–D3 因果反事实移植（+8/-0, p = 0.0078）。</td>
+                  <td>已完成并关机停费</td>
+                  <td>彻底查明 4 cm 超点 21/24 收缩与 Heading-Up BEV 因果主效应，收敛至单一干净管线。</td>
+                </tr>
+                <tr>
+                  <td><span class="st st-done">已完成</span> E2E-v7 Stage 1 + v7.1 本地验收</td>
+                  <td>完成 v7_frontend.py、B1–B7 修复、Stage 1 云端零 API 门禁（raw 145 / kept 142 / +10 vs v6.3），及 v7.1 三项外科微调与工单落盘。</td>
+                  <td>RTX 3080 Ti 1h 已停费；本地 42/42 单测 7.97s</td>
+                  <td>kept Ora@0.5 = 56.80%、raw = 58.00%、@0.25 = 79.20%、6/6 文件纯 LF 与 MD5 锁定。</td>
                 </tr>
                 <tr class="highlight-row">
-                  <td><span class="st st-info">下一步</span> Stage D（16 题真机试点）</td>
-                  <td>按工单 RUN_TICKET_sparf_pool_v2_pilot16.md 由 DSH 在单张 12–24 GB 卡执行 16 题严格零 API（--require_zero_api）sparf_pool_v2 导出试点。</td>
-                  <td>单卡 12–24 GB，仅 <strong>3 至 5 分钟</strong>，零 API 费</td>
-                  <td>远端 14/14 单测通过、replay_render_check 16/16 线上离线 100% 一致、实测磁盘体积与增速确认可控。</td>
+                  <td><span class="st st-info">下一步</span> E2E-v7.1 Stage 2 全量 Dev-250</td>
+                  <td>按工单 RUN_TICKET_e2e_v71_stage2_dev250.md 由运维 DSH 先跑 10 题 API 冒烟门禁（5 分钟），过关后跑满 250 题自动关机。</td>
+                  <td>单卡 12–24 GB，约 <strong>2.5 至 3.5 小时</strong></td>
+                  <td>独立 float64 审计目标 <strong>Acc@0.5 达到 46.0%–48.0%</strong>，实质反超 TAB-Official（45.20%）并冲击论文正文 46.4%，随后规范 Git 提交 #023。</td>
                 </tr>
                 <tr>
-                  <td><span class="st st-pending">Stage E-1</span> Dev-250 全量离线池导出</td>
-                  <td>确认 Stage D 试点过关后，单次执行 run_sparf_pool_v2_dev250.sh 导出全量 250 题场景去重无损离线池。</td>
-                  <td>单卡 12–24 GB，约 <strong>40 分钟</strong>，零 API 费</td>
-                  <td>250/250 题 SHA-256 校验通过并拉回本地后立即关机停费，之后所有后端研发零 GPU 成本。</td>
+                  <td><span class="st st-pending">Stage 3</span> 冻结超参跨集确认实验</td>
+                  <td>Dev-250 达标后冻结全部超参，依次盲测零重叠 <strong>Suite-B (Holdout-250)</strong>、<strong>Split-V (Locked-Val-300)</strong> 与 <strong>Suite-C (Nr3D-250)</strong>。</td>
+                  <td>单张 RTX 3090/4090，约 6 至 8 小时</td>
+                  <td>在零场景重叠的 Holdout-250 与 Nr3D Hard 上复现稳定正向净增益，彻底消除开发集过拟合质疑。</td>
                 </tr>
                 <tr>
-                  <td><span class="st st-pending">Stage E-2</span> 纯 CPU 攻破 Multiple 转化</td>
-                  <td>在本地 CPU 离线池上逐项消融 4 项高杠杆后端升级：密集群 Top-7、保留全局序数与广角上下文的 Pass-2、反事实双视角方位核验、解耦于 Pass-2 的双尺度框裁决。</td>
-                  <td><strong>零云端 GPU</strong>（仅本地 CPU + API）</td>
-                  <td>攻克 28 题 VLM 选错与 14 题 Top-5 截断及 9 题 multiExt 机会，目标推动 Dev-250 跨越 45%–48%+ 且消除破坏性翻转。</td>
-                </tr>
-                <tr>
-                  <td><span class="st st-pending">Stage F</span> Split-V 核验 + 盲测一次性开封</td>
-                  <td>将冻结后的升级版上单卡 24 GB 验证 Split-V (Locked-Val-300) 净增益，达标后一次性开封 Split-T1 (Holdout-250) 与 Split-T2 (Nr3D-250) 并补跑本地开源 VLM 控制组。</td>
-                  <td>单张 RTX 3090/4090，约 3 至 4 小时</td>
-                  <td>全套结果通过 offline_eval_audit.py 独立 float64 审计，形成可直接冲刺顶会主会的完整定稿。</td>
+                  <td><span class="st st-pending">Stage 4</span> 开源控制组与顶会成稿</td>
+                  <td>单卡 24 GB 分阶段补跑本地开源 VLM 控制组，同步更新论文方法图、因果消融表（D3 + V7-1~V7-4）与跨集主表。</td>
+                  <td>单张 24 GB 卡，约 3 至 4 小时 + 论文润色</td>
+                  <td>全套指标通过单源头脚本复算，形成含严密因果消融、零泄漏盲测与强数据竞争力的顶会投稿定稿。</td>
                 </tr>
               </tbody>
             </table>
@@ -3097,14 +3137,14 @@
           <div class="callout info" id="blk-decisions">
             <p class="callout-title">本次汇报希望讨论确认的决策</p>
             <ol>
-              <li><strong>Stage D → E 离线池快迭代路径确认：</strong>真机 892 题实测已经证实三维前端（Ora 54.80% / mExt 58.40%）与效率（3.47×–5.00×，2.00 GB 均显存）达标，缺口集中于 multiple 后端选择。是否同意先花 3 至 5 分钟跑通 16 题 sparf_pool_v2 试点，再导一次全量离线池，以零 GPU 成本把后端转化打穿？</li>
-              <li><strong>开封盲测的硬门槛确认：</strong>在 Dev-250 稳定突破 45%+ 且在零调参的 Split-V (Locked-Val-300) 上复现明确净增益之前，是否继续坚持保持 Split-T1 (Holdout-250) 与 Split-T2 (Nr3D-250) 绝对密封？</li>
-              <li><strong>终局开源复现控制组选型：</strong>待 Stage F 封箱时，在单张 24 GB 卡分阶段本地复现控制组中，导师更倾向优先汇报 16.5 GB 的 Qwen3-VL-8B-Instruct BF16（无量化偏差）、18.5 GB 的 4-bit Qwen3-VL-32B-Instruct-AWQ（与官方参数同量级），还是两组并报？</li>
+              <li><strong>放行 E2E-v7.1 Stage 2 全量 Dev-250 评测：</strong>Stage 1 已证明前端上限较 v6.3 净增 +10 题（raw 145 / kept 142），v7.1 针对仅存的 3 间密集房与 19 道临界题已完成微调并通过 42/42 单测。是否同意立即交由 DSH 执行“10 题冒烟 + 全量 250 题”云端评测（预计 2.5–3.5 小时）？</li>
+              <li><strong>Stage 3 跨集放行阈值确认：</strong>若 Stage 2 在 Dev-250 上稳定越过 TAB-Official 释放成绩（45.20%）并落在 46.0%–48.0% 区间，是否同意立即冻结全部参数，优先开封零场景重叠的 Holdout-250 与 Nr3D-250 验证泛化？</li>
+              <li><strong>论文叙事主线与开源控制组选型：</strong>新架构形成“解耦共识基线 → 4 cm 超点与非对齐视图因果证伪（D3 p = 0.0078）→ 统一单管线 E2E-v7.1”的完整科学叙事；在 Stage 4 开源复现控制组中，导师更倾向汇报 Qwen3-VL-8B-Instruct BF16（无量化偏差）、4-bit Qwen3-VL-32B-AWQ（同参数量级），还是两组并报？</li>
             </ol>
           </div>
 
           <h3>11.3 全文总结</h3>
-          <p>截至 2026 年 12 月 26 日（Git #020），本项目已完成从阶段一冻结基线、第一性原理法医解剖，到新一代架构 SPARF-3D 892 题真机全量实测与 Codex 独立对抗加固的完整跨越。实测数据既验证了前端几何上限（Ora@0.5 54.80% / mExt 58.40%）、单目标精度（unique 55.43%）、单张 12 GB 轻量化运行（2.00 GB 均显存、3.47×–5.00× 提速）与跨场景零过拟合泛化（Split-V 未见场景仅差 -1.22pp），也毫不回避地把剩余缺口收敛到了一个高度聚焦的靶点——multiple 后端 VLM 转化率。随着 B1–B5 全部清零与无损离线池 sparf_pool_v2 验收通过，后续后端优化将彻底摆脱高昂 GPU 依赖，在严格守住盲测隔离红线的前提下稳步冲刺主会顶会指标线。</p>
+          <p>截至 2026 年 12 月 28 日，本项目已经跨越最艰难的路线探索与归因迷雾：通过阶段一基线冻结、阶段二 SPARF-3D 892 题真机实测与 Stage E-2 离线证伪，再借由零 GPU 的 D0–D3 因果反事实实验（40 难例净胜 +8/-0，p = 0.0078），我们用铁证厘清了全像素共识与相机朝上对齐视图不可替代的物理价值，并据此建成统一、克制、无双池拼接的 <strong>E2E-v7 / v7.1</strong> 单管线架构。云端 Stage 1 零 API 门禁已实测将 Dev-250 前端保留上限从 132 推至 142（原始 145，+10 题，@0.25 达 79.20%），v7.1 本地 42/42 回归全绿且 Stage 2 工单就绪——现在只差一次 2.5–3.5 小时的全量实测，即可检验端到端精度是否正式跨过 TAB-Official 官方标线并迈入 Stage 3 跨集确认。</p>
         </section>
 
         <!-- Glossary Appendix -->
@@ -3114,7 +3154,7 @@
           <div class="glossary-toolbar">
             <div class="seg-control" id="glossaryCatControl" role="radiogroup" aria-label="按分类筛选术语">
               <input type="radio" name="glossCat" id="gc-all" value="all" checked />
-              <label for="gc-all">全部 (39)</label>
+              <label for="gc-all">全部 (42)</label>
               <input type="radio" name="glossCat" id="gc-base" value="base" />
               <label for="gc-base">任务与基准 (7)</label>
               <input type="radio" name="glossCat" id="gc-model" value="model" />
@@ -3124,11 +3164,11 @@
               <input type="radio" name="glossCat" id="gc-phase1" value="phase1" />
               <label for="gc-phase1">阶段一方法 (6)</label>
               <input type="radio" name="glossCat" id="gc-sparf" value="sparf" />
-              <label for="gc-sparf">SPARF-3D (11)</label>
+              <label for="gc-sparf">SPARF 与 E2E-v7 (14)</label>
             </div>
             <div class="glossary-controls">
-              <input class="glossary-input" id="glossarySearch" type="search" placeholder="输入关键词筛选，例如 SPARF-3D、sparf_pool_v2、超点、参考系、因子图、IoU..." aria-label="筛选术语" />
-              <span class="glossary-count" id="glossaryCount">显示 39 / 39 项术语</span>
+              <input class="glossary-input" id="glossarySearch" type="search" placeholder="输入关键词筛选，例如 E2E-v7、D3、软阈值、SPARF-3D、因子图、IoU..." aria-label="筛选术语" />
+              <span class="glossary-count" id="glossaryCount">显示 42 / 42 项术语</span>
             </div>
           </div>
           <div class="glossary-grid" id="glossaryGrid">
@@ -3442,14 +3482,38 @@
                 <a class="gloss-back" href="#top" data-gloss-ref="gloss-sparf-pool-v2" title="返回文中首次提及处">首次出现 ↩</a>
               </div>
               <p class="gloss-def">按场景去重保存原始 RGB 字节、无损 16 位毫米深度 PNG 与完整相机位姿，单题保存未截断场景与候选点云、参考系及因子图状态，配合 SHA-256 强校验与共享裁决函数，实现 100% 纯 CPU 零 GPU 一致复现。</p>
-              <span class="gloss-cat-tag">SPARF-3D 新架构</span>
+              <span class="gloss-cat-tag">SPARF 与 E2E-v7</span>
+            </div>
+            <div class="gloss-item" id="gloss-e2e-v7" data-cat="sparf" data-keywords="e2e-v7 e2e-v7.1 统一单管线 融合架构">
+              <div class="gloss-head">
+                <div class="gloss-name">E2E-v7 / E2E-v7.1（统一单管线架构）</div>
+                <a class="gloss-back" href="#top" data-gloss-ref="gloss-e2e-v7" title="返回文中首次提及处">首次出现 ↩</a>
+              </div>
+              <p class="gloss-def">基于 D0–D3 因果实证收敛的单一干净管线：保留 E2E-v6.3 的全像素视角共识与高转化 Heading-Up BEV/双视角后端，融合双标签图软阈值救援、多锚点变焦、子类并集与因子图密集排序；Stage 1 已将保留上限推至 142/250（原始 145）。</p>
+              <span class="gloss-cat-tag">SPARF 与 E2E-v7</span>
+            </div>
+            <div class="gloss-item" id="gloss-soft-tier" data-cat="sparf" data-keywords="双标签图 软阈值 救援 soft_tier 隔离">
+              <div class="gloss-head">
+                <div class="gloss-name">双标签图软阈值救援（Two-Label-Map Soft-Tier）</div>
+                <a class="gloss-back" href="#top" data-gloss-ref="gloss-soft-tier" title="返回文中首次提及处">首次出现 ↩</a>
+              </div>
+              <p class="gloss-def">E2E-v7 前端机制：高置信主簇（>=0.45）在独立标签图中保持与 v6.3 逐比特一致，软阈值带在隔离标签图与独立缓存中单次扫描并仅补充与主簇 IoU < 0.35 的遮挡新目标，在 Stage 1 实现 +5 命中且 0 损失。</p>
+              <span class="gloss-cat-tag">SPARF 与 E2E-v7</span>
+            </div>
+            <div class="gloss-item" id="gloss-d3-causal" data-cat="sparf" data-keywords="d3 因果反事实 移植 后端 heading-up bev">
+              <div class="gloss-head">
+                <div class="gloss-name">D3 因果反事实移植（Counterfactual Swap）</div>
+                <a class="gloss-back" href="#top" data-gloss-ref="gloss-d3-causal" title="返回文中首次提及处">首次出现 ↩</a>
+              </div>
+              <p class="gloss-def">保持候选池（sparf_pool_v2_dev250）与零新增帧完全不变，仅将 SPARF 后端替换为 E2E-v6.3 的相机朝上 Heading-Up BEV 与双视角核验；40 道难例命中率从 25.00% 跃升至 45.00%（+8/-0，精确 McNemar p = 0.0078），因果锁定主因。</p>
+              <span class="gloss-cat-tag">SPARF 与 E2E-v7</span>
             </div>
           </div>
         </section>
 
         <footer class="doc-footer">
           <span>TAB-3D-Grounding-Project 离线研究汇报页（单文件自包含，无外部网络依赖）</span>
-          <span>整理日期：2026 年 12 月 26 日 · 数据基准：Git #020 (ca1a4ed) · 892 题真机审计 + Codex B1–B5 加固</span>
+          <span>整理日期：2026 年 12 月 28 日 · 数据基准：Git #022 (3cddaf0) + E2E-v7 Stage 1 云端实测 &amp; E2E-v7.1 本地 42/42 验收</span>
         </footer>
       </div>
     </main>

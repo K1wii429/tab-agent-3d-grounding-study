@@ -218,7 +218,7 @@ class TestSparfStageE2(unittest.TestCase):
         )
         self.assertTrue(run)
         self.assertEqual(contenders, [4, 7, 1])  # Top-3: p1_pick, vlm_runner_up, fg_top1
-        self.assertIn('vlm_runner_up', reason)
+        self.assertIn('p1_disagrees_fg_top1', reason)
         self.assertIn('frame_disagreement_dir', reason)
 
     def test_08_e2c_context_bev_and_antiflip_prompt(self):
@@ -236,10 +236,15 @@ class TestSparfStageE2(unittest.TestCase):
             self.assertIn('KEEP Pass-1 pick #1 UNLESS', prompt)
 
     def test_09_e2d_decoupled_extent_trigger_bounds(self):
-        good = {'atomic_bbox': [0, 0, 0.5, 0.5, 0.5, 0.8], 'complete_bbox': [0, 0, 0.6, 0.65, 0.65, 1.0]}
-        trig, meta = should_trigger_extent_selector(good)
+        good_wider = {'atomic_bbox': [0, 0, 0.5, 0.5, 0.5, 0.8], 'complete_bbox': [0, 0, 0.6, 0.65, 0.65, 1.0]}
+        trig, meta = should_trigger_extent_selector(good_wider)
         self.assertTrue(trig)
         self.assertLess(meta['iou'], 0.85)
+        # Symmetric tighter trimmed complete box (8/9 Dev-250 multiExt opps have vol_ratio in 0.36..0.77)
+        good_tighter = {'atomic_bbox': [0, 0, 0.5, 0.8, 0.8, 1.2], 'complete_bbox': [0, 0, 0.5, 0.6, 0.6, 1.0]}
+        trig2, meta2 = should_trigger_extent_selector(good_tighter)
+        self.assertTrue(trig2)
+        self.assertLess(meta2['vol_ratio'], 1.0)
 
     def test_10_e2d_skips_identical_or_exploding_and_strict_parser(self):
         ident = {'atomic_bbox': [0, 0, 0.5, 0.5, 0.5, 0.8], 'complete_bbox': [0, 0, 0.5, 0.5, 0.5, 0.8]}
@@ -456,6 +461,37 @@ class TestSparfStageE2(unittest.TestCase):
         )
         self.assertTrue(run)
         self.assertIn('low_p1_confidence', reason)
+
+    def test_17_v31_hard30_fixes_proximity_no_warn_runner_up_skip_multi_anchor(self):
+        with tempfile.TemporaryDirectory() as td:
+            _, _, T_d2w, _, axis, pts_scene, _, _, fg, _, _, ref_frame, cues = _make_synthetic_scene(td)
+            # 1) PROXIMITY_ONLY with 180 deg camera must NOT trigger viewpoint warning (protects idx=239)
+            prox_rf = dict(ref_frame, mode='PROXIMITY_ONLY')
+            diag = compute_dual_frame_diagnostics(prox_rf, fg['finalists'], [], T_d2w, axis, pts_scene=pts_scene)
+            self.assertGreaterEqual(diag['frame_disagreement_deg'], 175.0)
+            self.assertFalse(diag['needs_frame_warning'])
+            # 2) Standalone vlm_runner_up with high confidence + high margin + FG agreement must SKIP Pass-2
+            run, reason, _ = should_trigger_pass2_gated(
+                p1_pick=1,
+                p1_parsed={'attr_verdict': 'match', 'rel_verdict': 'match', 'confidence': 'high', 'runner_up': 2},
+                fg_result={'margin_top1_top2': 0.30},
+                cues={'directions': ['left'], 'ordinals': [], 'between': False},
+                n_clusters=3,
+                finalist_ids=[1, 2, 3],
+                dual_frame_diag=diag,
+            )
+            self.assertFalse(run)
+            self.assertEqual(reason, 'skip_high_conf_p1')
+            # 3) Multi-anchor surface distances + plural (x2) count appear in metric table
+            multi_anc = [
+                {'label': 'monitor', 'bbox': [-0.8, 0.5, 0.5, 0.4, 0.2, 0.4]},
+                {'label': 'monitor', 'bbox': [-0.4, 0.5, 0.5, 0.4, 0.2, 0.4]},
+                {'label': 'bucket', 'bbox': [0.8, 0.4, 0.3, 0.3, 0.3, 0.4]},
+            ]
+            tbl = format_v3_metric_table(fg, fg['finalists'], cues, ref_frame, anchors_meta=multi_anc)
+            self.assertIn('monitor:', tbl)
+            self.assertIn('(x2)', tbl)
+            self.assertIn('bucket:', tbl)
 
 
 if __name__ == '__main__':

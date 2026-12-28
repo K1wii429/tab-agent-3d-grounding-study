@@ -1231,11 +1231,17 @@ def scan_class_clusters(
     erode_mask_px=0, apply_mv_filter=True, dedup_iou=0.0,
     vc_linkage='average', vc_strict_depth=False, preserve_single_frame=False,
     clean_mode='strict',
+    soft_tier_thresh=0.0, soft_tier_trigger_max_base=8,
+    soft_tier_min_frames=2, soft_tier_mv_min_score=0.28,
+    soft_tier_min_score=0.38, soft_tier_max_add=3,
+    soft_max_masks_per_frame=12, return_soft_novel=False,
 ):
-    """对给定类别名扫描指定帧列表，执行 SAM3 分割 + 抗飞点反投影 + 视角共识 3D 实例聚类（支持帧集合级缓存）。"""
+    """对给定类别名扫描指定帧列表，执行 SAM3 分割 + 抗飞点反投影 + 视角共识 3D 实例聚类（支持帧集合级缓存与 V7-1 单趟双层软阈值救援）。"""
     from agent.tools.diag_candidates import _mask_to_np
     from agent.tools.sub_tools import segment_mask
+    from agent.tools.v7_frontend import filter_soft_tier_novel_clusters
 
+    use_soft_tier = (float(soft_tier_thresh) > 0.0) and (float(soft_tier_thresh) < float(thresh))
     frame_key = tuple(os.path.basename(t[0]) for t in frames_rgb_dep_ext)
     cache_key = (
         cls_name,
@@ -1254,14 +1260,35 @@ def scan_class_clusters(
         bool(preserve_single_frame),
         str(clean_mode),
     )
-    if sc_data is not None and cache_key in sc_data['cls_cache']:
+    soft_cache_key = (
+        'v7_soft', cache_key,
+        round(float(soft_tier_thresh), 3),
+        int(soft_tier_trigger_max_base),
+        int(soft_tier_min_frames),
+        round(float(soft_tier_mv_min_score), 3),
+        round(float(soft_tier_min_score), 3),
+        int(soft_tier_max_add),
+        int(soft_max_masks_per_frame),
+    )
+    if use_soft_tier:
+        if sc_data is not None and soft_cache_key in sc_data['cls_cache']:
+            cached_prim, cached_soft, frames_meta = sc_data['cls_cache'][soft_cache_key]
+            out_clusters = list(cached_prim[:max_clusters]) if (max_clusters is not None and int(max_clusters) > 0) else list(cached_prim)
+            if return_soft_novel:
+                return out_clusters, frames_meta, list(cached_soft)
+            return out_clusters, frames_meta
+    elif sc_data is not None and cache_key in sc_data['cls_cache']:
         cached_pool, frames_meta = sc_data['cls_cache'][cache_key]
         out_clusters = list(cached_pool[:max_clusters]) if (max_clusters is not None and int(max_clusters) > 0) else list(cached_pool)
+        if return_soft_novel:
+            return out_clusters, frames_meta, []
         return out_clusters, frames_meta
 
     W_c, H_c = int(info['colorWidth']), int(info['colorHeight'])
     mask_nodes = []
     frames_meta = []
+    primary_local_masks_per_frame = [] if use_soft_tier else None
+    soft_stashed_per_frame = [] if use_soft_tier else None
     fp_cache = sc_data['fp_cache'] if sc_data is not None else {}
     dep_cache = sc_data['dep_cache'] if sc_data is not None else {}
     img_cache = sc_data['img_cache'] if sc_data is not None else {}
@@ -1271,13 +1298,15 @@ def scan_class_clusters(
         ksz = 2 * int(erode_mask_px) + 1
         erode_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (ksz, ksz))
 
+    seg_thresh = float(soft_tier_thresh) if use_soft_tier else float(thresh)
+
     for f_i, (rgb_p, dep_p, T_d2w) in enumerate(frames_rgb_dep_ext):
         img = img_cache.get(rgb_p)
         if img is None:
             img = Image.open(rgb_p).convert('RGB')
             if sc_data is not None:
                 img_cache[rgb_p] = img
-        _, res = _stage_call('sam3', segment_mask, proc, model, img, cls_name, thresh)
+        _, res = _stage_call('sam3', segment_mask, proc, model, img, cls_name, seg_thresh)
         ms = res.get('masks') if isinstance(res, dict) else None
         sc = res.get('scores') if isinstance(res, dict) else None
 
@@ -1293,6 +1322,7 @@ def scan_class_clusters(
                 dep_cache[rgb_p] = dep_m
 
         local_masks = []
+        soft_stashed_f = []
         if ms is not None and len(ms) > 0:
             if rgb_p in fp_cache:
                 fp = fp_cache[rgb_p]
@@ -1303,11 +1333,19 @@ def scan_class_clusters(
             if fp is not None:
                 pts_w, ui, vi, ch, cw = fp
                 for sid in range(len(ms)):
+                    score = float(sc[sid]) if sc is not None and len(sc) > sid else 0.5
+                    if use_soft_tier and score < float(soft_tier_thresh):
+                        continue
                     m = _mask_to_np(ms[sid])
                     if m is None or m.sum() < 50:
                         continue
                     if m.shape[0] != ch or m.shape[1] != cw:
                         m = cv2.resize(m.astype(np.uint8), (cw, ch), interpolation=cv2.INTER_NEAREST) > 0
+
+                    if use_soft_tier and score < float(thresh):
+                        # Stash lightweight soft masks; delay back-projection until AFTER primary gate!
+                        soft_stashed_f.append((score, m))
+                        continue
 
                     # 仅对 3D 反投影做轻微边界腐蚀以剔除边缘背景深度飞点，2D label_map 仍保留原始掩码
                     m_proj = m
@@ -1323,7 +1361,6 @@ def scan_class_clusters(
                     if sel.sum() < 20:
                         continue
                     pts = pts_w[sel]
-                    score = float(sc[sid]) if sc is not None and len(sc) > sid else 0.5
                     local_id = len(local_masks)
                     local_masks.append(m)
                     mask_nodes.append({
@@ -1332,6 +1369,11 @@ def scan_class_clusters(
                         'pts': pts.astype(np.float32),
                         'score': score,
                     })
+
+        if use_soft_tier:
+            primary_local_masks_per_frame.append(list(local_masks))
+            soft_stashed_f.sort(key=lambda t: t[0], reverse=True)
+            soft_stashed_per_frame.append(soft_stashed_f[:int(soft_max_masks_per_frame)])
 
         lmap = build_frame_label_map(local_masks, H_c, W_c)
         frames_meta.append({
@@ -1357,6 +1399,7 @@ def scan_class_clusters(
     )
     for c_item in clusters:
         c_item['seg_prompt'] = cls_name
+        c_item.setdefault('source_tier', 'primary')
     # 候选较多时优先保留多视角稳健实例（preserve_single_frame=True 时降权保留最多 4 个高分单帧备选，不破坏多视角序）
     if apply_mv_filter and len(clusters) > 6:
         multi_view = [c for c in clusters if int(c.get('n_frames', 1)) >= 2]
@@ -1372,7 +1415,73 @@ def scan_class_clusters(
                 clusters = multi_view
     if sc_data is not None:
         sc_data['cls_cache'][cache_key] = (clusters, frames_meta)
+
+    soft_novel = []
+    if use_soft_tier:
+        soft_gate_ok = (int(soft_tier_trigger_max_base) <= 0) or (len(clusters) <= int(soft_tier_trigger_max_base))
+        has_any_soft = any(bool(sf) for sf in soft_stashed_per_frame)
+        if soft_gate_ok and has_any_soft:
+            soft_nodes = list(mask_nodes)
+            soft_frames_meta = []
+            for f_i, (rgb_p, dep_p, T_d2w) in enumerate(frames_rgb_dep_ext):
+                s_local_masks = list(primary_local_masks_per_frame[f_i])
+                fp = fp_cache.get(rgb_p)
+                if fp is None and soft_stashed_per_frame[f_i]:
+                    fp = _safe_frame_points(rgb_p, dep_p, T_d2w, info, axis)
+                    if sc_data is not None:
+                        fp_cache[rgb_p] = fp
+                if fp is not None and soft_stashed_per_frame[f_i]:
+                    pts_w, ui, vi, ch, cw = fp
+                    for score_s, m_s in soft_stashed_per_frame[f_i]:
+                        sel = m_s[vi, ui]
+                        if sel.sum() < 20:
+                            continue
+                        lid_s = len(s_local_masks)
+                        s_local_masks.append(m_s)
+                        soft_nodes.append({
+                            'frame_idx': f_i,
+                            'local_id': lid_s,
+                            'pts': pts_w[sel].astype(np.float32),
+                            'score': float(score_s),
+                        })
+                s_lmap = build_frame_label_map(s_local_masks, H_c, W_c)
+                soft_frames_meta.append({
+                    'T_d2w': T_d2w,
+                    'label_map': s_lmap,
+                    'depth_m': frames_meta[f_i]['depth_m'],
+                    'rgb_path': rgb_p,
+                })
+            unified_soft = _stage_call('vc_cluster', cluster_masks_view_consensus,
+                soft_nodes, soft_frames_meta, axis, info,
+                tau_vc=min(float(tau_vc), 0.50),
+                min_covis=1,
+                min_cluster_frames=1,
+                bbox_q_low=bbox_q_low,
+                bbox_q_high=bbox_q_high,
+                bbox_tail_jump=bbox_tail_jump,
+                dedup_iou=dedup_iou,
+                linkage=vc_linkage,
+                two_sided_depth=vc_strict_depth,
+                distinct_pixels=vc_strict_depth,
+                clean_mode=clean_mode,
+            )
+            for sc_item in unified_soft:
+                sc_item['seg_prompt'] = cls_name
+            soft_novel = filter_soft_tier_novel_clusters(
+                clusters,
+                unified_soft,
+                iou_thresh=0.35,
+                min_frames=int(soft_tier_min_frames),
+                mv_min_score=float(soft_tier_mv_min_score),
+                sv_min_score=float(soft_tier_min_score),
+                max_add=int(soft_tier_max_add),
+            )
+        if sc_data is not None:
+            sc_data['cls_cache'][soft_cache_key] = (clusters, soft_novel, frames_meta)
+
     out_clusters = list(clusters[:max_clusters]) if (max_clusters is not None and int(max_clusters) > 0) else list(clusters)
+    if return_soft_novel:
+        return out_clusters, frames_meta, soft_novel
     return out_clusters, frames_meta
 
 
@@ -1616,12 +1725,21 @@ def _dump_candidate_pool(
         if len(cpts) > 2000:
             cpts = cpts[np.linspace(0, len(cpts) - 1, 2000, dtype=int)]
         npz_payload[f'c_{k_c}_pts'] = cpts
-        clusters_meta.append({
+        c_meta = {
             'bbox': [float(x) for x in c['bbox']],
             'n_frames': int(c.get('n_frames', 1)),
             'mean_score': float(c.get('mean_score', 0.0)),
             'seg_prompt': str(c.get('seg_prompt', target_cls)),
-        })
+        }
+        if 'landmark_score' in c:
+            c_meta['landmark_score'] = float(c['landmark_score'])
+        if 'source_tier' in c:
+            c_meta['source_tier'] = str(c['source_tier'])
+        if 'is_soft_tier' in c:
+            c_meta['is_soft_tier'] = bool(c['is_soft_tier'])
+        if 'fg_score' in c:
+            c_meta['fg_score'] = float(c['fg_score'])
+        clusters_meta.append(c_meta)
 
     anchors_meta = []
     a_idx = 0
@@ -1695,6 +1813,12 @@ def run_single_query_e2e(
     shortlist_max_k=3, shortlist_pad_min=2,
     dual_view_verify=False, dual_view_min_clusters=5, dual_view_always=False,
     dump_pool_dir="", dump_pool_only=False,
+    soft_tier_thresh=0.0, soft_tier_trigger_max_base=8,
+    soft_tier_min_frames=2, soft_tier_mv_min_score=0.28,
+    soft_tier_min_score=0.38, soft_tier_max_add=3,
+    v7_anchor_zoom_frames=0, v7_anchor_zoom_radius=2.5,
+    v7_fg_ranker=False, v7_fg_base_keep=4,
+    v7_fg_mmr_slots=2, v7_fg_mmr_lambda=0.10,
 ):
     from agent.tools.diag_candidates import _load_info
     from agent.tools.sub_tools import load_extrinsics
@@ -1813,17 +1937,41 @@ def run_single_query_e2e(
             fine_idx = sorted(set(fine_idx) | set(j_extra))
             fine_triples = [all_triples[i] for i in fine_idx]
 
-    # 3) Stage 1 视角共识 3D 实例聚类（含斜杠双名词合并与弱召回备选词兜底）
-    raw_clusters, frames_meta = scan_class_clusters(
-        proc, model, [t[0] for t in fine_triples], fine_triples, info, axis,
-        target_cls, thresh=thresh, tau_vc=tau_vc, min_covis=2, max_clusters=None,
-        sc_data=sc_data, bbox_q_low=bbox_q_low, bbox_q_high=bbox_q_high,
-        bbox_tail_jump=bbox_tail_jump, erode_mask_px=erode_mask_px, apply_mv_filter=True,
-        dedup_iou=dedup_iou, vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
-        preserve_single_frame=preserve_single_frame, clean_mode=clean_mode,
+    # 3) Stage 1 视角共识 3D 实例聚类（含 V7-1 单趟双层软阈值救援、斜杠双名词合并与弱召回备选词兜底）
+    use_v7_soft = (float(soft_tier_thresh) > 0.0) and (float(soft_tier_thresh) < float(thresh))
+    soft_novel_clusters = []
+    if use_v7_soft:
+        raw_clusters, frames_meta, soft_novel_clusters = scan_class_clusters(
+            proc, model, [t[0] for t in fine_triples], fine_triples, info, axis,
+            target_cls, thresh=thresh, tau_vc=tau_vc, min_covis=2, max_clusters=None,
+            sc_data=sc_data, bbox_q_low=bbox_q_low, bbox_q_high=bbox_q_high,
+            bbox_tail_jump=bbox_tail_jump, erode_mask_px=erode_mask_px, apply_mv_filter=True,
+            dedup_iou=dedup_iou, vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
+            preserve_single_frame=preserve_single_frame, clean_mode=clean_mode,
+            soft_tier_thresh=float(soft_tier_thresh),
+            soft_tier_trigger_max_base=int(soft_tier_trigger_max_base),
+            soft_tier_min_frames=int(soft_tier_min_frames),
+            soft_tier_mv_min_score=float(soft_tier_mv_min_score),
+            soft_tier_min_score=float(soft_tier_min_score),
+            soft_tier_max_add=int(soft_tier_max_add),
+            return_soft_novel=True,
+        )
+    else:
+        raw_clusters, frames_meta = scan_class_clusters(
+            proc, model, [t[0] for t in fine_triples], fine_triples, info, axis,
+            target_cls, thresh=thresh, tau_vc=tau_vc, min_covis=2, max_clusters=None,
+            sc_data=sc_data, bbox_q_low=bbox_q_low, bbox_q_high=bbox_q_high,
+            bbox_tail_jump=bbox_tail_jump, erode_mask_px=erode_mask_px, apply_mv_filter=True,
+            dedup_iou=dedup_iou, vc_linkage=vc_linkage, vc_strict_depth=vc_strict_depth,
+            preserve_single_frame=preserve_single_frame, clean_mode=clean_mode,
+        )
+    n_primary_clusters = len(raw_clusters)
+    primary_oracle_iou_val = (
+        float(max((iou_3d(gt_bbox, c['bbox']) for c in raw_clusters), default=0.0))
+        if ((gt_bbox is not None) and is_valid_bbox(gt_bbox)) else None
     )
-    # 若阈值 0.45 没切出，自动降阈值 0.30 兜底
-    if not raw_clusters:
+    # 若阈值 0.45 没切出，自动降阈值 0.30 兜底（B7: 若 V7-1 软阈值已覆盖 <=0.30 则跳过冗余重扫）
+    if (not raw_clusters) and (not (use_v7_soft and float(soft_tier_thresh) <= 0.30)):
         raw_clusters, frames_meta = scan_class_clusters(
             proc, model, [t[0] for t in fine_triples], fine_triples, info, axis,
             target_cls, thresh=0.30, tau_vc=0.45, min_covis=1, max_clusters=None,
@@ -1868,6 +2016,7 @@ def run_single_query_e2e(
             raw_clusters, frames_meta = alt_clusters, alt_frames
 
     # 严格复合子类别并集补齐（如 end table -> table, bookshelf -> shelf）：当原始簇<=5时并入高稳健多视角上位簇
+    n_pre_subtype_base = len(raw_clusters)
     if subtype_broad_union and target_cls in _STRICT_SUBTYPE_UNION_MAP and len(raw_clusters) <= 5:
         broad_cls = _STRICT_SUBTYPE_UNION_MAP[target_cls]
         broad_clusters, broad_frames = scan_class_clusters(
@@ -1887,12 +2036,14 @@ def run_single_query_e2e(
             key=lambda c: (int(c.get('n_frames', 1)), float(c.get('mean_score', 0.0)), len(c.get('pts_aligned', []))),
             reverse=True,
         )
+        for nb_c in novel_broad[:4]:
+            nb_c['source_tier'] = 'subtype_union'
         raw_clusters.extend(novel_broad[:4])
         if not frames_meta and broad_frames:
             frames_meta = broad_frames
 
     # 条件式粗到细兜底补扫：仅当 24 帧完全零命中时触发，绝不扰动原有非空查询
-    if int(fallback_coarse_frames) > 0 and int(coarse_frames) == 0 and (not raw_clusters) and len(all_triples) > int(k_frames):
+    if int(fallback_coarse_frames) > 0 and int(coarse_frames) == 0 and (not raw_clusters) and (not soft_novel_clusters) and len(all_triples) > int(k_frames):
         fb_idx, fb_meta = coarse_scan_class_frames(
             proc, model, all_triples, target_cls,
             coarse_frames=int(fallback_coarse_frames),
@@ -1917,23 +2068,47 @@ def run_single_query_e2e(
                 fine_triples, coarse_meta = fb_triples, fb_meta
                 fine_idx = list(fb_idx)
 
-    # M2：仅当冻结 24 帧母池未填满指定触发阈值/空位时，按位姿互补性追加盲区视角（严格零挤占、零回退）
+    # M2：仅当冻结 24 帧母池未填满指定触发阈值/空位时，按位姿互补性或 V7-2 显式锚点视锥追加盲区视角（严格零挤占、零回退）
     base_clusters = list(raw_clusters)
     cap_clusters = int(max_clusters) if (max_clusters is not None and int(max_clusters) > 0) else 0
     m2_novel_clusters = []
     m2_frames = []
     n_m2_added = 0
+    v7_zoom_meta = {'n_zoom': 0, 'n_pose': 0, 'n_anchor_centers': 0}
+    anchor_clusters_by_cls = {}
+    m2_base_count = n_pre_subtype_base if (int(v7_anchor_zoom_frames) > 0) else len(base_clusters)
     if int(m2_trigger_max_base) > 0:
-        m2_gate_ok = len(base_clusters) <= int(m2_trigger_max_base)
+        m2_gate_ok = m2_base_count <= int(m2_trigger_max_base)
     else:
-        m2_gate_ok = (cap_clusters == 0 or len(base_clusters) < cap_clusters)
+        m2_gate_ok = (cap_clusters == 0 or m2_base_count < cap_clusters)
     if m2_require_no_multiview:
         has_mv_base = any(int(c.get('n_frames', 1)) >= 2 for c in base_clusters)
         m2_gate_ok = m2_gate_ok and (not has_mv_base)
     if int(expand_extra_frames) > 0 and len(all_triples) > len(fine_triples) and m2_gate_ok:
-        extra_idx = select_complementary_expansion_frames(
-            all_triples, fine_idx, axis, k_extra=int(expand_extra_frames),
-        )
+        if int(v7_anchor_zoom_frames) > 0 and explicit_anchors:
+            # B3: Early explicit-anchor scan ONLY when V7-2 anchor zoom is enabled & M2 gate fires
+            for acls in explicit_anchors:
+                if acls == target_cls or acls in anchor_clusters_by_cls:
+                    continue
+                aclusters, _ = scan_class_clusters(
+                    proc, model, [t[0] for t in anchor_triples], anchor_triples, info, axis,
+                    acls, thresh=0.40, tau_vc=0.50, min_covis=1, max_clusters=4,
+                    sc_data=sc_data, bbox_q_low=bbox_q_low, bbox_q_high=bbox_q_high,
+                    bbox_tail_jump=bbox_tail_jump, erode_mask_px=erode_mask_px, apply_mv_filter=False,
+                )
+                anchor_clusters_by_cls[acls] = aclusters
+            from agent.tools.v7_frontend import select_v7_m2_expansion_frames
+            extra_idx, v7_zoom_meta = select_v7_m2_expansion_frames(
+                all_triples, fine_idx, anchor_clusters_by_cls, explicit_anchors,
+                info, axis,
+                k_zoom=int(v7_anchor_zoom_frames),
+                zoom_radius=float(v7_anchor_zoom_radius),
+                k_total_extra=int(expand_extra_frames),
+            )
+        else:
+            extra_idx = select_complementary_expansion_frames(
+                all_triples, fine_idx, axis, k_extra=int(expand_extra_frames),
+            )
         if extra_idx:
             extra_triples = [all_triples[i] for i in extra_idx]
             m2_clusters, m2_frames = scan_class_clusters(
@@ -1955,9 +2130,12 @@ def run_single_query_e2e(
                     preserve_single_frame=True, clean_mode=clean_mode,
                 )
                 m2_clusters.extend(al_clusters)
+            existing_for_m2 = list(raw_clusters) + list(soft_novel_clusters)
             for mc in m2_clusters:
-                if not any(iou_3d(mc['bbox'], bc['bbox']) >= 0.35 for bc in raw_clusters):
+                if not any(iou_3d(mc['bbox'], bc['bbox']) >= 0.35 for bc in existing_for_m2):
+                    mc['source_tier'] = 'm2_zoom'
                     raw_clusters.append(mc)
+                    existing_for_m2.append(mc)
                     m2_novel_clusters.append(mc)
                     n_m2_added += 1
             if not frames_meta and m2_frames:
@@ -1965,20 +2143,37 @@ def run_single_query_e2e(
 
     has_gt = (gt_bbox is not None) and is_valid_bbox(gt_bbox)
 
-    if not raw_clusters:
+    if (not raw_clusters) and (not soft_novel_clusters):
         if dump_pool_dir:
             _dump_candidate_pool(
                 dump_pool_dir, idx, scene, desc, target_cls, anchor_classes, explicit_anchors,
-                [], {}, sc_data, info, axis, best_frame=None, alt_frame=None, fp_path=None, gal_path=None,
+                [], anchor_clusters_by_cls, sc_data, info, axis, best_frame=None, alt_frame=None, fp_path=None, gal_path=None,
             )
-        if dump_pool_only:
+        if dump_pool_only and (not oracle_only):
             return {
                 'idx': idx, 'scene_id': scene, 'target_cls': target_cls,
                 'status': 'pool_dumped', 'anchors': anchor_classes, 'explicit_anchors': explicit_anchors,
-                'n_raw_clusters': 0, 'n_clusters': 0, 'n_m2_added': n_m2_added,
+                'n_raw_clusters': 0, 'n_primary_clusters': 0, 'n_clusters': 0, 'n_soft_kept': 0, 'n_m2_added': n_m2_added,
+                'primary_oracle_iou': 0.0 if has_gt else None,
                 'raw_oracle_iou': 0.0 if has_gt else None, 'oracle_iou': 0.0 if has_gt else None,
-                'pred_iou': None, 'pred_bbox': None,
+                'pred_iou': None, 'pred_bbox': None, 'pool_dumped': True,
                 'elapsed_s': round(time.time() - t0, 1),
+            }
+        if oracle_only:
+            return {
+                'idx': idx, 'scene_id': scene, 'target_cls': target_cls,
+                'status': 'oracle_only', 'anchors': anchor_classes, 'explicit_anchors': explicit_anchors,
+                'n_raw_clusters': 0, 'n_primary_clusters': 0, 'n_clusters': 0, 'n_soft_kept': 0, 'n_m2_added': n_m2_added,
+                'pick': 0, 'primary_oracle_iou': 0.0 if has_gt else None,
+                'raw_oracle_iou': 0.0 if has_gt else None, 'oracle_iou': 0.0 if has_gt else None,
+                'pred_iou': 0.0 if has_gt else None, 'pred_iou_raw': 0.0 if has_gt else None,
+                'pred_iou_pre_refine': 0.0 if has_gt else None, 'pred_bbox': None, 'best_oracle_bbox': None,
+                'best_oracle_source': 'none', 'pool_dumped': bool(dump_pool_dir),
+                'n_coarse_hits': int(coarse_meta.get('n_hits', 0)),
+                'n_fine_frames': len(fine_triples),
+                'n_windows': len(coarse_meta.get('windows', [])),
+                'cov_ratio': float(coarse_meta.get('cov_ratio', 0.0)),
+                'why': 'oracle_only_no_clusters', 'elapsed_s': round(time.time() - t0, 1),
             }
         if use_active_rescue and (not oracle_only) and client is not None:
             r_box, _, r_meta = run_active_visual_rescue(
@@ -2035,14 +2230,16 @@ def run_single_query_e2e(
             'error': 'no_clusters',
         }
 
-    n_raw_clusters = len(raw_clusters)
-    raw_oracle_iou = float(max(iou_3d(gt_bbox, c['bbox']) for c in raw_clusters)) if has_gt else None
+    all_raw_pool = list(raw_clusters) + list(soft_novel_clusters)
+    n_raw_clusters = len(all_raw_pool)
+    raw_oracle_iou = float(max(iou_3d(gt_bbox, c['bbox']) for c in all_raw_pool)) if has_gt else None
 
-    # 4) 在截断前扫描全场景参照地标（无 GT，同场景按类别缓存）
-    anchor_clusters_by_cls = {}
-    anc_scan_list = explicit_anchors if oracle_only else anchor_classes
+    # 4) 在截断前扫描全场景参照地标（无 GT，同场景按类别缓存；B1: dump_pool_dir 时扫描完整 anchor_classes！）
+    anc_scan_list = list(explicit_anchors) if (oracle_only and not dump_pool_dir) else list(anchor_classes)
+    if v7_fg_ranker and ('door' in anchor_classes) and ('door' not in anc_scan_list):
+        anc_scan_list.append('door')
     for acls in anc_scan_list:
-        if acls == target_cls:
+        if acls == target_cls or acls in anchor_clusters_by_cls:
             continue
         aclusters, _ = scan_class_clusters(
             proc, model, [t[0] for t in anchor_triples], anchor_triples, info, axis,
@@ -2052,26 +2249,56 @@ def run_single_query_e2e(
         )
         anchor_clusters_by_cls[acls] = aclusters
 
-    # 5) Stage 1 单调零回退扩展：先锁定 base_clusters 排序结果（零挤占），仅用空余槽位填充 M2 新簇
-    explicit_anchor_map = {
-        a: anchor_clusters_by_cls[a]
-        for a in explicit_anchors
-        if anchor_clusters_by_cls.get(a)
-    } if use_landmark_rank else None
-    clusters = select_monotonic_with_m2(
-        base_clusters,
-        m2_novel_clusters,
-        anchor_clusters_by_cls=explicit_anchor_map,
-        use_landmark_rank=use_landmark_rank,
-        base_keep=base_keep,
-        max_clusters=max_clusters,
-        landmark_weight=landmark_weight,
-        dist_sigma=1.5,
-        m2_max_add=m2_max_add,
-        m2_min_score=m2_min_score,
-    )
-    n_base_kept = min(len(base_clusters), cap_clusters) if cap_clusters > 0 else len(base_clusters)
-    n_m2_kept = max(0, len(clusters) - n_base_kept)
+    # 5) Stage 1 单调零回退扩展：若开启 V7-3 因子图排序或存在 V7-1 软层候选则使用 select_monotonic_v7，否则保持 v6.3 逐比特一致
+    n_soft_kept = 0
+    v7_rank_meta = {'fg_used': False, 'reason': 'legacy'}
+    if v7_fg_ranker or soft_novel_clusters:
+        from agent.tools.v7_frontend import select_monotonic_v7
+        clusters, v7_rank_meta = select_monotonic_v7(
+            base_clusters,
+            soft_novel_clusters,
+            m2_novel_clusters,
+            anchor_clusters_by_cls=anchor_clusters_by_cls,
+            explicit_anchors=explicit_anchors,
+            description=desc,
+            target_cls=target_cls,
+            pts_scene=sc_data.get('pts_scene'),
+            axis=axis,
+            use_fg_ranker=bool(v7_fg_ranker),
+            use_landmark_rank=use_landmark_rank,
+            base_keep=base_keep,
+            fg_base_keep=int(v7_fg_base_keep),
+            max_clusters=max_clusters,
+            landmark_weight=landmark_weight,
+            dist_sigma=1.5,
+            soft_max_add=int(soft_tier_max_add),
+            m2_max_add=m2_max_add,
+            m2_min_score=m2_min_score,
+            mmr_slots=int(v7_fg_mmr_slots),
+            mmr_lambda=float(v7_fg_mmr_lambda),
+        )
+        n_soft_kept = int(v7_rank_meta.get('n_soft_kept', 0))
+        n_m2_kept = int(v7_rank_meta.get('n_m2_kept', 0))
+    else:
+        explicit_anchor_map = {
+            a: anchor_clusters_by_cls[a]
+            for a in explicit_anchors
+            if anchor_clusters_by_cls.get(a)
+        } if use_landmark_rank else None
+        clusters = select_monotonic_with_m2(
+            base_clusters,
+            m2_novel_clusters,
+            anchor_clusters_by_cls=explicit_anchor_map,
+            use_landmark_rank=use_landmark_rank,
+            base_keep=base_keep,
+            max_clusters=max_clusters,
+            landmark_weight=landmark_weight,
+            dist_sigma=1.5,
+            m2_max_add=m2_max_add,
+            m2_min_score=m2_min_score,
+        )
+        n_base_kept = min(len(base_clusters), cap_clusters) if cap_clusters > 0 else len(base_clusters)
+        n_m2_kept = max(0, len(clusters) - n_base_kept)
     gallery_frames_meta = list(frames_meta)
     if m2_novel_clusters and m2_frames:
         seen_rgb = {fm['rgb_path'] for fm in gallery_frames_meta}
@@ -2081,26 +2308,38 @@ def run_single_query_e2e(
                 seen_rgb.add(fm['rgb_path'])
 
     cluster_ious = [iou_3d(gt_bbox, c['bbox']) for c in clusters] if has_gt else [0.0 for _ in clusters]
-    oracle_iou = float(max(cluster_ious)) if has_gt else None
+    oracle_iou = float(max(cluster_ious)) if (has_gt and cluster_ious) else (0.0 if has_gt else None)
+    best_ora_idx = int(np.argmax(cluster_ious)) if (has_gt and cluster_ious) else 0
+    best_oracle_source = str(clusters[best_ora_idx].get('source_tier', 'primary')) if (has_gt and clusters) else 'none'
 
-    if oracle_only:
-        best_idx = int(np.argmax(cluster_ious))
+    def _make_oracle_only_rec(pool_dumped_flag=False):
         return {
             'idx': idx, 'scene_id': scene, 'target_cls': target_cls,
             'status': 'oracle_only',
             'anchors': anchor_classes, 'explicit_anchors': explicit_anchors,
-            'n_raw_clusters': n_raw_clusters, 'n_clusters': len(clusters), 'n_m2_added': n_m2_added, 'pick': 0,
+            'n_raw_clusters': n_raw_clusters, 'n_primary_clusters': n_primary_clusters,
+            'n_clusters': len(clusters), 'n_soft_kept': n_soft_kept,
+            'n_m2_added': n_m2_added, 'n_m2_kept': n_m2_kept, 'pick': 0,
+            'primary_oracle_iou': round(primary_oracle_iou_val, 4) if (has_gt and primary_oracle_iou_val is not None) else None,
             'raw_oracle_iou': round(raw_oracle_iou, 4) if has_gt else None,
             'oracle_iou': round(oracle_iou, 4) if has_gt else None,
+            'best_oracle_source': best_oracle_source,
+            'fg_used': bool(v7_rank_meta.get('fg_used', False)),
+            'v7_n_zoom_frames': int(v7_zoom_meta.get('n_zoom', 0)),
+            'pool_dumped': bool(pool_dumped_flag),
             'pred_iou': 0.0 if has_gt else None, 'pred_iou_raw': 0.0 if has_gt else None,
             'pred_iou_pre_refine': 0.0 if has_gt else None, 'pred_bbox': None,
-            'best_oracle_bbox': clusters[best_idx]['bbox'] if has_gt else None,
+            'best_oracle_bbox': clusters[best_ora_idx]['bbox'] if (has_gt and clusters) else None,
             'n_coarse_hits': int(coarse_meta.get('n_hits', 0)),
             'n_fine_frames': len(fine_triples),
             'n_windows': len(coarse_meta.get('windows', [])),
             'cov_ratio': float(coarse_meta.get('cov_ratio', 0.0)),
             'why': 'oracle_only', 'elapsed_s': round(time.time() - t0, 1),
         }
+
+    # B1: Fast exit when oracle_only WITHOUT dump_pool_dir; if dump_pool_dir is set, dump first then return oracle_only!
+    if oracle_only and (not dump_pool_dir):
+        return _make_oracle_only_rec(pool_dumped_flag=False)
 
     two_pass_used = False
     tiebreak_used = False
@@ -2141,14 +2380,18 @@ def run_single_query_e2e(
             clusters, anchor_clusters_by_cls, sc_data, info, axis,
             best_frame=bf_1, alt_frame=None, fp_path=fp_1, gal_path=gal_1,
         )
+        if oracle_only:
+            return _make_oracle_only_rec(pool_dumped_flag=True)
         if dump_pool_only:
             return {
                 'idx': idx, 'scene_id': scene, 'target_cls': target_cls,
                 'status': 'pool_dumped', 'anchors': anchor_classes, 'explicit_anchors': explicit_anchors,
-                'n_raw_clusters': n_raw_clusters, 'n_clusters': 1, 'n_m2_added': n_m2_added,
+                'n_raw_clusters': n_raw_clusters, 'n_primary_clusters': n_primary_clusters,
+                'n_clusters': 1, 'n_soft_kept': n_soft_kept, 'n_m2_added': n_m2_added,
+                'primary_oracle_iou': round(primary_oracle_iou_val, 4) if (has_gt and primary_oracle_iou_val is not None) else None,
                 'raw_oracle_iou': round(raw_oracle_iou, 4) if has_gt else None,
                 'oracle_iou': round(oracle_iou, 4) if has_gt else None,
-                'pred_iou': None, 'pred_bbox': None,
+                'pred_iou': None, 'pred_bbox': None, 'pool_dumped': True,
                 'elapsed_s': round(time.time() - t0, 1),
             }
 
@@ -2207,14 +2450,18 @@ def run_single_query_e2e(
                 best_frame=best_frame, alt_frame=alt_dump, fp_path=fp_path,
                 gal_path=(gal_path if use_gallery else None),
             )
+            if oracle_only:
+                return _make_oracle_only_rec(pool_dumped_flag=True)
             if dump_pool_only:
                 return {
                     'idx': idx, 'scene_id': scene, 'target_cls': target_cls,
                     'status': 'pool_dumped', 'anchors': anchor_classes, 'explicit_anchors': explicit_anchors,
-                    'n_raw_clusters': n_raw_clusters, 'n_clusters': len(clusters), 'n_m2_added': n_m2_added,
+                    'n_raw_clusters': n_raw_clusters, 'n_primary_clusters': n_primary_clusters,
+                    'n_clusters': len(clusters), 'n_soft_kept': n_soft_kept, 'n_m2_added': n_m2_added,
+                    'primary_oracle_iou': round(primary_oracle_iou_val, 4) if (has_gt and primary_oracle_iou_val is not None) else None,
                     'raw_oracle_iou': round(raw_oracle_iou, 4) if has_gt else None,
                     'oracle_iou': round(oracle_iou, 4) if has_gt else None,
-                    'pred_iou': None, 'pred_bbox': None,
+                    'pred_iou': None, 'pred_bbox': None, 'pool_dumped': True,
                     'elapsed_s': round(time.time() - t0, 1),
                 }
 
@@ -2559,9 +2806,15 @@ def run_single_query_e2e(
         'anchors': anchor_classes,
         'explicit_anchors': explicit_anchors,
         'n_raw_clusters': n_raw_clusters,
+        'n_primary_clusters': n_primary_clusters,
         'n_clusters': len(clusters),
+        'n_soft_kept': n_soft_kept,
         'n_m2_added': n_m2_added,
         'n_m2_kept': n_m2_kept,
+        'primary_oracle_iou': round(primary_oracle_iou_val, 4) if (has_gt and primary_oracle_iou_val is not None) else None,
+        'best_oracle_source': best_oracle_source,
+        'fg_used': bool(v7_rank_meta.get('fg_used', False)),
+        'v7_n_zoom_frames': int(v7_zoom_meta.get('n_zoom', 0)),
         'pick': pick,
         'single_view_pick': single_view_pick,
         'pred_iou_single_view': pred_iou_single_view,
@@ -2852,6 +3105,19 @@ def main():
     ap.add_argument('--sparf_winner_zoom', action='store_true')
     ap.add_argument('--no_sparf_pillar4', action='store_true')
     ap.add_argument('--sparf_k_zoom', type=int, default=8)
+    ap.add_argument('--soft_tier_thresh', type=float, default=0.0)
+    ap.add_argument('--soft_tier_trigger_max_base', type=int, default=8)
+    ap.add_argument('--soft_tier_min_frames', type=int, default=2)
+    ap.add_argument('--soft_tier_mv_min_score', type=float, default=0.28)
+    ap.add_argument('--soft_tier_min_score', type=float, default=0.38)
+    ap.add_argument('--soft_tier_max_add', type=int, default=3)
+    ap.add_argument('--v7_anchor_zoom_frames', type=int, default=0)
+    ap.add_argument('--v7_anchor_zoom_radius', type=float, default=2.5)
+    ap.add_argument('--v7_fg_ranker', action='store_true')
+    ap.add_argument('--v7_fg_base_keep', type=int, default=4)
+    ap.add_argument('--v7_fg_mmr_slots', type=int, default=2)
+    ap.add_argument('--v7_fg_mmr_lambda', type=float, default=0.10)
+    ap.add_argument('--v7_thinking_budget', type=int, default=0)
     ap.add_argument('--require_zero_api', action='store_true')
     args = ap.parse_args()
 
@@ -2946,7 +3212,45 @@ def main():
         cfg_sig['dump_pool_only'] = True
     if args.profile_stages:
         cfg_sig['profile_stages'] = True
-    # Backward compatibility guard: NEVER mutate 52-key legacy cfg_sig when --arch legacy!
+    # Backward compatibility guard: NEVER mutate 52-key legacy cfg_sig when --arch legacy and all V7 flags are off!
+    v7_enabled = (args.arch == 'legacy') and any([
+        float(args.soft_tier_thresh) > 0.0,
+        int(args.v7_anchor_zoom_frames) > 0,
+        bool(args.v7_fg_ranker),
+        int(args.v7_thinking_budget) > 0,
+    ])
+    zero_api_precheck = bool((args.oracle_only or args.dump_pool_only) and args.cached_parse)
+    if v7_enabled:
+        if int(args.v7_thinking_budget) > 0:
+            if (not zero_api_precheck) and os.environ.get('TAB_THINKING', '0') != '1':
+                raise ValueError("--v7_thinking_budget > 0 requires TAB_THINKING=1 in VLM mode")
+            os.environ['TAB_THINKING_BUDGET'] = str(int(args.v7_thinking_budget))
+        if (not zero_api_precheck) and (not os.environ.get('TAB_USAGE_LOG')):
+            os.environ['TAB_USAGE_LOG'] = str(os.path.abspath(args.out)) + '.usage.jsonl'
+        from agent.tools.v7_frontend import compute_v7_code_sha256
+        v7_code_sha = compute_v7_code_sha256(os.path.dirname(os.path.abspath(__file__)), TAB)
+        cfg_sig['v7_schema_rev'] = 'e2e_v7.1'
+        cfg_sig['v7_code_sha256'] = v7_code_sha
+        cfg_sig['soft_tier_thresh'] = float(args.soft_tier_thresh)
+        cfg_sig['soft_tier_trigger_max_base'] = int(args.soft_tier_trigger_max_base)
+        cfg_sig['soft_tier_min_frames'] = int(args.soft_tier_min_frames)
+        cfg_sig['soft_tier_mv_min_score'] = float(args.soft_tier_mv_min_score)
+        cfg_sig['soft_tier_min_score'] = float(args.soft_tier_min_score)
+        cfg_sig['soft_tier_max_add'] = int(args.soft_tier_max_add)
+        cfg_sig['v7_anchor_zoom_frames'] = int(args.v7_anchor_zoom_frames)
+        cfg_sig['v7_anchor_zoom_radius'] = float(args.v7_anchor_zoom_radius)
+        cfg_sig['v7_fg_ranker'] = bool(args.v7_fg_ranker)
+        cfg_sig['v7_fg_base_keep'] = int(args.v7_fg_base_keep)
+        cfg_sig['v7_fg_mmr_slots'] = int(args.v7_fg_mmr_slots)
+        cfg_sig['v7_fg_mmr_lambda'] = float(args.v7_fg_mmr_lambda)
+        cfg_sig['v7_thinking_budget'] = int(args.v7_thinking_budget)
+        cfg_sig['env_thinking'] = os.environ.get('TAB_THINKING', '')
+        cfg_sig['env_thinking_budget'] = os.environ.get('TAB_THINKING_BUDGET', '')
+        cfg_sig['env_max_tokens'] = os.environ.get('TAB_API_MAX_TOKENS', '')
+        cfg_sig['env_img_max_side'] = os.environ.get('TAB_IMG_MAX_SIDE', '')
+        cfg_sig['env_temperature'] = os.environ.get('TAB_GEN_TEMPERATURE', '')
+        cfg_sig['cached_parse_sha256'] = cached_parse_sha256
+        cfg_sig['dump_pool_schema'] = 'v7_pool_v1' if args.dump_pool_dir else ''
     sparf_code_sha = ''
     if args.arch != 'legacy':
         sparf_code_sha = _compute_sparf_code_sha256()
@@ -3113,6 +3417,18 @@ def main():
                         dual_view_always=args.dual_view_always,
                         dump_pool_dir=args.dump_pool_dir,
                         dump_pool_only=args.dump_pool_only,
+                        soft_tier_thresh=args.soft_tier_thresh,
+                        soft_tier_trigger_max_base=args.soft_tier_trigger_max_base,
+                        soft_tier_min_frames=args.soft_tier_min_frames,
+                        soft_tier_mv_min_score=args.soft_tier_mv_min_score,
+                        soft_tier_min_score=args.soft_tier_min_score,
+                        soft_tier_max_add=args.soft_tier_max_add,
+                        v7_anchor_zoom_frames=args.v7_anchor_zoom_frames,
+                        v7_anchor_zoom_radius=args.v7_anchor_zoom_radius,
+                        v7_fg_ranker=args.v7_fg_ranker,
+                        v7_fg_base_keep=args.v7_fg_base_keep,
+                        v7_fg_mmr_slots=args.v7_fg_mmr_slots,
+                        v7_fg_mmr_lambda=args.v7_fg_mmr_lambda,
                         _profiler=profiler,
                     )
                 break
