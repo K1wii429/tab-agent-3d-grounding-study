@@ -16,6 +16,8 @@ OUT_FILE="${OUT_FILE:-${SAVE_DIR}/results_e2e_full250_v71.jsonl}"
 IMG_DIR="${IMG_DIR:-${SAVE_DIR}/imgs_v71}"
 
 export TAB_DIR="${TAB_DIR:-/root/autodl-tmp/tab-agent}"
+export OUR_METHOD_DIR="${OUR_METHOD_DIR:-/root/autodl-tmp/our_method}"
+export PYTHONPATH="$(dirname "$OUR_METHOD_DIR"):${TAB_DIR}:${CLOUD_DIR}${PYTHONPATH:+:$PYTHONPATH}"
 export DASHSCOPE_API_KEY="$(tr -d '\r\n ' < /root/relay_key)"
 export DASHSCOPE_BASE_URL="${DASHSCOPE_BASE_URL:-https://tokendance.space/gateway/v1}"
 export TAB_THINKING=1

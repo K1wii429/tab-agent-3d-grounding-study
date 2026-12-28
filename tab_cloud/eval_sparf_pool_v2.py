@@ -22,13 +22,13 @@ import numpy as np
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 TAB_DIR = os.path.join(REPO_ROOT, 'TAB-Agent')
 CLOUD_DIR = os.path.join(REPO_ROOT, 'tab_cloud')
-for p in (TAB_DIR, CLOUD_DIR):
+for p in (TAB_DIR, CLOUD_DIR, REPO_ROOT):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from agent.tools.sparf_factor_graph import build_reference_frame, score_candidates_factor_graph
-from agent.tools.sparf_pipeline import adjudicate_sparf_from_state, render_sparf_pass1_bundle
-from agent.tools.sparf_pool_v2 import load_sparf_pool_v2_query
+from our_method.sparf_factor_graph import build_reference_frame, score_candidates_factor_graph
+from our_method.sparf_pipeline import adjudicate_sparf_from_state, render_sparf_pass1_bundle
+from our_method.sparf_pool_v2 import load_sparf_pool_v2_query
 
 
 def _iou_3d_f64(g: Optional[Sequence[float]], p: Optional[Sequence[float]]) -> float:

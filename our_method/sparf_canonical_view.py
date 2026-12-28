@@ -571,7 +571,7 @@ def render_online_rgb_finalist_strip(
     """
     if not finalists or not scan_triples:
         return None
-    from agent.tools.sparf_superpoints import _dual_project_points
+    from our_method.sparf_superpoints import _dual_project_points
 
     axis_inv = np.linalg.inv(np.asarray(axis, dtype=np.float64))
     cw_info = float(info.get('colorWidth', 1296.0) or 1296.0)
@@ -767,7 +767,7 @@ def render_online_wide_rgb_context(
     """
     if not finalists or not scan_triples:
         return None
-    from agent.tools.sparf_superpoints import _dual_project_points
+    from our_method.sparf_superpoints import _dual_project_points
 
     axis_inv = np.linalg.inv(np.asarray(axis, dtype=np.float64))
     cw_info = float(info.get('colorWidth', 1296.0) or 1296.0)

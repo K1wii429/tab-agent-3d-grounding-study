@@ -49,6 +49,7 @@ cmd_setup() {
   python3 - <<PY
 import py_compile, sys, os
 sys.path.insert(0, "${REPO_DIR}/TAB-Agent")
+sys.path.insert(0, "${REPO_DIR}")
 sys.path.insert(0, "${REPO_DIR}/tab_cloud")
 
 import torch, transformers, cv2, open3d
@@ -61,7 +62,7 @@ print(
 assert transformers.__version__ == "5.4.0", f"Expected transformers 5.4.0, got {transformers.__version__}"
 
 for fp in [
-    "${REPO_DIR}/TAB-Agent/agent/tools/view_consensus.py",
+    "${REPO_DIR}/our_method/view_consensus.py",
     "${REPO_DIR}/tab_cloud/gt_b4_harness.py",
     "${REPO_DIR}/tab_cloud/e2e_harness_eval.py",
     "${REPO_DIR}/tab_cloud/offline_eval_audit.py",

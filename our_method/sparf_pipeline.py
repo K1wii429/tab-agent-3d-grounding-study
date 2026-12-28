@@ -20,27 +20,27 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from agent.tools.sparf_frustum import (
+from our_method.sparf_frustum import (
     build_lexical_hierarchy,
     merge_frame_prompt_instances,
     segment_multi_prompt_shared_vision,
     select_anchor_frustum_zoom_frames,
     select_submodular_frustum_frames,
 )
-from agent.tools.sparf_superpoints import (
+from our_method.sparf_superpoints import (
     _iou_3d,
     build_hybrid_mask_part_whole_forest,
     build_observed_surface_index,
     fuse_rgbd_cloud_with_view_rays,
     refine_winner_with_zoom_observations,
 )
-from agent.tools.sparf_factor_graph import (
+from our_method.sparf_factor_graph import (
     build_reference_frame,
     extract_spatial_cues,
     format_canonical_metric_table,
     score_candidates_factor_graph,
 )
-from agent.tools.sparf_canonical_view import (
+from our_method.sparf_canonical_view import (
     build_canonical_prompt,
     build_pairwise_verification_prompt,
     parse_canonical_response,
@@ -50,7 +50,7 @@ from agent.tools.sparf_canonical_view import (
     render_online_wide_rgb_context,
     render_pairwise_verification_strip,
 )
-from agent.tools.sparf_pool_v2 import write_sparf_pool_v2_query
+from our_method.sparf_pool_v2 import write_sparf_pool_v2_query
 
 CACHE_BASE_THRESH = 0.20
 

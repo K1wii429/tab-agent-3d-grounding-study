@@ -33,10 +33,14 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 TAB = os.environ.get('TAB_DIR', '/root/autodl-tmp/tab-agent')
+_CLOUD_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.abspath(os.path.join(_CLOUD_DIR, '..'))
 sys.path.insert(0, TAB)
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, _CLOUD_DIR)
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
 
-from agent.tools.view_consensus import (  # noqa: E402
+from our_method.view_consensus import (  # noqa: E402
     _clean_instance_points,
     build_frame_label_map,
     cluster_masks_view_consensus,
@@ -1239,7 +1243,7 @@ def scan_class_clusters(
     """对给定类别名扫描指定帧列表，执行 SAM3 分割 + 抗飞点反投影 + 视角共识 3D 实例聚类（支持帧集合级缓存与 V7-1 单趟双层软阈值救援）。"""
     from agent.tools.diag_candidates import _mask_to_np
     from agent.tools.sub_tools import segment_mask
-    from agent.tools.v7_frontend import filter_soft_tier_novel_clusters
+    from our_method.v7_frontend import filter_soft_tier_novel_clusters
 
     use_soft_tier = (float(soft_tier_thresh) > 0.0) and (float(soft_tier_thresh) < float(thresh))
     frame_key = tuple(os.path.basename(t[0]) for t in frames_rgb_dep_ext)
@@ -2097,7 +2101,7 @@ def run_single_query_e2e(
                     bbox_tail_jump=bbox_tail_jump, erode_mask_px=erode_mask_px, apply_mv_filter=False,
                 )
                 anchor_clusters_by_cls[acls] = aclusters
-            from agent.tools.v7_frontend import select_v7_m2_expansion_frames
+            from our_method.v7_frontend import select_v7_m2_expansion_frames
             extra_idx, v7_zoom_meta = select_v7_m2_expansion_frames(
                 all_triples, fine_idx, anchor_clusters_by_cls, explicit_anchors,
                 info, axis,
@@ -2253,7 +2257,7 @@ def run_single_query_e2e(
     n_soft_kept = 0
     v7_rank_meta = {'fg_used': False, 'reason': 'legacy'}
     if v7_fg_ranker or soft_novel_clusters:
-        from agent.tools.v7_frontend import select_monotonic_v7
+        from our_method.v7_frontend import select_monotonic_v7
         clusters, v7_rank_meta = select_monotonic_v7(
             base_clusters,
             soft_novel_clusters,
@@ -2877,7 +2881,7 @@ def _sanitize_parsed_override(rec):
 
 def _compute_sparf_code_sha256():
     """Deterministic SHA-256 over canonical SPARF-3D source files (for B1 versioned SPARF run_id)."""
-    tools_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'TAB-Agent', 'agent', 'tools'))
+    tools_dir = os.environ.get('OUR_METHOD_DIR') or os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'our_method'))
     h = hashlib.sha256()
     for fname in (
         'sparf_frustum.py', 'sparf_superpoints.py', 'sparf_factor_graph.py',
@@ -2914,7 +2918,7 @@ def _run_sparf3d_query_wrapper(
     """
     from agent.tools.diag_candidates import _load_info
     from agent.tools.sub_tools import load_extrinsics
-    from agent.tools.sparf_pipeline import run_single_query_sparf3d
+    from our_method.sparf_pipeline import run_single_query_sparf3d
     from datasets.scanref import read_axis_alignment
 
     if scene not in scene_cache:
@@ -3227,7 +3231,7 @@ def main():
             os.environ['TAB_THINKING_BUDGET'] = str(int(args.v7_thinking_budget))
         if (not zero_api_precheck) and (not os.environ.get('TAB_USAGE_LOG')):
             os.environ['TAB_USAGE_LOG'] = str(os.path.abspath(args.out)) + '.usage.jsonl'
-        from agent.tools.v7_frontend import compute_v7_code_sha256
+        from our_method.v7_frontend import compute_v7_code_sha256
         v7_code_sha = compute_v7_code_sha256(os.path.dirname(os.path.abspath(__file__)), TAB)
         cfg_sig['v7_schema_rev'] = 'e2e_v7.1'
         cfg_sig['v7_code_sha256'] = v7_code_sha
@@ -3299,7 +3303,7 @@ def main():
             json.dump({'run_id': run_id, 'planned_ids': [int(a['idx']) for a in anno_list], 'cfg': cfg_sig}, fmf, ensure_ascii=False, indent=2)
 
     if args.arch != 'legacy' and args.dump_pool_dir:
-        from agent.tools.sparf_pool_v2 import write_sparf_pool_v2_manifest
+        from our_method.sparf_pool_v2 import write_sparf_pool_v2_manifest
         write_sparf_pool_v2_manifest(
             args.dump_pool_dir,
             run_id=run_id,

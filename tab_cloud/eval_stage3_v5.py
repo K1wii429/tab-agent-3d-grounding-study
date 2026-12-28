@@ -20,7 +20,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from agent.tools.diag_candidates import _load_info  # noqa: E402
 from agent.tools.sub_tools import load_extrinsics  # noqa: E402
-from agent.tools.view_consensus import fuse_rgbd_scene_cloud  # noqa: E402
+_our_method_root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+if _our_method_root not in sys.path:
+    sys.path.insert(0, _our_method_root)
+from our_method.view_consensus import fuse_rgbd_scene_cloud  # noqa: E402
 from datasets.scanref import read_axis_alignment  # noqa: E402
 from e2e_harness_eval import complete_target_bbox_core_projection, iou_3d  # noqa: E402
 

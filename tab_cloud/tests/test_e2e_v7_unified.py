@@ -33,12 +33,12 @@ from PIL import Image
 CLOUD_DIR = Path(__file__).resolve().parents[1]
 TAB_DIR = CLOUD_DIR.parent / 'TAB-Agent'
 os.environ.setdefault('TAB_DIR', str(TAB_DIR))
-for _p in (str(TAB_DIR), str(CLOUD_DIR)):
+for _p in (str(TAB_DIR), str(CLOUD_DIR), str(CLOUD_DIR.parent)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
 import e2e_harness_eval as e2e  # noqa: E402
-from agent.tools.v7_frontend import (  # noqa: E402
+from our_method.v7_frontend import (  # noqa: E402
     compute_v7_code_sha256,
     filter_soft_tier_novel_clusters,
     rank_clusters_v7_factor_graph,

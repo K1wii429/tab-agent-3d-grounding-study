@@ -24,13 +24,13 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from agent.tools.sparf_factor_graph import (
+from our_method.sparf_factor_graph import (
     build_reference_frame,
     extract_spatial_cues,
     score_candidates_factor_graph,
 )
-from agent.tools.sparf_frustum import select_anchor_frustum_zoom_frames
-from agent.tools.view_consensus import (
+from our_method.sparf_frustum import select_anchor_frustum_zoom_frames
+from our_method.view_consensus import (
     _aabb_eff_dist,
     _bbox_iou_3d,
     _rob_key,
@@ -39,14 +39,16 @@ from agent.tools.view_consensus import (
 )
 
 
-def compute_v7_code_sha256(cloud_dir: str, tab_dir: str) -> str:
+def compute_v7_code_sha256(cloud_dir: str, tab_dir: str = '', method_dir: Optional[str] = None) -> str:
     """Deterministic LF-normalized SHA-256 over all E2E-v7 core source files."""
+    if not method_dir:
+        method_dir = os.path.dirname(os.path.abspath(__file__))
     files = [
         ('e2e_harness_eval.py', os.path.join(cloud_dir, 'e2e_harness_eval.py')),
-        ('v7_frontend.py', os.path.join(tab_dir, 'agent', 'tools', 'v7_frontend.py')),
-        ('view_consensus.py', os.path.join(tab_dir, 'agent', 'tools', 'view_consensus.py')),
-        ('sparf_frustum.py', os.path.join(tab_dir, 'agent', 'tools', 'sparf_frustum.py')),
-        ('sparf_factor_graph.py', os.path.join(tab_dir, 'agent', 'tools', 'sparf_factor_graph.py')),
+        ('v7_frontend.py', os.path.join(method_dir, 'v7_frontend.py')),
+        ('view_consensus.py', os.path.join(method_dir, 'view_consensus.py')),
+        ('sparf_frustum.py', os.path.join(method_dir, 'sparf_frustum.py')),
+        ('sparf_factor_graph.py', os.path.join(method_dir, 'sparf_factor_graph.py')),
     ]
     h = hashlib.sha256()
     for label, path in files:

@@ -12,15 +12,16 @@ from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / 'TAB-Agent'))
+sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / 'tab_cloud'))
 
-from agent.tools.sparf_canonical_view import (
+from our_method.sparf_canonical_view import (
     build_canonical_prompt,
     parse_canonical_response,
     render_online_wide_rgb_context,
 )
-from agent.tools.sparf_factor_graph import format_canonical_metric_table
-from agent.tools.sparf_superpoints import refine_winner_with_zoom_observations
+from our_method.sparf_factor_graph import format_canonical_metric_table
+from our_method.sparf_superpoints import refine_winner_with_zoom_observations
 
 
 def _make_info():

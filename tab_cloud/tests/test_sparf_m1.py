@@ -29,24 +29,24 @@ import numpy as np
 from PIL import Image
 
 CLOUD_DIR = Path(__file__).resolve().parents[1]
-TAB_DIR = CLOUD_DIR.parent / 'TAB-Agent'
-if str(TAB_DIR) not in sys.path:
-    sys.path.insert(0, str(TAB_DIR))
-if str(CLOUD_DIR) not in sys.path:
-    sys.path.insert(0, str(CLOUD_DIR))
+REPO_ROOT = CLOUD_DIR.parent
+TAB_DIR = REPO_ROOT / 'TAB-Agent'
+for _p in (str(TAB_DIR), str(CLOUD_DIR), str(REPO_ROOT)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from build_locked_val_split import (  # noqa: E402
     attach_gt_bboxes_object_disjoint,
     build_locked_val_split,
     infer_types_unfiltered,
 )
-from agent.tools.sparf_factor_graph import (  # noqa: E402
+from our_method.sparf_factor_graph import (  # noqa: E402
     build_reference_frame,
     extract_spatial_cues,
     format_canonical_metric_table,
     score_candidates_factor_graph,
 )
-from agent.tools.sparf_canonical_view import (  # noqa: E402
+from our_method.sparf_canonical_view import (  # noqa: E402
     PALETTE_5,
     build_canonical_prompt,
     crop_finalist_gallery,

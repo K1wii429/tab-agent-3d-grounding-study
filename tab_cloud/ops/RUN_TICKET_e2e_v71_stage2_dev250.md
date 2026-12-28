@@ -3,7 +3,7 @@
 - **Ticket ID**: `e2e_v71_stage2_dev250`
 - **Date**: 2026-12-27
 - **Coordinator**: Antigravity -> **Executor**: DSH (AutoDL Cloud Ops Specialist)
-- **Prerequisite**: Stage 1 `E2E-v7` Oracle-Only gate proved `+10` kept oracle lift over `E2E-v6.3` (`132 -> 142`, `raw_ora@0.5 = 145`). `E2E-v7.1` adds 3 surgical refinements: `max_clusters=16` + 2 pure-landmark safeguard slots in `v7_frontend.py`, tightened `--soft_tier_min_score 0.42`, and `--core_max_orig_frames 4` for `0.47..0.498` near-misses. Local `42/42` unit tests PASS (`7.967s`), pure LF (`cr=0`) verified.
+- **Prerequisite**: Stage 1 `E2E-v7` Oracle-Only gate proved `+10` kept oracle lift over `E2E-v6.3` (`132 -> 142`, `raw_ora@0.5 = 145`). `E2E-v7.1` adds 3 surgical refinements: `max_clusters=16` + 2 pure-landmark safeguard slots in `v7_frontend.py`, tightened `--soft_tier_min_score 0.42`, and `--core_max_orig_frames 4` for `0.47..0.498` near-misses. Method modules have been cleanly extracted out of `TAB-Agent/agent/tools/` into standalone `our_method/` package. Local `68/68` unit tests PASS (`37.252s`), pure LF (`cr=0`) verified.
 - **Strict Ops Boundary (`OPS_GUIDE.md` / `WORKFLOW_3AGENT.md`)**:
   - DSH MUST NOT edit any algorithm, evaluation, test, or shell script file, and MUST NOT execute `git commit` or `git push`.
   - NEVER print, echo, or write SSH passwords or `/root/relay_key` into any log or report.
@@ -11,18 +11,21 @@
 
 ---
 
-## 1. Exact Upload Manifest & Local MD5 Checksums (6 Files)
+## 1. Exact Upload Manifest & Local MD5 Checksums (9 Files)
 
-Upload all 6 files below via `tab_cloud/ssh_run.py` and verify `6/6` exact remote `md5sum` match:
+Upload all 9 files below via `tab_cloud/ssh_run.py` (create `/root/autodl-tmp/our_method` if absent) and verify `9/9` exact remote `md5sum` match:
 
 | # | Local Path (under `TAB-3D-Grounding-Project/`) | Remote Path | Bytes | Local MD5 |
 |---|---|---|---:|---|
-| 1 | `TAB-Agent/agent/tools/v7_frontend.py` | `/root/autodl-tmp/tab-agent/agent/tools/v7_frontend.py` | 23808 | `0a6a5c9273f89042b38fd2bddfdd1c5e` |
-| 2 | `TAB-Agent/agent/tools/sparf_frustum.py` | `/root/autodl-tmp/tab-agent/agent/tools/sparf_frustum.py` | 29375 | `930cbb4a4fc4dda167efbd1cde655ee8` |
-| 3 | `tab_cloud/e2e_harness_eval.py` | `/root/autodl-tmp/tab_cloud/e2e_harness_eval.py` | 175803 | `578f5b965649054c38a0f8afb45a37d5` |
-| 4 | `tab_cloud/run_e2e_v7_dev250.sh` | `/root/autodl-tmp/tab_cloud/run_e2e_v7_dev250.sh` | 3141 | `23a344906e257773b2a04bfb30e2edea` |
-| 5 | `tab_cloud/tests/test_e2e_v7_unified.py` | `/root/autodl-tmp/tab_cloud/tests/test_e2e_v7_unified.py` | 25594 | `caab27b40fdd108409a46e07399f719f` |
-| 6 | `tab_cloud/holdout_data/cached_parse_dev250_v2.jsonl` | `/root/autodl-tmp/tab_cloud/cached_parse_dev250_v2.jsonl` | 60134 | `82a645377d6f3f1c5f613ab39d8cd6b2` |
+| 1 | `our_method/__init__.py` | `/root/autodl-tmp/our_method/__init__.py` | 815 | `2e322111de4f59a0a300777358529b54` |
+| 2 | `our_method/v7_frontend.py` | `/root/autodl-tmp/our_method/v7_frontend.py` | 23871 | `85efefaaaf8ce4eb3cd561c3cb3b3685` |
+| 3 | `our_method/view_consensus.py` | `/root/autodl-tmp/our_method/view_consensus.py` | 64442 | `05a752688c6738c73ea762077e2fb502` |
+| 4 | `our_method/sparf_frustum.py` | `/root/autodl-tmp/our_method/sparf_frustum.py` | 29375 | `930cbb4a4fc4dda167efbd1cde655ee8` |
+| 5 | `our_method/sparf_factor_graph.py` | `/root/autodl-tmp/our_method/sparf_factor_graph.py` | 42499 | `027048cba02b9edccad87f8bc533aed0` |
+| 6 | `tab_cloud/e2e_harness_eval.py` | `/root/autodl-tmp/tab_cloud/e2e_harness_eval.py` | 175966 | `10d52baf40df0c2751bc8dc1c8efe485` |
+| 7 | `tab_cloud/run_e2e_v7_dev250.sh` | `/root/autodl-tmp/tab_cloud/run_e2e_v7_dev250.sh` | 3312 | `5ab0fa311aa344fbb2f5c9c374bcab4d` |
+| 8 | `tab_cloud/tests/test_e2e_v7_unified.py` | `/root/autodl-tmp/tab_cloud/tests/test_e2e_v7_unified.py` | 25616 | `e9ea5469cb00a23bad5a56d4e8146698` |
+| 9 | `tab_cloud/holdout_data/cached_parse_dev250_v2.jsonl` | `/root/autodl-tmp/tab_cloud/cached_parse_dev250_v2.jsonl` | 60134 | `82a645377d6f3f1c5f613ab39d8cd6b2` |
 
 ---
 
@@ -30,10 +33,11 @@ Upload all 6 files below via `tab_cloud/ssh_run.py` and verify `6/6` exact remot
 
 1. Check GPU & disk (`nvidia-smi` >= 12 GB VRAM; `df -h /root/autodl-tmp` >= 8 GB free; verify `/root/anno_250_with_gt.json`, `/root/autodl-tmp/scannet-dataset`, `/root/autodl-tmp/scannet-frames`, `/root/autodl-tmp/models/sam3`, `/root/relay_key` exist).
 2. Confirm pure LF on `run_e2e_v7_dev250.sh` (`awk '/\r/{exit 1}'`) and `chmod +x /root/autodl-tmp/tab_cloud/run_e2e_v7_dev250.sh`.
-3. Verify `6/6` remote MD5 checksums match Section 1 verbatim.
+3. Verify `9/9` remote MD5 checksums match Section 1 verbatim.
 4. Run remote CPU unit test gate (~3s):
    ```bash
-   TAB_DIR=/root/autodl-tmp/tab-agent PYTHONPATH=/root/autodl-tmp/tab-agent:/root/autodl-tmp/tab_cloud \
+   TAB_DIR=/root/autodl-tmp/tab-agent OUR_METHOD_DIR=/root/autodl-tmp/our_method \
+     PYTHONPATH=/root/autodl-tmp:/root/autodl-tmp/tab-agent:/root/autodl-tmp/tab_cloud \
      /root/autodl-tmp/tabenv/bin/python -m unittest /root/autodl-tmp/tab_cloud/tests/test_e2e_v7_unified.py -v
    ```
    **GATE**: Must print `Ran 10 tests ... OK`. If ANY test fails, STOP and shut down.
@@ -89,7 +93,7 @@ nohup env \
 ## 5. Mandatory Receipt: `tab_cloud/ops/RUN_REPORT_e2e_v71_stage2_dev250.md`
 
 Record verbatim:
-1. GPU model, free disk, and `6/6` MD5 verification table.
+1. GPU model, free disk, and `9/9` MD5 verification table.
 2. Remote `test_e2e_v7_unified.py` output (`10/10 OK`).
 3. 10-query smoke gate summary (10/10 status, `oracle_iou` & `pred_iou` counts, `usage.jsonl` line count).
 4. Full Dev-250 completion time, `wc -l` (`250`), local pulled file paths + MD5s, and raw contents of `summary_e2e_v71.txt` + `RECONCILE` line.

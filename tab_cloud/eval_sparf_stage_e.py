@@ -23,17 +23,17 @@ import numpy as np
 
 CLOUD_DIR = Path(__file__).resolve().parent
 TAB_DIR = CLOUD_DIR.parent / 'TAB-Agent'
-for _p in (str(TAB_DIR), str(CLOUD_DIR)):
+for _p in (str(TAB_DIR), str(CLOUD_DIR), str(CLOUD_DIR.parent)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from agent.tools.sparf_backend_v3 import (  # noqa: E402
+from our_method.sparf_backend_v3 import (  # noqa: E402
     _get_dual_bboxes,
     adjudicate_sparf_v3_from_state,
     box_iou_3d,
     select_finalists_adaptive_mmr,
 )
-from agent.tools.sparf_pool_v2 import load_sparf_pool_v2_query  # noqa: E402
+from our_method.sparf_pool_v2 import load_sparf_pool_v2_query  # noqa: E402
 
 
 REF_BASELINES = {

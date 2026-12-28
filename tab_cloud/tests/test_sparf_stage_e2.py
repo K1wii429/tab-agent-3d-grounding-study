@@ -30,11 +30,11 @@ from PIL import Image
 
 CLOUD_DIR = Path(__file__).resolve().parents[1]
 TAB_DIR = CLOUD_DIR.parent / 'TAB-Agent'
-for _p in (str(TAB_DIR), str(CLOUD_DIR)):
+for _p in (str(TAB_DIR), str(CLOUD_DIR), str(CLOUD_DIR.parent)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from agent.tools.sparf_backend_v3 import (  # noqa: E402
+from our_method.sparf_backend_v3 import (  # noqa: E402
     adjudicate_sparf_v3_from_state,
     build_context_preserving_pass2_prompt,
     build_v3_pass1_prompt,
@@ -46,7 +46,7 @@ from agent.tools.sparf_backend_v3 import (  # noqa: E402
     should_trigger_extent_selector,
     should_trigger_pass2_gated,
 )
-from agent.tools.sparf_pool_v2 import write_sparf_pool_v2_query  # noqa: E402
+from our_method.sparf_pool_v2 import write_sparf_pool_v2_query  # noqa: E402
 import eval_sparf_stage_e as ese  # noqa: E402
 
 

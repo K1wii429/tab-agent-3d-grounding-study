@@ -16,11 +16,11 @@ from PIL import Image
 CLOUD_DIR = Path(__file__).resolve().parents[1]
 TAB_DIR = CLOUD_DIR.parent / 'TAB-Agent'
 os.environ.setdefault('TAB_DIR', str(TAB_DIR))
-for _p in (str(TAB_DIR), str(CLOUD_DIR)):
+for _p in (str(TAB_DIR), str(CLOUD_DIR), str(CLOUD_DIR.parent)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from agent.tools.sparf_pool_v2 import write_sparf_pool_v2_query  # noqa: E402
+from our_method.sparf_pool_v2 import write_sparf_pool_v2_query  # noqa: E402
 import eval_d3_v63_backend_on_pool as d3  # noqa: E402
 
 

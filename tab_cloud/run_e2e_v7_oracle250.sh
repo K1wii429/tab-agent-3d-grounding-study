@@ -15,6 +15,8 @@ POOL_DIR="${POOL_DIR:-${SAVE_DIR}/v7_pool_dev250}"
 IMG_DIR="${IMG_DIR:-${SAVE_DIR}/imgs_v7_oracle250}"
 
 export TAB_DIR="${TAB_DIR:-/root/autodl-tmp/tab-agent}"
+export OUR_METHOD_DIR="${OUR_METHOD_DIR:-/root/autodl-tmp/our_method}"
+export PYTHONPATH="$(dirname "$OUR_METHOD_DIR"):${TAB_DIR}:${CLOUD_DIR}${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONUNBUFFERED=1
 
 mkdir -p "$SAVE_DIR" "$IMG_DIR" "$POOL_DIR"

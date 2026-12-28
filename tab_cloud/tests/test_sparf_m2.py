@@ -38,26 +38,26 @@ import numpy as np
 from PIL import Image
 
 CLOUD_DIR = Path(__file__).resolve().parents[1]
-TAB_DIR = CLOUD_DIR.parent / 'TAB-Agent'
-if str(TAB_DIR) not in sys.path:
-    sys.path.insert(0, str(TAB_DIR))
-if str(CLOUD_DIR) not in sys.path:
-    sys.path.insert(0, str(CLOUD_DIR))
+REPO_ROOT = CLOUD_DIR.parent
+TAB_DIR = REPO_ROOT / 'TAB-Agent'
+for _p in (str(TAB_DIR), str(CLOUD_DIR), str(REPO_ROOT)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
-from agent.tools.sparf_frustum import (  # noqa: E402
+from our_method.sparf_frustum import (  # noqa: E402
     build_lexical_hierarchy,
     merge_frame_prompt_instances,
     segment_multi_prompt_shared_vision,
     select_anchor_frustum_zoom_frames,
     select_submodular_frustum_frames,
 )
-from agent.tools.sparf_superpoints import (  # noqa: E402
+from our_method.sparf_superpoints import (  # noqa: E402
     _dual_project_points,
     build_locus_extent_forest,
     build_observed_superpoints,
     lift_masks_to_superpoints,
 )
-from agent.tools.sparf_pipeline import run_single_query_sparf3d  # noqa: E402
+from our_method.sparf_pipeline import run_single_query_sparf3d  # noqa: E402
 
 
 def _make_pose(cam_pos, look_at):
@@ -612,7 +612,7 @@ class TestSparfM2(unittest.TestCase):
         st = lift_masks_to_superpoints(sp_g, frame_obs, info, np.eye(4))
         loci = build_locus_extent_forest(sp_g, st, frame_obs, info, np.eye(4), target_cls='soap dispenser')
         self.assertGreaterEqual(len(loci), 1, 'Small object erased by 12 empty far frames!')
-        from agent.tools.sparf_superpoints import _iou_3d as sp_iou_3d
+        from our_method.sparf_superpoints import _iou_3d as sp_iou_3d
         gt_disp = [0.0, 0.0, 0.89, 0.16, 0.16, 0.18]
         best_iou = max(sp_iou_3d(c['bbox'], gt_disp) for c in loci)
         self.assertGreaterEqual(best_iou, 0.55, f'Tiny object box inflated by counter superpoint: best_iou={best_iou:.3f}')
@@ -648,7 +648,7 @@ class TestSparfM2(unittest.TestCase):
         self.assertEqual(len(loci_c), 1, f'Cross-prompt non-mutex halves shattered into {len(loci_c)} loci!')
 
     def test_11_hybrid_mask_first_part_whole_forest(self):
-        from agent.tools.sparf_superpoints import (
+        from our_method.sparf_superpoints import (
             _iou_3d as sp_iou_3d,
             build_hybrid_mask_part_whole_forest,
             build_observed_surface_index,

@@ -31,16 +31,18 @@ CLOUD_DIR = os.path.dirname(os.path.abspath(__file__))
 TAB_DIR = os.environ.get('TAB_DIR', os.path.abspath(os.path.join(CLOUD_DIR, '..', 'TAB-Agent')))
 if TAB_DIR not in sys.path:
     sys.path.insert(0, TAB_DIR)
-if CLOUD_DIR not in sys.path:
-    sys.path.insert(0, CLOUD_DIR)
+REPO_ROOT = os.path.abspath(os.path.join(CLOUD_DIR, '..'))
+for _p in (CLOUD_DIR, REPO_ROOT):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
-from agent.tools.sparf_factor_graph import (  # noqa: E402
+from our_method.sparf_factor_graph import (  # noqa: E402
     build_reference_frame,
     extract_spatial_cues,
     format_canonical_metric_table,
     score_candidates_factor_graph,
 )
-from agent.tools.sparf_canonical_view import (  # noqa: E402
+from our_method.sparf_canonical_view import (  # noqa: E402
     build_canonical_prompt,
     crop_finalist_gallery,
     parse_canonical_response,

@@ -8,8 +8,9 @@ import numpy as np
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 sys.path.insert(0, os.path.join(ROOT, 'TAB-Agent'))
 sys.path.insert(0, os.path.join(ROOT, 'tab_cloud'))
+sys.path.insert(0, ROOT)
 
-from agent.tools.view_consensus import (  # noqa: E402
+from our_method.view_consensus import (  # noqa: E402
     _clean_instance_points,
     build_frame_label_map,
     cluster_masks_view_consensus,
@@ -206,7 +207,7 @@ def test_robust_quantile_aabb_against_depth_flyers():
     assert len(pts_env) >= 15
 
     # 再验证更大比例（5%）后方墙面飞点经 SOR+DBSCAN + 尾跳分位数包络的联合抗飞点效果
-    from agent.tools.view_consensus import _clean_instance_points
+    from our_method.view_consensus import _clean_instance_points
     n_fly_det = int(0.05 * len(clean_pts))
     flyers_det = np.column_stack([
         rng.uniform(1.48, 1.85, n_fly_det),
@@ -1145,7 +1146,7 @@ def test_p0_p1_protocol_and_bev_counterexamples():
 
 def test_m1_strict_vc_and_m2_frozen_expansion():
     """Test 13：验证 M1 双侧深度表面一致性、防链式桥接 complete-link，以及 M2 互补视角帧选择。"""
-    from agent.tools.view_consensus import (
+    from our_method.view_consensus import (
         project_aligned_to_frame,
         cluster_masks_view_consensus,
         select_complementary_expansion_frames,

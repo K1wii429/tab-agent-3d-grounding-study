@@ -1484,7 +1484,7 @@ def build_hybrid_mask_part_whole_forest(
          plus non-mutex close-gap fragment merge;
       4. Matched-instance 2D soft-mask IoU tightness selection between pixel-exact atomic_bbox and complete_bbox.
     """
-    from agent.tools.view_consensus import build_frame_label_map, cluster_masks_view_consensus
+    from our_method.view_consensus import build_frame_label_map, cluster_masks_view_consensus
 
     if not frame_obs:
         return []

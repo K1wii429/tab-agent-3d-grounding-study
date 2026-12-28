@@ -22,7 +22,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 import numpy as np
 from PIL import Image, ImageDraw
 
-from agent.tools.sparf_canonical_view import (
+from our_method.sparf_canonical_view import (
     _bbox_corners_3d,
     _draw_badge,
     _draw_dashed_rect,
@@ -30,9 +30,9 @@ from agent.tools.sparf_canonical_view import (
     _normalize_colors_u8,
     parse_canonical_response,
 )
-from agent.tools.sparf_factor_graph import _camera_pos_fwd_2d, _safe_unit_2d
-from agent.tools.sparf_pipeline import _call_vlm_with_thinking_fallback, _noop_stage
-from agent.tools.sparf_superpoints import _dual_project_points
+from our_method.sparf_factor_graph import _camera_pos_fwd_2d, _safe_unit_2d
+from our_method.sparf_pipeline import _call_vlm_with_thinking_fallback, _noop_stage
+from our_method.sparf_superpoints import _dual_project_points
 
 # 8-color high-contrast colorblind-safe palette (slots 0..4 match PALETTE_5)
 PALETTE_8: Tuple[Tuple[int, int, int], ...] = (

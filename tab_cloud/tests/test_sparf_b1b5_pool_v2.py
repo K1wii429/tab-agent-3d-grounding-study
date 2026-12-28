@@ -16,23 +16,24 @@ from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / 'TAB-Agent'))
+sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / 'tab_cloud'))
 
 import e2e_harness_eval as harness
 from agent.client import Client
-from agent.tools.sparf_canonical_view import (
+from our_method.sparf_canonical_view import (
     parse_canonical_response,
     render_online_rgb_finalist_strip,
     render_pairwise_verification_strip,
 )
-from agent.tools.sparf_factor_graph import build_reference_frame, extract_spatial_cues, score_candidates_factor_graph
-from agent.tools.sparf_frustum import select_submodular_frustum_frames
-from agent.tools.sparf_pipeline import (
+from our_method.sparf_factor_graph import build_reference_frame, extract_spatial_cues, score_candidates_factor_graph
+from our_method.sparf_frustum import select_submodular_frustum_frames
+from our_method.sparf_pipeline import (
     _scan_prompts_cached,
     adjudicate_sparf_from_state,
     run_single_query_sparf3d,
 )
-from agent.tools.sparf_pool_v2 import (
+from our_method.sparf_pool_v2 import (
     load_sparf_pool_v2_query,
     reconstruct_active_triples,
     write_sparf_pool_v2_manifest,
@@ -160,7 +161,7 @@ class TestSparfB1B5AndPoolV2(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             triples = _make_synthetic_rgbd_frames(td, n_frames=2)
             sc_data = {'info': _make_info(), 'axis': np.eye(4), 'all_triples': triples}
-            with mock.patch('agent.tools.sparf_pipeline._scan_prompts_cached', return_value=([], {'shared_vision_used': True, 'shared_vision_cache_hits': 0, 'shared_vision_fallbacks': 0})):
+            with mock.patch('our_method.sparf_pipeline._scan_prompts_cached', return_value=([], {'shared_vision_used': True, 'shared_vision_cache_hits': 0, 'shared_vision_fallbacks': 0})):
                 rec = run_single_query_sparf3d(
                     idx=5, scene='scene0001_00', desc='a chair', proc=None, model=None, client=None,
                     sc_data=sc_data, out_img_dir=td, parse_fn=lambda *a: None,
@@ -205,12 +206,12 @@ class TestSparfB1B5AndPoolV2(unittest.TestCase):
 
             # Order A: anchor (0.35) FIRST, then target (0.22)
             sc_a = {}
-            with mock.patch('agent.tools.sparf_pipeline.segment_multi_prompt_shared_vision', side_effect=_fake_seg):
+            with mock.patch('our_method.sparf_pipeline.segment_multi_prompt_shared_vision', side_effect=_fake_seg):
                 obs_a_anc, _ = _scan_prompts_cached(None, None, [0], triples, ['chair'], {'chair': 1.0}, sc_a, soft_thresh=0.35)
                 obs_a_tgt, meta_a = _scan_prompts_cached(None, None, [0], triples, ['chair'], {'chair': 1.0}, sc_a, soft_thresh=0.22)
             # Order B: target (0.22) FIRST, then anchor (0.35)
             sc_b = {}
-            with mock.patch('agent.tools.sparf_pipeline.segment_multi_prompt_shared_vision', side_effect=_fake_seg):
+            with mock.patch('our_method.sparf_pipeline.segment_multi_prompt_shared_vision', side_effect=_fake_seg):
                 obs_b_tgt, _ = _scan_prompts_cached(None, None, [0], triples, ['chair'], {'chair': 1.0}, sc_b, soft_thresh=0.22)
                 obs_b_anc, meta_b = _scan_prompts_cached(None, None, [0], triples, ['chair'], {'chair': 1.0}, sc_b, soft_thresh=0.35)
 
