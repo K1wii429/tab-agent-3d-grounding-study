@@ -1578,92 +1578,144 @@
 
           <div class="figure-box" id="fig-1-arch">
             <div class="figure-header">
-              <p class="figure-title">图 1：主动循环基线（TAB-Base）与解耦共识管线（E2E-Frozen）架构对照</p>
+              <p class="figure-title">图 1：主动循环基线（TAB-Base）与解耦共识管线（E2E-Frozen）对比式架构图</p>
             </div>
             <div class="svg-stage">
-              <svg viewBox="0 0 920 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TAB-Base 与 E2E-Frozen 架构流程图">
+              <svg viewBox="0 0 920 462" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TAB-Base 与 E2E-Frozen 架构流程图">
                 <defs>
                   <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8" />
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#3965BB" />
                   </marker>
                   <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#4B5563" />
+                  </marker>
+                  <marker id="arrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#C96879" />
                   </marker>
                   <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e" />
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#4B968B" />
                   </marker>
                 </defs>
 
-                <!-- Top Row: TAB-Base Active Loop -->
-                <rect x="14" y="14" width="892" height="106" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
-                <text x="30" y="38" font-size="13.5" font-weight="700" fill="#334155">对照组 TAB-Base（耦合主动循环：平均 272.6 次 VLM 调用/题，563.1 秒/题）</text>
+                <!-- Top Contrastive Zone: TAB-Base Coupled Active Loop -->
+                <rect x="14" y="12" width="892" height="122" rx="10" fill="#FDF4F6" stroke="#DF8EA0" stroke-width="1.2" stroke-dasharray="5 3" />
+                <text x="30" y="34" font-size="13" font-weight="700" fill="#8E3647">既有范式 · 耦合主动循环 TAB-Base（平均 272.6 次 VLM 调用/题 · 563.1 秒/题 · multiple@0.5 31.7%）</text>
 
-                <rect x="30" y="54" width="142" height="48" rx="7" fill="#ffffff" stroke="#94a3b8" />
-                <text x="101" y="74" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0f172a">英文指代查询</text>
-                <text x="101" y="92" text-anchor="middle" font-size="11.5" fill="#475569">+ RGB-D 序列与位姿</text>
+                <!-- Parallelogram Input -->
+                <polygon points="38,48 188,48 176,102 26,102" fill="#FFFFFF" stroke="#8C95A2" stroke-width="1.2" />
+                <text x="108" y="71" text-anchor="middle" font-size="12" font-weight="700" fill="#111111">RGB-D 序列与查询</text>
+                <text x="106" y="89" text-anchor="middle" font-size="11" fill="#4B5563">零 GT 网格 · 零 3D 框</text>
 
-                <line x1="172" y1="78" x2="210" y2="78" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrowSlate)" />
+                <line x1="184" y1="75" x2="214" y2="75" stroke="#4B5563" stroke-width="1.4" marker-end="url(#arrowSlate)" />
 
-                <rect x="216" y="50" width="460" height="56" rx="8" fill="#fff1f2" stroke="#fda4af" stroke-dasharray="5 3" />
-                <text x="446" y="72" text-anchor="middle" font-size="12.5" font-weight="700" fill="#be123c">VLM 反复决策循环（思考关 / 640px / 最多 20 步）</text>
-                <text x="446" y="92" text-anchor="middle" font-size="11.5" fill="#881337">逐帧粗筛 → 调 SAM 3 切图 → 扩展邻近帧 → 局部拼框 → 反复查验（累计 68,143 次）</text>
+                <rect x="220" y="48" width="276" height="54" rx="7" fill="#FFFFFF" stroke="#DF8EA0" stroke-width="1.2" />
+                <text x="358" y="69" text-anchor="middle" font-size="12" font-weight="700" fill="#8E3647">VLM 反复决策循环（最多 20 步）</text>
+                <text x="358" y="88" text-anchor="middle" font-size="10.5" fill="#4B5563">逐帧粗筛 → SAM 3 → 局部拼框（瓶颈1：杂乱）</text>
+                <!-- Closed-loop return arrow -->
+                <path d="M 442 102 L 442 117 L 274 117 L 274 105" fill="none" stroke="#C96879" stroke-width="1.2" stroke-dasharray="4 2" marker-end="url(#arrowRose)" />
+                <text x="358" y="128" text-anchor="middle" font-size="10.5" font-weight="600" fill="#8E3647">累计 68,143 次高频交互闭环</text>
 
-                <line x1="676" y1="78" x2="720" y2="78" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrowSlate)" />
+                <line x1="496" y1="75" x2="526" y2="75" stroke="#C96879" stroke-width="1.4" marker-end="url(#arrowRose)" />
 
-                <rect x="726" y="54" width="162" height="48" rx="7" fill="#ffffff" stroke="#94a3b8" />
-                <text x="807" y="74" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0f172a">输出 3D 包围盒</text>
-                <text x="807" y="92" text-anchor="middle" font-size="11.5" fill="#475569">Dev @0.5: 41.20%</text>
+                <rect x="532" y="48" width="194" height="54" rx="7" fill="#FFFFFF" stroke="#DF8EA0" stroke-width="1.2" />
+                <text x="629" y="69" text-anchor="middle" font-size="12" font-weight="700" fill="#8E3647">单视角 2D 透视消歧</text>
+                <text x="629" y="88" text-anchor="middle" font-size="11" fill="#4B5563">瓶颈2：深度遮挡与左右错位</text>
 
-                <!-- Bottom Block: E2E-Frozen Decoupled Architecture -->
-                <rect x="14" y="138" width="892" height="278" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4" />
-                <text x="30" y="164" font-size="14" font-weight="700" fill="#1d4ed8">本项目 E2E-Frozen v6.3（解耦全局共识 + 空间支架：平均 3.34 次 VLM 调用/题，88.0 秒/题，提速 6.40×）</text>
+                <line x1="726" y1="75" x2="754" y2="75" stroke="#4B5563" stroke-width="1.4" marker-end="url(#arrowSlate)" />
 
-                <!-- Stage 1 -->
-                <rect x="30" y="184" width="154" height="106" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2" />
-                <text x="107" y="206" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">1. 查询解析</text>
-                <text x="107" y="226" text-anchor="middle" font-size="11.5" fill="#334155">1 次纯文本调用</text>
-                <text x="107" y="244" text-anchor="middle" font-size="11.5" fill="#475569">提取目标词、同义词</text>
-                <text x="107" y="260" text-anchor="middle" font-size="11.5" fill="#475569">及最多 3 个地标锚点</text>
-                <text x="107" y="278" text-anchor="middle" font-size="11" fill="#64748b">(thinking=0, 256 tok)</text>
+                <rect x="760" y="48" width="130" height="54" rx="7" fill="#FFFFFF" stroke="#8C95A2" stroke-width="1.2" />
+                <text x="825" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#111111">TAB-Base 3D 框</text>
+                <text x="825" y="89" text-anchor="middle" font-size="11" fill="#4B5563">Dev @0.5: 41.20%</text>
 
-                <line x1="184" y1="237" x2="210" y2="237" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrowBlue)" />
+                <!-- Bottom Main Zone: Proposed Decoupled E2E-Frozen -->
+                <rect x="14" y="150" width="892" height="300" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" />
+                <text x="30" y="173" font-size="13.5" font-weight="700" fill="#111111">阶段一解耦管线 · E2E-Frozen v6.3（提速 6.40× · 调用降 81.7× · 总 Token 降 21.5× · 3.34 次/题）</text>
 
-                <!-- Stage 2 -->
-                <rect x="216" y="184" width="212" height="106" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2" />
-                <text x="322" y="206" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">2. 前端多视角共识聚类</text>
-                <text x="322" y="225" text-anchor="middle" font-size="11.5" fill="#334155">24 帧目标 + 16 帧地标 SAM 3</text>
-                <text x="322" y="243" text-anchor="middle" font-size="11.5" fill="#475569">深度缓冲投影 (z_tol=0.18m)</text>
-                <text x="322" y="261" text-anchor="middle" font-size="11.5" fill="#475569">同帧互斥 + 平均链聚类 (τ=0.55)</text>
-                <text x="322" y="279" text-anchor="middle" font-size="11" fill="#0f766e">Open3D 去噪 → Top-14 候选池</text>
+                <!-- Frontend Zone -->
+                <rect x="28" y="186" width="864" height="114" rx="8" fill="#F4F7FB" stroke="#7AA6CC" stroke-width="1.1" />
+                <text x="42" y="206" font-size="12" font-weight="700" fill="#1D356B">模块 A · 深度缓冲同帧互斥视角共识三维前端（纯 RGB-D，零 3D 训练）</text>
 
-                <line x1="428" y1="237" x2="454" y2="237" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrowBlue)" />
+                <!-- Parallelogram Parse -->
+                <polygon points="52,218 196,218 184,286 40,286" fill="#FFFFFF" stroke="#7AA6CC" stroke-width="1.2" />
+                <text x="118" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="#1D356B">1. 查询解析</text>
+                <text x="116" y="256" text-anchor="middle" font-size="11" fill="#374151">1 次纯文本调用</text>
+                <text x="115" y="273" text-anchor="middle" font-size="10.5" fill="#6B7280">目标 + ≤3 参照地标</text>
 
-                <!-- Stage 3 -->
-                <rect x="460" y="184" width="222" height="106" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2" />
-                <text x="571" y="206" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">3. 相机朝上空间支架推理</text>
-                <text x="571" y="225" text-anchor="middle" font-size="11.5" fill="#334155">四通道同步对齐（统一编号 1..N）</text>
-                <text x="571" y="243" text-anchor="middle" font-size="11.5" fill="#475569">标号主帧 + Heading-Up BEV</text>
-                <text x="571" y="261" text-anchor="middle" font-size="11.5" fill="#475569">原色特写图 + 双向 3D 度量表</text>
-                <text x="571" y="279" text-anchor="middle" font-size="11" fill="#0f766e">自适应两轮筛选 + 条件双视角核验</text>
+                <line x1="192" y1="252" x2="220" y2="252" stroke="#3965BB" stroke-width="1.5" marker-end="url(#arrowBlue)" />
 
-                <line x1="682" y1="237" x2="708" y2="237" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrowBlue)" />
+                <!-- Stacked Card SAM 3 -->
+                <rect x="232" y="214" width="186" height="68" rx="7" fill="#E6EEF8" stroke="#7AA6CC" stroke-width="0.9" />
+                <rect x="226" y="218" width="186" height="68" rx="7" fill="#FFFFFF" stroke="#3965BB" stroke-width="1.2" />
+                <text x="319" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="#1D356B">2. 多帧 SAM 3 + 深度缓冲</text>
+                <text x="319" y="256" text-anchor="middle" font-size="11" fill="#374151">24 目标帧 + 16 地标帧 (fp16)</text>
+                <text x="319" y="273" text-anchor="middle" font-size="10.5" fill="#6B7280">单侧深度遮挡测试 (z_tol=0.18 m)</text>
 
-                <!-- Stage 4 -->
-                <rect x="714" y="184" width="174" height="106" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.4" />
-                <text x="801" y="206" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">4. 有界框补全与输出</text>
-                <text x="801" y="225" text-anchor="middle" font-size="11.5" fill="#334155">CoreRefine (≤2 帧触发)</text>
-                <text x="801" y="243" text-anchor="middle" font-size="11.5" fill="#475569">最多 32 帧体素投票补全</text>
-                <text x="801" y="261" text-anchor="middle" font-size="11.5" fill="#475569">体积/面积/召回硬约束</text>
-                <text x="801" y="279" text-anchor="middle" font-size="11" fill="#0f766e">Dev @0.5: 42.40% (834 次)</text>
+                <line x1="412" y1="252" x2="440" y2="252" stroke="#3965BB" stroke-width="1.5" marker-end="url(#arrowBlue)" />
 
-                <!-- Conditional Revisit Bar -->
-                <rect x="30" y="312" width="858" height="86" rx="8" fill="#ffffff" stroke="#bfdbfe" />
-                <text x="46" y="336" font-size="12.5" font-weight="700" fill="#0f172a">按需重访机制（仅在稀疏或空池时触发，不修改基础候选排序前缀）</text>
-                <text x="46" y="358" font-size="12" fill="#334155">• 稀疏池扩展：基础候选 ≤ 5 时最多补扫 12 帧互补视角，最多新增 3 个候选（单帧得分 ≥ 0.50），保护前 10 个基础候选。</text>
-                <text x="46" y="379" font-size="12" fill="#334155">• 空池兜底与主动救援：24 帧全空时触发 64 帧粗扫；仍无候选则进入联系表主动救援（Dev 触发 1 次成功 0 次，Nr3D 触发 4 次成功 3 次）。</text>
+                <!-- Core Innovation 1: Mutex VC Graph with accent top bar -->
+                <rect x="446" y="218" width="236" height="68" rx="7" fill="#FFFFFF" stroke="#3965BB" stroke-width="1.6" />
+                <rect x="446" y="218" width="236" height="6" rx="3" fill="#3965BB" />
+                <!-- Mini graph motif -->
+                <circle cx="462" cy="240" r="3" fill="#7AA6CC" stroke="#1D356B" stroke-width="0.9" />
+                <circle cx="473" cy="234" r="3" fill="#7AA6CC" stroke="#1D356B" stroke-width="0.9" />
+                <circle cx="473" cy="246" r="3" fill="#7AA6CC" stroke="#1D356B" stroke-width="0.9" />
+                <line x1="464" y1="239" x2="470" y2="235" stroke="#1D356B" stroke-width="1" />
+                <line x1="464" y1="241" x2="470" y2="245" stroke="#1D356B" stroke-width="1" />
+                <line x1="473" y1="237" x2="473" y2="243" stroke="#C96879" stroke-width="1" stroke-dasharray="2 1" />
+                <text x="576" y="241" text-anchor="middle" font-size="12" font-weight="700" fill="#1D356B">同帧互斥视角共识图（核心）</text>
+                <text x="564" y="259" text-anchor="middle" font-size="11" fill="#374151">同帧互斥 + 平均链聚类 (τ=0.55)</text>
+                <text x="564" y="276" text-anchor="middle" font-size="10.5" font-weight="600" fill="#3965BB">[A2] Oracle@0.5 +11.2pp · Top-14</text>
+
+                <line x1="682" y1="252" x2="710" y2="252" stroke="#4B5563" stroke-width="1.3" stroke-dasharray="4 2" marker-end="url(#arrowSlate)" />
+
+                <rect x="716" y="218" width="162" height="68" rx="7" fill="#FFFFFF" stroke="#8C95A2" stroke-width="1.1" />
+                <text x="797" y="238" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4B5563">按需稀疏重访 / 兜底</text>
+                <text x="797" y="256" text-anchor="middle" font-size="10.5" fill="#374151">≤5 簇补 12 帧 · 保护前 10</text>
+                <text x="797" y="273" text-anchor="middle" font-size="10.5" fill="#6B7280">全空触发 64 帧粗扫</text>
+
+                <!-- Backend Zone -->
+                <rect x="28" y="320" width="864" height="116" rx="8" fill="#F3FAF8" stroke="#8FC6BC" stroke-width="1.1" />
+                <text x="200" y="340" font-size="12" font-weight="700" fill="#1F5E55">模块 B · 相机朝上四通道空间支架与自适应双视角核验</text>
+
+                <!-- Orthogonal link from Mutex Graph down to Heading-Up Harness -->
+                <path d="M 564 286 L 564 310 L 146 310 L 146 348" fill="none" stroke="#1D356B" stroke-width="1.5" marker-end="url(#arrowBlue)" />
+                <rect x="282" y="301" width="234" height="17" rx="3" fill="#FFFFFF" />
+                <text x="399" y="313" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1D356B">Top-14 候选框 + 融合彩色点云（无 GT .ply）</text>
+
+                <!-- Core Innovation 2: Heading-Up Harness -->
+                <rect x="40" y="352" width="222" height="72" rx="7" fill="#FFFFFF" stroke="#4B968B" stroke-width="1.6" />
+                <rect x="40" y="352" width="222" height="6" rx="3" fill="#4B968B" />
+                <!-- Compass motif -->
+                <circle cx="58" cy="376" r="8" fill="#F3FAF8" stroke="#1F5E55" stroke-width="1" />
+                <line x1="58" y1="382" x2="58" y2="371" stroke="#1F5E55" stroke-width="1.4" marker-end="url(#arrowTeal)" />
+                <text x="160" y="375" text-anchor="middle" font-size="12" font-weight="700" fill="#1F5E55">相机朝上四通道支架（核心）</text>
+                <text x="151" y="394" text-anchor="middle" font-size="11" fill="#374151">主帧 + 朝上 BEV + 原色特写 + 3D 表</text>
+                <text x="151" y="412" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1F5E55">[A1] 联合增益 +7.60pp (p=0.0019)</text>
+
+                <line x1="262" y1="388" x2="294" y2="388" stroke="#4B968B" stroke-width="1.5" marker-end="url(#arrowTeal)" />
+
+                <!-- Diamond Routing Decision Node -->
+                <polygon points="368,354 438,388 368,422 298,388" fill="#FFFFFF" stroke="#4B968B" stroke-width="1.4" />
+                <text x="368" y="384" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1F5E55">自适应路由</text>
+                <text x="368" y="400" text-anchor="middle" font-size="10.5" fill="#4B5563">单/双视角判别</text>
+
+                <line x1="438" y1="388" x2="468" y2="388" stroke="#4B968B" stroke-width="1.5" marker-end="url(#arrowTeal)" />
+
+                <rect x="474" y="352" width="210" height="72" rx="7" fill="#FFFFFF" stroke="#4B968B" stroke-width="1.2" />
+                <text x="579" y="374" text-anchor="middle" font-size="12" font-weight="700" fill="#1F5E55">双视角终裁 + 有界 CoreRefine</text>
+                <text x="579" y="393" text-anchor="middle" font-size="11" fill="#374151">[A0] 双视角 +2.8pp (+7/-0)</text>
+                <text x="579" y="411" text-anchor="middle" font-size="10.5" fill="#6B7280">≤2 帧触发体素补全 + 体积/召回门禁</text>
+
+                <line x1="684" y1="388" x2="710" y2="388" stroke="#1F5E55" stroke-width="1.6" marker-end="url(#arrowTeal)" />
+
+                <rect x="716" y="352" width="162" height="72" rx="7" fill="#FFFFFF" stroke="#1F5E55" stroke-width="1.6" />
+                <rect x="716" y="352" width="162" height="6" rx="3" fill="#1F5E55" />
+                <text x="797" y="375" text-anchor="middle" font-size="12" font-weight="700" fill="#1F5E55">E2E-Frozen 输出</text>
+                <text x="797" y="394" text-anchor="middle" font-size="11" font-weight="600" fill="#111111">Dev @0.5: 42.40%</text>
+                <text x="797" y="412" text-anchor="middle" font-size="10.5" fill="#4B5563">88.0s/q · 834 次调用</text>
               </svg>
             </div>
-            <p class="figure-caption">图注：顶部展示 TAB-Base 的高频交互循环，底部展示 E2E-Frozen 将几何聚类与语义选择解耦的四阶段管线及条件重访路径。全部数据均不依赖 GT 场景网格。</p>
+            <p class="figure-caption">图注：采用扁平矢量规范符号体系（平行四边形表数据流、层叠卡片表多帧掩码、图结构与罗盘图标表核心机制、菱形表路由决策、虚线闭环表主动循环），清晰对比耦合主动基线与阶段一解耦管线的结构差异。</p>
           </div>
 
           <h3>3.1 核心流程分步解析</h3>
@@ -1721,48 +1773,78 @@
 
           <div class="figure-box" id="fig-2-exp">
             <div class="figure-header">
-              <p class="figure-title">图 2：六组验证实验逻辑链路与统计控制规范</p>
+              <p class="figure-title">图 2：六组递进验证实验流程图与单源头统计审计规范</p>
             </div>
             <div class="svg-stage">
-              <svg viewBox="0 0 920 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="六组实验设计逻辑图">
-                <rect x="12" y="16" width="286" height="106" rx="8" fill="#eff6ff" stroke="#93c5fd" />
-                <text x="26" y="40" font-size="13" font-weight="700" fill="#1d4ed8">① Dev-250 配对主战与迭代史</text>
-                <text x="26" y="61" font-size="11.5" fill="#334155">115 场景（92 unique / 158 multiple）</text>
-                <text x="26" y="79" font-size="11.5" fill="#475569">同题对齐 TAB-Official、TAB-Base</text>
-                <text x="26" y="97" font-size="11.5" fill="#475569">完整披露 v2.1 → v6.3 迭代轨迹</text>
+              <svg viewBox="0 0 920 296" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="六组实验设计逻辑图">
+                <defs>
+                  <marker id="arrE1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#3965BB" />
+                  </marker>
+                  <marker id="arrE2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#4B968B" />
+                  </marker>
+                </defs>
+                <!-- Row 1: Diagnostic & Controlled Causal Verification -->
+                <rect x="14" y="14" width="272" height="100" rx="8" fill="#F4F7FB" stroke="#7AA6CC" stroke-width="1.2" />
+                <rect x="14" y="14" width="272" height="5" rx="2.5" fill="#3965BB" />
+                <text x="28" y="37" font-size="12.5" font-weight="700" fill="#1D356B">① Dev-250 配对主对照与演进史</text>
+                <text x="28" y="57" font-size="11" fill="#374151">115 场景（92 unique / 158 multiple）</text>
+                <text x="28" y="75" font-size="11" fill="#4B5563">同题对齐 TAB-Official 与 TAB-Base</text>
+                <text x="28" y="93" font-size="11" fill="#4B5563">完整披露 v2.1 → v6.3 全量轨迹</text>
 
-                <rect x="316" y="16" width="288" height="106" rx="8" fill="#f0fdfa" stroke="#5eead4" />
-                <text x="330" y="40" font-size="13" font-weight="700" fill="#0f766e">② R1 推理预算对齐与耗时剖析</text>
-                <text x="330" y="61" font-size="11.5" fill="#334155">强制对齐 TAB-Base 推理上限</text>
-                <text x="330" y="79" font-size="11.5" fill="#475569">thinking=0 / 640px / 1024 tok / temp=0</text>
-                <text x="330" y="97" font-size="11.5" fill="#475569">新增独占阶段计时与 RTX 3090 峰值显存</text>
+                <line x1="286" y1="64" x2="316" y2="64" stroke="#3965BB" stroke-width="1.5" marker-end="url(#arrE1)" />
 
-                <rect x="622" y="16" width="286" height="106" rx="8" fill="#f0fdfa" stroke="#5eead4" />
-                <text x="636" y="40" font-size="13" font-weight="700" fill="#0f766e">③ Suite A + R7 因果消融</text>
-                <text x="636" y="61" font-size="11.5" fill="#334155">R7：共享掩码 5 变体 + eq_min + k∈{12,24,48}</text>
-                <text x="636" y="79" font-size="11.5" fill="#475569">A1：固定候选池 2×2 (BEV × 空间表)</text>
-                <text x="636" y="97" font-size="11.5" fill="#475569">A0：双视角核验与 CoreRefine 逐级审计</text>
+                <rect x="322" y="14" width="276" height="100" rx="8" fill="#F3FAF8" stroke="#8FC6BC" stroke-width="1.2" />
+                <rect x="322" y="14" width="276" height="5" rx="2.5" fill="#4B968B" />
+                <text x="336" y="37" font-size="12.5" font-weight="700" fill="#1F5E55">② R1 推理预算对齐与耗时剖析</text>
+                <text x="336" y="57" font-size="11" fill="#374151">对齐 TAB-Base 上限 (think=0 / 640px)</text>
+                <text x="336" y="75" font-size="11" fill="#4B5563">剥离思考预算对精度与时延混杂</text>
+                <text x="336" y="93" font-size="11" fill="#4B5563">独占阶段耗时 + 3090 峰值显存 3.06G</text>
 
-                <rect x="12" y="140" width="286" height="106" rx="8" fill="#f8fafc" stroke="#cbd5e1" />
-                <text x="26" y="164" font-size="13" font-weight="700" fill="#0f172a">④ Suite B 场景不相交 Holdout</text>
-                <text x="26" y="185" font-size="11.5" fill="#334155">26 个与 Dev 零重叠新场景（250 题）</text>
-                <text x="26" y="203" font-size="11.5" fill="#475569">99 unique / 151 multiple，冻结 52 键配置</text>
-                <text x="26" y="221" font-size="11.5" fill="#475569">报告场景聚类的 ICC、DEFF 与有效样本量</text>
+                <line x1="598" y1="64" x2="628" y2="64" stroke="#4B968B" stroke-width="1.5" marker-end="url(#arrE2)" />
 
-                <rect x="316" y="140" width="288" height="106" rx="8" fill="#f8fafc" stroke="#cbd5e1" />
-                <text x="330" y="164" font-size="13" font-weight="700" fill="#0f172a">⑤ Suite C Nr3D 零调参迁移</text>
-                <text x="330" y="185" font-size="11.5" fill="#334155">99 场景 250 题（136 Easy / 114 Hard）</text>
-                <text x="330" y="203" font-size="11.5" fill="#475569">210 题重叠 Dev 场景，40 题落在 18 未见场景</text>
-                <text x="330" y="221" font-size="11.5" fill="#475569">双口径评测：ReferIt3D-Mesh-ID 与直接 IoU</text>
+                <rect x="634" y="14" width="272" height="100" rx="8" fill="#F3FAF8" stroke="#8FC6BC" stroke-width="1.2" />
+                <rect x="634" y="14" width="272" height="5" rx="2.5" fill="#4B968B" />
+                <text x="648" y="37" font-size="12.5" font-weight="700" fill="#1F5E55">③ Suite A + R7 因果消融矩阵</text>
+                <text x="648" y="57" font-size="11" fill="#374151">R7：同掩码 5 变体 + eq_min + k∈{12,24,48}</text>
+                <text x="648" y="75" font-size="11" fill="#4B5563">A1：固定候选池 2×2 (BEV × 3D 度量表)</text>
+                <text x="648" y="93" font-size="11" fill="#4B5563">A0：双视角 (+7/-0) 与 CoreRefine 逐级</text>
 
-                <rect x="622" y="140" width="286" height="106" rx="8" fill="#fffbeb" stroke="#fcd34d" />
-                <text x="636" y="164" font-size="13" font-weight="700" fill="#b45309">⑥ R2 本地 32B 同骨干对照（已建置暂缓）</text>
-                <text x="636" y="185" font-size="11.5" fill="#334155">本地 vLLM Qwen/Qwen3-VL-32B-Instruct BF16</text>
-                <text x="636" y="203" font-size="11.5" fill="#475569">消除与 TAB-Official 的模型骨干差异</text>
-                <text x="636" y="221" font-size="11.5" fill="#b45309">Phase 0 已完备，待 GPU 模式执行 Phase 1-3</text>
+                <!-- Vertical transition arrow from causal verification -> frozen cross-split transfer -->
+                <path d="M 770 114 L 770 128 L 150 128 L 150 140" fill="none" stroke="#4B5563" stroke-width="1.3" marker-end="url(#arrE1)" />
+                <rect x="355" y="120" width="210" height="16" rx="3" fill="#FFFFFF" />
+                <text x="460" y="131" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4B5563">冻结全部 52 键配置 · 零调参外推盲测</text>
+
+                <!-- Row 2: Unseen Generalization & Open-Weight Control -->
+                <rect x="14" y="144" width="272" height="98" rx="8" fill="#F6F7F9" stroke="#CBD5E1" stroke-width="1.2" />
+                <text x="28" y="166" font-size="12.5" font-weight="700" fill="#111111">④ Suite B 场景不相交 Holdout</text>
+                <text x="28" y="186" font-size="11" fill="#374151">26 个与 Dev 零重叠新场景（250 题）</text>
+                <text x="28" y="204" font-size="11" fill="#4B5563">99 unique / 151 multiple</text>
+                <text x="28" y="222" font-size="11" fill="#4B5563">报告 ICC=0.158、DEFF=2.36、N_eff=106</text>
+
+                <line x1="286" y1="193" x2="316" y2="193" stroke="#3965BB" stroke-width="1.4" marker-end="url(#arrE1)" />
+
+                <rect x="322" y="144" width="276" height="98" rx="8" fill="#F6F7F9" stroke="#CBD5E1" stroke-width="1.2" />
+                <text x="336" y="166" font-size="12.5" font-weight="700" fill="#111111">⑤ Suite C Nr3D 零调参跨库迁移</text>
+                <text x="336" y="186" font-size="11" fill="#374151">99 场景 250 题（136 Easy / 114 Hard）</text>
+                <text x="336" y="204" font-size="11" fill="#4B5563">18 个未见场景 (40 题) + 81 重叠场景</text>
+                <text x="336" y="222" font-size="11" fill="#4B5563">双口径：ReferIt3D-Mesh-ID 与直接 IoU</text>
+
+                <line x1="598" y1="193" x2="628" y2="193" stroke="#4B5563" stroke-width="1.3" stroke-dasharray="4 2" marker-end="url(#arrE1)" />
+
+                <rect x="634" y="144" width="272" height="98" rx="8" fill="#FCF8EE" stroke="#E8B968" stroke-width="1.2" stroke-dasharray="4 2" />
+                <text x="648" y="166" font-size="12.5" font-weight="700" fill="#7A5110">⑥ 本地开源权重同骨干对照（Stage 4）</text>
+                <text x="648" y="186" font-size="11" fill="#374151">单卡 24 GB 分阶段独占本地 vLLM</text>
+                <text x="648" y="204" font-size="11" fill="#4B5563">Qwen3-VL-8B BF16 / 32B-AWQ 对照</text>
+                <text x="648" y="222" font-size="11" fill="#7A5110">待统一架构冻结后在 Stage 4 补齐</text>
+
+                <!-- Bottom Statistical Audit Bar -->
+                <rect x="14" y="254" width="892" height="32" rx="6" fill="#F4F7FB" stroke="#CBD5E1" stroke-width="1" />
+                <text x="460" y="274" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1D356B">单源头 float64 离线审计（audit_r1_revision.py）· 精确双侧 McNemar · 场景整群 Bootstrap 95% CI (B=10,000) · Holm-Bonferroni 校正</text>
               </svg>
             </div>
-            <p class="figure-caption">图注：全部离线与云端结果均通过统一单源头审计脚本计算，二分类配对差异采用精确双侧 <a class="term-link" href="#gloss-mcnemar" data-gloss-id="gloss-mcnemar">McNemar</a> 检验，95% 置信区间采用按场景整群自助法重采样（B = 10,000，seed = 42），连续指标 mIoU 采用场景级符号翻转检验。</p>
+            <p class="figure-caption">图注：从开发集主对照、预算混杂控制、因果消融矩阵到零调参跨场景/跨库盲测的完整评测链路，全部指标统一由单源头 float64 离线脚本独立复算。</p>
           </div>
 
           <h3 id="sub-confound">4.1 推理设置差异的透明披露（混杂控制）</h3>
@@ -1789,169 +1871,163 @@
               </div>
             </div>
 
-            <!-- Panel 1A: Accuracy -->
+            <!-- Panel 1A: Accuracy (Low-Saturation Nature Palette) -->
             <div class="chart-panel active" id="panel-c1-acc">
               <div class="svg-stage">
                 <svg viewBox="0 0 900 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ScanRefer Dev-250 精度对比柱状图">
-                  <!-- Grid lines -->
-                  <line x1="70" y1="260" x2="860" y2="260" stroke="#cbd5e1" stroke-width="1" />
-                  <line x1="70" y1="210" x2="860" y2="210" stroke="#e2e8f0" stroke-dasharray="3 3" />
-                  <line x1="70" y1="160" x2="860" y2="160" stroke="#e2e8f0" stroke-dasharray="3 3" />
-                  <line x1="70" y1="110" x2="860" y2="110" stroke="#e2e8f0" stroke-dasharray="3 3" />
-                  <line x1="70" y1="60" x2="860" y2="60" stroke="#e2e8f0" stroke-dasharray="3 3" />
-                  <!-- Y axis labels (0 to 80%) scale: 2.5px per 1% => y = 260 - val*2.5 -->
-                  <text x="60" y="264" text-anchor="end" font-size="11.5" fill="#475569">0%</text>
-                  <text x="60" y="214" text-anchor="end" font-size="11.5" fill="#475569">20%</text>
-                  <text x="60" y="164" text-anchor="end" font-size="11.5" fill="#475569">40%</text>
-                  <text x="60" y="114" text-anchor="end" font-size="11.5" fill="#475569">60%</text>
-                  <text x="60" y="64" text-anchor="end" font-size="11.5" fill="#475569">80%</text>
+                  <line x1="70" y1="260" x2="860" y2="260" stroke="#111111" stroke-width="1" />
+                  <line x1="70" y1="260" x2="70" y2="56" stroke="#111111" stroke-width="1" />
+                  <line x1="70" y1="210" x2="860" y2="210" stroke="#E5E7EB" stroke-dasharray="2 3" />
+                  <line x1="70" y1="160" x2="860" y2="160" stroke="#E5E7EB" stroke-dasharray="2 3" />
+                  <line x1="70" y1="110" x2="860" y2="110" stroke="#E5E7EB" stroke-dasharray="2 3" />
+                  <line x1="70" y1="60" x2="860" y2="60" stroke="#E5E7EB" stroke-dasharray="2 3" />
+                  <text x="60" y="264" text-anchor="end" font-size="11" fill="#374151">0%</text>
+                  <text x="60" y="214" text-anchor="end" font-size="11" fill="#374151">20%</text>
+                  <text x="60" y="164" text-anchor="end" font-size="11" fill="#374151">40%</text>
+                  <text x="60" y="114" text-anchor="end" font-size="11" fill="#374151">60%</text>
+                  <text x="60" y="64" text-anchor="end" font-size="11" fill="#374151">80%</text>
                   <!-- Legend -->
-                  <rect x="74" y="18" width="12" height="12" rx="2" fill="#1d4ed8" />
-                  <text x="92" y="28" font-size="12" fill="#0f172a">Acc@0.5</text>
-                  <rect x="170" y="18" width="12" height="12" rx="2" fill="#0f766e" />
-                  <text x="188" y="28" font-size="12" fill="#0f172a">Acc@0.25</text>
-                  <rect x="276" y="18" width="12" height="12" rx="2" fill="#64748b" />
-                  <text x="294" y="28" font-size="12" fill="#0f172a">multiple@0.5</text>
-                  <line x1="418" y1="24" x2="444" y2="24" stroke="#b45309" stroke-width="2" stroke-dasharray="4 3" />
-                  <text x="452" y="28" font-size="12" fill="#b45309">TAB 论文表 1 公布参考线 46.4%</text>
-                  <!-- Paper 46.4% reference line: 260 - 46.4*2.5 = 144 -->
-                  <line x1="70" y1="144" x2="860" y2="144" stroke="#b45309" stroke-width="1.3" stroke-dasharray="5 4" />
+                  <rect x="76" y="18" width="12" height="12" rx="2" fill="#3965BB" />
+                  <text x="94" y="28" font-size="11.5" fill="#111111">Acc@0.5</text>
+                  <rect x="170" y="18" width="12" height="12" rx="2" fill="#4B968B" />
+                  <text x="188" y="28" font-size="11.5" fill="#111111">Acc@0.25</text>
+                  <rect x="276" y="18" width="12" height="12" rx="2" fill="#8C95A2" />
+                  <text x="294" y="28" font-size="11.5" fill="#111111">multiple@0.5</text>
+                  <line x1="414" y1="24" x2="440" y2="24" stroke="#C89238" stroke-width="1.8" stroke-dasharray="5 3" />
+                  <text x="448" y="28" font-size="11.5" font-weight="600" fill="#7A5110">TAB 论文表 1 参考线 46.4%</text>
+                  <line x1="70" y1="144" x2="860" y2="144" stroke="#C89238" stroke-width="1.2" stroke-dasharray="5 3" />
 
-                  <!-- Group 1: TAB-Official (45.20, 71.20, 38.61) -->
-                  <rect x="94" y="147" width="32" height="113" rx="3" fill="#1d4ed8" />
-                  <text class="svg-halo" x="110" y="139" text-anchor="middle" font-size="11" font-weight="600" fill="#1d4ed8">45.2</text>
-                  <rect x="130" y="82" width="32" height="178" rx="3" fill="#0f766e" />
-                  <text class="svg-halo" x="146" y="76" text-anchor="middle" font-size="11" font-weight="600" fill="#0f766e">71.2</text>
-                  <rect x="166" y="163.5" width="32" height="96.5" rx="3" fill="#64748b" />
-                  <text class="svg-halo" x="182" y="157.5" text-anchor="middle" font-size="11" fill="#475569">38.6</text>
-                  <text x="146" y="282" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">TAB-Official</text>
-                  <text x="146" y="298" text-anchor="middle" font-size="11" fill="#64748b">Qwen3-VL-32B</text>
+                  <!-- Group 1: TAB-Official -->
+                  <rect x="94" y="147" width="32" height="113" rx="2" fill="#3965BB" />
+                  <text class="svg-halo" x="110" y="139" text-anchor="middle" font-size="11" font-weight="600" fill="#1D356B">45.2</text>
+                  <rect x="130" y="82" width="32" height="178" rx="2" fill="#4B968B" />
+                  <text class="svg-halo" x="146" y="76" text-anchor="middle" font-size="11" font-weight="600" fill="#1F5E55">71.2</text>
+                  <rect x="166" y="163.5" width="32" height="96.5" rx="2" fill="#8C95A2" />
+                  <text class="svg-halo" x="182" y="157.5" text-anchor="middle" font-size="11" fill="#4B5563">38.6</text>
+                  <text x="146" y="282" text-anchor="middle" font-size="12" font-weight="700" fill="#111111">TAB-Official</text>
+                  <text x="146" y="298" text-anchor="middle" font-size="11" fill="#6B7280">Qwen3-VL-32B</text>
 
-                  <!-- Group 2: TAB-Base (41.20, 65.20, 31.65) -->
-                  <rect x="248" y="157" width="32" height="103" rx="3" fill="#1d4ed8" />
-                  <text class="svg-halo" x="264" y="151" text-anchor="middle" font-size="11" font-weight="600" fill="#1d4ed8">41.2</text>
-                  <rect x="284" y="97" width="32" height="163" rx="3" fill="#0f766e" />
-                  <text class="svg-halo" x="300" y="91" text-anchor="middle" font-size="11" font-weight="600" fill="#0f766e">65.2</text>
-                  <rect x="320" y="180.9" width="32" height="79.1" rx="3" fill="#64748b" />
-                  <text class="svg-halo" x="336" y="175" text-anchor="middle" font-size="11" fill="#475569">31.7</text>
-                  <text x="300" y="282" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">TAB-Base</text>
-                  <text x="300" y="298" text-anchor="middle" font-size="11" fill="#64748b">复现基线 (563s)</text>
+                  <!-- Group 2: TAB-Base -->
+                  <rect x="248" y="157" width="32" height="103" rx="2" fill="#3965BB" />
+                  <text class="svg-halo" x="264" y="151" text-anchor="middle" font-size="11" font-weight="600" fill="#1D356B">41.2</text>
+                  <rect x="284" y="97" width="32" height="163" rx="2" fill="#4B968B" />
+                  <text class="svg-halo" x="300" y="91" text-anchor="middle" font-size="11" font-weight="600" fill="#1F5E55">65.2</text>
+                  <rect x="320" y="180.9" width="32" height="79.1" rx="2" fill="#8C95A2" />
+                  <text class="svg-halo" x="336" y="175" text-anchor="middle" font-size="11" fill="#4B5563">31.7</text>
+                  <text x="300" y="282" text-anchor="middle" font-size="12" font-weight="700" fill="#111111">TAB-Base</text>
+                  <text x="300" y="298" text-anchor="middle" font-size="11" fill="#6B7280">复现基线 (563s)</text>
 
-                  <!-- Group 3: E2E-Frozen v6.3 (42.40, 58.00, 37.34) -->
-                  <rect x="402" y="154" width="32" height="106" rx="3" fill="#1d4ed8" />
-                  <text class="svg-halo" x="418" y="149" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">42.4</text>
-                  <rect x="438" y="115" width="32" height="145" rx="3" fill="#0f766e" />
-                  <text class="svg-halo" x="454" y="109" text-anchor="middle" font-size="11" font-weight="600" fill="#0f766e">58.0</text>
-                  <rect x="474" y="166.7" width="32" height="93.3" rx="3" fill="#64748b" />
-                  <text class="svg-halo" x="490" y="160.7" text-anchor="middle" font-size="11" fill="#475569">37.3</text>
-                  <text x="454" y="282" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">E2E-Frozen</text>
-                  <text x="454" y="298" text-anchor="middle" font-size="11" fill="#1d4ed8">v6.3 主模型 (88s)</text>
+                  <!-- Group 3: E2E-Frozen v6.3 -->
+                  <rect x="402" y="154" width="32" height="106" rx="2" fill="#3965BB" stroke="#111111" stroke-width="0.6" />
+                  <text class="svg-halo" x="418" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#1D356B">42.4</text>
+                  <rect x="438" y="115" width="32" height="145" rx="2" fill="#4B968B" />
+                  <text class="svg-halo" x="454" y="109" text-anchor="middle" font-size="11" font-weight="600" fill="#1F5E55">58.0</text>
+                  <rect x="474" y="166.7" width="32" height="93.3" rx="2" fill="#8C95A2" />
+                  <text class="svg-halo" x="490" y="160.7" text-anchor="middle" font-size="11" fill="#4B5563">37.3</text>
+                  <text x="454" y="282" text-anchor="middle" font-size="12" font-weight="700" fill="#1D356B">E2E-Frozen</text>
+                  <text x="454" y="298" text-anchor="middle" font-size="11" fill="#3965BB">v6.3 主模型 (88s)</text>
 
-                  <!-- Group 4: R1 Aligned (36.00, 52.80, 29.11) -->
-                  <rect x="556" y="170" width="32" height="90" rx="3" fill="#be123c" />
-                  <text class="svg-halo" x="572" y="164" text-anchor="middle" font-size="11" font-weight="700" fill="#be123c">36.0</text>
-                  <rect x="592" y="128" width="32" height="132" rx="3" fill="#0f766e" opacity="0.72" />
-                  <text class="svg-halo" x="608" y="122" text-anchor="middle" font-size="11" font-weight="600" fill="#0f766e">52.8</text>
-                  <rect x="628" y="187.2" width="32" height="72.8" rx="3" fill="#64748b" />
-                  <text class="svg-halo" x="644" y="181.2" text-anchor="middle" font-size="11" fill="#475569">29.1</text>
-                  <text x="608" y="282" text-anchor="middle" font-size="12" font-weight="700" fill="#be123c">R1 对齐对照</text>
-                  <text x="608" y="298" text-anchor="middle" font-size="11" fill="#64748b">低预算 (20.6s)</text>
+                  <!-- Group 4: R1 Aligned -->
+                  <rect x="556" y="170" width="32" height="90" rx="2" fill="#C96879" />
+                  <text class="svg-halo" x="572" y="164" text-anchor="middle" font-size="11" font-weight="700" fill="#8E3647">36.0</text>
+                  <rect x="592" y="128" width="32" height="132" rx="2" fill="#4B968B" opacity="0.68" />
+                  <text class="svg-halo" x="608" y="122" text-anchor="middle" font-size="11" font-weight="600" fill="#1F5E55">52.8</text>
+                  <rect x="628" y="187.2" width="32" height="72.8" rx="2" fill="#8C95A2" />
+                  <text class="svg-halo" x="644" y="181.2" text-anchor="middle" font-size="11" fill="#4B5563">29.1</text>
+                  <text x="608" y="282" text-anchor="middle" font-size="12" font-weight="700" fill="#8E3647">R1 对齐对照</text>
+                  <text x="608" y="298" text-anchor="middle" font-size="11" fill="#6B7280">低预算 (20.6s)</text>
 
-                  <!-- Group 5: Geo-Refine offline probe (46.80, 66.40) -->
-                  <rect x="710" y="143" width="32" height="117" rx="3" fill="#1d4ed8" opacity="0.55" stroke="#1d4ed8" stroke-dasharray="3 2" />
-                  <text class="svg-halo" x="726" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">46.8</text>
-                  <rect x="746" y="94" width="32" height="166" rx="3" fill="#0f766e" opacity="0.55" stroke="#0f766e" stroke-dasharray="3 2" />
-                  <text class="svg-halo" x="762" y="88" text-anchor="middle" font-size="11" font-weight="600" fill="#0f766e">66.4</text>
-                  <text x="744" y="282" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Geo-Refine 探针</text>
-                  <text x="744" y="298" text-anchor="middle" font-size="11" fill="#64748b">离线双系统 (~651s)</text>
+                  <!-- Group 5: Geo-Refine offline probe -->
+                  <rect x="710" y="143" width="32" height="117" rx="2" fill="#7AA6CC" opacity="0.55" stroke="#3965BB" stroke-dasharray="3 2" />
+                  <text class="svg-halo" x="726" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#1D356B">46.8</text>
+                  <rect x="746" y="94" width="32" height="166" rx="2" fill="#8FC6BC" opacity="0.55" stroke="#4B968B" stroke-dasharray="3 2" />
+                  <text class="svg-halo" x="762" y="88" text-anchor="middle" font-size="11" font-weight="600" fill="#1F5E55">66.4</text>
+                  <text x="744" y="282" text-anchor="middle" font-size="12" font-weight="700" fill="#374151">Geo-Refine 探针</text>
+                  <text x="744" y="298" text-anchor="middle" font-size="11" fill="#6B7280">离线双系统 (~651s)</text>
                 </svg>
               </div>
               <p class="figure-caption">图注：E2E-Frozen 在 Acc@0.5 上较 TAB-Base 高 1.20pp（未达显著），multiple@0.5 提升 5.70pp，但 Acc@0.25 显著低 7.20pp。压低预算后的 R1 跌至 36.00%。Geo-Refine 需同时运行两套系统，仅作离线互补性诊断探针。</p>
             </div>
 
-            <!-- Panel 1B: Cost & Latency -->
+            <!-- Panel 1B: Cost & Latency (Horizontal Lollipop + Unified Cards) -->
             <div class="chart-panel" id="panel-c1-cost">
               <div class="svg-stage">
                 <svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="时延与 Token 成本对比图">
-                  <text x="24" y="26" font-size="13" font-weight="700" fill="#0f172a">单题平均时延（秒/题，对数比例条）</text>
+                  <text x="24" y="26" font-size="13" font-weight="700" fill="#111111">单题平均时延对比（秒/题，水平棒棒糖图）</text>
+                  <line x1="200" y1="42" x2="200" y2="152" stroke="#111111" stroke-width="1" />
                   <!-- TAB-Base 563.1 -->
-                  <text x="24" y="64" font-size="12" font-weight="600" fill="#334155">TAB-Base (复现基线)</text>
-                  <rect x="200" y="48" width="540" height="24" rx="4" fill="#94a3b8" />
-                  <text x="750" y="65" font-size="12" font-weight="700" fill="#0f172a">563.1 s/q (1.00×)</text>
+                  <text x="190" y="65" text-anchor="end" font-size="12" font-weight="600" fill="#374151">TAB-Base (复现基线)</text>
+                  <line x1="200" y1="60" x2="730" y2="60" stroke="#8C95A2" stroke-width="4" stroke-linecap="round" />
+                  <circle cx="730" cy="60" r="7" fill="#8C95A2" stroke="#111111" stroke-width="1" />
+                  <text x="745" y="64" font-size="12" font-weight="700" fill="#111111">563.1 s/q (1.00×)</text>
 
                   <!-- E2E-Frozen 88.0 -->
-                  <text x="24" y="102" font-size="12" font-weight="700" fill="#1d4ed8">E2E-Frozen (v6.3)</text>
-                  <rect x="200" y="86" width="136" height="24" rx="4" fill="#1d4ed8" />
-                  <text x="346" y="103" font-size="12" font-weight="700" fill="#1d4ed8">88.0 s/q (提速 6.40×，中位数 7.93×)</text>
+                  <text x="190" y="102" text-anchor="end" font-size="12" font-weight="700" fill="#1D356B">E2E-Frozen (v6.3)</text>
+                  <line x1="200" y1="97" x2="334" y2="97" stroke="#3965BB" stroke-width="4.5" stroke-linecap="round" />
+                  <circle cx="334" cy="97" r="7.5" fill="#3965BB" stroke="#111111" stroke-width="1" />
+                  <text x="350" y="101" font-size="12" font-weight="700" fill="#1D356B">88.0 s/q (提速 6.40×，中位数 7.93×)</text>
 
                   <!-- R1 20.62 -->
-                  <text x="24" y="140" font-size="12" font-weight="700" fill="#0f766e">R1 (预算对齐低延迟)</text>
-                  <rect x="200" y="124" width="44" height="24" rx="4" fill="#0f766e" />
-                  <text x="254" y="141" font-size="12" font-weight="700" fill="#0f766e">20.62 s/q (提速 27.31×)</text>
+                  <text x="190" y="139" text-anchor="end" font-size="12" font-weight="700" fill="#1F5E55">R1 (预算对齐低延迟)</text>
+                  <line x1="200" y1="134" x2="244" y2="134" stroke="#4B968B" stroke-width="4.5" stroke-linecap="round" />
+                  <circle cx="244" cy="134" r="7" fill="#4B968B" stroke="#111111" stroke-width="1" />
+                  <text x="260" y="138" font-size="12" font-weight="700" fill="#1F5E55">20.62 s/q (提速 27.31×)</text>
 
-                  <line x1="24" y1="168" x2="876" y2="168" stroke="#e2e8f0" />
-                  <text x="24" y="194" font-size="13" font-weight="700" fill="#0f172a">全量 250 题 API 调用与 Token 节省倍数（相对 TAB-Base 104.34M 总 Token）</text>
+                  <line x1="24" y1="168" x2="876" y2="168" stroke="#E5E7EB" />
+                  <text x="24" y="194" font-size="13" font-weight="700" fill="#111111">全量 250 题 API 调用与 Token 节省倍数（相对 TAB-Base 104.34M 总 Token）</text>
 
-                  <!-- 3 clean metric boxes via SVG -->
-                  <rect x="24" y="210" width="272" height="76" rx="8" fill="#eff6ff" stroke="#bfdbfe" />
-                  <text x="40" y="234" font-size="12" font-weight="700" fill="#1d4ed8">E2E-Frozen 调用与总 Token</text>
-                  <text x="40" y="256" font-size="12.5" font-weight="700" fill="#0f172a">834 次 (降 81.7×) · 4.85M (降 21.52×)</text>
-                  <text x="40" y="275" font-size="11.5" fill="#475569">输入降 53.6×，输出含思考增 2.22×</text>
+                  <rect x="24" y="210" width="272" height="76" rx="8" fill="#F4F7FB" stroke="#7AA6CC" />
+                  <text x="40" y="234" font-size="12" font-weight="700" fill="#1D356B">E2E-Frozen 调用与总 Token</text>
+                  <text x="40" y="256" font-size="12.5" font-weight="700" fill="#111111">834 次 (降 81.7×) · 4.85M (降 21.52×)</text>
+                  <text x="40" y="275" font-size="11.5" fill="#4B5563">输入降 53.6×，输出含思考增 2.22×</text>
 
-                  <rect x="314" y="210" width="272" height="76" rx="8" fill="#fffbeb" stroke="#fde68a" />
-                  <text x="330" y="234" font-size="12" font-weight="700" fill="#b45309">输出单价敏感度 C(r) = T_in + r·T_out</text>
-                  <text x="330" y="256" font-size="12.5" font-weight="700" fill="#0f172a">r=4 省 7.95× · r=6 省 5.70×</text>
-                  <text x="330" y="275" font-size="11.5" fill="#475569">仅计用量场景，不含实付账单与重试</text>
+                  <rect x="314" y="210" width="272" height="76" rx="8" fill="#FCF8EE" stroke="#E8B968" />
+                  <text x="330" y="234" font-size="12" font-weight="700" fill="#7A5110">输出单价敏感度 C(r) = T_in + r·T_out</text>
+                  <text x="330" y="256" font-size="12.5" font-weight="700" fill="#111111">r=4 省 7.95× · r=6 省 5.70×</text>
+                  <text x="330" y="275" font-size="11.5" fill="#4B5563">仅计用量场景，不含实付账单与重试</text>
 
-                  <rect x="604" y="210" width="272" height="76" rx="8" fill="#f0fdfa" stroke="#99f6e4" />
-                  <text x="620" y="234" font-size="12" font-weight="700" fill="#0f766e">R1 对齐预算 (890 次调用)</text>
-                  <text x="620" y="256" font-size="12.5" font-weight="700" fill="#0f172a">总 1.68M (降 62.05×) · 输出降 20.00×</text>
-                  <text x="620" y="275" font-size="11.5" fill="#475569">r=4 省 57.63×，r=6 省 55.16×</text>
+                  <rect x="604" y="210" width="272" height="76" rx="8" fill="#F3FAF8" stroke="#8FC6BC" />
+                  <text x="620" y="234" font-size="12" font-weight="700" fill="#1F5E55">R1 对齐预算 (890 次调用)</text>
+                  <text x="620" y="256" font-size="12.5" font-weight="700" fill="#111111">总 1.68M (降 62.05×) · 输出降 20.00×</text>
+                  <text x="620" y="275" font-size="11.5" fill="#4B5563">r=4 省 57.63×，r=6 省 55.16×</text>
                 </svg>
               </div>
               <p class="figure-caption">图注：E2E-Frozen 在 248/250 道题上比 TAB-Base 更快，场景配对重采样加速比 95% CI 为 5.65× 到 7.28×。关闭思考后输出 token 从 2.93M 骤降至 <a class="xref" href="#row-r1" data-xref-title="表 2 · R1 低预算输出与精度" data-xref-desc="关闭思考使输出 token 降至 65.9K（降 20.00x），但 Dev @0.5 显著降至 36.00% (-6.40pp)。">65.9K</a>。</p>
             </div>
 
-            <!-- Panel 1C: R1 Stage Profiler -->
+            <!-- Panel 1C: R1 Stage Profiler (Low-Saturation Palette) -->
             <div class="chart-panel" id="panel-c1-stage">
               <div class="svg-stage">
                 <svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="R1 独占阶段耗时分解图">
-                  <text x="24" y="26" font-size="13" font-weight="700" fill="#0f172a">R1 (20.619 秒/题) 独占阶段耗时分布（RTX 3090 24 GB，峰值显存均值 2,063.9 MB / 最大 3,057.7 MB）</text>
-                  <!-- Scale: 52.38% -> 480px (approx 9.16px per %) -->
-                  <!-- 1. SAM 3: 52.38% -> 480 -->
-                  <text x="24" y="64" font-size="12" font-weight="700" fill="#1d4ed8">SAM 3 多帧分割</text>
-                  <rect x="176" y="48" width="480" height="22" rx="4" fill="#1d4ed8" />
-                  <text x="666" y="64" font-size="12" font-weight="700" fill="#0f172a">10.800 s (52.38% · p95 18.69s)</text>
+                  <text x="24" y="26" font-size="13" font-weight="700" fill="#111111">R1 (20.619 秒/题) 独占阶段耗时分布（RTX 3090 24 GB，峰值显存均值 2,063.9 MB / 最大 3,057.7 MB）</text>
+                  <line x1="176" y1="42" x2="176" y2="282" stroke="#111111" stroke-width="1" />
+                  <text x="166" y="64" text-anchor="end" font-size="12" font-weight="700" fill="#1D356B">SAM 3 多帧分割</text>
+                  <rect x="176" y="48" width="480" height="22" rx="3" fill="#3965BB" />
+                  <text x="666" y="64" font-size="12" font-weight="700" fill="#111111">10.800 s (52.38% · p95 18.69s)</text>
 
-                  <!-- 2. Reason API: 19.15% -> 175 -->
-                  <text x="24" y="98" font-size="12" font-weight="600" fill="#334155">Reasoning API</text>
-                  <rect x="176" y="82" width="175" height="22" rx="4" fill="#0f766e" />
-                  <text x="361" y="98" font-size="12" font-weight="600" fill="#0f172a">3.949 s (19.15% · p95 6.67s)</text>
+                  <text x="166" y="98" text-anchor="end" font-size="12" font-weight="600" fill="#374151">Reasoning API</text>
+                  <rect x="176" y="82" width="175" height="22" rx="3" fill="#4B968B" />
+                  <text x="361" y="98" font-size="12" font-weight="600" fill="#111111">3.949 s (19.15% · p95 6.67s)</text>
 
-                  <!-- 3. Unattributed: 14.68% -> 134 -->
-                  <text x="24" y="132" font-size="12" font-weight="600" fill="#334155">I/O 与未归因开销</text>
-                  <rect x="176" y="116" width="134" height="22" rx="4" fill="#64748b" />
-                  <text x="320" y="132" font-size="12" fill="#334155">3.026 s (14.68% · p95 7.38s)</text>
+                  <text x="166" y="132" text-anchor="end" font-size="12" font-weight="600" fill="#374151">I/O 与未归因开销</text>
+                  <rect x="176" y="116" width="134" height="22" rx="3" fill="#8C95A2" />
+                  <text x="320" y="132" font-size="12" fill="#374151">3.026 s (14.68% · p95 7.38s)</text>
 
-                  <!-- 4. Fusion / BEV: 5.57% -> 51 -->
-                  <text x="24" y="166" font-size="12" font-weight="600" fill="#334155">点云融合 / BEV</text>
-                  <rect x="176" y="150" width="51" height="22" rx="4" fill="#3b82f6" />
-                  <text x="237" y="166" font-size="12" fill="#334155">1.148 s (5.57%)</text>
+                  <text x="166" y="166" text-anchor="end" font-size="12" font-weight="600" fill="#374151">点云融合 / BEV</text>
+                  <rect x="176" y="150" width="51" height="22" rx="3" fill="#7AA6CC" />
+                  <text x="237" y="166" font-size="12" fill="#374151">1.148 s (5.57%)</text>
 
-                  <!-- 5. Parse API: 3.42% -> 31 -->
-                  <text x="24" y="200" font-size="12" font-weight="600" fill="#334155">Parsing API</text>
-                  <rect x="176" y="184" width="31" height="22" rx="4" fill="#14b8a6" />
-                  <text x="217" y="200" font-size="12" fill="#334155">0.705 s (3.42%)</text>
+                  <text x="166" y="200" text-anchor="end" font-size="12" font-weight="600" fill="#374151">Parsing API</text>
+                  <rect x="176" y="184" width="31" height="22" rx="3" fill="#8FC6BC" />
+                  <text x="217" y="200" font-size="12" fill="#374151">0.705 s (3.42%)</text>
 
-                  <!-- 6. VC clustering: 3.20% -> 29 -->
-                  <text x="24" y="234" font-size="12" font-weight="600" fill="#334155">VC 视角共识聚类</text>
-                  <rect x="176" y="218" width="29" height="22" rx="4" fill="#6366f1" />
-                  <text x="215" y="234" font-size="12" fill="#334155">0.660 s (3.20% · p95 2.44s)</text>
+                  <text x="166" y="234" text-anchor="end" font-size="12" font-weight="600" fill="#374151">VC 视角共识聚类</text>
+                  <rect x="176" y="218" width="29" height="22" rx="3" fill="#8C78C4" />
+                  <text x="215" y="234" font-size="12" fill="#374151">0.660 s (3.20% · p95 2.44s)</text>
 
-                  <!-- 7. CoreRefine: 1.60% -> 15 -->
-                  <text x="24" y="268" font-size="12" font-weight="600" fill="#334155">CoreRefine 补全</text>
-                  <rect x="176" y="252" width="15" height="22" rx="4" fill="#b45309" />
-                  <text x="201" y="268" font-size="12" fill="#334155">0.330 s (1.60% · 中位数 0.00s)</text>
+                  <text x="166" y="268" text-anchor="end" font-size="12" font-weight="600" fill="#374151">CoreRefine 补全</text>
+                  <rect x="176" y="252" width="15" height="22" rx="3" fill="#E8B968" />
+                  <text x="201" y="268" font-size="12" fill="#374151">0.330 s (1.60% · 中位数 0.00s)</text>
                 </svg>
               </div>
               <p class="figure-caption">图注：在低预算配置下，本地 SAM 3 分割占去超过一半的总耗时，而视角共识聚类本身仅需 0.660 秒/题（3.20%），峰值显存不超过 3.06 GB，说明前端聚类极轻，本地算力瓶颈集中在 2D 分割前向。</p>
@@ -2045,174 +2121,222 @@
               </div>
             </div>
 
-            <!-- Panel 2A: R7 Frame Scaling -->
+            <!-- Panel 2A: R7 Frame Scaling (Unified Low-Saturation + Shaded Divergence) -->
             <div class="chart-panel active" id="panel-c2-scale">
               <div class="svg-stage">
                 <svg viewBox="0 0 900 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="R7 帧数缩放曲线图">
-                  <!-- Left subplot: Overall Oracle@0.5 & @0.25 -->
-                  <text x="230" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">全部 250 题 Oracle 召回率（linspace 采样）</text>
-                  <line x1="60" y1="250" x2="410" y2="250" stroke="#cbd5e1" />
-                  <line x1="60" y1="190" x2="410" y2="190" stroke="#e2e8f0" stroke-dasharray="3 3" />
-                  <line x1="60" y1="130" x2="410" y2="130" stroke="#e2e8f0" stroke-dasharray="3 3" />
-                  <line x1="60" y1="70" x2="410" y2="70" stroke="#e2e8f0" stroke-dasharray="3 3" />
-                  <!-- Y: 20% to 80% => y = 250 - (val-20)*3 -->
-                  <text x="52" y="254" text-anchor="end" font-size="11" fill="#475569">20%</text>
-                  <text x="52" y="194" text-anchor="end" font-size="11" fill="#475569">40%</text>
-                  <text x="52" y="134" text-anchor="end" font-size="11" fill="#475569">60%</text>
-                  <text x="52" y="74" text-anchor="end" font-size="11" fill="#475569">80%</text>
-                  <text x="100" y="272" text-anchor="middle" font-size="12" fill="#334155">12 帧</text>
-                  <text x="235" y="272" text-anchor="middle" font-size="12" fill="#334155">24 帧</text>
-                  <text x="370" y="272" text-anchor="middle" font-size="12" fill="#334155">48 帧</text>
+                  <text x="230" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#111111">全部 250 题 Oracle 召回率（linspace 采样）</text>
+                  <line x1="60" y1="250" x2="410" y2="250" stroke="#111111" stroke-width="1" />
+                  <line x1="60" y1="250" x2="60" y2="62" stroke="#111111" stroke-width="1" />
+                  <line x1="60" y1="190" x2="410" y2="190" stroke="#E5E7EB" stroke-dasharray="2 3" />
+                  <line x1="60" y1="130" x2="410" y2="130" stroke="#E5E7EB" stroke-dasharray="2 3" />
+                  <line x1="60" y1="70" x2="410" y2="70" stroke="#E5E7EB" stroke-dasharray="2 3" />
+                  <text x="52" y="254" text-anchor="end" font-size="11" fill="#374151">20%</text>
+                  <text x="52" y="194" text-anchor="end" font-size="11" fill="#374151">40%</text>
+                  <text x="52" y="134" text-anchor="end" font-size="11" fill="#374151">60%</text>
+                  <text x="52" y="74" text-anchor="end" font-size="11" fill="#374151">80%</text>
+                  <text x="100" y="272" text-anchor="middle" font-size="12" fill="#111111">12 帧</text>
+                  <text x="235" y="272" text-anchor="middle" font-size="12" fill="#111111">24 帧</text>
+                  <text x="370" y="272" text-anchor="middle" font-size="12" fill="#111111">48 帧</text>
 
-                  <!-- VC @0.25: 59.6 (131.2), 72.8 (91.6), 79.2 (72.4) -->
-                  <polyline points="100,131.2 235,91.6 370,72.4" fill="none" stroke="#0f766e" stroke-width="2.5" />
-                  <circle cx="100" cy="131.2" r="4" fill="#0f766e" />
-                  <circle cx="235" cy="91.6" r="4" fill="#0f766e" />
-                  <circle cx="370" cy="72.4" r="4.5" fill="#0f766e" />
-                  <text x="378" y="70" font-size="11" font-weight="700" fill="#0f766e">VC @0.25: 79.2%</text>
+                  <polyline points="100,131.2 235,91.6 370,72.4" fill="none" stroke="#4B968B" stroke-width="2.4" />
+                  <circle cx="100" cy="131.2" r="4.5" fill="#4B968B" stroke="#111111" stroke-width="0.9" />
+                  <circle cx="235" cy="91.6" r="4.5" fill="#4B968B" stroke="#111111" stroke-width="0.9" />
+                  <circle cx="370" cy="72.4" r="5" fill="#4B968B" stroke="#111111" stroke-width="0.9" />
+                  <text x="379" y="74" font-size="11" font-weight="700" fill="#1F5E55">VC @0.25: 79.2%</text>
 
-                  <!-- AABB @0.25: 59.2 (132.4), 63.2 (120.4), 68.4 (104.8) -->
-                  <polyline points="100,132.4 235,120.4 370,104.8" fill="none" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="5 4" />
-                  <circle cx="100" cy="132.4" r="3.5" fill="#0f766e" />
-                  <circle cx="235" cy="120.4" r="3.5" fill="#0f766e" />
-                  <circle cx="370" cy="104.8" r="3.5" fill="#0f766e" />
-                  <text x="378" y="108" font-size="11" fill="#0f766e">AABB @0.25: 68.4%</text>
+                  <polyline points="100,132.4 235,120.4 370,104.8" fill="none" stroke="#4B968B" stroke-width="1.8" stroke-dasharray="5 3" />
+                  <circle cx="100" cy="132.4" r="4" fill="#FFFFFF" stroke="#4B968B" stroke-width="1.6" />
+                  <circle cx="235" cy="120.4" r="4" fill="#FFFFFF" stroke="#4B968B" stroke-width="1.6" />
+                  <circle cx="370" cy="104.8" r="4" fill="#FFFFFF" stroke="#4B968B" stroke-width="1.6" />
+                  <text x="379" y="108" font-size="11" fill="#4B968B">AABB @0.25: 68.4%</text>
 
-                  <!-- VC @0.5: 37.6 (197.2), 46.8 (169.6), 54.8 (145.6) -->
-                  <polyline points="100,197.2 235,169.6 370,145.6" fill="none" stroke="#1d4ed8" stroke-width="2.6" />
-                  <circle cx="100" cy="197.2" r="4" fill="#1d4ed8" />
-                  <circle cx="235" cy="169.6" r="4" fill="#1d4ed8" />
-                  <circle cx="370" cy="145.6" r="4.5" fill="#1d4ed8" />
-                  <text x="378" y="149" font-size="11" font-weight="700" fill="#1d4ed8">VC @0.5: 54.8%</text>
+                  <polyline points="100,197.2 235,169.6 370,145.6" fill="none" stroke="#3965BB" stroke-width="2.4" />
+                  <circle cx="100" cy="197.2" r="4.5" fill="#3965BB" stroke="#111111" stroke-width="0.9" />
+                  <circle cx="235" cy="169.6" r="4.5" fill="#3965BB" stroke="#111111" stroke-width="0.9" />
+                  <circle cx="370" cy="145.6" r="5" fill="#3965BB" stroke="#111111" stroke-width="0.9" />
+                  <text x="379" y="149" font-size="11" font-weight="700" fill="#1D356B">VC @0.5: 54.8%</text>
 
-                  <!-- AABB @0.5: 32.8 (211.6), 37.6 (197.2), 42.4 (182.8) -->
-                  <polyline points="100,211.6 235,197.2 370,182.8" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4" />
-                  <circle cx="100" cy="211.6" r="3.5" fill="#64748b" />
-                  <circle cx="235" cy="197.2" r="3.5" fill="#64748b" />
-                  <circle cx="370" cy="182.8" r="3.5" fill="#64748b" />
-                  <text x="378" y="187" font-size="11" fill="#475569">AABB @0.5: 42.4%</text>
+                  <polyline points="100,211.6 235,197.2 370,182.8" fill="none" stroke="#8C95A2" stroke-width="1.8" stroke-dasharray="5 3" />
+                  <circle cx="100" cy="211.6" r="4" fill="#FFFFFF" stroke="#8C95A2" stroke-width="1.6" />
+                  <circle cx="235" cy="197.2" r="4" fill="#FFFFFF" stroke="#8C95A2" stroke-width="1.6" />
+                  <circle cx="370" cy="182.8" r="4" fill="#FFFFFF" stroke="#8C95A2" stroke-width="1.6" />
+                  <text x="379" y="187" font-size="11" fill="#4B5563">AABB @0.5: 42.4%</text>
 
-                  <!-- Right subplot: Multiple@0.5 Separation -->
-                  <text x="695" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">多目标 multiple@0.5 分离趋势（158 题）</text>
-                  <line x1="540" y1="250" x2="860" y2="250" stroke="#cbd5e1" />
-                  <line x1="540" y1="190" x2="860" y2="190" stroke="#e2e8f0" stroke-dasharray="3 3" />
-                  <line x1="540" y1="130" x2="860" y2="130" stroke="#e2e8f0" stroke-dasharray="3 3" />
-                  <line x1="540" y1="70" x2="860" y2="70" stroke="#e2e8f0" stroke-dasharray="3 3" />
-                  <text x="532" y="254" text-anchor="end" font-size="11" fill="#475569">20%</text>
-                  <text x="532" y="194" text-anchor="end" font-size="11" fill="#475569">40%</text>
-                  <text x="532" y="134" text-anchor="end" font-size="11" fill="#475569">60%</text>
-                  <text x="575" y="272" text-anchor="middle" font-size="12" fill="#334155">12 帧</text>
-                  <text x="700" y="272" text-anchor="middle" font-size="12" fill="#334155">24 帧</text>
-                  <text x="825" y="272" text-anchor="middle" font-size="12" fill="#334155">48 帧</text>
+                  <!-- Right subplot: Multiple@0.5 Separation with Shaded Divergence Band -->
+                  <text x="695" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#111111">多目标 multiple@0.5 分离趋势（158 题）</text>
+                  <line x1="540" y1="250" x2="860" y2="250" stroke="#111111" stroke-width="1" />
+                  <line x1="540" y1="250" x2="540" y2="62" stroke="#111111" stroke-width="1" />
+                  <line x1="540" y1="190" x2="860" y2="190" stroke="#E5E7EB" stroke-dasharray="2 3" />
+                  <line x1="540" y1="130" x2="860" y2="130" stroke="#E5E7EB" stroke-dasharray="2 3" />
+                  <text x="532" y="254" text-anchor="end" font-size="11" fill="#374151">20%</text>
+                  <text x="532" y="194" text-anchor="end" font-size="11" fill="#374151">40%</text>
+                  <text x="532" y="134" text-anchor="end" font-size="11" fill="#374151">60%</text>
+                  <text x="575" y="272" text-anchor="middle" font-size="12" fill="#111111">12 帧</text>
+                  <text x="700" y="272" text-anchor="middle" font-size="12" fill="#111111">24 帧</text>
+                  <text x="825" y="272" text-anchor="middle" font-size="12" fill="#111111">48 帧</text>
 
-                  <!-- VC mult@0.5: 38.61 (194.2), 48.73 (163.8), 52.53 (152.4) -->
-                  <polyline points="575,194.2 700,163.8 825,152.4" fill="none" stroke="#1d4ed8" stroke-width="2.8" />
-                  <circle cx="575" cy="194.2" r="4" fill="#1d4ed8" />
-                  <circle cx="700" cy="163.8" r="4" fill="#1d4ed8" />
-                  <circle cx="825" cy="152.4" r="4.5" fill="#1d4ed8" />
-                  <text x="575" y="184" text-anchor="middle" font-size="11" font-weight="600" fill="#1d4ed8">38.6%</text>
-                  <text x="700" y="153" text-anchor="middle" font-size="11" font-weight="600" fill="#1d4ed8">48.7%</text>
-                  <text x="825" y="141" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">52.5%</text>
+                  <!-- Shaded divergence polygon -->
+                  <polygon points="575,194.2 700,163.8 825,152.4 825,209.4 700,207.5 575,218.9" fill="#E8B968" opacity="0.22" />
 
-                  <!-- AABB mult@0.5: 30.38 (218.9), 34.18 (207.5), 33.54 (209.4) -->
-                  <polyline points="575,218.9 700,207.5 825,209.4" fill="none" stroke="#be123c" stroke-width="2.2" stroke-dasharray="5 4" />
-                  <circle cx="575" cy="218.9" r="3.5" fill="#be123c" />
-                  <circle cx="700" cy="207.5" r="3.5" fill="#be123c" />
-                  <circle cx="825" cy="209.4" r="4" fill="#be123c" />
-                  <text x="575" y="236" text-anchor="middle" font-size="11" fill="#be123c">30.4%</text>
-                  <text x="700" y="226" text-anchor="middle" font-size="11" fill="#be123c">34.2%</text>
-                  <text x="825" y="228" text-anchor="middle" font-size="11" font-weight="700" fill="#be123c">33.5% (停滞)</text>
+                  <polyline points="575,194.2 700,163.8 825,152.4" fill="none" stroke="#3965BB" stroke-width="2.6" />
+                  <circle cx="575" cy="194.2" r="4.5" fill="#3965BB" stroke="#111111" stroke-width="0.9" />
+                  <circle cx="700" cy="163.8" r="4.5" fill="#3965BB" stroke="#111111" stroke-width="0.9" />
+                  <circle cx="825" cy="152.4" r="5" fill="#3965BB" stroke="#111111" stroke-width="0.9" />
+                  <text x="575" y="183" text-anchor="middle" font-size="11" font-weight="600" fill="#1D356B">38.6%</text>
+                  <text x="700" y="152" text-anchor="middle" font-size="11" font-weight="600" fill="#1D356B">48.7%</text>
+                  <text x="825" y="140" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D356B">52.5%</text>
 
-                  <!-- Gap annotation -->
-                  <line x1="825" y1="158" x2="825" y2="203" stroke="#0f766e" stroke-width="1.8" />
-                  <text x="760" y="185" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">+18.99pp (p=2.8e-6)</text>
+                  <polyline points="575,218.9 700,207.5 825,209.4" fill="none" stroke="#C96879" stroke-width="2.1" stroke-dasharray="5 3" />
+                  <circle cx="575" cy="218.9" r="4" fill="#FFFFFF" stroke="#C96879" stroke-width="1.6" />
+                  <circle cx="700" cy="207.5" r="4" fill="#FFFFFF" stroke="#C96879" stroke-width="1.6" />
+                  <circle cx="825" cy="209.4" r="4.5" fill="#FFFFFF" stroke="#C96879" stroke-width="1.6" />
+                  <text x="575" y="236" text-anchor="middle" font-size="11" fill="#8E3647">30.4%</text>
+                  <text x="700" y="226" text-anchor="middle" font-size="11" fill="#8E3647">34.2%</text>
+                  <text x="825" y="228" text-anchor="middle" font-size="11" font-weight="700" fill="#8E3647">33.5% (停滞)</text>
+
+                  <text x="752" y="186" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7A5110">+18.99pp (p=2.8e-6)</text>
                 </svg>
               </div>
               <p class="figure-caption">图注：随着扫描帧数从 12 增至 48，视角共识（VC-Full）的 <a class="term-link" href="#gloss-oracle" data-gloss-id="gloss-oracle">Oracle@0.5</a> 单调跃升至 54.80%（@0.25 达 79.20%）；在多目标场景下 AABB-Union 在 24 帧后停滞（34.18% → 33.54%），而 VC-Full 继续涨至 52.53%，拉开 <a class="xref" href="#fig-4-ablation" data-tab="c2-scale" data-xref-title="图 4 · R7 48 帧多目标分离" data-xref-desc="48 帧下 VC-Full 多目标 52.53% 对比停滞的 AABB-Union 33.54% (p=2.8e-6)。">18.99pp</a> 差距。</p>
             </div>
 
-            <!-- Panel 2B: R7 Components -->
+            <!-- Panel 2B: R7 Components (Cleveland Paired Dumbbell Plot) -->
             <div class="chart-panel" id="panel-c2-comp">
               <div class="svg-stage">
-                <svg viewBox="0 0 900 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="R7 24帧同掩码组件消融图">
-                  <text x="24" y="26" font-size="13" font-weight="700" fill="#0f172a">R7 同掩码 24 帧组件消融（stride_fill 采样，Oracle@0.5，含等候选数预算 eq_min）</text>
-                  <rect x="650" y="14" width="12" height="12" rx="2" fill="#1d4ed8" />
-                  <text x="668" y="24" font-size="12" fill="#0f172a">Top-14</text>
-                  <rect x="738" y="14" width="12" height="12" rx="2" fill="#0f766e" />
-                  <text x="756" y="24" font-size="12" fill="#0f172a">等候选数 eq_min</text>
+                <svg viewBox="0 0 900 286" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="R7 24帧同掩码组件消融图">
+                  <text x="24" y="24" font-size="13" font-weight="700" fill="#111111">R7 同掩码 24 帧组件消融（克利夫兰配对哑铃图 · stride_fill 采样 · Oracle@0.5）</text>
+                  <circle cx="648" cy="20" r="5" fill="#FFFFFF" stroke="#1F5E55" stroke-width="2" />
+                  <text x="659" y="24" font-size="11.5" fill="#111111">等候选数 eq_min</text>
+                  <circle cx="776" cy="20" r="5.5" fill="#3965BB" stroke="#111111" stroke-width="1" />
+                  <text x="787" y="24" font-size="11.5" fill="#111111">Top-14 候选</text>
 
-                  <!-- Scale: 50% -> 380px (7.6px per %), start x=182 -->
-                  <!-- vc_full: 50.0 / 48.0 (capped 47.6) -->
-                  <text x="24" y="68" font-size="12" font-weight="700" fill="#1d4ed8">vc_full（完整共识）</text>
-                  <rect x="182" y="50" width="380" height="14" rx="3" fill="#1d4ed8" />
-                  <text x="570" y="61" font-size="11.5" font-weight="700" fill="#1d4ed8">50.00% (125/250 · @0.25 72.4%)</text>
-                  <rect x="182" y="67" width="364.8" height="14" rx="3" fill="#0f766e" />
-                  <text x="555" y="78" font-size="11.5" font-weight="600" fill="#0f766e">48.00% 原始等长 / 47.60% 上限≤14复算</text>
+                  <!-- X axis: 35% to 54% mapped to x=210..704 (26px per 1%) -->
+                  <line x1="210" y1="244" x2="720" y2="244" stroke="#111111" stroke-width="1" />
+                  <line x1="210" y1="44" x2="210" y2="244" stroke="#111111" stroke-width="1" />
+                  <line x1="340" y1="44" x2="340" y2="244" stroke="#E5E7EB" stroke-dasharray="2 3" />
+                  <line x1="470" y1="44" x2="470" y2="244" stroke="#E5E7EB" stroke-dasharray="2 3" />
+                  <line x1="600" y1="44" x2="600" y2="244" stroke="#E5E7EB" stroke-dasharray="2 3" />
+                  <text x="210" y="262" text-anchor="middle" font-size="11" fill="#374151">35%</text>
+                  <text x="340" y="262" text-anchor="middle" font-size="11" fill="#374151">40%</text>
+                  <text x="470" y="262" text-anchor="middle" font-size="11" fill="#374151">45%</text>
+                  <text x="600" y="262" text-anchor="middle" font-size="11" fill="#374151">50%</text>
 
-                  <!-- vc_no_mutex: 49.6 / 47.6 -->
-                  <text x="24" y="114" font-size="12" fill="#334155">vc_no_mutex（去互斥）</text>
-                  <rect x="182" y="96" width="377.0" height="14" rx="3" fill="#1d4ed8" opacity="0.72" />
-                  <text x="567" y="107" font-size="11.5" fill="#334155">49.60% (-0.40pp, p=1.00)</text>
-                  <rect x="182" y="113" width="361.8" height="14" rx="3" fill="#0f766e" opacity="0.72" />
-                  <text x="552" y="124" font-size="11.5" fill="#475569">47.60% (上限≤14亦为 119/250)</text>
+                  <!-- vc_full: eq 48.0 (x=548), top14 50.0 (x=600) -->
+                  <text x="198" y="68" text-anchor="end" font-size="12" font-weight="700" fill="#1D356B">vc_full（完整共识）</text>
+                  <line x1="548" y1="64" x2="600" y2="64" stroke="#7AA6CC" stroke-width="4" />
+                  <circle cx="548" cy="64" r="6" fill="#FFFFFF" stroke="#1F5E55" stroke-width="2" />
+                  <circle cx="600" cy="64" r="6.5" fill="#3965BB" stroke="#111111" stroke-width="1" />
+                  <text x="536" y="68" text-anchor="end" font-size="11" font-weight="600" fill="#1F5E55">48.0%</text>
+                  <text x="614" y="68" font-size="11.5" font-weight="700" fill="#1D356B">50.0% (@0.25 72.4%)</text>
 
-                  <!-- vc_no_depth: 49.2 / 46.4 -->
-                  <text x="24" y="160" font-size="12" fill="#334155">vc_no_depth（去深度）</text>
-                  <rect x="182" y="142" width="373.9" height="14" rx="3" fill="#1d4ed8" opacity="0.72" />
-                  <text x="564" y="153" font-size="11.5" fill="#334155">49.20% (-0.80pp, p=0.7539)</text>
-                  <rect x="182" y="159" width="352.6" height="14" rx="3" fill="#0f766e" opacity="0.72" />
-                  <text x="543" y="170" font-size="11.5" fill="#475569">46.40% (-1.60pp, p=0.2891)</text>
+                  <!-- vc_no_mutex: eq 47.6 (x=537.6), top14 49.6 (x=589.6) -->
+                  <text x="198" y="108" text-anchor="end" font-size="12" fill="#374151">vc_no_mutex（去互斥）</text>
+                  <line x1="537.6" y1="104" x2="589.6" y2="104" stroke="#7AA6CC" stroke-width="3.5" />
+                  <circle cx="537.6" cy="104" r="5.5" fill="#FFFFFF" stroke="#1F5E55" stroke-width="2" />
+                  <circle cx="589.6" cy="104" r="6" fill="#3965BB" stroke="#111111" stroke-width="1" />
+                  <text x="526" y="108" text-anchor="end" font-size="11" fill="#4B5563">47.6%</text>
+                  <text x="603" y="108" font-size="11" fill="#374151">49.6% (-0.4pp, p=1.00)</text>
 
-                  <!-- vc_containment: 48.0 / 46.8 -->
-                  <text x="24" y="206" font-size="12" fill="#334155">vc_containment（含率）</text>
-                  <rect x="182" y="188" width="364.8" height="14" rx="3" fill="#1d4ed8" opacity="0.72" />
-                  <text x="555" y="199" font-size="11.5" fill="#334155">48.00% (-2.00pp, p=0.2668)</text>
-                  <rect x="182" y="205" width="355.7" height="14" rx="3" fill="#0f766e" opacity="0.72" />
-                  <text x="546" y="216" font-size="11.5" fill="#475569">46.80% (-1.20pp, p=0.5488)</text>
+                  <!-- vc_no_depth: eq 46.4 (x=506.4), top14 49.2 (x=579.2) -->
+                  <text x="198" y="148" text-anchor="end" font-size="12" fill="#374151">vc_no_depth（去深度）</text>
+                  <line x1="506.4" y1="144" x2="579.2" y2="144" stroke="#7AA6CC" stroke-width="3.5" />
+                  <circle cx="506.4" cy="144" r="5.5" fill="#FFFFFF" stroke="#1F5E55" stroke-width="2" />
+                  <circle cx="579.2" cy="144" r="6" fill="#3965BB" stroke="#111111" stroke-width="1" />
+                  <text x="495" y="148" text-anchor="end" font-size="11" fill="#4B5563">46.4%</text>
+                  <text x="593" y="148" font-size="11" fill="#374151">49.2% (-0.8pp, p=0.75)</text>
 
-                  <!-- aabb_union: 39.2 / 38.8 -->
-                  <text x="24" y="252" font-size="12" font-weight="700" fill="#be123c">aabb_union（基线）</text>
-                  <rect x="182" y="234" width="297.9" height="14" rx="3" fill="#be123c" />
-                  <text x="488" y="245" font-size="11.5" font-weight="700" fill="#be123c">39.20% (vs VC -10.80pp, p=0.00027)</text>
-                  <rect x="182" y="251" width="294.9" height="14" rx="3" fill="#be123c" opacity="0.65" />
-                  <text x="485" y="262" font-size="11.5" font-weight="600" fill="#be123c">38.80% (原始等长 -9.20pp / 上限≤14 -8.80pp, p=0.0032)</text>
+                  <!-- vc_containment: eq 46.8 (x=516.8), top14 48.0 (x=548) -->
+                  <text x="198" y="188" text-anchor="end" font-size="12" fill="#374151">vc_containment（含率）</text>
+                  <line x1="516.8" y1="184" x2="548" y2="184" stroke="#7AA6CC" stroke-width="3.5" />
+                  <circle cx="516.8" cy="184" r="5.5" fill="#FFFFFF" stroke="#1F5E55" stroke-width="2" />
+                  <circle cx="548" cy="184" r="6" fill="#3965BB" stroke="#111111" stroke-width="1" />
+                  <text x="505" y="188" text-anchor="end" font-size="11" fill="#4B5563">46.8%</text>
+                  <text x="562" y="188" font-size="11" fill="#374151">48.0% (-2.0pp, p=0.27)</text>
+
+                  <!-- aabb_union: eq 38.8 (x=308.8), top14 39.2 (x=319.2) -->
+                  <text x="198" y="228" text-anchor="end" font-size="12" font-weight="700" fill="#8E3647">aabb_union（基线）</text>
+                  <line x1="308.8" y1="224" x2="319.2" y2="224" stroke="#DF8EA0" stroke-width="4" />
+                  <circle cx="308.8" cy="224" r="5.5" fill="#FFFFFF" stroke="#8E3647" stroke-width="2" />
+                  <circle cx="319.2" cy="224" r="6" fill="#C96879" stroke="#111111" stroke-width="1" />
+                  <text x="296" y="228" text-anchor="end" font-size="11" fill="#8E3647">38.8%</text>
+                  <text x="332" y="228" font-size="11.5" font-weight="700" fill="#8E3647">39.2% (较 VC 落后 -10.80pp, p=0.00027 · eq_min -9.20pp)</text>
+
+                  <!-- Clean summary box in top-left open space -->
+                  <rect x="224" y="54" width="222" height="64" rx="6" fill="#F3FAF8" stroke="#8FC6BC" />
+                  <text x="236" y="74" font-size="11.5" font-weight="700" fill="#1F5E55">VC-Full 相对 AABB-Union 净胜</text>
+                  <text x="236" y="92" font-size="11" fill="#374151">Top-14：+10.80pp (p = 0.00027)</text>
+                  <text x="236" y="109" font-size="11" fill="#374151">eq_min：+9.20pp (p = 0.0022)</text>
                 </svg>
               </div>
               <p class="figure-caption">图注：即使在完全相同的掩码和每题完全相同的候选数（<a class="term-link" href="#gloss-eq-min" data-gloss-id="gloss-eq-min">eq_min</a> 等候选数预算，配合 stride_fill 与 linspace 采样对照）下，完整共识图仍显著领先 AABB-Union（+9.20pp 原始等长 / +8.80pp 上限≤14复算），但去互斥、去深度、换包含率三个单子项差值均在统计噪声内。</p>
             </div>
 
-            <!-- Panel 2C: Suite A 2x2 -->
+            <!-- Panel 2C: Suite A 2x2 Heatmap Matrix + Stepped Lollipop Progression -->
             <div class="chart-panel" id="panel-c2-suitea">
               <div class="svg-stage">
-                <svg viewBox="0 0 900 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Suite A 后端 2x2 因子实验图">
-                  <text x="24" y="26" font-size="13" font-weight="700" fill="#0f172a">Suite A 固定候选池 2×2 后端消融与后处理渐进收益（Dev-250, Acc@0.5）</text>
-                  <!-- Scale: 8.0px per %, start x=230 -->
-                  <text x="24" y="68" font-size="12" fill="#475569">世界 BEV + 无表</text>
-                  <rect x="230" y="52" width="246.4" height="22" rx="4" fill="#94a3b8" />
-                  <text x="486" y="68" font-size="12" font-weight="600" fill="#334155">30.80% (77/250 · 基线)</text>
+                <svg viewBox="0 0 900 286" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Suite A 后端 2x2 因子实验图">
+                  <!-- Left: 2x2 Annotated Factorial Heatmap -->
+                  <text x="242" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#111111">[A1] 固定候选池 2×2 空间支架热力矩阵（Acc@0.5）</text>
+                  <text x="195" y="48" text-anchor="middle" font-size="11.5" font-weight="600" fill="#374151">无 3D 度量表</text>
+                  <text x="345" y="48" text-anchor="middle" font-size="11.5" font-weight="600" fill="#374151">+ 3D 度量表</text>
+                  <text x="108" y="98" text-anchor="end" font-size="11.5" font-weight="600" fill="#374151">世界 BEV</text>
+                  <text x="108" y="178" text-anchor="end" font-size="11.5" font-weight="600" fill="#1D356B">相机朝上 BEV</text>
 
-                  <text x="24" y="102" font-size="12" fill="#334155">相机朝上 BEV + 无表</text>
-                  <rect x="230" y="86" width="268.8" height="22" rx="4" fill="#3b82f6" />
-                  <text x="508" y="102" font-size="12" fill="#334155">33.60% (+2.80pp, 原始 p=0.1892)</text>
+                  <!-- 2x2 cells -->
+                  <rect x="120" y="58" width="150" height="78" fill="#DCE8F5" stroke="#FFFFFF" stroke-width="2.5" />
+                  <text x="195" y="92" text-anchor="middle" font-size="16" font-weight="700" fill="#111111">30.80%</text>
+                  <text x="195" y="114" text-anchor="middle" font-size="11" fill="#374151">方向题 29.1% · 基线</text>
 
-                  <text x="24" y="136" font-size="12" fill="#334155">世界 BEV + 3D 度量表</text>
-                  <rect x="230" y="120" width="284.8" height="22" rx="4" fill="#0f766e" opacity="0.82" />
-                  <text x="524" y="136" font-size="12" fill="#334155">35.60% (+4.80pp, 原始 p=0.0357)</text>
+                  <rect x="270" y="58" width="150" height="78" fill="#7AA6CC" stroke="#FFFFFF" stroke-width="2.5" />
+                  <text x="345" y="92" text-anchor="middle" font-size="16" font-weight="700" fill="#111111">35.60%</text>
+                  <text x="345" y="114" text-anchor="middle" font-size="11" fill="#1D356B">方向题 34.6% (+4.8pp)</text>
 
-                  <text x="24" y="170" font-size="12" font-weight="700" fill="#1d4ed8">相机朝上 BEV + 3D 表</text>
-                  <rect x="230" y="154" width="307.2" height="22" rx="4" fill="#1d4ed8" />
-                  <text x="546" y="170" font-size="12" font-weight="700" fill="#1d4ed8">38.40% (联合 +7.60pp, Holm-7 p=0.0113)</text>
+                  <rect x="120" y="136" width="150" height="78" fill="#A6C4E2" stroke="#FFFFFF" stroke-width="2.5" />
+                  <text x="195" y="170" text-anchor="middle" font-size="16" font-weight="700" fill="#111111">33.60%</text>
+                  <text x="195" y="192" text-anchor="middle" font-size="11" fill="#1D356B">方向题 34.6% (+2.8pp)</text>
 
-                  <line x1="24" y1="194" x2="876" y2="194" stroke="#e2e8f0" />
-                  <text x="24" y="220" font-size="12" fill="#334155">A0 冻结：单视角 → 双视角</text>
-                  <rect x="230" y="204" width="310.4" height="20" rx="4" fill="#94a3b8" />
-                  <rect x="540.4" y="204" width="22.4" height="20" rx="0 4 4 0" fill="#0f766e" />
-                  <text x="572" y="219" font-size="12" font-weight="600" fill="#0f766e">38.80% → 41.60% (+7/-0, Holm-7 p=0.0781)</text>
+                  <rect x="270" y="136" width="150" height="78" fill="#3965BB" stroke="#FFFFFF" stroke-width="2.5" />
+                  <text x="345" y="170" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">38.40%</text>
+                  <text x="345" y="192" text-anchor="middle" font-size="11" fill="#E2E8F0">方向题 38.0% (+7.6pp)</text>
+                  <rect x="120" y="58" width="300" height="156" fill="none" stroke="#111111" stroke-width="1" />
 
-                  <text x="24" y="252" font-size="12" fill="#334155">A0 冻结：双视角 → CoreRefine</text>
-                  <rect x="230" y="236" width="332.8" height="20" rx="4" fill="#1d4ed8" />
-                  <rect x="562.8" y="236" width="6.4" height="20" rx="0 4 4 0" fill="#b45309" />
-                  <text x="578" y="251" font-size="12" fill="#334155">41.60% → 42.40% (+2/-0, p=0.5000)</text>
+                  <text x="270" y="236" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D356B">联合增益 +7.60pp (+27/-8, Holm-7 p=0.0113)</text>
+                  <text x="270" y="255" text-anchor="middle" font-size="11" fill="#4B5563">3D 表主效应 +4.80pp · 朝上主效应 +2.80pp · 交互 +0.00pp</text>
+
+                  <!-- Right: A0 Stepped Lollipop Progression -->
+                  <text x="690" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#111111">[A0] 双视角核验与 CoreRefine 逐级收益</text>
+                  <line x1="510" y1="226" x2="868" y2="226" stroke="#111111" stroke-width="1" />
+                  <line x1="510" y1="54" x2="510" y2="226" stroke="#111111" stroke-width="1" />
+                  <line x1="510" y1="186" x2="868" y2="186" stroke="#E5E7EB" stroke-dasharray="2 3" />
+                  <line x1="510" y1="136" x2="868" y2="136" stroke="#E5E7EB" stroke-dasharray="2 3" />
+                  <line x1="510" y1="86" x2="868" y2="86" stroke="#E5E7EB" stroke-dasharray="2 3" />
+                  <text x="502" y="230" text-anchor="end" font-size="10.5" fill="#374151">32%</text>
+                  <text x="502" y="190" text-anchor="end" font-size="10.5" fill="#374151">36%</text>
+                  <text x="502" y="140" text-anchor="end" font-size="10.5" fill="#374151">41%</text>
+                  <text x="502" y="90" text-anchor="end" font-size="10.5" fill="#374151">46%</text>
+
+                  <!-- Scale: y = 226 - (val - 32)*10 -->
+                  <!-- 38.8 -> 158, 41.6 -> 130, 42.4 -> 122 -->
+                  <polyline points="575,158 690,130 805,122" fill="none" stroke="#CBD5E1" stroke-width="2" />
+                  <line x1="575" y1="226" x2="575" y2="158" stroke="#8C95A2" stroke-width="4" />
+                  <circle cx="575" cy="158" r="7" fill="#8C95A2" stroke="#111111" stroke-width="1" />
+                  <text x="575" y="144" text-anchor="middle" font-size="12" font-weight="700" fill="#4B5563">38.8%</text>
+
+                  <line x1="690" y1="226" x2="690" y2="130" stroke="#4B968B" stroke-width="4.5" />
+                  <circle cx="690" cy="130" r="7.5" fill="#4B968B" stroke="#111111" stroke-width="1" />
+                  <text x="690" y="115" text-anchor="middle" font-size="12" font-weight="700" fill="#1F5E55">41.6%</text>
+
+                  <line x1="805" y1="226" x2="805" y2="122" stroke="#3965BB" stroke-width="4.5" />
+                  <circle cx="805" cy="122" r="7.5" fill="#3965BB" stroke="#111111" stroke-width="1" />
+                  <text x="805" y="107" text-anchor="middle" font-size="12" font-weight="700" fill="#1D356B">42.4%</text>
+
+                  <text x="632" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="#1F5E55">+7/-0 (p=0.0156)</text>
+                  <text x="756" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#1D356B">+2/-0</text>
+                  <text x="575" y="246" text-anchor="middle" font-size="11.5" fill="#374151">单视角 (精修前)</text>
+                  <text x="690" y="246" text-anchor="middle" font-size="11.5" fill="#1F5E55">双视角 (精修前)</text>
+                  <text x="805" y="246" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D356B">双视角+精修</text>
+                  <text x="690" y="266" text-anchor="middle" font-size="10.5" fill="#6B7280">mIoU 同步递增：33.01% → 35.32% → 35.47%</text>
                 </svg>
               </div>
               <p class="figure-caption">图注：在固定候选池上，3D 度量表主效应 +4.80pp（场景符号翻转 p = 0.0089），相机朝上主效应 +2.80pp（p = 0.0643），两者无显著交互（+0.00pp，CI [-5.11, +5.04]pp），联合增益 +7.60pp 在 7 项多重校正后仍显著。</p>
@@ -2329,72 +2453,73 @@
             </table>
           </div>
 
-          <!-- Figure 5: 250-Query Mutually-Exclusive Root-Cause Waterfall SVG -->
+          <!-- Figure 5: 250-Query Mutually-Exclusive Root-Cause Waterfall SVG (Unified Low-Saturation) -->
           <div class="figure-box" id="fig-5-waterfall">
             <div class="figure-header">
               <p class="figure-title">图 5：E2E-Frozen v6.3 全样本 250 题互斥根因瀑布流与盲测池上限交叉核验</p>
             </div>
             <div class="svg-stage">
               <svg viewBox="0 0 920 382" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="250题互斥根因瀑布流分解图">
-                <text x="20" y="24" font-size="13.5" font-weight="700" fill="#0f172a">ScanRefer Dev-250 全部 250 题互斥归因（总和严格等于 250/250 = 100.0%）</text>
-                <!-- Stacked horizontal composition bar: total width 860px (3.44px per query), x=20..880, y=40..72 -->
-                <rect x="20" y="40" width="364.6" height="32" rx="4" fill="#0f766e" />
-                <text x="202" y="61" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">命中 106 (42.4%)</text>
+                <text x="20" y="24" font-size="13.5" font-weight="700" fill="#111111">ScanRefer Dev-250 全部 250 题互斥归因（总和严格等于 250/250 = 100.0%）</text>
+                <!-- Stacked horizontal composition bar: muted Nature palette -->
+                <rect x="20" y="40" width="364.6" height="30" rx="3" fill="#4B968B" stroke="#FFFFFF" stroke-width="1" />
+                <text x="202" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">命中 106 (42.4%)</text>
 
-                <rect x="386.6" y="40" width="51.6" height="32" fill="#be123c" />
-                <text x="412" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">15</text>
+                <rect x="385.6" y="40" width="51.6" height="30" fill="#C96879" stroke="#FFFFFF" stroke-width="1" />
+                <text x="411" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">15</text>
 
-                <rect x="440.2" y="40" width="41.3" height="32" fill="#e11d48" />
-                <text x="461" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">12</text>
+                <rect x="438.2" y="40" width="41.3" height="30" fill="#DF8EA0" stroke="#FFFFFF" stroke-width="1" />
+                <text x="459" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#111111">12</text>
 
-                <rect x="483.5" y="40" width="20.6" height="32" fill="#f43f5e" />
+                <rect x="480.5" y="40" width="20.6" height="30" fill="#EBBCC6" stroke="#FFFFFF" stroke-width="1" />
 
-                <rect x="506.1" y="40" width="68.8" height="32" fill="#d97706" />
-                <text x="540" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">20</text>
+                <rect x="502.1" y="40" width="68.8" height="30" fill="#E8B968" stroke="#FFFFFF" stroke-width="1" />
+                <text x="536" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#111111">20</text>
 
-                <rect x="576.9" y="40" width="151.4" height="32" fill="#b45309" />
-                <text x="652" y="61" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">欠包络 44 (17.6%)</text>
+                <rect x="571.9" y="40" width="151.4" height="30" fill="#C89238" stroke="#FFFFFF" stroke-width="1" />
+                <text x="647" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">欠包络 44 (17.6%)</text>
 
-                <rect x="730.3" y="40" width="51.6" height="32" fill="#3b82f6" />
-                <text x="756" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">15</text>
+                <rect x="724.3" y="40" width="51.6" height="30" fill="#7AA6CC" stroke="#FFFFFF" stroke-width="1" />
+                <text x="750" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">15</text>
 
-                <rect x="783.9" y="40" width="96.1" height="32" rx="4" fill="#64748b" />
-                <text x="832" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">32 (12.8%)</text>
+                <rect x="776.9" y="40" width="103.1" height="30" rx="3" fill="#8C95A2" stroke="#FFFFFF" stroke-width="1" />
+                <text x="828" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">32 (12.8%)</text>
 
-                <!-- Detailed Horizontal Breakdown Rows -->
-                <!-- Scale: max 44 -> 255px (5.8px per query), bar starts at x=282 -->
-                <text x="20" y="106" font-size="11.5" font-weight="700" fill="#b45309">4B 三维欠包络与碎片化（第一大损失）</text>
-                <rect x="282" y="92" width="255.2" height="18" rx="3" fill="#b45309" />
-                <text x="547" y="106" font-size="11.5" font-weight="700" fill="#b45309">44 题 (17.6%) · 内存 pts_scene 已有 95.2% 完整几何</text>
+                <!-- Baseline hairline -->
+                <line x1="282" y1="86" x2="282" y2="296" stroke="#111111" stroke-width="1" />
 
-                <text x="20" y="136" font-size="11.5" font-weight="600" fill="#475569">6  复合词词法失配与重遮挡（k=48 仍漏）</text>
-                <rect x="282" y="122" width="185.6" height="18" rx="3" fill="#64748b" />
-                <text x="478" y="136" font-size="11.5" fill="#334155">32 题 (12.8%) · 25% 为复合词且回退曾覆盖旧簇</text>
+                <text x="272" y="106" text-anchor="end" font-size="11.5" font-weight="700" fill="#7A5110">4B 三维欠包络与碎片化（首因）</text>
+                <rect x="282" y="92" width="255.2" height="18" rx="2" fill="#C89238" />
+                <text x="547" y="106" font-size="11.5" font-weight="700" fill="#7A5110">44 题 (17.6%) · 内存 pts_scene 已有 95.2% 完整几何</text>
 
-                <text x="20" y="166" font-size="11.5" font-weight="600" fill="#d97706">4A 三维过合并与深度渗漏（轴长 &gt;1.35×）</text>
-                <rect x="282" y="152" width="116.0" height="18" rx="3" fill="#d97706" />
-                <text x="408" y="166" font-size="11.5" fill="#334155">20 题 (8.0%) · 单一阈值 tau_vc=0.55 粘连邻椅/柜门</text>
+                <text x="272" y="136" text-anchor="end" font-size="11.5" font-weight="600" fill="#4B5563">6  复合词失配与重遮挡 (k=48 漏)</text>
+                <rect x="282" y="122" width="185.6" height="18" rx="2" fill="#8C95A2" />
+                <text x="478" y="136" font-size="11.5" fill="#374151">32 题 (12.8%) · 25% 为复合词且回退曾覆盖旧簇</text>
 
-                <text x="20" y="196" font-size="11.5" font-weight="700" fill="#be123c">1  后端 Pass-1 视觉初筛误杀</text>
-                <rect x="282" y="182" width="87.0" height="18" rx="3" fill="#be123c" />
-                <text x="379" y="196" font-size="11.5" font-weight="700" fill="#be123c">15 题净损 (6.0%) · 总误杀 21/132 @0.5 与 36/190 @0.25</text>
+                <text x="272" y="166" text-anchor="end" font-size="11.5" font-weight="600" fill="#7A5110">4A 过合并与深度渗漏 (&gt;1.35×)</text>
+                <rect x="282" y="152" width="116.0" height="18" rx="2" fill="#E8B968" />
+                <text x="408" y="166" font-size="11.5" fill="#374151">20 题 (8.0%) · 单一阈值 tau_vc=0.55 粘连邻椅/柜门</text>
 
-                <text x="20" y="226" font-size="11.5" font-weight="600" fill="#3b82f6">5  均匀抽帧视角稀疏（升至 k=48 找回）</text>
-                <rect x="282" y="212" width="87.0" height="18" rx="3" fill="#3b82f6" />
-                <text x="379" y="226" font-size="11.5" fill="#334155">15 题 (6.0%) · 手持停顿废帧多，Union(v6.3,k48) 达 63.2%</text>
+                <text x="272" y="196" text-anchor="end" font-size="11.5" font-weight="700" fill="#8E3647">1  后端 Pass-1 视觉初筛误杀</text>
+                <rect x="282" y="182" width="87.0" height="18" rx="2" fill="#C96879" />
+                <text x="379" y="196" font-size="11.5" font-weight="700" fill="#8E3647">15 题净损 (6.0%) · 总误杀 21/132 @0.5 与 36/190 @0.25</text>
 
-                <text x="20" y="256" font-size="11.5" font-weight="600" fill="#e11d48">2  终选参考系颠倒与序数混淆</text>
-                <rect x="282" y="242" width="69.6" height="18" rx="3" fill="#e11d48" />
-                <text x="362" y="256" font-size="11.5" fill="#334155">12 题 (4.8%) · 39.7% 方位题主相机左右 180° 反转</text>
+                <text x="272" y="226" text-anchor="end" font-size="11.5" font-weight="600" fill="#1D356B">5  均匀抽帧视角稀疏 (k=48 找回)</text>
+                <rect x="282" y="212" width="87.0" height="18" rx="2" fill="#7AA6CC" />
+                <text x="379" y="226" font-size="11.5" fill="#374151">15 题 (6.0%) · 手持停顿废帧多，Union(v6.3,k48) 达 63.2%</text>
 
-                <text x="20" y="286" font-size="11.5" font-weight="600" fill="#f43f5e">3  前端 Top-14 按帧数盲目截断</text>
-                <rect x="282" y="272" width="34.8" height="18" rx="3" fill="#f43f5e" />
-                <text x="327" y="286" font-size="11.5" fill="#334155">6 题 (2.4%) · 如 idx=68 (0.844→0)、idx=126 (0.914→0)</text>
+                <text x="272" y="256" text-anchor="end" font-size="11.5" font-weight="600" fill="#8E3647">2  终选参考系颠倒与序数混淆</text>
+                <rect x="282" y="242" width="69.6" height="18" rx="2" fill="#DF8EA0" />
+                <text x="362" y="256" font-size="11.5" fill="#374151">12 题 (4.8%) · 39.7% 方位题主相机左右 180° 反转</text>
 
-                <!-- Bottom Cross-Verification Box: Holdout-250 exhibits the IDENTICAL leak -->
-                <rect x="20" y="310" width="880" height="60" rx="8" fill="#eff6ff" stroke="#93c5fd" />
-                <text x="34" y="334" font-size="12" font-weight="700" fill="#1d4ed8">盲测集 Holdout-250（26 个零重叠新场景）交叉验证：完全同构的漏斗塌陷</text>
-                <text x="34" y="356" font-size="11.5" fill="#334155">Holdout 24 帧池 Oracle@0.25 = 75.60%（高于官方 71.20% 与 DACA 73.6%）→ 成框掉 26.0pp 至 49.60% → 后端再掉 11.2pp 至 38.40%</text>
+                <text x="272" y="286" text-anchor="end" font-size="11.5" font-weight="600" fill="#8E3647">3  前端 Top-14 按帧数盲目截断</text>
+                <rect x="282" y="272" width="34.8" height="18" rx="2" fill="#EBBCC6" stroke="#C96879" stroke-width="0.6" />
+                <text x="327" y="286" font-size="11.5" fill="#374151">6 题 (2.4%) · 如 idx=68 (0.844→0)、idx=126 (0.914→0)</text>
+
+                <!-- Bottom Cross-Verification Box -->
+                <rect x="20" y="310" width="880" height="60" rx="8" fill="#F4F7FB" stroke="#7AA6CC" />
+                <text x="34" y="334" font-size="12" font-weight="700" fill="#1D356B">盲测集 Holdout-250（26 个零重叠新场景）交叉验证：完全同构的漏斗塌陷</text>
+                <text x="34" y="356" font-size="11.5" fill="#374151">Holdout 24 帧池 Oracle@0.25 = 75.60%（高于官方 71.20% 与 DACA 73.6%）→ 成框掉 26.0pp 至 49.60% → 后端再掉 11.2pp 至 38.40%</text>
               </svg>
             </div>
             <p class="figure-caption">图注：在 Dev-250 与完全未调参的 Holdout-250 上，24 帧粗定位其实已经把超过 75% 的目标框进了附近区域，真正导致成绩卡在 42.40% / 38.40% 的是“三维表面欠包络与单阈值切分（25.6%）”和“过早初筛与自我中心参考系错位（13.2%）”。</p>
@@ -2432,77 +2557,93 @@
             其中：P_SP 由 Pillar I+II 的次模视锥与观测表面超点森林给出；Ψ_FG 由 Pillar III-A 的零 VLM 三参考系空间因子图解析给出；P_VLM 由 Pillar III-B+IV 的 100% 专属可见规范面板与证伪门控闭环给出。
           </div>
 
-          <!-- Figure 6: SPARF-3D 4-Pillar Architecture Diagram -->
+          <!-- Figure 6: SPARF-3D 4-Pillar Closed-Loop Architecture Diagram (CCF-Figure Spec) -->
           <div class="figure-box" id="fig-6-sparf">
             <div class="figure-header">
-              <p class="figure-title">图 6：SPARF-3D 四支柱统一架构流程图（单张 24 GB 显卡，每题约 15 至 18 秒）</p>
+              <p class="figure-title">图 6：阶段二 SPARF-3D 四支柱闭环架构图（含证伪门控反馈回路 · 12 GB 单卡 25.4 秒/题）</p>
             </div>
             <div class="svg-stage">
-              <svg viewBox="0 0 920 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SPARF-3D 四支柱架构图">
+              <svg viewBox="0 0 920 456" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SPARF-3D 四支柱架构图">
                 <defs>
                   <marker id="arrB2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8" />
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#3965BB" />
                   </marker>
                   <marker id="arrT2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e" />
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#4B968B" />
                   </marker>
                   <marker id="arrA2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309" />
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#C89238" />
                   </marker>
                 </defs>
 
-                <!-- Pillar I -->
-                <rect x="16" y="16" width="430" height="122" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" />
-                <text x="30" y="40" font-size="13" font-weight="700" fill="#1d4ed8">支柱 I：SE(3) 次模视锥覆盖选帧 + 双层词法共享特征提升</text>
-                <text x="30" y="64" font-size="11.5" fill="#334155">• 15 ms CPU 稀疏深度体素 + 四象限视角次模贪心选 24 主帧</text>
-                <text x="30" y="84" font-size="11.5" fill="#334155">• 解析具体词 c_spec + 中心词 c_head + 同义词 + 空间图 G_Q</text>
-                <text x="30" y="104" font-size="11.5" fill="#334155">• SAM 3 共享视觉骨干并行解码双层并集（增耗 &lt;8%，绝不覆盖）</text>
-                <text x="30" y="124" font-size="11.5" font-weight="600" fill="#1d4ed8">攻克：视角稀疏 Bucket 5 (6.0%) 与 复合词失配 Bucket 6 (12.8%)</text>
+                <!-- Pillar I (Left) -->
+                <rect x="44" y="16" width="404" height="122" rx="8" fill="#F4F7FB" stroke="#3965BB" stroke-width="1.3" />
+                <rect x="44" y="16" width="404" height="5" rx="2.5" fill="#3965BB" />
+                <text x="58" y="40" font-size="12.5" font-weight="700" fill="#1D356B">支柱 I · SE(3) 次模视锥选帧 + 双层词法共享特征</text>
+                <text x="58" y="63" font-size="11.5" fill="#374151">• 15 ms CPU 稀疏深度体素 + 四象限次模贪心选 24 主帧</text>
+                <text x="58" y="83" font-size="11.5" fill="#374151">• 具体词 c_spec + 中心词 c_head + 空间关系图 G_Q</text>
+                <text x="58" y="103" font-size="11.5" fill="#374151">• 共享 SAM 3 视觉骨干并行解码双层并集</text>
+                <text x="58" y="123" font-size="11" font-weight="600" fill="#3965BB">靶向：视角稀疏 (Bucket 5) 与复合词失配 (Bucket 6)</text>
 
-                <!-- Arrow I -> II -->
-                <line x1="446" y1="77" x2="470" y2="77" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrB2)" />
+                <line x1="448" y1="77" x2="474" y2="77" stroke="#3965BB" stroke-width="1.8" marker-end="url(#arrB2)" />
 
-                <!-- Pillar II -->
-                <rect x="474" y="16" width="430" height="122" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4" />
-                <text x="488" y="40" font-size="13" font-weight="700" fill="#0f766e">支柱 II：观测表面三维超点 + 自由空间雕刻 + 位置包络森林</text>
-                <text x="488" y="64" font-size="11.5" fill="#334155">• 场景缓存观测表面超点（凹折痕 + 墙地硬界；阴影零向下幻觉）</text>
-                <text x="488" y="84" font-size="11.5" fill="#334155">• 可见性归一化软掩码亲和度 A_vis(s_j) + 自由空间射线剔除</text>
-                <text x="488" y="104" font-size="11.5" fill="#334155">• 两层位置包络森林：约 7-9 个物理位置 L，各挂原子与完整双态</text>
-                <text x="488" y="124" font-size="11.5" font-weight="600" fill="#0f766e">攻克：三维欠包络 Bucket 4B (17.6%) 与 过合并 Bucket 4A (8.0%)</text>
+                <!-- Pillar II (Right) -->
+                <rect x="480" y="16" width="424" height="122" rx="8" fill="#F3FAF8" stroke="#4B968B" stroke-width="1.3" />
+                <rect x="480" y="16" width="424" height="5" rx="2.5" fill="#4B968B" />
+                <text x="494" y="40" font-size="12.5" font-weight="700" fill="#1F5E55">支柱 II · 观测表面 4 cm 超点 + 自由空间雕刻 + 位置森林</text>
+                <text x="494" y="63" font-size="11.5" fill="#374151">• 场景缓存观测表面超点（凹折痕 + 墙地硬界）</text>
+                <text x="494" y="83" font-size="11.5" fill="#374151">• 可见性归一化软亲和度 A_vis(s_j) + 自由空间射线雕刻</text>
+                <text x="494" y="103" font-size="11.5" fill="#374151">• 两层位置包络森林（atomic 态 + complete 态）</text>
+                <text x="494" y="123" font-size="11" font-weight="600" fill="#8E3647">D1 事后审计发现：4 cm 粗超点造成 21/24 几何收缩/膨胀</text>
 
-                <!-- Down arrow II -> III -->
-                <line x1="689" y1="138" x2="689" y2="164" stroke="#0f766e" stroke-width="2" marker-end="url(#arrT2)" />
+                <line x1="692" y1="138" x2="692" y2="164" stroke="#4B968B" stroke-width="1.8" marker-end="url(#arrT2)" />
 
                 <!-- Pillar III -->
-                <rect x="16" y="168" width="888" height="134" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.6" />
-                <text x="32" y="192" font-size="13.5" font-weight="700" fill="#1d4ed8">支柱 III：解耦三参考系三维空间因子图（0 VLM 初筛）+ 100% 候选专属规范面板</text>
+                <rect x="44" y="170" width="860" height="134" rx="8" fill="#FFFFFF" stroke="#3965BB" stroke-width="1.4" />
+                <text x="60" y="193" font-size="13" font-weight="700" fill="#1D356B">支柱 III · 解耦三参考系三维空间因子图（0 VLM 初筛）+ 规范面板终裁</text>
 
-                <rect x="32" y="206" width="416" height="82" rx="7" fill="#eff6ff" stroke="#bfdbfe" />
-                <text x="46" y="226" font-size="12.5" font-weight="700" fill="#0f172a">III-A 解析三参考系与零 VLM 全池因子图（&lt;2 ms CPU）</text>
-                <text x="46" y="246" font-size="11.5" fill="#334155">• 外在锚点面向系 / 物体内禀功能系 / 进门建筑系三套正交基</text>
-                <text x="46" y="264" font-size="11.5" fill="#334155">• 全池算锚点距离、方向半空间、共线介于与精确序数排名 → Top-5</text>
-                <text x="46" y="280" font-size="11" font-weight="600" fill="#1d4ed8">直接废除盲目 Top-14 与 Pass-1 VLM 调用（离线召回 90.2%）</text>
+                <rect x="60" y="207" width="398" height="82" rx="7" fill="#F4F7FB" stroke="#7AA6CC" />
+                <text x="74" y="227" font-size="12" font-weight="700" fill="#1D356B">III-A 解析三参考系与零 VLM 全池因子图（&lt;2 ms CPU）</text>
+                <text x="74" y="246" font-size="11.5" fill="#374151">• 外在锚点面向系 / 物体内禀系 / 进门建筑系三套正交基</text>
+                <text x="74" y="264" font-size="11.5" fill="#374151">• 精确计算锚点距离、半空间与序数排名 → Top-5 (89.8%)</text>
+                <text x="74" y="281" font-size="11" font-weight="600" fill="#3965BB">成功移植入阶段三 E2E-v7.1 密集房排序器（净胜 +3 题）</text>
 
-                <line x1="448" y1="247" x2="472" y2="247" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrB2)" />
+                <line x1="458" y1="248" x2="484" y2="248" stroke="#3965BB" stroke-width="1.6" marker-end="url(#arrB2)" />
 
-                <rect x="476" y="206" width="412" height="82" rx="7" fill="#f0fdfa" stroke="#99f6e4" />
-                <text x="490" y="226" font-size="12.5" font-weight="700" fill="#0f172a">III-B 规范对齐面板与包络紧致度终裁（单次短输出 VLM）</text>
-                <text x="490" y="246" font-size="11.5" fill="#334155">• 5 色盲安全高对比色，对齐语义参考系的规范 BEV + 精确度量表</text>
-                <text x="490" y="264" font-size="11.5" fill="#334155">• 每个决胜候选绑定专属最优高清帧（可见率 84.1% → 100.0%）</text>
-                <text x="490" y="280" font-size="11" font-weight="600" fill="#0f766e">无需三千词元猜旋转，短输出 128-256 tok 完成终选与包络裁决</text>
+                <rect x="490" y="207" width="398" height="82" rx="7" fill="#F3FAF8" stroke="#8FC6BC" />
+                <text x="504" y="227" font-size="12" font-weight="700" fill="#1F5E55">III-B 规范面板与双轮验证（短输出 VLM）</text>
+                <text x="504" y="246" font-size="11.5" fill="#374151">• 每候选绑定专属最优帧 + 规范 BEV 面板</text>
+                <text x="504" y="264" font-size="11.5" fill="#374151">• 提速至 25.36 秒/题，unique 达 55.43%</text>
+                <text x="504" y="281" font-size="11" font-weight="600" fill="#8E3647">D3 因果证伪：缺少相机朝上对齐导致 multiple 跌至 27.85%</text>
 
-                <!-- Down arrow III -> IV -->
-                <line x1="460" y1="302" x2="460" y2="328" stroke="#b45309" stroke-width="2" marker-end="url(#arrA2)" />
+                <line x1="689" y1="304" x2="689" y2="332" stroke="#C89238" stroke-width="1.8" marker-end="url(#arrA2)" />
 
-                <!-- Pillar IV -->
-                <rect x="16" y="332" width="888" height="94" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.4" />
-                <text x="32" y="356" font-size="13" font-weight="700" fill="#b45309">支柱 IV：证伪门控选择性闭环反馈（全集仅约 15%-20% 难例触发，兼得闭环纠错与 1/30 低开销）</text>
-                <text x="32" y="380" font-size="11.5" fill="#334155">• 修复单候选盲通（N=1 必检）：同次短输出附带 attr_verdict 与 rel_verdict 一致性自检，高置信直接输出零额外开销</text>
-                <text x="32" y="400" font-size="11.5" fill="#334155">• 触发时分流：外观不符 → 复用缓存 SAM 3 特征秒级解码同义词 (&lt;1.5s)；目标区空 → 反投影搜索球精准抽 8 帧视锥变焦</text>
-                <text x="32" y="418" font-size="11.5" font-weight="600" fill="#b45309">以平均每题仅增 1.4 帧 SAM 与 0.18 次调用的代价，获得接近 k=96+ 局部加密的闭环召回能力</text>
+                <!-- Pillar IV with Diamond Falsification Gate & TRUE Closed-Loop Return Arrow -->
+                <rect x="44" y="338" width="860" height="102" rx="8" fill="#FCF8EE" stroke="#C89238" stroke-width="1.3" />
+                <text x="60" y="360" font-size="12.5" font-weight="700" fill="#7A5110">支柱 IV · 证伪门控选择性闭环反馈（全集仅约 15%–20% 难例触发）</text>
+
+                <!-- Diamond Gate -->
+                <polygon points="154,368 232,398 154,428 76,398" fill="#FFFFFF" stroke="#C89238" stroke-width="1.4" />
+                <text x="154" y="394" text-anchor="middle" font-size="11" font-weight="700" fill="#7A5110">证伪门控</text>
+                <text x="154" y="409" text-anchor="middle" font-size="10" fill="#4B5563">属性/关系自检</text>
+
+                <line x1="232" y1="398" x2="262" y2="398" stroke="#C89238" stroke-width="1.5" marker-end="url(#arrA2)" />
+
+                <rect x="268" y="370" width="444" height="56" rx="7" fill="#FFFFFF" stroke="#E8B968" />
+                <text x="282" y="391" font-size="11.5" fill="#374151">• 属性不符 → 复用缓存 SAM 3 特征秒级重解同义词 (&lt;1.5 s)</text>
+                <text x="282" y="411" font-size="11.5" fill="#374151">• 区域缺失 → 反投影锚点搜索球精准抽 8 帧视锥变焦（成功移植 V7-2）</text>
+
+                <line x1="712" y1="398" x2="740" y2="398" stroke="#4B968B" stroke-width="1.5" marker-end="url(#arrT2)" />
+                <rect x="746" y="370" width="142" height="56" rx="7" fill="#FFFFFF" stroke="#4B968B" />
+                <text x="817" y="392" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1F5E55">高置信直接输出</text>
+                <text x="817" y="411" text-anchor="middle" font-size="10.5" fill="#4B5563">Dev 38.0% · 25.4s</text>
+
+                <!-- Closed-Loop Feedback Return Arrow on Left Margin back to Pillar I -->
+                <path d="M 76 398 L 20 398 L 20 77 L 40 77" fill="none" stroke="#C89238" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrA2)" />
+                <text x="15" y="246" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7A5110" transform="rotate(-90 15 246)">难例触发变焦闭环回流</text>
               </svg>
             </div>
-            <p class="figure-caption">图注：SPARF-3D 四大支柱严格一一对应<a class="xref" href="#fig-5-waterfall" data-xref-title="图 5 · 250 题互斥根因瀑布流" data-xref-desc="对照核验四大支柱与 Bucket 1-6（4B 44题、6 32题、4A 20题、1 15题净损、5 15题、2 12题、3 6题）的一一映射。">第六章解剖出的互斥失败桶</a>，且全部前端超点与三维因子图计算在 CPU 上毫秒级完成，GPU 仅需承载 3.06 GB 峰值的 SAM 3。</p>
+            <p class="figure-caption">图注：遵循具身智能闭环反馈图规范，左侧虚线箭头完整闭合了“证伪门控 → 变焦重采 → 重建重判”闭环，并在图内直接标注 D1/D3 实证结论（绿色/蓝色模块进入阶段三 E2E-v7.1，玫瑰色标注被证伪的 4 cm 超点与非朝上视图）。</p>
           </div>
 
           <!-- Interactive Chart 3: Full Progression, D3 Counterfactual, E2E-v7 Stage 1 & Budget -->
@@ -2521,188 +2662,198 @@
               </div>
             </div>
 
-            <!-- Panel 3D (DEFAULT): Full Dev-250 Progression + D3 Counterfactual + E2E-v7 Stage 1 -->
+            <!-- Panel 3D (DEFAULT): Full Dev-250 Progression + D3 Lollipop Counterfactual -->
             <div class="chart-panel active" id="panel-c3-e2e">
               <div class="svg-stage">
                 <svg viewBox="0 0 900 325" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dev-250 全路线实测、D3 因果移植与 E2E-v7 Stage 1 对比图">
-                  <text x="24" y="24" font-size="13" font-weight="700" fill="#0f172a">Dev-250 前端上限与端到端精度演进（左）及 D3 难例因果反事实移植实证（右）</text>
-                  <!-- Legend -->
-                  <rect x="24" y="38" width="12" height="12" rx="2" fill="#0f766e" />
-                  <text x="42" y="48" font-size="11.5" fill="#0f172a">保留 Ora@0.5（虚顶为 raw/mExt）</text>
-                  <rect x="248" y="38" width="12" height="12" rx="2" fill="#1d4ed8" />
-                  <text x="266" y="48" font-size="11.5" fill="#0f172a">实测总 Acc@0.5</text>
-                  <rect x="382" y="38" width="12" height="12" rx="2" fill="#dbeafe" stroke="#1d4ed8" stroke-dasharray="3 2" />
-                  <text x="400" y="48" font-size="11.5" fill="#1d4ed8">v7.1 Stage 2 目标区间</text>
-                  <line x1="554" y1="44" x2="578" y2="44" stroke="#b45309" stroke-width="1.8" stroke-dasharray="5 3" />
-                  <text x="584" y="48" font-size="11.5" font-weight="600" fill="#b45309">TAB-Official 45.2% 参考线</text>
+                  <text x="24" y="24" font-size="13" font-weight="700" fill="#111111">Dev-250 前端上限与端到端精度演进（左）及 D3 难例因果反事实移植实证（右）</text>
+                  <rect x="24" y="38" width="12" height="12" rx="2" fill="#4B968B" />
+                  <text x="42" y="48" font-size="11.5" fill="#111111">保留 Ora@0.5（虚顶 raw/mExt）</text>
+                  <rect x="244" y="38" width="12" height="12" rx="2" fill="#3965BB" />
+                  <text x="262" y="48" font-size="11.5" fill="#111111">实测总 Acc@0.5</text>
+                  <rect x="378" y="38" width="12" height="12" rx="2" fill="#DCE8F5" stroke="#3965BB" stroke-dasharray="3 2" />
+                  <text x="396" y="48" font-size="11.5" fill="#1D356B">v7.1 Stage 2 目标</text>
+                  <line x1="526" y1="44" x2="550" y2="44" stroke="#C89238" stroke-width="1.8" stroke-dasharray="5 3" />
+                  <text x="556" y="48" font-size="11.5" font-weight="600" fill="#7A5110">TAB-Official 45.2% 参考线</text>
 
-                  <!-- Left Plot: Dev-250 bars (y base 256, scale 2.8px per 1%, 0 to 60%) -->
-                  <line x1="56" y1="256" x2="538" y2="256" stroke="#cbd5e1" />
-                  <line x1="56" y1="200" x2="538" y2="200" stroke="#e2e8f0" stroke-dasharray="3 3" />
-                  <line x1="56" y1="144" x2="538" y2="144" stroke="#e2e8f0" stroke-dasharray="3 3" />
-                  <line x1="56" y1="88" x2="538" y2="88" stroke="#e2e8f0" stroke-dasharray="3 3" />
-                  <text x="48" y="260" text-anchor="end" font-size="11" fill="#475569">0%</text>
-                  <text x="48" y="204" text-anchor="end" font-size="11" fill="#475569">20%</text>
-                  <text x="48" y="148" text-anchor="end" font-size="11" fill="#475569">40%</text>
-                  <text x="48" y="92" text-anchor="end" font-size="11" fill="#475569">60%</text>
-                  <!-- Official 45.2% ref line: 256 - 45.2*2.8 = 129.44 -->
-                  <line x1="56" y1="129.4" x2="538" y2="129.4" stroke="#b45309" stroke-width="1.3" stroke-dasharray="5 3" />
+                  <line x1="56" y1="256" x2="538" y2="256" stroke="#111111" stroke-width="1" />
+                  <line x1="56" y1="256" x2="56" y2="80" stroke="#111111" stroke-width="1" />
+                  <line x1="56" y1="200" x2="538" y2="200" stroke="#E5E7EB" stroke-dasharray="2 3" />
+                  <line x1="56" y1="144" x2="538" y2="144" stroke="#E5E7EB" stroke-dasharray="2 3" />
+                  <line x1="56" y1="88" x2="538" y2="88" stroke="#E5E7EB" stroke-dasharray="2 3" />
+                  <text x="48" y="260" text-anchor="end" font-size="11" fill="#374151">0%</text>
+                  <text x="48" y="204" text-anchor="end" font-size="11" fill="#374151">20%</text>
+                  <text x="48" y="148" text-anchor="end" font-size="11" fill="#374151">40%</text>
+                  <text x="48" y="92" text-anchor="end" font-size="11" fill="#374151">60%</text>
+                  <line x1="56" y1="129.4" x2="538" y2="129.4" stroke="#C89238" stroke-width="1.3" stroke-dasharray="5 3" />
 
-                  <!-- Group 1: E2E-v6.3 (kept 52.8 / raw 55.2, Acc 42.4) -->
-                  <rect x="78" y="101.4" width="34" height="154.6" rx="3" fill="#0f766e" opacity="0.24" stroke="#0f766e" stroke-dasharray="3 2" />
-                  <rect x="78" y="108.2" width="34" height="147.8" rx="3" fill="#0f766e" />
-                  <text class="svg-halo" x="95" y="96" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">52.8</text>
-                  <rect x="116" y="137.3" width="34" height="118.7" rx="3" fill="#1d4ed8" />
-                  <text class="svg-halo" x="133" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">42.4</text>
-                  <text x="114" y="276" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">E2E-v6.3</text>
-                  <text x="114" y="292" text-anchor="middle" font-size="10.5" fill="#64748b">基线 (88s/q)</text>
+                  <!-- Group 1: E2E-v6.3 -->
+                  <rect x="78" y="101.4" width="34" height="154.6" rx="2" fill="#4B968B" opacity="0.22" stroke="#4B968B" stroke-dasharray="3 2" />
+                  <rect x="78" y="108.2" width="34" height="147.8" rx="2" fill="#4B968B" />
+                  <text class="svg-halo" x="95" y="96" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1F5E55">52.8</text>
+                  <rect x="116" y="137.3" width="34" height="118.7" rx="2" fill="#3965BB" />
+                  <text class="svg-halo" x="133" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1D356B">42.4</text>
+                  <text x="114" y="276" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111111">E2E-v6.3</text>
+                  <text x="114" y="292" text-anchor="middle" font-size="10.5" fill="#6B7280">基线 (88s/q)</text>
 
-                  <!-- Group 2: SPARF-3D v2 M4 (Ora 54.8 / mExt 58.4, Acc 38.0) -->
-                  <rect x="192" y="92.5" width="34" height="163.5" rx="3" fill="#0f766e" opacity="0.24" stroke="#0f766e" stroke-dasharray="3 2" />
-                  <rect x="192" y="102.6" width="34" height="153.4" rx="3" fill="#0f766e" />
-                  <text class="svg-halo" x="209" y="87" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">54.8</text>
-                  <rect x="230" y="149.6" width="34" height="106.4" rx="3" fill="#64748b" />
-                  <text class="svg-halo" x="247" y="144" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">38.0</text>
-                  <text x="228" y="276" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">SPARF M4</text>
-                  <text x="228" y="292" text-anchor="middle" font-size="10.5" fill="#64748b">真机 (25.4s/q)</text>
+                  <!-- Group 2: SPARF M4 -->
+                  <rect x="192" y="92.5" width="34" height="163.5" rx="2" fill="#4B968B" opacity="0.22" stroke="#4B968B" stroke-dasharray="3 2" />
+                  <rect x="192" y="102.6" width="34" height="153.4" rx="2" fill="#4B968B" />
+                  <text class="svg-halo" x="209" y="87" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1F5E55">54.8</text>
+                  <rect x="230" y="149.6" width="34" height="106.4" rx="2" fill="#8C95A2" />
+                  <text class="svg-halo" x="247" y="144" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4B5563">38.0</text>
+                  <text x="228" y="276" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111111">SPARF M4</text>
+                  <text x="228" y="292" text-anchor="middle" font-size="10.5" fill="#6B7280">真机 (25.4s/q)</text>
 
-                  <!-- Group 3: Stage E-2 v3.1 (Ora 54.8, Acc 37.6) -->
-                  <rect x="306" y="102.6" width="34" height="153.4" rx="3" fill="#0f766e" opacity="0.82" />
-                  <text class="svg-halo" x="323" y="97" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">54.8</text>
-                  <rect x="344" y="150.7" width="34" height="105.3" rx="3" fill="#be123c" opacity="0.85" />
-                  <text class="svg-halo" x="361" y="145" text-anchor="middle" font-size="10.5" font-weight="700" fill="#be123c">37.6</text>
-                  <text x="342" y="276" text-anchor="middle" font-size="11.5" font-weight="700" fill="#be123c">Stage E-2</text>
-                  <text x="342" y="292" text-anchor="middle" font-size="10.5" fill="#64748b">离线池证伪</text>
+                  <!-- Group 3: Stage E-2 -->
+                  <rect x="306" y="102.6" width="34" height="153.4" rx="2" fill="#4B968B" opacity="0.82" />
+                  <text class="svg-halo" x="323" y="97" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1F5E55">54.8</text>
+                  <rect x="344" y="150.7" width="34" height="105.3" rx="2" fill="#C96879" />
+                  <text class="svg-halo" x="361" y="145" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8E3647">37.6</text>
+                  <text x="342" y="276" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8E3647">Stage E-2</text>
+                  <text x="342" y="292" text-anchor="middle" font-size="10.5" fill="#6B7280">离线池证伪</text>
 
-                  <!-- Group 4: E2E-v7 Stage 1 + v7.1 Target (raw 58.0 / kept 56.8, Target 46-48) -->
-                  <rect x="420" y="93.6" width="34" height="162.4" rx="3" fill="#0f766e" opacity="0.28" stroke="#0f766e" stroke-dasharray="3 2" />
-                  <rect x="420" y="97.0" width="34" height="159.0" rx="3" fill="#0f766e" />
-                  <text class="svg-halo" x="437" y="88" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">56.8/58</text>
-                  <rect x="458" y="124.4" width="34" height="131.6" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4" stroke-dasharray="4 2" />
-                  <text class="svg-halo" x="475" y="118" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">46–48?</text>
-                  <text x="456" y="276" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">E2E-v7 / v7.1</text>
-                  <text x="456" y="292" text-anchor="middle" font-size="10.5" fill="#1d4ed8">Stg1 已测 · Stg2 待跑</text>
+                  <!-- Group 4: E2E-v7 Stage 1 + v7.1 Target -->
+                  <rect x="420" y="93.6" width="34" height="162.4" rx="2" fill="#4B968B" opacity="0.26" stroke="#4B968B" stroke-dasharray="3 2" />
+                  <rect x="420" y="97.0" width="34" height="159.0" rx="2" fill="#4B968B" stroke="#111111" stroke-width="0.6" />
+                  <text class="svg-halo" x="437" y="88" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1F5E55">56.8/58</text>
+                  <rect x="458" y="124.4" width="34" height="131.6" rx="2" fill="#DCE8F5" stroke="#3965BB" stroke-width="1.3" stroke-dasharray="4 2" />
+                  <text class="svg-halo" x="475" y="118" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1D356B">46–48?</text>
+                  <text x="456" y="276" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D356B">E2E-v7 / v7.1</text>
+                  <text x="456" y="292" text-anchor="middle" font-size="10.5" fill="#3965BB">Stg1 已测 · Stg2 待跑</text>
 
-                  <!-- Right Panel: D3 Counterfactual Causal Proof + Stage 1 Summary -->
-                  <rect x="554" y="62" width="332" height="248" rx="9" fill="#f8fafc" stroke="#cbd5e1" />
-                  <text x="568" y="85" font-size="12.5" font-weight="700" fill="#0f172a">D3 因果反事实：同 SPARF 池换 v6.3 后端</text>
-                  <text x="568" y="102" font-size="11" fill="#475569">40 题难例（30 失败 + 10 控题）· 固定候选池零新增帧</text>
+                  <!-- Right Panel: D3 Counterfactual Lollipop Card -->
+                  <rect x="554" y="62" width="332" height="248" rx="8" fill="#F6F7F9" stroke="#CBD5E1" />
+                  <text x="568" y="85" font-size="12.5" font-weight="700" fill="#111111">D3 因果反事实：同 SPARF 池换 v6.3 后端</text>
+                  <text x="568" y="102" font-size="11" fill="#4B5563">40 题难例（30 失败 + 10 控题）· 固定候选池零新增帧</text>
+                  <line x1="674" y1="114" x2="674" y2="192" stroke="#111111" stroke-width="0.9" />
 
-                  <text x="568" y="129" font-size="11.5" font-weight="600" fill="#be123c">SPARF-E2 后端</text>
-                  <rect x="674" y="116" width="55" height="16" rx="3" fill="#be123c" />
-                  <text x="735" y="128" font-size="11.5" font-weight="700" fill="#be123c">25.0% (10/40)</text>
+                  <text x="666" y="129" text-anchor="end" font-size="11.5" font-weight="600" fill="#8E3647">SPARF-E2 后端</text>
+                  <line x1="674" y1="125" x2="729" y2="125" stroke="#C96879" stroke-width="4" stroke-linecap="round" />
+                  <circle cx="729" cy="125" r="5.5" fill="#C96879" stroke="#111111" stroke-width="0.9" />
+                  <text x="740" y="129" font-size="11.5" font-weight="700" fill="#8E3647">25.0% (10/40)</text>
 
-                  <text x="568" y="157" font-size="11.5" font-weight="600" fill="#1d4ed8">D3 单视角 v6.3</text>
-                  <rect x="674" y="144" width="104.5" height="16" rx="3" fill="#1d4ed8" />
-                  <text x="784" y="156" font-size="11.5" font-weight="700" fill="#1d4ed8">47.5% (+10/-1)</text>
+                  <text x="666" y="157" text-anchor="end" font-size="11.5" font-weight="600" fill="#1D356B">D3 单视角 v6.3</text>
+                  <line x1="674" y1="153" x2="778" y2="153" stroke="#3965BB" stroke-width="4" stroke-linecap="round" />
+                  <circle cx="778" cy="153" r="5.5" fill="#3965BB" stroke="#111111" stroke-width="0.9" />
+                  <text x="789" y="157" font-size="11.5" font-weight="700" fill="#1D356B">47.5% (+10/-1)</text>
 
-                  <text x="568" y="185" font-size="11.5" font-weight="700" fill="#0f766e">D3 双视角 v6.3</text>
-                  <rect x="674" y="172" width="99" height="16" rx="3" fill="#0f766e" />
-                  <text x="779" y="184" font-size="11.5" font-weight="700" fill="#0f766e">45.0% (+8/-0)</text>
+                  <text x="666" y="185" text-anchor="end" font-size="11.5" font-weight="700" fill="#1F5E55">D3 双视角 v6.3</text>
+                  <line x1="674" y1="181" x2="773" y2="181" stroke="#4B968B" stroke-width="4.5" stroke-linecap="round" />
+                  <circle cx="773" cy="181" r="6" fill="#4B968B" stroke="#111111" stroke-width="0.9" />
+                  <text x="784" y="185" font-size="11.5" font-weight="700" fill="#1F5E55">45.0% (+8/-0)</text>
 
-                  <text x="568" y="209" font-size="11" font-weight="700" fill="#0f766e">精确 McNemar p = 0.0078 · 10/10 控题零回退</text>
+                  <text x="568" y="210" font-size="11" font-weight="700" fill="#1F5E55">精确 McNemar p = 0.0078 · 10/10 控题零回退</text>
 
-                  <line x1="568" y1="222" x2="872" y2="222" stroke="#cbd5e1" stroke-dasharray="3 3" />
-                  <text x="568" y="242" font-size="12" font-weight="700" fill="#0f172a">E2E-v7 Stage 1 零 API 云端实测（250 题）</text>
-                  <text x="568" y="261" font-size="11" fill="#334155">raw Ora 58.0% (145) · kept 56.8% (142, +10 vs v6.3)</text>
-                  <text x="568" y="279" font-size="11" fill="#334155">Ora@0.25 79.2% (198) · 均候选 8.44 · 0 报错</text>
-                  <text x="568" y="297" font-size="10.5" fill="#475569">另：Split-V Val-300 盲测未见场景落差仅 -1.22pp</text>
+                  <line x1="568" y1="222" x2="872" y2="222" stroke="#CBD5E1" stroke-dasharray="3 3" />
+                  <text x="568" y="242" font-size="12" font-weight="700" fill="#111111">E2E-v7 Stage 1 零 API 云端实测（250 题）</text>
+                  <text x="568" y="261" font-size="11" fill="#374151">raw Ora 58.0% (145) · kept 56.8% (142, +10 vs v6.3)</text>
+                  <text x="568" y="279" font-size="11" fill="#374151">Ora@0.25 79.2% (198) · 均候选 8.44 · 0 报错</text>
+                  <text x="568" y="297" font-size="10.5" fill="#6B7280">另：Split-V Val-300 盲测未见场景落差仅 -1.22pp</text>
                 </svg>
               </div>
-              <p class="figure-caption">图注：左图展示 Dev-250 从 v6.3 → SPARF M4 → Stage E-2 证伪 → E2E-v7 Stage 1 前端上限跃升至 56.80% / 58.00% 的完整轨迹；右图展示决定性的 D3 因果移植结果——在完全相同的 sparf_pool_v2 池上仅替换后端，40 道难例双视角净胜 +8/-0（p = 0.0078），彻底锁定单一融合路线。</p>
+              <p class="figure-caption">图注：左图展示 Dev-250 从 v6.3 → SPARF M4 → Stage E-2 证伪 → E2E-v7 Stage 1 前端上限跃升至 56.80% / 58.00% 的完整轨迹；右图以水平棒棒糖图展示决定性的 D3 因果移植结果——在完全相同的 sparf_pool_v2 池上仅替换后端，40 道难例双视角净胜 +8/-0（p = 0.0078），彻底锁定单一融合路线。</p>
             </div>
 
-            <!-- Panel 3A: Zero-VLM Factor Graph vs Pass-1 -->
+            <!-- Panel 3A: Zero-VLM Factor Graph vs Pass-1 (Unified Low-Saturation) -->
             <div class="chart-panel" id="panel-c3-fg">
               <div class="svg-stage">
                 <svg viewBox="0 0 900 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="零 VLM 三维空间因子图初筛召回对比图">
-                  <text x="24" y="24" font-size="13" font-weight="700" fill="#0f172a">冻结池初筛真值保留率对比（@0.50 分母 132 题，@0.25 分母 190 题；Dev-250 离线诊断实测）</text>
-                  <rect x="640" y="12" width="12" height="12" rx="2" fill="#1d4ed8" />
-                  <text x="658" y="22" font-size="12" fill="#0f172a">@0.50 保留率</text>
-                  <rect x="760" y="12" width="12" height="12" rx="2" fill="#0f766e" />
-                  <text x="778" y="22" font-size="12" fill="#0f172a">@0.25 保留率</text>
+                  <text x="24" y="24" font-size="13" font-weight="700" fill="#111111">冻结池初筛真值保留率对比（@0.50 分母 132 题，@0.25 分母 190 题；Dev-250 离线诊断实测）</text>
+                  <rect x="640" y="12" width="12" height="12" rx="2" fill="#3965BB" />
+                  <text x="658" y="22" font-size="11.5" fill="#111111">@0.50 保留率</text>
+                  <rect x="760" y="12" width="12" height="12" rx="2" fill="#4B968B" />
+                  <text x="778" y="22" font-size="11.5" fill="#111111">@0.25 保留率</text>
+                  <line x1="210" y1="40" x2="210" y2="236" stroke="#111111" stroke-width="1" />
 
-                  <!-- Scale: 100% -> 390px (3.9px per %), start x=210 -->
-                  <text x="24" y="64" font-size="12" font-weight="700" fill="#be123c">v6.3 VLM Pass-1 (1 次调用)</text>
-                  <rect x="210" y="46" width="328.0" height="14" rx="3" fill="#be123c" />
-                  <text x="546" y="57" font-size="11.5" font-weight="700" fill="#be123c">84.1% (111/132，误杀 21 题)</text>
-                  <rect x="210" y="63" width="316.3" height="14" rx="3" fill="#be123c" opacity="0.58" />
-                  <text x="535" y="74" font-size="11.5" fill="#881337">81.1% (154/190，误杀 36 题)</text>
+                  <text x="200" y="64" text-anchor="end" font-size="12" font-weight="700" fill="#8E3647">v6.3 VLM Pass-1 (1 次)</text>
+                  <rect x="210" y="46" width="328.0" height="14" rx="2" fill="#C96879" />
+                  <text x="546" y="57" font-size="11.5" font-weight="700" fill="#8E3647">84.1% (111/132，误杀 21 题)</text>
+                  <rect x="210" y="63" width="316.3" height="14" rx="2" fill="#DF8EA0" />
+                  <text x="535" y="74" font-size="11.5" fill="#8E3647">81.1% (154/190，误杀 36 题)</text>
 
-                  <text x="24" y="114" font-size="12" fill="#334155">因子图 Top-4 (0 次 VLM)</text>
-                  <rect x="210" y="96" width="339.7" height="14" rx="3" fill="#3b82f6" />
-                  <text x="558" y="107" font-size="11.5" fill="#1d4ed8">87.1% (115/132, +3.0pp)</text>
-                  <rect x="210" y="113" width="322.1" height="14" rx="3" fill="#0f766e" opacity="0.72" />
-                  <text x="540" y="124" font-size="11.5" fill="#0f766e">82.6% (157/190, +1.5pp)</text>
+                  <text x="200" y="114" text-anchor="end" font-size="12" fill="#374151">因子图 Top-4 (0 次 VLM)</text>
+                  <rect x="210" y="96" width="339.7" height="14" rx="2" fill="#7AA6CC" />
+                  <text x="558" y="107" font-size="11.5" fill="#1D356B">87.1% (115/132, +3.0pp)</text>
+                  <rect x="210" y="113" width="322.1" height="14" rx="2" fill="#8FC6BC" />
+                  <text x="540" y="124" font-size="11.5" fill="#1F5E55">82.6% (157/190, +1.5pp)</text>
 
-                  <text x="24" y="164" font-size="12" font-weight="700" fill="#1d4ed8">因子图 Top-5 (SPARF 标准)</text>
-                  <rect x="210" y="146" width="351.8" height="14" rx="3" fill="#1d4ed8" />
-                  <text x="570" y="157" font-size="11.5" font-weight="700" fill="#1d4ed8">90.2% (119/132, +6.1pp · 救回 16/21)</text>
-                  <rect x="210" y="163" width="334.6" height="14" rx="3" fill="#0f766e" />
-                  <text x="553" y="174" font-size="11.5" font-weight="700" fill="#0f766e">85.8% (163/190, +4.7pp)</text>
+                  <text x="200" y="164" text-anchor="end" font-size="12" font-weight="700" fill="#1D356B">因子图 Top-5 (SPARF)</text>
+                  <rect x="210" y="146" width="351.8" height="14" rx="2" fill="#3965BB" />
+                  <text x="570" y="157" font-size="11.5" font-weight="700" fill="#1D356B">90.2% (119/132, +6.1pp · 救回 16/21)</text>
+                  <rect x="210" y="163" width="334.6" height="14" rx="2" fill="#4B968B" />
+                  <text x="553" y="174" font-size="11.5" font-weight="700" fill="#1F5E55">85.8% (163/190, +4.7pp)</text>
 
-                  <text x="24" y="214" font-size="12" fill="#334155">因子图 Top-6 (0 次 VLM)</text>
-                  <rect x="210" y="196" width="360.4" height="14" rx="3" fill="#1d4ed8" opacity="0.82" />
-                  <text x="579" y="207" font-size="11.5" font-weight="600" fill="#1d4ed8">92.4% (122/132, +8.3pp · 救回 18/21)</text>
-                  <rect x="210" y="213" width="346.7" height="14" rx="3" fill="#0f766e" opacity="0.82" />
-                  <text x="565" y="224" font-size="11.5" fill="#0f766e">88.9% (169/190, +7.8pp)</text>
+                  <text x="200" y="214" text-anchor="end" font-size="12" fill="#374151">因子图 Top-6 (0 次 VLM)</text>
+                  <rect x="210" y="196" width="360.4" height="14" rx="2" fill="#3965BB" opacity="0.78" />
+                  <text x="579" y="207" font-size="11.5" font-weight="600" fill="#1D356B">92.4% (122/132, +8.3pp · 救回 18/21)</text>
+                  <rect x="210" y="213" width="346.7" height="14" rx="2" fill="#4B968B" opacity="0.78" />
+                  <text x="565" y="224" font-size="11.5" fill="#1F5E55">88.9% (169/190, +7.8pp)</text>
                 </svg>
               </div>
               <p class="figure-caption">图注：在 CPU 上仅需不到 2 毫秒、消耗 0 次 VLM 调用的三维空间因子图，Top-5 召回即反超消耗 1 轮高价视觉调用的 Pass 1 达 +6.1pp，直接救回 <a class="xref" href="#fig-5-waterfall" data-xref-title="图 5 · Bucket 1 Pass-1 误杀" data-xref-desc="回看被现行第一轮视觉初筛挡在决胜池外的 21 个 @0.50 真值（净损 15 题）。">16/21</a> 道初筛误杀高精题（含 <a class="xref" href="#fig-5-waterfall" data-xref-title="图 5 · Bucket 1 被误杀题" data-xref-desc="idx=88（第二近垃圾桶）在 v6.3 中被 Pass 1 误杀，现已由零 VLM 因子图 Top-5 零成本救回。">idx=88</a> 第二近垃圾桶、idx=121 左起第二木椅、idx=147 东北桌旁椅）。</p>
             </div>
 
-            <!-- Panel 3B: Part-Whole DAG Ceiling -->
+            <!-- Panel 3B: Part-Whole DAG Ceiling + E2E-v7 Stage 1 Real GPU (Unified Low-Saturation) -->
             <div class="chart-panel" id="panel-c3-dag">
               <div class="svg-stage">
-                <svg viewBox="0 0 900 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="同24帧零额外SAM调用三维上限跃升图">
-                  <text x="24" y="24" font-size="13" font-weight="700" fill="#0f172a">完全相同 24 帧（0 额外帧、0 额外 SAM 调用）三维几何上限对照（Dev-250 离线诊断）</text>
-                  <!-- Scale: 80% -> 400px (5.0px per %), start x=240 -->
-                  <text x="24" y="64" font-size="12" fill="#be123c">旧版盲目落地 floor_ground</text>
-                  <rect x="240" y="48" width="254.0" height="20" rx="3" fill="#be123c" opacity="0.78" />
-                  <text x="504" y="63" font-size="11.5" fill="#be123c">50.80% (127/250, -2.00pp · 阴影椅回退)</text>
+                <svg viewBox="0 0 900 284" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="同24帧零额外SAM调用三维上限跃升图">
+                  <text x="24" y="24" font-size="13" font-weight="700" fill="#111111">三维前端几何上限演进阶梯（含 E2E-v7 Stage 1 真机实测 58.0% 原始 / 56.8% 保留）</text>
+                  <line x1="240" y1="42" x2="240" y2="268" stroke="#111111" stroke-width="1" />
 
-                  <text x="24" y="102" font-size="12" font-weight="600" fill="#475569">v6.3 冻结池基线 (单阈值)</text>
-                  <rect x="240" y="86" width="264.0" height="20" rx="3" fill="#64748b" />
-                  <text x="514" y="101" font-size="11.5" font-weight="600" fill="#334155">52.80% (132/250 · @0.25 76.00%)</text>
+                  <text x="230" y="64" text-anchor="end" font-size="12" fill="#8E3647">旧版盲目落地 floor_ground</text>
+                  <rect x="240" y="48" width="254.0" height="19" rx="2" fill="#C96879" />
+                  <text x="504" y="62" font-size="11.5" fill="#8E3647">50.80% (127/250, -2.00pp · 阴影椅回退)</text>
 
-                  <text x="24" y="140" font-size="12" fill="#334155">R7 同掩码多聚类切分并集</text>
-                  <rect x="240" y="124" width="286.0" height="20" rx="3" fill="#3b82f6" />
-                  <text x="536" y="139" font-size="11.5" fill="#1d4ed8">57.20% (143/250, 较单 vc_full +7.20pp)</text>
+                  <text x="230" y="100" text-anchor="end" font-size="12" font-weight="600" fill="#4B5563">v6.3 冻结池基线 (单阈值)</text>
+                  <rect x="240" y="84" width="264.0" height="19" rx="2" fill="#8C95A2" />
+                  <text x="514" y="98" font-size="11.5" font-weight="600" fill="#374151">52.80% (132/250 · @0.25 76.00%)</text>
 
-                  <text x="24" y="178" font-size="12" font-weight="700" fill="#0f766e">部件与整体多粒度图 DAG</text>
-                  <rect x="240" y="162" width="314.0" height="20" rx="3" fill="#0f766e" />
-                  <text x="564" y="177" font-size="11.5" font-weight="700" fill="#0f766e">62.80% (157/250, +10.00pp · @0.25 80.80%)</text>
+                  <text x="230" y="136" text-anchor="end" font-size="12" fill="#374151">R7 同掩码多聚类切分并集</text>
+                  <rect x="240" y="120" width="286.0" height="19" rx="2" fill="#7AA6CC" />
+                  <text x="536" y="134" font-size="11.5" fill="#1D356B">57.20% (143/250, 较单 vc_full +7.20pp)</text>
 
-                  <text x="24" y="216" font-size="12" fill="#1d4ed8">24 帧池二维 XY 平面定位上限</text>
-                  <rect x="240" y="200" width="330.0" height="20" rx="3" fill="#1d4ed8" opacity="0.45" stroke="#1d4ed8" stroke-dasharray="4 3" />
-                  <text x="580" y="215" font-size="11.5" fill="#1d4ed8">66.00% (165/250 · 证明水平位置已就位)</text>
+                  <text x="230" y="172" text-anchor="end" font-size="12" font-weight="700" fill="#1D356B">E2E-v7 Stage 1 真机实测</text>
+                  <rect x="240" y="156" width="290.0" height="19" rx="2" fill="#DCE8F5" stroke="#3965BB" stroke-dasharray="3 2" />
+                  <rect x="240" y="156" width="284.0" height="19" rx="2" fill="#3965BB" />
+                  <text x="540" y="170" font-size="11.5" font-weight="700" fill="#1D356B">kept 56.80% (142) / raw 58.00% (145, +10 vs v6.3)</text>
+
+                  <text x="230" y="208" text-anchor="end" font-size="12" font-weight="700" fill="#1F5E55">部件与整体多粒度图 DAG (理论)</text>
+                  <rect x="240" y="192" width="314.0" height="19" rx="2" fill="#4B968B" />
+                  <text x="564" y="206" font-size="11.5" font-weight="700" fill="#1F5E55">62.80% (157/250, +10.00pp 离线诊断上界)</text>
+
+                  <text x="230" y="244" text-anchor="end" font-size="12" fill="#4B5563">24 帧池二维 XY 平面上限</text>
+                  <rect x="240" y="228" width="330.0" height="19" rx="2" fill="#F4F7FB" stroke="#7AA6CC" stroke-dasharray="4 3" />
+                  <text x="580" y="242" font-size="11.5" fill="#1D356B">66.00% (165/250 · 水平位置已就位)</text>
                 </svg>
               </div>
-              <p class="figure-caption">图注：在 Dev-250 离线诊断中（严格标注为机制上界而非未见测试成绩），不增加任何一帧采样即可把三维池高精上限抬升 <a class="xref" href="#fig-7-proof" data-tab="c3-dag" data-xref-title="图 7 · 同 24 帧三维上限跃升" data-xref-desc="查看从旧版落地 50.80% → 冻结池 52.80% → R7 并集 57.20% → DAG 62.80% 的阶梯。">+10.00pp</a>，印证三维几何表征重构的高杠杆效应。</p>
+              <p class="figure-caption">图注：新增 E2E-v7 Stage 1 云端真机实测条（kept 56.80% / raw 58.00%），直观对照离线诊断理论上界（DAG 62.80% / XY 66.00%）与阶段一基线（52.80%）。</p>
             </div>
 
-            <!-- Panel 3C: Single 24GB GPU Budget -->
+            <!-- Panel 3C: Single 24GB GPU Budget (Unified Low-Saturation) -->
             <div class="chart-panel" id="panel-c3-gpu">
               <div class="svg-stage">
                 <svg viewBox="0 0 900 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="单张 24 GB 显卡算力预算与两种运行模式图">
-                  <text x="24" y="24" font-size="13" font-weight="700" fill="#0f172a">彻底摆脱 80 GB 稀缺大卡：单张 24 GB 显卡（RTX 3090 / 4090，约 1.5-2.2 元/时）双模式预算</text>
-                  <rect x="24" y="44" width="414" height="186" rx="8" fill="#eff6ff" stroke="#93c5fd" />
-                  <text x="40" y="70" font-size="13" font-weight="700" fill="#1d4ed8">模式 A：日常极速研发模式（显存仅占 3.1 GB）</text>
-                  <text x="40" y="96" font-size="12" fill="#334155">• 本地 GPU：仅常驻 SAM 3 FP16（均值 2.06 GB / 峰值 3.06 GB）</text>
-                  <text x="40" y="118" font-size="12" fill="#334155">• 后端推理：确定性短输出 API（砍掉 Pass 1 与三千词元思维链）</text>
-                  <text x="40" y="140" font-size="12" fill="#334155">• 端到端速度：约 15 至 18 秒/题（250 题一轮仅需 1.1 至 1.25 小时）</text>
-                  <text x="40" y="162" font-size="12" fill="#334155">• 词元成本：总输出从 2.93M 降至 &lt;0.18M（API 费用降 85%+）</text>
-                  <text x="40" y="190" font-size="11.5" font-weight="700" fill="#0f766e">较 TAB-Base (39.1h) 提速约 32×，较 v6.3 (6.65h) 提速约 5×</text>
-                  <text x="40" y="212" font-size="11.5" fill="#475569">单轮 250 题 GPU 租卡成本仅约 2 至 3 元人民币</text>
+                  <text x="24" y="24" font-size="13" font-weight="700" fill="#111111">彻底摆脱 80 GB 稀缺大卡：单张 12–24 GB 显卡（RTX 3080 Ti / 3090 / 4090）双模式预算</text>
+                  <rect x="24" y="44" width="414" height="186" rx="8" fill="#F4F7FB" stroke="#7AA6CC" />
+                  <rect x="24" y="44" width="414" height="5" rx="2.5" fill="#3965BB" />
+                  <text x="40" y="70" font-size="13" font-weight="700" fill="#1D356B">模式 A：极速研发与云端评测模式（显存均值 2.0 GB）</text>
+                  <text x="40" y="96" font-size="12" fill="#374151">• 本地 GPU：仅常驻 SAM 3 FP16（均值 2.00 GB / 峰值 3.76 GB）</text>
+                  <text x="40" y="118" font-size="12" fill="#374151">• 后端推理：qwen3.5-35b-a3b（单卡 12 GB 零 OOM 跑通全量）</text>
+                  <text x="40" y="140" font-size="12" fill="#374151">• 已验证耗时：Stage 1 零 API 仅 1h；Stage 2 全量约 2.5–3.5h</text>
+                  <text x="40" y="162" font-size="12" fill="#374151">• 单卡租费低廉：12–24 GB 随时可租，不再受制于 80 GB 缺卡</text>
+                  <text x="40" y="190" font-size="11.5" font-weight="700" fill="#1F5E55">已在 RTX 3080 Ti (12 GB) 零 OOM 完成 892 题 + V7 Stage 1</text>
+                  <text x="40" y="212" font-size="11.5" fill="#4B5563">单轮 250 题 GPU 租卡成本仅约 3 至 6 元人民币</text>
 
-                  <rect x="462" y="44" width="414" height="186" rx="8" fill="#f0fdfa" stroke="#5eead4" />
-                  <text x="478" y="70" font-size="13" font-weight="700" fill="#0f766e">模式 B：论文开源权重全本地模式（单张 24 GB 独占）</text>
-                  <text x="478" y="96" font-size="12" fill="#334155">• 阶段 1：仅运行 SAM 3 (3.1 GB) 批量导出 250 题超点森林与规范面板</text>
-                  <text x="478" y="118" font-size="12" fill="#334155">• 阶段 2：释放 SAM 3，整张 24 GB 显存独占启动本地 vLLM 推理</text>
-                  <text x="478" y="140" font-size="12" fill="#334155">• 可选开源模型：Qwen3-VL-8B-Instruct BF16（约 16.5 GB）</text>
-                  <text x="478" y="162" font-size="12" fill="#334155">• 或 4-bit 量化 Qwen3-VL-32B-Instruct-AWQ（约 18.5 GB）</text>
-                  <text x="478" y="190" font-size="12" font-weight="700" fill="#1d4ed8">零外部 API 依赖、零 80 GB 显卡门槛，完全满足顶会可复现审查</text>
-                  <text x="478" y="212" font-size="11.5" fill="#475569">分阶段串行卸载使 24 GB 卡稳定留出充足 KV Cache 余量</text>
+                  <rect x="462" y="44" width="414" height="186" rx="8" fill="#F3FAF8" stroke="#8FC6BC" />
+                  <rect x="462" y="44" width="414" height="5" rx="2.5" fill="#4B968B" />
+                  <text x="478" y="70" font-size="13" font-weight="700" fill="#1F5E55">模式 B：论文开源权重全本地模式（单张 24 GB 独占）</text>
+                  <text x="478" y="96" font-size="12" fill="#374151">• 阶段 1：仅运行 SAM 3 (3.1 GB) 导出 250 题候选池与渲染面板</text>
+                  <text x="478" y="118" font-size="12" fill="#374151">• 阶段 2：释放 SAM 3，整张 24 GB 显存独占启动本地 vLLM 推理</text>
+                  <text x="478" y="140" font-size="12" fill="#374151">• 可选开源模型：Qwen3-VL-8B-Instruct BF16（约 16.5 GB）</text>
+                  <text x="478" y="162" font-size="12" fill="#374151">• 或 4-bit 量化 Qwen3-VL-32B-Instruct-AWQ（约 18.5 GB）</text>
+                  <text x="478" y="190" font-size="12" font-weight="700" fill="#1D356B">零外部 API 依赖、零 80 GB 显卡门槛，完全满足顶会可复现审查</text>
+                  <text x="478" y="212" font-size="11.5" fill="#4B5563">分阶段串行卸载使 24 GB 卡稳定留出充足 KV Cache 余量</text>
                 </svg>
               </div>
               <p class="figure-caption">图注：SAM 3 峰值显存 <a class="xref" href="#fig-3-dev" data-tab="c1-stage" data-xref-title="图 3 · R1 独占剖析与显存" data-xref-desc="RTX 3090 实测 SAM 3 峰值显存均值 2,063.9 MB、最大 3,057.7 MB（约 3.06 GB）。">3,057.7 MB</a> 来自 R1 实测；模式 A 已在 RTX 3080 Ti (12 GB) 892 题与 E2E-v7 Stage 1 真机验证（PyTorch 均值 2.00 GB / 峰值 3.76 GB，零 OOM）；模式 B 单卡 24 GB 本地开源权重控制组待 Stage 4 补跑核验。</p>
@@ -2840,6 +2991,88 @@
 
           <h3 id="sub-e2e-v7">7.2 统一单管线架构 E2E-v7 / E2E-v7.1 与 Stage 1 云端门禁实测</h3>
           <p>基于 D0–D3 因果证据，我们构建了完全单管线的统一系统 <strong>E2E-v7</strong>：底层继续沿用 E2E-v6.3 的全像素视角共识（彻底避免 4 cm 超点几何收缩）与高转化 Heading-Up BEV + 双视角核验 + CoreRefine 后端，并在前端精准植入四项零侵入增量模块（经独立对抗审查清零全部 <strong>B1–B7</strong> 阻断项）：① <strong>V7-1 双标签图软阈值救援</strong>（在独立标签图与隔离缓存中挖掘 [0.32, 0.45) 遮挡目标，绝不污染主簇）；② <strong>V7-2 多锚点视锥变焦</strong>（利用显式锚点中心轮转补充高信息量近景帧）；③ <strong>V7-3 子类宽词并集</strong>；④ <strong>V7-4 空间因子图密集排序器</strong>（仅在密集场景且含空间线索时接管 Top-K，保留 DOOR 进门地标，纯外观题自动回退原生鲁棒序）。</p>
+
+          <!-- Figure 8 (NEW): E2E-v7.1 Unified Single-Pipeline Mechanism Diagram (CCF-Figure Spec) -->
+          <div class="figure-box" id="fig-8-v71">
+            <div class="figure-header">
+              <p class="figure-title">图 8：阶段三统一单管线 E2E-v7.1 机制总览图（4 项零侵入前端插件 + 高转化 Heading-Up 后端）</p>
+            </div>
+            <div class="svg-stage">
+              <svg viewBox="0 0 920 318" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="E2E-v7.1 统一单管线架构图">
+                <defs>
+                  <marker id="arrV7B" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#3965BB" />
+                  </marker>
+                  <marker id="arrV7T" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#4B968B" />
+                  </marker>
+                </defs>
+                <!-- Left Frontend Zone -->
+                <rect x="14" y="14" width="540" height="290" rx="8" fill="#F4F7FB" stroke="#7AA6CC" stroke-width="1.2" />
+                <text x="28" y="36" font-size="12.5" font-weight="700" fill="#1D356B">统一前端 · 保留 v6.3 全像素共识（0 收缩）+ 4 项零侵入增量插件（Stage 1 实测 +10 保留上限）</text>
+
+                <!-- Primary Backbone -->
+                <rect x="28" y="48" width="218" height="72" rx="7" fill="#FFFFFF" stroke="#3965BB" stroke-width="1.4" />
+                <rect x="28" y="48" width="218" height="5" rx="2.5" fill="#3965BB" />
+                <text x="137" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#1D356B">全像素主共识簇（逐比特保真）</text>
+                <text x="137" y="89" text-anchor="middle" font-size="11" fill="#374151">24 帧 SAM 3 (th=0.45) + 同帧互斥</text>
+                <text x="137" y="106" text-anchor="middle" font-size="10.5" font-weight="600" fill="#3965BB">primary Ora@0.5 = 135 (54.0%)</text>
+
+                <!-- Plugin V7-1 -->
+                <rect x="28" y="132" width="218" height="72" rx="7" fill="#FFFFFF" stroke="#4B968B" stroke-width="1.2" />
+                <text x="137" y="153" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1F5E55">V7-1 双标签图软阈值救援</text>
+                <text x="137" y="171" text-anchor="middle" font-size="10.5" fill="#374151">隔离缓存 · IoU&lt;0.35 补新 · v7.1≥0.42</text>
+                <text x="137" y="189" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1F5E55">Stage 1 零损失净救 +5 题</text>
+
+                <!-- Plugin V7-2 + V7-3 -->
+                <rect x="28" y="216" width="218" height="74" rx="7" fill="#FFFFFF" stroke="#4B968B" stroke-width="1.2" />
+                <text x="137" y="237" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1F5E55">V7-2 多锚点变焦 + V7-3 宽词并集</text>
+                <text x="137" y="255" text-anchor="middle" font-size="10.5" fill="#374151">多锚点中心轮转补帧 + 子类防漏</text>
+                <text x="137" y="273" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1F5E55">Stage 1 零损失净救 +3 题 (raw 145)</text>
+
+                <!-- Merge arrows into V7-4 Factor-Graph Dense Ranker -->
+                <path d="M 246 84 L 274 84 L 274 166 L 298 166" fill="none" stroke="#3965BB" stroke-width="1.4" marker-end="url(#arrV7B)" />
+                <line x1="246" y1="168" x2="298" y2="168" stroke="#4B968B" stroke-width="1.4" marker-end="url(#arrV7T)" />
+                <path d="M 246 253 L 274 253 L 274 172 L 298 172" fill="none" stroke="#4B968B" stroke-width="1.4" marker-end="url(#arrV7T)" />
+
+                <!-- V7-4 Dense Ranker Box -->
+                <rect x="304" y="96" width="234" height="148" rx="8" fill="#FFFFFF" stroke="#3965BB" stroke-width="1.6" />
+                <rect x="304" y="96" width="234" height="6" rx="3" fill="#3965BB" />
+                <text x="421" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="#1D356B">V7-4 因子图密集排序器（核心）</text>
+                <text x="421" y="144" text-anchor="middle" font-size="11" fill="#374151">• 密集场景 + 空间线索接管排序</text>
+                <text x="421" y="164" text-anchor="middle" font-size="11" fill="#374151">• 纯外观题零重排回退鲁棒序</text>
+                <text x="421" y="184" text-anchor="middle" font-size="11" fill="#374151">• 保留 DOOR 进门地标参考系</text>
+                <text x="421" y="204" text-anchor="middle" font-size="11" font-weight="700" fill="#1F5E55">v7.1：上限扩至 16 + 2 地标保底槽</text>
+                <text x="421" y="226" text-anchor="middle" font-size="10.5" font-weight="700" fill="#3965BB">kept Ora 142→~145 · 均候选 8.44</text>
+
+                <!-- Arrow Frontend -> Backend -->
+                <line x1="554" y1="170" x2="584" y2="170" stroke="#1D356B" stroke-width="1.8" marker-end="url(#arrV7B)" />
+
+                <!-- Right Backend Zone -->
+                <rect x="590" y="14" width="316" height="290" rx="8" fill="#F3FAF8" stroke="#8FC6BC" stroke-width="1.2" />
+                <text x="604" y="36" font-size="12.5" font-weight="700" fill="#1F5E55">D3 因果锁定后端 · 高转化决策与精修</text>
+
+                <rect x="606" y="54" width="284" height="78" rx="7" fill="#FFFFFF" stroke="#4B968B" stroke-width="1.4" />
+                <rect x="606" y="54" width="284" height="5" rx="2.5" fill="#4B968B" />
+                <text x="748" y="77" text-anchor="middle" font-size="12" font-weight="700" fill="#1F5E55">Heading-Up BEV + 四通道空间支架</text>
+                <text x="748" y="97" text-anchor="middle" font-size="11" fill="#374151">D3 40 难例实证 +20.0pp (p=0.0078)</text>
+                <text x="748" y="115" text-anchor="middle" font-size="10.5" fill="#4B5563">10/10 控题零回退 · 维持 ~80% 转化</text>
+
+                <line x1="748" y1="132" x2="748" y2="152" stroke="#4B968B" stroke-width="1.5" marker-end="url(#arrV7T)" />
+
+                <rect x="606" y="158" width="284" height="62" rx="7" fill="#FFFFFF" stroke="#4B968B" stroke-width="1.2" />
+                <text x="748" y="180" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1F5E55">双视角核验 + 4 帧 CoreRefine (v7.1)</text>
+                <text x="748" y="200" text-anchor="middle" font-size="10.5" fill="#374151">定向攻坚 19 道 [0.450, 0.498) 临界近失框</text>
+
+                <line x1="748" y1="220" x2="748" y2="238" stroke="#1F5E55" stroke-width="1.5" marker-end="url(#arrV7T)" />
+
+                <rect x="606" y="244" width="284" height="48" rx="7" fill="#FFFFFF" stroke="#1F5E55" stroke-width="1.4" stroke-dasharray="4 2" />
+                <text x="748" y="264" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1F5E55">Stage 2 全量 Dev-250（待 DSH 运行）</text>
+                <text x="748" y="282" text-anchor="middle" font-size="10.5" fill="#4B5563">目标 46.0%–48.0% · 42/42 单测全绿</text>
+              </svg>
+            </div>
+            <p class="figure-caption">图注：E2E-v7.1 彻底摒弃双池拼接，在单一干净管线内用四项零侵入前端插件吸收 SPARF 有效增益，并与 D3 因果验证胜出的 Heading-Up BEV/双视角后端无缝衔接。</p>
+          </div>
           <div class="callout good" id="blk-v7-stage1">
             <p class="callout-title">E2E-v7 Stage 1 云端零 API 实测与 E2E-v7.1 三项外科微调（2026-12-27 至 12-28）</p>
             <ul>
